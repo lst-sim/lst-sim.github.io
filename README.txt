@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.50:
+- Statt „Träger“ jetzt „🗺️ Landkreis / Stadt“ beim Bearbeiten: eigene Fahrzeuge (alle Kategorien) und Fahrzeuge der Nachbarkreise. Auswahl Friesland, Wilhelmshaven und alle Nachbarkreise per Knopf, oder frei eingeben. Rettungsdienst-Fahrzeuge erscheinen in der Liste dann unter diesem Kreis; Friesland/Wilhelmshaven legt auch fest, zu welchem Leitstellen-Platz das Fahrzeug gehört.
+- Der Träger aus v6.49 ist wieder entfernt.
+
 Version 6.49:
 - Fahrzeug bearbeiten (eigene Rettungsdienst-Fahrzeuge und Nachbarkreise): neu „🏥 Träger / Rettungsdienst“ (DRK, Johanniter, ASB, Malteser, Berufsfeuerwehr, Kommunaler RD, Privat oder frei eingeben). Bei Nachbarfahrzeugen wird er aus dem Funkrufnamen vorgeschlagen (Akkon → Johanniter, Rotkreuz → DRK, Sama → ASB, Florian → Berufsfeuerwehr).
 - Neu „🛏️ Patiententransport“: kein Transport / nur sitzend / nur liegend / sitzend + liegend, jeweils mit Anzahl. Standard je Typ (Annahme): RTW 1 liegend + 1 sitzend, KTW 1 + 2, NKTW 1 + 1, ITW 1 liegend, MTW 7 sitzend, NEF/AEF keiner. Wird in der Fahrzeugliste angezeigt.
