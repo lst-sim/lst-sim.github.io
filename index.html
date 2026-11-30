@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.51</span>
+  <span id="versionTag" class="tb-ver">v6.52</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -8694,6 +8694,7 @@ function districtOptions(){
 function districtPickHTML(cur,setter){
  return `<div class="row" style="gap:4px;flex-wrap:wrap">${districtOptions().map(t=>`<button style="padding:4px 9px;font-size:12px" class="${cur===t?"primary":""}" onclick="${setter}(${esc(JSON.stringify(t))})">${/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(t)?"Stadt":"LK"} ${esc(t)}</button>`).join("")}</div>`;
 }
+function ownDistricts(){return CUSTOM_SC?[unitDistrict({})]:["Friesland","Wilhelmshaven"]}
 function udSetDistrict(t){unitDraft.district=t;render("mittel")}
 function nbSetDistrict(t){const i=document.getElementById("nbE_district");if(i)i.value=t;document.getElementById("nbE_dBox").innerHTML=districtPickHTML(t,"nbSetDistrict")}
 function traegerPickHTML(cur,setter){
@@ -8789,6 +8790,21 @@ function saveUnitDraft(){
    }else{fields.homeLat=null;fields.homeLng=null}
  }
  fields.turnoutMin=String(d.turnoutMin??"").trim()===""?"":Math.max(0,Number(d.turnoutMin)||0);
+ // v6.52: Rettungsdienst-Fahrzeug einem Nachbarkreis zugeordnet → wird Fahrzeug dieses (bestehenden) Kreises
+ if(d.org==="Rettungsdienst"&&fields.district&&!ownDistricts().includes(fields.district)){
+   const u0=d.id!=null?db.units.find(x=>String(x.id)===String(d.id)):null;
+   if(u0&&findUnitCall(u0)){toast("Fahrzeug ist im Einsatz – erst nach dem Einsatz einem anderen Kreis zuordnen");return}
+   const pt=(numOk(fields.homeLat)&&numOk(fields.homeLng))?[fields.homeLat,fields.homeLng]:(u0?unitPoint(u0):null);
+   if(!pt){toast("Bitte einen Standort (Breite, Länge) eingeben – für Fahrzeuge im Nachbarkreis nötig");return}
+   const n={id:"nbu"+Date.now().toString(36),name:fields.name,opta:fields.opta,type:fields.type,district:fields.district,status:"1",crew:fields.crew||"2",skills:fields.skills,
+     address:fields.location||"",lat:Number(pt[0]),lng:Number(pt[1]),traeger:fields.traeger,patLying:fields.patLying,patSitting:fields.patSitting,custom:true,verified:"Eigene Angabe (aus eigenem Fahrzeug übernommen)"};
+   db.neighborUnits=db.neighborUnits||[]; db.neighborUnits.push(n);
+   if(u0){
+     if(u0.opta&&(defaults.units||[]).some(x=>x.opta===u0.opta)){db.deletedUnitOptas=db.deletedUnitOptas||[];if(!db.deletedUnitOptas.includes(u0.opta))db.deletedUnitOptas.push(u0.opta)}
+     db.units=db.units.filter(x=>x!==u0);
+   }
+   unitDraft=null; save(); toast(`🗺️ ${n.opta} jetzt Fahrzeug im ${/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(n.district)?"Stadtgebiet":"LK"} ${n.district} (Nachbarkreis)`); render("mittel"); try{ghAutoSave("units")}catch(e){} return;
+ }
  if(d.id!=null){
    const u=db.units.find(x=>String(x.id)===String(d.id));
    if(u){
@@ -11205,6 +11221,14 @@ function nbSaveUnit(id){
    traeger:g("traeger"),patLying:Math.max(0,Number(nbCapDraft.l)||0),patSitting:Math.max(0,Number(nbCapDraft.s)||0)});
  if(old.lat!==lat||old.lng!==lng)delete n.approxGeo;
  n.editedAt=new Date().toISOString();
+ // v6.52: Nachbarfahrzeug dem eigenen Kreis zugeordnet → wird eigenes Rettungsdienst-Fahrzeug
+ if(ownDistricts().includes(n.district)){
+   const loc=nbWacheName(n)||n.district;
+   const u={id:Date.now(),org:"Rettungsdienst",type:n.type,name:n.name,opta:n.opta,location:loc,crew:n.crew,skills:n.skills,qual:"",homeLat:lat,homeLng:lng,district:n.district,
+     traeger:n.traeger,patLying:n.patLying,patSitting:n.patSitting,status:"2",custom:true,verified:"Eigene Angabe (aus Nachbarkreis übernommen)",duty:{none:true}};
+   db.units.push(u); db.neighborUnits=db.neighborUnits.filter(x=>x!==n);
+   save(); closeModal(); toast(`🗺️ ${u.opta} jetzt eigenes Fahrzeug (${n.district}, ${loc})`); render("mittel"); return;
+ }
  save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
 }
 function nbDeleteUnit(id){

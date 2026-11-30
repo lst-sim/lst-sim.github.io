@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.52:
+- Landkreis wählen ordnet das Fahrzeug jetzt dem bestehenden Kreis zu: Ein eigenes Rettungsdienst-Fahrzeug, dem ein Nachbarkreis zugewiesen wird, wird zum Fahrzeug dieses Nachbarkreises (steht dort in der Liste, wird wie die anderen Nachbarfahrzeuge über die Nachbar-Leitstelle angefordert). Umgekehrt wird ein Nachbarfahrzeug, dem Friesland oder Wilhelmshaven zugewiesen wird, ein eigenes Fahrzeug (Status 2, Standort = Wache aus der Adresse).
+- Fahrzeuge im Einsatz können erst nach dem Einsatz umgehängt werden. Für den Wechsel in einen Nachbarkreis wird ein Standort (Koordinaten) gebraucht – sonst wird der bisherige Wachen-Standort übernommen.
+
 Version 6.51:
 - „🏥 Träger / Rettungsdienst“ ist wieder da – zusätzlich zu „🗺️ Landkreis / Stadt“ (eigene Rettungsdienst-/DRK-Fahrzeuge und Nachbarkreise; bei Nachbarn Vorschlag aus dem Funkrufnamen). Wird in der Fahrzeugliste angezeigt.
 
