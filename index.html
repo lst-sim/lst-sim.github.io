@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.50</span>
+  <span id="versionTag" class="tb-ver">v6.51</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -8672,7 +8672,7 @@ function editUnit(id){
  const u=db.units.find(x=>String(x.id)===String(id)); if(!u)return;
  const du=unitDuty(u);
  unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
-   district:unitDistrict(u),patLying:unitPatCap(u).lying,patSitting:unitPatCap(u).sitting,
+   district:unitDistrict(u),traeger:u.traeger||"",patLying:unitPatCap(u).lying,patSitting:unitPatCap(u).sitting,
    dutyOn:!!du,duty:du?{from:du.from||"07:00",to:du.to||"19:00",days:Array.isArray(du.days)&&du.days.length?[...du.days]:[0,1,2,3,4,5,6],dateFrom:du.dateFrom||"",dateTo:du.dateTo||""}:{from:"07:00",to:"19:00",days:[0,1,2,3,4,5,6],dateFrom:"",dateTo:""}};
  render("mittel");
 }
@@ -8740,6 +8740,7 @@ function unitEditorHTML(){
   <input value="${esc(d.pos||"")}" placeholder="z. B. 53.4463, 8.1081" oninput="unitDraft.pos=this.value">
   <label>Fähigkeiten / Hinweise (optional)</label><input value="${esc(d.skills)}" oninput="unitDraft.skills=this.value">
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label>${districtPickHTML(d.district||"","udSetDistrict")}<input style="margin-top:4px" value="${esc(districtOptions().includes(d.district)?"":d.district||"")}" placeholder="…oder anderen Landkreis eingeben" oninput="unitDraft.district=this.value">
+  ${["Rettungsdienst","DRK"].includes(d.org)?`<label style="margin-top:8px">🏥 Träger / Rettungsdienst</label>${traegerPickHTML(d.traeger||"","udSetTraeger")}<input style="margin-top:4px" value="${esc(RD_TRAEGER.includes(d.traeger)?"":d.traeger||"")}" placeholder="…oder anderen Träger eingeben" oninput="unitDraft.traeger=this.value">`:""}
   ${(()=>{if(d.patLying==null&&d.patSitting==null){const k=unitPatCap({type:d.type});d.patLying=k.lying;d.patSitting=k.sitting}
      return patCapEditHTML(d.patLying,d.patSitting,PAT_CAP_DEFAULT[d.type]||[1,1],"ud","udSetLying","udSetSitting")+`<small class="muted">Standard für ${esc(d.type||"diesen Typ")}: ${esc(patCapText({type:d.type}))} (Annahme)</small>`})()}
   ${d.org==="THW"?`<label>THW-Fachgruppe (für „Nachfordern nach Fachgruppe“)</label><input list="thwGroupList" value="${esc(d.fachgruppe||"")}" placeholder="z. B. Bergungsgruppe (B)" oninput="unitDraft.fachgruppe=this.value"><datalist id="thwGroupList">${[...new Set([...Object.values(THW_GROUP_DEFAULT),...db.units.filter(u=>u.org==="THW").map(thwGroup)])].filter(g=>g!=="Ohne Fachgruppe").map(g=>`<option value="${esc(g)}">`).join("")}</datalist>`:""}
@@ -8774,6 +8775,7 @@ function saveUnitDraft(){
  const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty};
  if(d.org==="THW")fields.fachgruppe=String(d.fachgruppe||"").trim();
  fields.district=String(d.district||"").trim(); // v6.50
+ fields.traeger=String(d.traeger||"").trim(); // v6.51
  fields.patLying=String(d.patLying??"")===""?"":Math.max(0,Number(d.patLying)||0);
  fields.patSitting=String(d.patSitting??"")===""?"":Math.max(0,Number(d.patSitting)||0);
  if(d.org==="Luftrettung"){fields.winch=!!d.winch;fields.pilots=String(d.pilots??"").trim()}
@@ -11045,7 +11047,7 @@ function mittel(){
        <thead><tr><th>Fahrzeug</th><th>Status</th><th>Fahrzeugterminal</th><th>Status ändern</th></tr></thead>
        <tbody>
         ${rows.map(u=>`<tr>
-         <td>${vehicleLabelBlock(u)}${u.org==="Rettungsdienst"?`<br><small class="muted">🛏️ ${esc(patCapText(u))}</small>`:""}${u.gpsUpdatedAt&&(Date.now()-new Date(u.gpsUpdatedAt).getTime())<120000?` <span title="Live-GPS aktiv" style="font-size:11px">📍</span>`:""}${unitDuty(u)?`<br><small class="muted" title="Dienstzeiten">🕒 ${esc(dutyText(unitDuty(u)))}</small>`:""}${u.sporadic?(()=>{const h=nextHighWater(),near=nearestHighWater();const cur=Math.abs(Date.now()-near)<=TOWER_HW_HALF_MIN*60000;return `<br><small class="muted" title="Besetzt 1,5 h vor bis 1,5 h nach Hochwasser, tagsüber ${esc(u.sporadic.from||"09:00")}–${esc(u.sporadic.to||"19:00")} Uhr. Hochwasser berechnet ab BSH-Vorhersage Wilhelmshaven, ±30 min.">🌊 besetzt ±1,5 h um Hochwasser (tagsüber, ${esc(towerSeason(u).from)}–${esc(towerSeason(u).to)}${!towerStaffed(u)&&["1","2"].includes(String(u.status))?", jetzt manuell besetzt":""}) · ${cur?`HW ca. ${hmText(near)}`:`nächstes HW ca. ${hmText(h)}`}</small>`})():""}</td>
+         <td>${vehicleLabelBlock(u)}${u.org==="Rettungsdienst"?`<br><small class="muted">${u.traeger?`🏥 ${esc(u.traeger)} · `:""}🛏️ ${esc(patCapText(u))}</small>`:""}${u.gpsUpdatedAt&&(Date.now()-new Date(u.gpsUpdatedAt).getTime())<120000?` <span title="Live-GPS aktiv" style="font-size:11px">📍</span>`:""}${unitDuty(u)?`<br><small class="muted" title="Dienstzeiten">🕒 ${esc(dutyText(unitDuty(u)))}</small>`:""}${u.sporadic?(()=>{const h=nextHighWater(),near=nearestHighWater();const cur=Math.abs(Date.now()-near)<=TOWER_HW_HALF_MIN*60000;return `<br><small class="muted" title="Besetzt 1,5 h vor bis 1,5 h nach Hochwasser, tagsüber ${esc(u.sporadic.from||"09:00")}–${esc(u.sporadic.to||"19:00")} Uhr. Hochwasser berechnet ab BSH-Vorhersage Wilhelmshaven, ±30 min.">🌊 besetzt ±1,5 h um Hochwasser (tagsüber, ${esc(towerSeason(u).from)}–${esc(towerSeason(u).to)}${!towerStaffed(u)&&["1","2"].includes(String(u.status))?", jetzt manuell besetzt":""}) · ${cur?`HW ca. ${hmText(near)}`:`nächstes HW ca. ${hmText(h)}`}</small>`})():""}</td>
          <td><span class="status ${statusClass(String(u.status))}">${statusName(String(u.status))}</span></td>
          <td><div class="row"><button onclick="showVehicleQR('${String(u.id)}')">📱 Link / QR</button><button onclick="openVehiclePreview('${String(u.id)}')">👁️ Vorschau</button><button onclick="editUnit('${String(u.id)}')" title="Fahrzeug bearbeiten">✏️</button><button onclick="dispatchQualNow('${String(u.id)}')" title="Besatzung / Qualifikation per Funk angemeldet">🩺</button><button onclick="deleteUnit('${String(u.id)}')" title="Fahrzeug löschen">🗑️</button></div></td>
          <td>${statusOptionsFor(u).map(s=>`<button class="radio-key-mini${String(u.status)===s?" current":""}" onclick="setStatusFromSelect('${String(u.id)}','${s}')" title="${esc(statusName(s))}">${esc(s)}</button>`).join("")}</td>
@@ -11179,6 +11181,7 @@ function nbEditUnit(id){
   ${f("address","Wache / Adresse","Straße Nr, PLZ Ort")}
   <div class="row" style="gap:8px"><div style="flex:1">${f("lat","Breitengrad","53.xxx",'inputmode="decimal"')}</div><div style="flex:1">${f("lng","Längengrad","8.xxx",'inputmode="decimal"')}</div></div>
   <div class="row" style="gap:8px"><div style="flex:1">${f("crew","Besatzung","2",'inputmode="numeric"')}</div><div style="flex:2">${f("skills","Aufgaben / Hinweise","z. B. Notfallrettung")}</div></div>
+  <label style="margin-top:8px">🏥 Träger / Rettungsdienst</label><div id="nbE_trBox">${traegerPickHTML(n.traeger||nbGuessTraeger(n),"nbSetTraeger")}</div><input id="nbE_traeger" style="margin-top:4px" value="${esc(n.traeger||nbGuessTraeger(n))}" placeholder="z. B. Johanniter (JUH)">
   ${(()=>{const k=unitPatCap(n);nbCapDraft={l:k.lying,s:k.sitting};return `<div id="nbE_capBox">${patCapEditHTML(k.lying,k.sitting,PAT_CAP_DEFAULT[n.type]||[1,1],"nbE_","nbSetLying","nbSetSitting")}</div>`})()}
   <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button onclick="closeModal()">Abbrechen</button><button class="primary" onclick="nbSaveUnit(${esc(JSON.stringify(String(n.id||"")))})">💾 Speichern</button></div>`);
 }
@@ -11199,7 +11202,7 @@ function nbSaveUnit(id){
  if(!n){n={id:"nbu"+Date.now().toString(36),status:"1",custom:true};db.neighborUnits.push(n)}
  const old={lat:n.lat,lng:n.lng};
  Object.assign(n,{opta:g("opta")||g("name"),name:g("name")||g("opta"),type:g("type"),district:g("district")||"Nachbarkreis",address:g("address"),lat,lng,crew:g("crew")||"2",skills:g("skills"),
-   patLying:Math.max(0,Number(nbCapDraft.l)||0),patSitting:Math.max(0,Number(nbCapDraft.s)||0)});
+   traeger:g("traeger"),patLying:Math.max(0,Number(nbCapDraft.l)||0),patSitting:Math.max(0,Number(nbCapDraft.s)||0)});
  if(old.lat!==lat||old.lng!==lng)delete n.approxGeo;
  n.editedAt=new Date().toISOString();
  save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
@@ -11222,7 +11225,7 @@ function nbMittelHTML(){
      const rows=us.filter(n=>nbWacheName(n)===w), key=`NB__${d}__${w}`, open=mittelOpenLocs.has(key), nFree=rows.filter(n=>["1","2"].includes(String(n.status))).length;
      return `<details class="mittel-loc" ${open?"open":""} ontoggle="mittelToggleLoc(${esc(JSON.stringify(key))},this.open)"><summary style="cursor:pointer;font-weight:800;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;margin-top:6px">📍 ${esc(w)} <span style="font-weight:600;color:#64748b">· ${rows.length} Fahrzeug${rows.length===1?"":"e"}, ${nFree} frei</span></summary>
       <div style="overflow:auto"><table><thead><tr><th>Fahrzeug</th><th>Status</th><th>Terminal</th><th>Status ändern</th></tr></thead><tbody>
-      ${rows.map(n=>`<tr><td><b>${esc(n.opta)}</b><br><small class="muted">${esc(n.type)}${n.skills?` · ${esc(n.skills)}`:""}${n.address?` · ${esc(n.address)}`:""}<br>🛏️ ${esc(patCapText(n))}</small></td>
+      ${rows.map(n=>`<tr><td><b>${esc(n.opta)}</b><br><small class="muted">${esc(n.type)}${n.skills?` · ${esc(n.skills)}`:""}${n.address?` · ${esc(n.address)}`:""}<br>${(n.traeger||nbGuessTraeger(n))?`🏥 ${esc(n.traeger||nbGuessTraeger(n))} · `:""}🛏️ ${esc(patCapText(n))}</small></td>
         <td><span class="status ${statusClass(String(n.status))}">${statusName(String(n.status))}</span></td>
         <td><div class="row"><button onclick="showNeighborQR('${esc(String(n.id))}')">📱 Link / QR</button><button onclick="nbEditUnit('${esc(String(n.id))}')" title="Fahrzeug bearbeiten">✏️</button><button onclick="nbDeleteUnit('${esc(String(n.id))}')" title="Fahrzeug löschen">🗑️</button></div></td>
         <td>${["1","2","3","4","6"].map(st=>`<button class="radio-key-mini${String(n.status)===st?" current":""}" onclick="setNeighborUnitStatus('${esc(String(n.id))}','${st}')" title="${esc(statusName(st))}">${st}</button>`).join("")}</td></tr>`).join("")}

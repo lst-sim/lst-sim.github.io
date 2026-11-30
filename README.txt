@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.51:
+- „🏥 Träger / Rettungsdienst“ ist wieder da – zusätzlich zu „🗺️ Landkreis / Stadt“ (eigene Rettungsdienst-/DRK-Fahrzeuge und Nachbarkreise; bei Nachbarn Vorschlag aus dem Funkrufnamen). Wird in der Fahrzeugliste angezeigt.
+
 Version 6.50:
 - Statt „Träger“ jetzt „🗺️ Landkreis / Stadt“ beim Bearbeiten: eigene Fahrzeuge (alle Kategorien) und Fahrzeuge der Nachbarkreise. Auswahl Friesland, Wilhelmshaven und alle Nachbarkreise per Knopf, oder frei eingeben. Rettungsdienst-Fahrzeuge erscheinen in der Liste dann unter diesem Kreis; Friesland/Wilhelmshaven legt auch fest, zu welchem Leitstellen-Platz das Fahrzeug gehört.
 - Der Träger aus v6.49 ist wieder entfernt.
