@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.49:
+- Fahrzeug bearbeiten (eigene Rettungsdienst-Fahrzeuge und Nachbarkreise): neu „🏥 Träger / Rettungsdienst“ (DRK, Johanniter, ASB, Malteser, Berufsfeuerwehr, Kommunaler RD, Privat oder frei eingeben). Bei Nachbarfahrzeugen wird er aus dem Funkrufnamen vorgeschlagen (Akkon → Johanniter, Rotkreuz → DRK, Sama → ASB, Florian → Berufsfeuerwehr).
+- Neu „🛏️ Patiententransport“: kein Transport / nur sitzend / nur liegend / sitzend + liegend, jeweils mit Anzahl. Standard je Typ (Annahme): RTW 1 liegend + 1 sitzend, KTW 1 + 2, NKTW 1 + 1, ITW 1 liegend, MTW 7 sitzend, NEF/AEF keiner. Wird in der Fahrzeugliste angezeigt.
+- Krankentransport-Abfrage: neue Frage „Wie wird der Patient transportiert?“ (liegend / sitzend / unbekannt). Vorgeschlagen werden nur KTW/NKTW, die das können; das Stichwort zeigt es an (z. B. „KT-Einweisung – liegend“).
+
 Version 6.48:
 - Fahrzeuge der Nachbarkreise (Rettungsmittel → Rettungsdienst → Nachbarkreise) lassen sich jetzt auch bearbeiten (✏️: Funkrufname, Kurzname, Typ, Kreis, Wache/Adresse, Koordinaten, Besatzung, Hinweise), löschen (🗑️) und neu anlegen („➕ Fahrzeug Nachbarkreis anlegen“). Eigene Fahrzeuge waren schon bearbeitbar.
 

@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.48</span>
+  <span id="versionTag" class="tb-ver">v6.49</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4606,6 +4606,7 @@ const QS_BASE=[
 // Krankentransport-Abfrage (eigener Button "Krankentransport annehmen")
 const KT_QS=[
  ["ktType","🚑 Welche Art Krankentransport?","ktType"],
+ ["ktMode","🛏️ Wie wird der Patient transportiert?","ktMode"],
  ["location","📍 Abholort – wo wird der Patient abgeholt?","text"],
  ["callback","📞 Rückrufnummer","phone"],
  ["freeText","📝 Freitext – weitere Angaben (Ziel, Uhrzeit, Besonderheiten …)","textarea"]
@@ -5230,6 +5231,7 @@ function questionHTML(q){
  const [id,label,type]=q;
  if(qsIsHidden(db.currentCall,id)&&!(id!=="callType"&&db.currentCall?.answers?.callType&&!["112","116117"].includes(db.currentCall.answers.callType))){setTimeout(()=>answer(id,"nicht erhoben",true),0);return `<span class="muted">Ausgeblendete Frage – wird übersprungen …</span>`}
  if(type==="ktType")return `<label>${label}</label><div class="answer">${["KT-Entlassung","KT-Verlegung","KT-Einweisung"].map(v=>`<button onclick="answer('ktType','${v}')">🚑 ${v}</button>`).join("")}</div>`;
+ if(type==="ktMode")return `<label>${label}</label><div class="answer">${[["liegend","🛏️ liegend (Trage)"],["sitzend","🪑 sitzend / Tragestuhl"],["unbekannt","❔ unbekannt"]].map(([v,l])=>`<button onclick="answer('ktMode','${v}')">${l}</button>`).join("")}</div>`; // v6.49
  const c=db.currentCall, e=c?.answers?.event||"";
  const fire=e==="Feuer / Rauchentwicklung";
  const tech=["Verkehrsunfall","Technische Hilfeleistung"].includes(e);
@@ -5678,12 +5680,13 @@ function evaluate0(){
  if(c.kt){
    // Krankentransport: nächster freier KTW oder NKTW, ohne Sonderrechte, keine AAO.
    const t=a.ktType||"Krankentransport";
-   const cand=nearestFirst(db.units.filter(u=>["KTW","NKTW"].includes(u.type)&&["1","2"].includes(String(u.status))&&islandReachable(u)));
+   const mode=a.ktMode||(/liegend|trage\b/i.test(a.freeText||"")?"liegend":/sitzend|tragestuhl|rollstuhl/i.test(a.freeText||"")?"sitzend":""); // v6.49
+   const cand=nearestFirst(db.units.filter(u=>["KTW","NKTW"].includes(u.type)&&["1","2"].includes(String(u.status))&&islandReachable(u)&&patModeFits(u,mode)));
    // Bei (fast) gleicher Entfernung den KTW vor dem NKTW nehmen – der NKTW bleibt für Notfälle frei.
    const gr=x=>{const k=geographicRank(x);return Number.isFinite(k)?k:999};
    cand.sort((p,q)=>(gr(p)+(p.type==="NKTW"?2:0))-(gr(q)+(q.type==="NKTW"?2:0)));
    const u=cand[0]||null;
-   c.keyword=t; c.sr=false; c.rZero=false; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[];
+   c.keyword=t+(mode==="liegend"?" – liegend":mode==="sitzend"?" – sitzend":""); c.sr=false; c.rZero=false; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[];
    c.proposal=u?[{...u}]:[{missing:true,type:"KTW",org:"Rettungsdienst"}];
    c.proposedUnitIds=u?[u.id]:[];
    c.neighborProposal=[];
@@ -8666,9 +8669,32 @@ function editUnit(id){
  const u=db.units.find(x=>String(x.id)===String(id)); if(!u)return;
  const du=unitDuty(u);
  unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
+   traeger:u.traeger||"",patLying:unitPatCap(u).lying,patSitting:unitPatCap(u).sitting,
    dutyOn:!!du,duty:du?{from:du.from||"07:00",to:du.to||"19:00",days:Array.isArray(du.days)&&du.days.length?[...du.days]:[0,1,2,3,4,5,6],dateFrom:du.dateFrom||"",dateTo:du.dateTo||""}:{from:"07:00",to:"19:00",days:[0,1,2,3,4,5,6],dateFrom:"",dateTo:""}};
  render("mittel");
 }
+// v6.49: Träger (Leistungserbringer) im Rettungsdienst und Patiententransport (sitzend/liegend, Anzahl)
+const RD_TRAEGER=["DRK","Johanniter (JUH)","ASB","Malteser (MHD)","Berufsfeuerwehr","Kommunaler Rettungsdienst","Privater Anbieter"];
+// Standard-Kapazität je Typ – Annahme, im Fahrzeug änderbar
+const PAT_CAP_DEFAULT={RTW:[1,1],KTW:[1,2],NKTW:[1,1],ITW:[1,0],NAW:[1,1],"Baby-NAW":[1,0],"GW-SAN":[0,4],MTW:[0,7],"MTW-SEG":[0,7]};
+function unitPatCap(u){
+ if(u&&(u.patLying!=null&&u.patLying!==""||u.patSitting!=null&&u.patSitting!==""))return {lying:Math.max(0,Number(u.patLying)||0),sitting:Math.max(0,Number(u.patSitting)||0),def:false};
+ const d=PAT_CAP_DEFAULT[u&&u.type]||[0,0]; return {lying:d[0],sitting:d[1],def:true};
+}
+function patCapText(u){const k=unitPatCap(u);if(!k.lying&&!k.sitting)return "kein Patiententransport";return [k.lying?`${k.lying} liegend`:"",k.sitting?`${k.sitting} sitzend`:""].filter(Boolean).join(" + ")}
+function patModeFits(u,mode){const k=unitPatCap(u);if(mode==="liegend")return k.lying>0;if(mode==="sitzend")return k.sitting>0||k.lying>0;return k.lying>0||k.sitting>0}
+function traegerPickHTML(cur,setter){
+ return `<div class="row" style="gap:4px;flex-wrap:wrap">${RD_TRAEGER.map(t=>`<button style="padding:4px 9px;font-size:12px" class="${cur===t?"primary":""}" onclick="${setter}(${esc(JSON.stringify(t))})">${esc(t)}</button>`).join("")}</div>`;
+}
+function patCapEditHTML(lying,sitting,defs,prefix,onL,onS){
+ return `<label style="margin-top:8px">🛏️ Patiententransport</label>
+  <div class="row" style="gap:4px;flex-wrap:wrap">${[["Kein Transport",0,0],["nur sitzend",0,Math.max(1,sitting||defs[1]||1)],["nur liegend",Math.max(1,lying||defs[0]||1),0],["sitzend + liegend",Math.max(1,lying||defs[0]||1),Math.max(1,sitting||defs[1]||1)]].map(([l,a,b])=>`<button style="padding:4px 9px;font-size:12px" class="${(Number(lying)||0)===a&&(Number(sitting)||0)===b?"primary":""}" onclick="${onL}(${a});${onS}(${b})">${l}</button>`).join("")}</div>
+  <div class="formgrid"><div><label>Anzahl liegend</label><input id="${prefix}Lying" type="number" min="0" max="10" value="${esc(String(lying??""))}" oninput="${onL}(this.value,true)"></div>
+  <div><label>Anzahl sitzend</label><input id="${prefix}Sitting" type="number" min="0" max="20" value="${esc(String(sitting??""))}" oninput="${onS}(this.value,true)"></div></div>`;
+}
+function udSetTraeger(t){unitDraft.traeger=t;render("mittel")}
+function udSetLying(v,typing){unitDraft.patLying=v;if(!typing)render("mittel")}
+function udSetSitting(v,typing){unitDraft.patSitting=v;if(!typing)render("mittel")}
 function unitEditorHTML(){
  const d=unitDraft;
  const cats=[...new Set([...UNIT_CATEGORIES,...(db.units||[]).map(u=>u.org).filter(Boolean)])];
@@ -8700,6 +8726,9 @@ function unitEditorHTML(){
   <label>📍 Eigener Standort (Breite, Länge – z. B. aus Google Maps kopiert; leer = Standort der Wache/des Orts)</label>
   <input value="${esc(d.pos||"")}" placeholder="z. B. 53.4463, 8.1081" oninput="unitDraft.pos=this.value">
   <label>Fähigkeiten / Hinweise (optional)</label><input value="${esc(d.skills)}" oninput="unitDraft.skills=this.value">
+  ${d.org==="Rettungsdienst"?`<label style="margin-top:8px">🏥 Träger / Rettungsdienst</label>${traegerPickHTML(d.traeger||"","udSetTraeger")}<input style="margin-top:4px" value="${esc(RD_TRAEGER.includes(d.traeger)?"":d.traeger||"")}" placeholder="…oder anderen Träger eingeben" oninput="unitDraft.traeger=this.value">`:""}
+  ${(()=>{if(d.patLying==null&&d.patSitting==null){const k=unitPatCap({type:d.type});d.patLying=k.lying;d.patSitting=k.sitting}
+     return patCapEditHTML(d.patLying,d.patSitting,PAT_CAP_DEFAULT[d.type]||[1,1],"ud","udSetLying","udSetSitting")+`<small class="muted">Standard für ${esc(d.type||"diesen Typ")}: ${esc(patCapText({type:d.type}))} (Annahme)</small>`})()}
   ${d.org==="THW"?`<label>THW-Fachgruppe (für „Nachfordern nach Fachgruppe“)</label><input list="thwGroupList" value="${esc(d.fachgruppe||"")}" placeholder="z. B. Bergungsgruppe (B)" oninput="unitDraft.fachgruppe=this.value"><datalist id="thwGroupList">${[...new Set([...Object.values(THW_GROUP_DEFAULT),...db.units.filter(u=>u.org==="THW").map(thwGroup)])].filter(g=>g!=="Ohne Fachgruppe").map(g=>`<option value="${esc(g)}">`).join("")}</datalist>`:""}
   <label style="margin-top:12px">🕒 Dienstzeiten</label>
   <div class="row"><button class="${d.dutyOn?"":"primary"}" onclick="unitDraft.dutyOn=false;render('mittel')">Immer im Dienst</button><button class="${d.dutyOn?"primary":""}" onclick="unitDraft.dutyOn=true;render('mittel')">Nur zu bestimmten Zeiten</button></div>
@@ -8731,6 +8760,9 @@ function saveUnitDraft(){
  const duty=d.dutyOn?{from:d.duty.from,to:d.duty.to,days:[...d.duty.days],...(d.duty.dateFrom&&d.duty.dateTo?{dateFrom:d.duty.dateFrom,dateTo:d.duty.dateTo}:{})}:{none:true};
  const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty};
  if(d.org==="THW")fields.fachgruppe=String(d.fachgruppe||"").trim();
+ fields.traeger=String(d.traeger||"").trim(); // v6.49
+ fields.patLying=String(d.patLying??"")===""?"":Math.max(0,Number(d.patLying)||0);
+ fields.patSitting=String(d.patSitting??"")===""?"":Math.max(0,Number(d.patSitting)||0);
  if(d.org==="Luftrettung"){fields.winch=!!d.winch;fields.pilots=String(d.pilots??"").trim()}
  {
    const raw=String(d.pos||"").trim();
@@ -11000,7 +11032,7 @@ function mittel(){
        <thead><tr><th>Fahrzeug</th><th>Status</th><th>Fahrzeugterminal</th><th>Status ändern</th></tr></thead>
        <tbody>
         ${rows.map(u=>`<tr>
-         <td>${vehicleLabelBlock(u)}${u.gpsUpdatedAt&&(Date.now()-new Date(u.gpsUpdatedAt).getTime())<120000?` <span title="Live-GPS aktiv" style="font-size:11px">📍</span>`:""}${unitDuty(u)?`<br><small class="muted" title="Dienstzeiten">🕒 ${esc(dutyText(unitDuty(u)))}</small>`:""}${u.sporadic?(()=>{const h=nextHighWater(),near=nearestHighWater();const cur=Math.abs(Date.now()-near)<=TOWER_HW_HALF_MIN*60000;return `<br><small class="muted" title="Besetzt 1,5 h vor bis 1,5 h nach Hochwasser, tagsüber ${esc(u.sporadic.from||"09:00")}–${esc(u.sporadic.to||"19:00")} Uhr. Hochwasser berechnet ab BSH-Vorhersage Wilhelmshaven, ±30 min.">🌊 besetzt ±1,5 h um Hochwasser (tagsüber, ${esc(towerSeason(u).from)}–${esc(towerSeason(u).to)}${!towerStaffed(u)&&["1","2"].includes(String(u.status))?", jetzt manuell besetzt":""}) · ${cur?`HW ca. ${hmText(near)}`:`nächstes HW ca. ${hmText(h)}`}</small>`})():""}</td>
+         <td>${vehicleLabelBlock(u)}${u.org==="Rettungsdienst"?`<br><small class="muted">${u.traeger?`🏥 ${esc(u.traeger)} · `:""}🛏️ ${esc(patCapText(u))}</small>`:""}${u.gpsUpdatedAt&&(Date.now()-new Date(u.gpsUpdatedAt).getTime())<120000?` <span title="Live-GPS aktiv" style="font-size:11px">📍</span>`:""}${unitDuty(u)?`<br><small class="muted" title="Dienstzeiten">🕒 ${esc(dutyText(unitDuty(u)))}</small>`:""}${u.sporadic?(()=>{const h=nextHighWater(),near=nearestHighWater();const cur=Math.abs(Date.now()-near)<=TOWER_HW_HALF_MIN*60000;return `<br><small class="muted" title="Besetzt 1,5 h vor bis 1,5 h nach Hochwasser, tagsüber ${esc(u.sporadic.from||"09:00")}–${esc(u.sporadic.to||"19:00")} Uhr. Hochwasser berechnet ab BSH-Vorhersage Wilhelmshaven, ±30 min.">🌊 besetzt ±1,5 h um Hochwasser (tagsüber, ${esc(towerSeason(u).from)}–${esc(towerSeason(u).to)}${!towerStaffed(u)&&["1","2"].includes(String(u.status))?", jetzt manuell besetzt":""}) · ${cur?`HW ca. ${hmText(near)}`:`nächstes HW ca. ${hmText(h)}`}</small>`})():""}</td>
          <td><span class="status ${statusClass(String(u.status))}">${statusName(String(u.status))}</span></td>
          <td><div class="row"><button onclick="showVehicleQR('${String(u.id)}')">📱 Link / QR</button><button onclick="openVehiclePreview('${String(u.id)}')">👁️ Vorschau</button><button onclick="editUnit('${String(u.id)}')" title="Fahrzeug bearbeiten">✏️</button><button onclick="dispatchQualNow('${String(u.id)}')" title="Besatzung / Qualifikation per Funk angemeldet">🩺</button><button onclick="deleteUnit('${String(u.id)}')" title="Fahrzeug löschen">🗑️</button></div></td>
          <td>${statusOptionsFor(u).map(s=>`<button class="radio-key-mini${String(u.status)===s?" current":""}" onclick="setStatusFromSelect('${String(u.id)}','${s}')" title="${esc(statusName(s))}">${esc(s)}</button>`).join("")}</td>
@@ -11134,8 +11166,16 @@ function nbEditUnit(id){
   ${f("address","Wache / Adresse","Straße Nr, PLZ Ort")}
   <div class="row" style="gap:8px"><div style="flex:1">${f("lat","Breitengrad","53.xxx",'inputmode="decimal"')}</div><div style="flex:1">${f("lng","Längengrad","8.xxx",'inputmode="decimal"')}</div></div>
   <div class="row" style="gap:8px"><div style="flex:1">${f("crew","Besatzung","2",'inputmode="numeric"')}</div><div style="flex:2">${f("skills","Aufgaben / Hinweise","z. B. Notfallrettung")}</div></div>
+  <label style="margin-top:8px">🏥 Träger / Rettungsdienst</label><div id="nbE_trBox">${traegerPickHTML(n.traeger||nbGuessTraeger(n),"nbSetTraeger")}</div><input id="nbE_traeger" style="margin-top:4px" value="${esc(n.traeger||nbGuessTraeger(n))}" placeholder="z. B. Johanniter (JUH)">
+  ${(()=>{const k=unitPatCap(n);nbCapDraft={l:k.lying,s:k.sitting};return `<div id="nbE_capBox">${patCapEditHTML(k.lying,k.sitting,PAT_CAP_DEFAULT[n.type]||[1,1],"nbE_","nbSetLying","nbSetSitting")}</div>`})()}
   <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button onclick="closeModal()">Abbrechen</button><button class="primary" onclick="nbSaveUnit(${esc(JSON.stringify(String(n.id||"")))})">💾 Speichern</button></div>`);
 }
+let nbCapDraft={l:0,s:0};
+function nbGuessTraeger(n){const o=String(n&&n.opta||"");if(/^Akkon/i.test(o))return "Johanniter (JUH)";if(/^Rotkreuz/i.test(o))return "DRK";if(/^Sama/i.test(o))return "ASB";if(/^Malteser|^Johannes/i.test(o))return "Malteser (MHD)";if(/^Florian/i.test(o))return "Berufsfeuerwehr";return ""}
+function nbSetTraeger(t){const i=document.getElementById("nbE_traeger");if(i)i.value=t;document.getElementById("nbE_trBox").innerHTML=traegerPickHTML(t,"nbSetTraeger")}
+function nbCapRedraw(){const b=document.getElementById("nbE_capBox"),t=document.getElementById("nbE_type");if(b)b.innerHTML=patCapEditHTML(nbCapDraft.l,nbCapDraft.s,PAT_CAP_DEFAULT[t&&t.value]||[1,1],"nbE_","nbSetLying","nbSetSitting")}
+function nbSetLying(v,typing){nbCapDraft.l=v;if(!typing)nbCapRedraw()}
+function nbSetSitting(v,typing){nbCapDraft.s=v;if(!typing)nbCapRedraw()}
 function nbSaveUnit(id){
  const g=k=>String(document.getElementById("nbE_"+k)?.value||"").trim();
  const lat=parseFloat(g("lat").replace(",",".")), lng=parseFloat(g("lng").replace(",","."));
@@ -11146,7 +11186,8 @@ function nbSaveUnit(id){
  let n=id?db.neighborUnits.find(x=>String(x.id)===String(id)):null;
  if(!n){n={id:"nbu"+Date.now().toString(36),status:"1",custom:true};db.neighborUnits.push(n)}
  const old={lat:n.lat,lng:n.lng};
- Object.assign(n,{opta:g("opta")||g("name"),name:g("name")||g("opta"),type:g("type"),district:g("district")||"Nachbarkreis",address:g("address"),lat,lng,crew:g("crew")||"2",skills:g("skills")});
+ Object.assign(n,{opta:g("opta")||g("name"),name:g("name")||g("opta"),type:g("type"),district:g("district")||"Nachbarkreis",address:g("address"),lat,lng,crew:g("crew")||"2",skills:g("skills"),
+   traeger:g("traeger"),patLying:Math.max(0,Number(nbCapDraft.l)||0),patSitting:Math.max(0,Number(nbCapDraft.s)||0)});
  if(old.lat!==lat||old.lng!==lng)delete n.approxGeo;
  n.editedAt=new Date().toISOString();
  save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
@@ -11169,7 +11210,7 @@ function nbMittelHTML(){
      const rows=us.filter(n=>nbWacheName(n)===w), key=`NB__${d}__${w}`, open=mittelOpenLocs.has(key), nFree=rows.filter(n=>["1","2"].includes(String(n.status))).length;
      return `<details class="mittel-loc" ${open?"open":""} ontoggle="mittelToggleLoc(${esc(JSON.stringify(key))},this.open)"><summary style="cursor:pointer;font-weight:800;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;margin-top:6px">📍 ${esc(w)} <span style="font-weight:600;color:#64748b">· ${rows.length} Fahrzeug${rows.length===1?"":"e"}, ${nFree} frei</span></summary>
       <div style="overflow:auto"><table><thead><tr><th>Fahrzeug</th><th>Status</th><th>Terminal</th><th>Status ändern</th></tr></thead><tbody>
-      ${rows.map(n=>`<tr><td><b>${esc(n.opta)}</b><br><small class="muted">${esc(n.type)}${n.skills?` · ${esc(n.skills)}`:""}${n.address?` · ${esc(n.address)}`:""}</small></td>
+      ${rows.map(n=>`<tr><td><b>${esc(n.opta)}</b><br><small class="muted">${esc(n.type)}${n.skills?` · ${esc(n.skills)}`:""}${n.address?` · ${esc(n.address)}`:""}<br>${(n.traeger||nbGuessTraeger(n))?`🏥 ${esc(n.traeger||nbGuessTraeger(n))} · `:""}🛏️ ${esc(patCapText(n))}</small></td>
         <td><span class="status ${statusClass(String(n.status))}">${statusName(String(n.status))}</span></td>
         <td><div class="row"><button onclick="showNeighborQR('${esc(String(n.id))}')">📱 Link / QR</button><button onclick="nbEditUnit('${esc(String(n.id))}')" title="Fahrzeug bearbeiten">✏️</button><button onclick="nbDeleteUnit('${esc(String(n.id))}')" title="Fahrzeug löschen">🗑️</button></div></td>
         <td>${["1","2","3","4","6"].map(st=>`<button class="radio-key-mini${String(n.status)===st?" current":""}" onclick="setNeighborUnitStatus('${esc(String(n.id))}','${st}')" title="${esc(statusName(st))}">${st}</button>`).join("")}</td></tr>`).join("")}
