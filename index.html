@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.52</span>
+  <span id="versionTag" class="tb-ver">v6.53</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2746,6 +2746,8 @@ function unitPoint(u){
 function unitPointBase(u){
  if(numOk(u.lat)&&numOk(u.lng))return [Number(u.lat),Number(u.lng)]; // v5.71: null/"" ist keine Position (sonst 0,0)
  if(numOk(u.homeLat)&&numOk(u.homeLng))return [Number(u.homeLat),Number(u.homeLng)]; // eigener Standort (Editor)
+ const cs=(db.stationsCustom||[]).find(x=>x.org===u.org&&x.name===u.location); // v6.53: selbst angelegte Wache
+ if(cs)return [Number(cs.lat),Number(cs.lng)];
  const override=STATION_OVERRIDE[`${u.org}__${u.location}`];
  if(override)return override;
  const a=optaAreaName(u);
@@ -2770,7 +2772,7 @@ function geographicRank(u){
 // schon im Fahrzeug → keine Ausrückzeit.
 function unitTurnoutDefault(u){
  if(!u)return 2;
- if(u.neighborLoan||u.district)return 1;
+ if(u.neighborLoan||(u.district&&!u.org))return 1; // v6.53: eigener Landkreis (v6.50) ist kein Nachbarfahrzeug
  if(isLNA(u))return 5; // v5.67: LNA muss erst zum Privat-PKW (Annahme)
  const o=u.org;
  if(o==="Luftrettung")return 3;
@@ -8694,9 +8696,69 @@ function districtOptions(){
 function districtPickHTML(cur,setter){
  return `<div class="row" style="gap:4px;flex-wrap:wrap">${districtOptions().map(t=>`<button style="padding:4px 9px;font-size:12px" class="${cur===t?"primary":""}" onclick="${setter}(${esc(JSON.stringify(t))})">${/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(t)?"Stadt":"LK"} ${esc(t)}</button>`).join("")}</div>`;
 }
+// ─── v6.53: Wachen auswählen, auf der Karte anlegen, entfernen ──────────────────────────────
+function stationList(org){
+ const hid=new Set(db.stationsHidden||[]), m=new Map();
+ for(const u of (db.units||[]).filter(x=>x.org===org&&x.location&&!x.neighborLoan)){
+   if(m.has(u.location))continue;
+   const p=unitPointBase({org:u.org,location:u.location,opta:u.opta});
+   m.set(u.location,{name:u.location,lat:p?p[0]:null,lng:p?p[1]:null,custom:false});
+ }
+ for(const c of (db.stationsCustom||[]).filter(x=>x.org===org))m.set(c.name,{name:c.name,lat:c.lat,lng:c.lng,custom:true,id:c.id});
+ return [...m.values()].filter(x=>!hid.has(`${org}__${x.name}`)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+}
+function stationUnitCount(org,name){return (db.units||[]).filter(u=>u.org===org&&u.location===name).length}
+function udPickStation(name){unitDraft.location=name;unitDraft.pos="";render("mittel")}
+function udAddStationMap(){
+ const d=unitDraft; if(!d||!d.org){toast("Bitte zuerst die Kategorie wählen");return}
+ const st=stationList(d.org).find(x=>x.name===d.location&&x.lat!=null);
+ pickPointOnMap(`📍 Neue Wache (${d.org}) – auf die Karte tippen`,st?[st.lat,st.lng]:(incidentPoint()||[53.45,8.0]),async(lat,lng)=>{
+   let def=`Wache ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+   try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,{headers:{"Accept":"application/json"}});const j=await r.json();const a=j&&j.address||{};const t=a.village||a.town||a.city||a.suburb;if(t)def=t}catch(e){}
+   const name=String(prompt("Name der Wache:",def)||"").trim(); if(!name)return;
+   db.stationsCustom=(db.stationsCustom||[]).filter(x=>!(x.org===d.org&&x.name===name));
+   db.stationsCustom.push({id:"st"+Date.now().toString(36),org:d.org,name,lat,lng});
+   db.stationsHidden=(db.stationsHidden||[]).filter(k=>k!==`${d.org}__${name}`);
+   unitDraft.location=name; unitDraft.pos=""; save(); toast(`📍 Wache „${name}“ angelegt`); render("mittel");
+ });
+}
+function udRemoveStation(name){
+ const d=unitDraft; if(!d)return;
+ const n=stationUnitCount(d.org,name)-(db.units.some(u=>String(u.id)===String(d.id)&&u.location===name)?1:0);
+ if(n>0){toast(`An der Wache „${name}“ stehen noch ${n} Fahrzeug${n===1?"":"e"} – bitte erst umsetzen`);return}
+ if(!confirm(`Wache „${name}“ entfernen?`))return;
+ db.stationsCustom=(db.stationsCustom||[]).filter(x=>!(x.org===d.org&&x.name===name));
+ db.stationsHidden=[...new Set([...(db.stationsHidden||[]),`${d.org}__${name}`])];
+ if(unitDraft.location===name)unitDraft.location="";
+ save(); toast(`🗑️ Wache „${name}“ entfernt`); render("mittel");
+}
+function stationPickHTML(d){
+ if(!d.org)return "";
+ const L=stationList(d.org);
+ return `<label style="margin-top:8px">🏠 Wache auswählen</label>
+  <div class="row" style="gap:4px;flex-wrap:wrap;max-height:150px;overflow:auto">${L.map(x=>`<span style="display:inline-flex;gap:0"><button style="padding:4px 9px;font-size:12px;border-radius:8px 0 0 8px" class="${d.location===x.name?"primary":""}" onclick="udPickStation(${esc(JSON.stringify(x.name))})" title="${x.lat!=null?`${(+x.lat).toFixed(4)}, ${(+x.lng).toFixed(4)}`:"ohne Koordinaten"} · ${stationUnitCount(d.org,x.name)} Fahrzeug(e)">${x.custom?"📍 ":""}${esc(x.name)}</button><button style="padding:4px 6px;font-size:11px;border-radius:0 8px 8px 0" onclick="udRemoveStation(${esc(JSON.stringify(x.name))})" title="Wache entfernen">✕</button></span>`).join("")||`<span class="muted">Noch keine Wache</span>`}</div>
+  <div class="row" style="margin-top:4px"><button style="font-size:12px" onclick="udAddStationMap()">📍 Neue Wache auf der Karte hinzufügen</button></div>`;
+}
+// Punkt auf einer Karte wählen (eigenes Fenster, funktioniert auch über einem anderen Fenster)
+let pickMap=null;
+function pickPointOnMap(title,center,cb){
+ document.getElementById("pickMapOv")?.remove();
+ const ov=document.createElement("div"); ov.id="pickMapOv";
+ ov.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:12px";
+ ov.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(900px,96vw);height:min(640px,88vh);display:flex;flex-direction:column;overflow:hidden"><div class="row between" style="padding:8px 12px;border-bottom:1px solid var(--line)"><b>${esc(title)}</b><button onclick="document.getElementById('pickMapOv').remove()">✕ Abbrechen</button></div><div id="pickMapDiv" style="flex:1"></div></div>`;
+ document.body.appendChild(ov);
+ if(typeof L==="undefined"){ov.querySelector("#pickMapDiv").innerHTML=`<p style="padding:16px">Karte nicht geladen (keine Internetverbindung?).</p>`;return}
+ setTimeout(()=>{
+   pickMap=L.map("pickMapDiv").setView(center,13);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(pickMap);
+   (stationList(unitDraft&&unitDraft.org||"")||[]).forEach(x=>{if(x.lat!=null)L.circleMarker([x.lat,x.lng],{radius:6,color:"#0369a1"}).addTo(pickMap).bindTooltip(x.name)});
+   pickMap.getContainer().style.cursor="crosshair";
+   pickMap.on("click",e=>{ov.remove();cb(e.latlng.lat,e.latlng.lng)});
+ },50);
+}
 function ownDistricts(){return CUSTOM_SC?[unitDistrict({})]:["Friesland","Wilhelmshaven"]}
 function udSetDistrict(t){unitDraft.district=t;render("mittel")}
-function nbSetDistrict(t){const i=document.getElementById("nbE_district");if(i)i.value=t;document.getElementById("nbE_dBox").innerHTML=districtPickHTML(t,"nbSetDistrict")}
+function nbSetDistrict(t){const i=document.getElementById("nbE_district");if(i)i.value=t;document.getElementById("nbE_dBox").innerHTML=districtPickHTML(t,"nbSetDistrict");const w=document.getElementById("nbE_wBox");if(w)w.innerHTML=nbWachePickHTML(t)}
 function traegerPickHTML(cur,setter){
  return `<div class="row" style="gap:4px;flex-wrap:wrap">${RD_TRAEGER.map(t=>`<button style="padding:4px 9px;font-size:12px" class="${cur===t?"primary":""}" onclick="${setter}(${esc(JSON.stringify(t))})">${esc(t)}</button>`).join("")}</div>`;
 }
@@ -8731,6 +8793,7 @@ function unitEditorHTML(){
    <div><label>Besatzung</label><input type="number" min="0" value="${esc(d.crew)}" oninput="unitDraft.crew=this.value"></div>
    <div><label>Ausrückzeit in min (leer = Standard ${unitTurnoutDefault({org:d.org,type:d.type,skills:d.skills})} min)</label><input type="number" min="0" max="60" value="${esc(d.turnoutMin??"")}" placeholder="${unitTurnoutDefault({org:d.org,type:d.type,skills:d.skills})}" oninput="unitDraft.turnoutMin=this.value"></div>
   </div>
+  ${stationPickHTML(d)}
   ${(()=>{const qd=unitQualDefault({org:d.org,type:d.type});const def=qd.q.join(" + ");
    return `<label>🩺 Medizinische Qualifikation der Besatzung (mit „+“ trennen; leer = Standard${def?`: ${esc(def)}`:" – keiner hinterlegt"}${qd.unsure?" ⚠️ nicht geprüft":""})</label>
    <input id="unitQualInput" value="${esc(d.qual||"")}" placeholder="${esc(def||"z. B. NFS + RS")}" oninput="unitDraft.qual=this.value">
@@ -11195,6 +11258,7 @@ function nbEditUnit(id){
   <label style="margin-top:8px">Typ</label><input id="nbE_type" list="nbE_types" value="${esc(n.type||"")}"><datalist id="nbE_types">${types.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label><div id="nbE_dBox">${districtPickHTML(n.district||"","nbSetDistrict")}</div><input id="nbE_district" style="margin-top:4px" list="nbE_dists" value="${esc(n.district||"")}" placeholder="…oder anderen Landkreis eingeben"><datalist id="nbE_dists">${dists.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
   ${f("address","Wache / Adresse","Straße Nr, PLZ Ort")}
+  <div id="nbE_wBox">${nbWachePickHTML(n.district||"")}</div>
   <div class="row" style="gap:8px"><div style="flex:1">${f("lat","Breitengrad","53.xxx",'inputmode="decimal"')}</div><div style="flex:1">${f("lng","Längengrad","8.xxx",'inputmode="decimal"')}</div></div>
   <div class="row" style="gap:8px"><div style="flex:1">${f("crew","Besatzung","2",'inputmode="numeric"')}</div><div style="flex:2">${f("skills","Aufgaben / Hinweise","z. B. Notfallrettung")}</div></div>
   <label style="margin-top:8px">🏥 Träger / Rettungsdienst</label><div id="nbE_trBox">${traegerPickHTML(n.traeger||nbGuessTraeger(n),"nbSetTraeger")}</div><input id="nbE_traeger" style="margin-top:4px" value="${esc(n.traeger||nbGuessTraeger(n))}" placeholder="z. B. Johanniter (JUH)">
@@ -11202,6 +11266,23 @@ function nbEditUnit(id){
   <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button onclick="closeModal()">Abbrechen</button><button class="primary" onclick="nbSaveUnit(${esc(JSON.stringify(String(n.id||"")))})">💾 Speichern</button></div>`);
 }
 let nbCapDraft={l:0,s:0};
+// v6.53: Wache des Nachbarkreises auswählen oder auf der Karte setzen
+function nbWachen(dist){const m=new Map();(db.neighborUnits||[]).filter(x=>!dist||x.district===dist).forEach(x=>{if(!Number.isFinite(x.lat))return;const k=x.address||nbWacheName(x);if(!m.has(k))m.set(k,{address:x.address||"",name:nbWacheName(x),lat:x.lat,lng:x.lng})});return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,"de"))}
+function nbWachePickHTML(dist){
+ const L=nbWachen(dist);
+ return `<label style="margin-top:6px;font-size:12px">🏠 Wache auswählen${dist?` (${esc(dist)})`:""}</label><div class="row" style="gap:4px;flex-wrap:wrap;max-height:110px;overflow:auto">${L.map(w=>`<button style="padding:3px 8px;font-size:12px" onclick='nbPickWache(${esc(JSON.stringify(w))})' title="${esc(w.address)}">${esc(w.name)}</button>`).join("")||`<span class="muted" style="font-size:12px">keine Wachen in diesem Kreis</span>`}</div>
+  <div class="row" style="margin-top:4px"><button style="font-size:12px" onclick="nbMapWache()">📍 Wache auf der Karte setzen</button></div>`;
+}
+function nbPickWache(w){const g=id=>document.getElementById(id);if(g("nbE_address"))g("nbE_address").value=w.address||w.name;if(g("nbE_lat"))g("nbE_lat").value=w.lat;if(g("nbE_lng"))g("nbE_lng").value=w.lng;toast(`🏠 ${w.name}`)}
+function nbMapWache(){
+ const g=id=>document.getElementById(id), la=parseFloat(g("nbE_lat")?.value), lo=parseFloat(g("nbE_lng")?.value);
+ pickPointOnMap("📍 Wache im Nachbarkreis – auf die Karte tippen",Number.isFinite(la)&&Number.isFinite(lo)?[la,lo]:[53.4,8.0],async(lat,lng)=>{
+   g("nbE_lat").value=lat.toFixed(5); g("nbE_lng").value=lng.toFixed(5);
+   try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,{headers:{"Accept":"application/json"}});const j=await r.json();const a=j&&j.address||{};
+     const t=[[a.road,a.house_number].filter(Boolean).join(" "),[a.postcode,a.village||a.town||a.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");if(t&&!g("nbE_address").value)g("nbE_address").value=t}catch(e){}
+   toast("📍 Standort übernommen");
+ });
+}
 function nbGuessTraeger(n){const o=String(n&&n.opta||"");if(/^Akkon/i.test(o))return "Johanniter (JUH)";if(/^Rotkreuz/i.test(o))return "DRK";if(/^Sama/i.test(o))return "ASB";if(/^Malteser|^Johannes/i.test(o))return "Malteser (MHD)";if(/^Florian/i.test(o))return "Berufsfeuerwehr";return ""}
 function nbSetTraeger(t){const i=document.getElementById("nbE_traeger");if(i)i.value=t;document.getElementById("nbE_trBox").innerHTML=traegerPickHTML(t,"nbSetTraeger")}
 function nbCapRedraw(){const b=document.getElementById("nbE_capBox"),t=document.getElementById("nbE_type");if(b)b.innerHTML=patCapEditHTML(nbCapDraft.l,nbCapDraft.s,PAT_CAP_DEFAULT[t&&t.value]||[1,1],"nbE_","nbSetLying","nbSetSitting")}
