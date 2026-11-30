@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.48:
+- Fahrzeuge der Nachbarkreise (Rettungsmittel → Rettungsdienst → Nachbarkreise) lassen sich jetzt auch bearbeiten (✏️: Funkrufname, Kurzname, Typ, Kreis, Wache/Adresse, Koordinaten, Besatzung, Hinweise), löschen (🗑️) und neu anlegen („➕ Fahrzeug Nachbarkreis anlegen“). Eigene Fahrzeuge waren schon bearbeitbar.
+
 Version 6.47:
 - MANV: Nicht mehr alle grünen Patienten (SK III) werden transportiert. Ca. 70 % können nach Versorgung vor Ort gehen (Transportverzicht, Hausarzt, Angehörige) – je nach Lage: Brand/Rauchgas/Gefahrstoff weniger (ca. 55 %), Bus/Bahn etwas weniger, Veranstaltung mehr (ca. 80 %), je Einsatz ±10 % Streuung (Annahmen um den Richtwert 70 %). Meldung per SDS und im Einsatzverlauf („🏠 vor Ort versorgt – kein Transport“).
 - Brand im Alten-/Pflegeheim: alle Betroffenen werden transportiert.

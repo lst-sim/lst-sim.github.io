@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.47</span>
+  <span id="versionTag" class="tb-ver">v6.48</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11119,10 +11119,48 @@ function fwStationSort(a,b){const x=FW_STATION_INFO[a],y=FW_STATION_INFO[b];if(x
 const MITTEL_FOLD_ORGS=["Feuerwehr","Rettungsdienst"];
 // v5.75: alle Rettungsmittel der Nachbar-LKs in der Fahrzeugliste (unter Rettungsdienst), je Kreis und Wache
 // einklappbar. Status von Hand änderbar wie auf der Seite „Nachbar-LKs“. Ausgeliehene stehen schon oben.
+// v6.48: Fahrzeuge der Nachbarkreise bearbeiten / löschen / neu anlegen
+function nbEditUnit(id){
+ const n=id?(db.neighborUnits||[]).find(x=>String(x.id)===String(id)):{id:"",opta:"",name:"",type:"RTW",district:"",address:"",lat:"",lng:"",crew:"2",skills:""};
+ if(!n)return;
+ const dists=[...new Set((db.neighborUnits||[]).map(x=>x.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+ const types=[...new Set(["RTW","NEF","KTW","NKTW","AEF","ITW","RTH","ITH",...(db.neighborUnits||[]).map(x=>x.type)].filter(Boolean))];
+ const f=(k,l,ph,extra)=>`<label style="margin-top:8px">${l}</label><input id="nbE_${k}" value="${esc(n[k]??"")}" placeholder="${esc(ph||"")}" ${extra||""}>`;
+ showModal(`<h3>${id?"✏️ Fahrzeug Nachbarkreis bearbeiten":"➕ Fahrzeug Nachbarkreis anlegen"}</h3>
+  ${f("opta","Funkrufname (OPTA)","z. B. Akkon Oldenburg-Land 51/83-01")}
+  ${f("name","Kurzname","z. B. 51-83-01")}
+  <label style="margin-top:8px">Typ</label><input id="nbE_type" list="nbE_types" value="${esc(n.type||"")}"><datalist id="nbE_types">${types.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
+  <label style="margin-top:8px">Landkreis / Stadt</label><input id="nbE_district" list="nbE_dists" value="${esc(n.district||"")}"><datalist id="nbE_dists">${dists.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
+  ${f("address","Wache / Adresse","Straße Nr, PLZ Ort")}
+  <div class="row" style="gap:8px"><div style="flex:1">${f("lat","Breitengrad","53.xxx",'inputmode="decimal"')}</div><div style="flex:1">${f("lng","Längengrad","8.xxx",'inputmode="decimal"')}</div></div>
+  <div class="row" style="gap:8px"><div style="flex:1">${f("crew","Besatzung","2",'inputmode="numeric"')}</div><div style="flex:2">${f("skills","Aufgaben / Hinweise","z. B. Notfallrettung")}</div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button onclick="closeModal()">Abbrechen</button><button class="primary" onclick="nbSaveUnit(${esc(JSON.stringify(String(n.id||"")))})">💾 Speichern</button></div>`);
+}
+function nbSaveUnit(id){
+ const g=k=>String(document.getElementById("nbE_"+k)?.value||"").trim();
+ const lat=parseFloat(g("lat").replace(",",".")), lng=parseFloat(g("lng").replace(",","."));
+ if(!g("opta")&&!g("name")){toast("Bitte Funkrufnamen eingeben");return}
+ if(!g("type")){toast("Bitte Typ eingeben");return}
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)){toast("Bitte Koordinaten eingeben (für Eintreffzeit nötig)");return}
+ db.neighborUnits=db.neighborUnits||[];
+ let n=id?db.neighborUnits.find(x=>String(x.id)===String(id)):null;
+ if(!n){n={id:"nbu"+Date.now().toString(36),status:"1",custom:true};db.neighborUnits.push(n)}
+ const old={lat:n.lat,lng:n.lng};
+ Object.assign(n,{opta:g("opta")||g("name"),name:g("name")||g("opta"),type:g("type"),district:g("district")||"Nachbarkreis",address:g("address"),lat,lng,crew:g("crew")||"2",skills:g("skills")});
+ if(old.lat!==lat||old.lng!==lng)delete n.approxGeo;
+ n.editedAt=new Date().toISOString();
+ save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
+}
+function nbDeleteUnit(id){
+ const n=(db.neighborUnits||[]).find(x=>String(x.id)===String(id)); if(!n)return;
+ if(!confirm(`${n.opta||n.name} wirklich löschen?`))return;
+ db.neighborUnits=db.neighborUnits.filter(x=>x!==n); save(); toast("🗑️ gelöscht"); render("mittel");
+}
 function nbMittelHTML(){
  const loaned=new Set((db.units||[]).filter(u=>u.neighborLoan).map(u=>String(u.neighborUnitId)));
  const list=(db.neighborUnits||[]).filter(n=>!loaned.has(String(n.id)));
- if(!list.length)return "";
+ const addBtn=`<div class="row" style="margin-top:12px"><button onclick="nbEditUnit('')">➕ Fahrzeug Nachbarkreis anlegen</button></div>`;
+ if(!list.length)return addBtn;
  const dists=[...new Set(list.map(n=>n.district||"?"))].sort((a,b)=>a.localeCompare(b,"de"));
  return dists.map(d=>{
    const us=list.filter(n=>(n.district||"?")===d), waches=[...new Set(us.map(nbWacheName))].sort((a,b)=>a.localeCompare(b,"de"));
@@ -11133,11 +11171,11 @@ function nbMittelHTML(){
       <div style="overflow:auto"><table><thead><tr><th>Fahrzeug</th><th>Status</th><th>Terminal</th><th>Status ändern</th></tr></thead><tbody>
       ${rows.map(n=>`<tr><td><b>${esc(n.opta)}</b><br><small class="muted">${esc(n.type)}${n.skills?` · ${esc(n.skills)}`:""}${n.address?` · ${esc(n.address)}`:""}</small></td>
         <td><span class="status ${statusClass(String(n.status))}">${statusName(String(n.status))}</span></td>
-        <td><button onclick="showNeighborQR('${esc(String(n.id))}')">📱 Link / QR</button></td>
+        <td><div class="row"><button onclick="showNeighborQR('${esc(String(n.id))}')">📱 Link / QR</button><button onclick="nbEditUnit('${esc(String(n.id))}')" title="Fahrzeug bearbeiten">✏️</button><button onclick="nbDeleteUnit('${esc(String(n.id))}')" title="Fahrzeug löschen">🗑️</button></div></td>
         <td>${["1","2","3","4","6"].map(st=>`<button class="radio-key-mini${String(n.status)===st?" current":""}" onclick="setNeighborUnitStatus('${esc(String(n.id))}','${st}')" title="${esc(statusName(st))}">${st}</button>`).join("")}</td></tr>`).join("")}
       </tbody></table></div></details>`;
    }).join("");
- }).join("");
+ }).join("")+addBtn;
 }
 let mittelOpenLocs=(()=>{try{return new Set(JSON.parse(localStorage.getItem("lst-mittel-open")||"[]"))}catch(e){return new Set()}})();
 function mittelToggleLoc(key,open){
