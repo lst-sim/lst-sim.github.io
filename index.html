@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.53</span>
+  <span id="versionTag" class="tb-ver">v6.54</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1144,9 +1144,9 @@ if(!Array.isArray(db.pendingCallerRequests))db.pendingCallerRequests=[];
 // v5.47: ausgeliehene Nachbar-Fahrzeuge stehen unter ihrer eigenen Wache (nicht unter „unserer“)
 (db.units||[]).forEach(u=>{if(u.neighborLoan){const nu=(db.neighborUnits||[]).find(n=>String(n.id)===String(u.neighborUnitId));if(nu)u.location=nbWacheName(nu)}});
 // v5.42: SRTW sind Johanniter-Fahrzeuge – gespeicherte Einträge auf die neuen Daten bringen
-{const NEWS={"191":null,"192":null};(db.neighborUnits||[]).forEach(u=>{if(/^SRTW (89 )?(Oldenburg|Wittmund)/.test(u.opta||"")){const d=(DEFAULTS_FRI_WHV.neighborUnits||[]).find(x=>x.id===(/Oldenburg/.test(u.opta)?191:192));if(d){const st=u.status;Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,{...d,status:st})}}})}
-(db.neighborUnits||[]).forEach(u=>{if(u.opta==="Baby-NAW Oldenburg „Felix“"||u.opta==="Baby-NAW 86 Oldenburg „Felix“"){u.opta="Florian Oldenburg 02/86-01";u.name="02-86-01";u.verified="Baby-NAW „Felix“ (Klinikum Oldenburg / NWZ); Funkrufname 2-86-1 laut Nutzerangabe"}});
-(db.neighborUnits||[]).forEach(u=>{if(u.opta==="NAW Bundeswehrkrankenhaus Westerstede"||u.opta==="NAW 81 Bundeswehrkrankenhaus Westerstede"){u.opta="Florian Ammerland 15/81-01";u.name="15-81-01";u.skills="NAW (Bund) am Bundeswehrkrankenhaus Westerstede, Notarzt an Bord";u.verified="Nutzerangabe: Florian Ammerland 15/81-1, Standort BWK Westerstede"}});
+{const NEWS={"191":null,"192":null};(db.neighborUnits||[]).forEach(u=>{if(u.editedAt)return;if(/^SRTW (89 )?(Oldenburg|Wittmund)/.test(u.opta||"")){const d=(DEFAULTS_FRI_WHV.neighborUnits||[]).find(x=>x.id===(/Oldenburg/.test(u.opta)?191:192));if(d){const st=u.status;Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,{...d,status:st})}}})}
+(db.neighborUnits||[]).forEach(u=>{if(u.editedAt)return;if(u.opta==="Baby-NAW Oldenburg „Felix“"||u.opta==="Baby-NAW 86 Oldenburg „Felix“"){u.opta="Florian Oldenburg 02/86-01";u.name="02-86-01";u.verified="Baby-NAW „Felix“ (Klinikum Oldenburg / NWZ); Funkrufname 2-86-1 laut Nutzerangabe"}});
+(db.neighborUnits||[]).forEach(u=>{if(u.editedAt)return;if(u.opta==="NAW Bundeswehrkrankenhaus Westerstede"||u.opta==="NAW 81 Bundeswehrkrankenhaus Westerstede"){u.opta="Florian Ammerland 15/81-01";u.name="15-81-01";u.skills="NAW (Bund) am Bundeswehrkrankenhaus Westerstede, Notarzt an Bord";u.verified="Nutzerangabe: Florian Ammerland 15/81-1, Standort BWK Westerstede"}});
 // v5.33: MANV-AAO (ID 9) heißt jetzt „MANV 5“ – nur umbenennen, wenn der alte Standardname noch drinsteht
 {const m9=db.aao.find(a=>String(a.id)==="9");if(m9&&m9.name==="MANV – Massenanfall von Verletzten (automatisch ab >3 Verletzten)")m9.name="MANV 5 – 4 bis 5 Betroffene (MANV automatisch ab >3 Verletzten)"}
 if(!Array.isArray(db.activeCalls))db.activeCalls=[];
@@ -1358,9 +1358,12 @@ if(!Array.isArray(db.neighborUnits))db.neighborUnits=defaults.neighborUnits.map(
 {
  // Neu hinzugekommene Nachbar-Rettungsmittel bei bereits genutzten Installationen automatisch
  // ergänzen, ohne manuell geänderte Status anzutasten.
+ // v6.54: nach ID abgleichen – selbst umbenannte oder gelöschte Standard-Fahrzeuge kommen nicht wieder
  const existingOptas=new Set(db.neighborUnits.map(u=>u.opta).filter(Boolean));
+ const existingIds=new Set(db.neighborUnits.map(u=>String(u.id)));
+ const gone=new Set((db.nbDeletedIds||[]).map(String));
  defaults.neighborUnits.forEach(u=>{
-   if(u.opta && !existingOptas.has(u.opta)) db.neighborUnits.push({...u});
+   if(u.opta && !existingOptas.has(u.opta) && !existingIds.has(String(u.id)) && !gone.has(String(u.id))) db.neighborUnits.push({...u});
  });
 }
 // Rein dekorative Funkrufgruppen-Anzeige auf dem Dashboard, wie auf echten Leitstellen-PCs.
@@ -3435,8 +3438,22 @@ function nbOutRequest(callId,kind,{unitId=null,type="RTW"}={}){
  call.nbPending=(call.nbPending||0)+1; save();
  toast(`📞 ${name} wird angefragt …`);
  if(currentPage!=="leitstelle")render("leitstelle");
- setTimeout(()=>{try{nbOutAnswer(call.id,kind,want?want.id:null,type)}catch(e){console.warn(e)}},rnd(20,60)*1000);
+ // v6.54: Anfrage gespeichert (statt nur Timer) – geht auch nach Neuladen/Seitenwechsel nicht verloren
+ (call.nbReq=call.nbReq||[]).push({kind,unitId:want?want.id:null,type,due:Date.now()+rnd(20,60)*1000,label:want?want.opta:`1× ${type}`});
+ save();
 }
+function nbOutReqTick(){
+ const now=Date.now(); let ch=false;
+ for(const c of allOpenCalls()){
+   if(!Array.isArray(c.nbReq)||!c.nbReq.length)continue;
+   if(c.deskId&&c.deskId!==DEVICE_ID)continue;
+   const due=c.nbReq.filter(r=>now>=r.due); if(!due.length)continue;
+   c.nbReq=c.nbReq.filter(r=>now<r.due); ch=true;
+   for(const r of due){try{nbOutAnswer(c.id,r.kind,r.unitId,r.type)}catch(e){console.warn(e)}}
+ }
+ if(ch){save();if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage)}
+}
+setInterval(()=>{try{nbOutReqTick()}catch(e){}},3000);
 function nbOutAnswer(callId,kind,unitId,type){
  const call=allOpenCalls().find(c=>String(c.id)===String(callId)); if(!call)return;
  call.nbPending=Math.max(0,(call.nbPending||1)-1);
@@ -4127,7 +4144,7 @@ function incidentCard(c,isSelected){
    ${c.alarmTime&&c.police?policeStripHTML(c):""}${c.alarmTime&&isManvCall(c)?manvStripHTML(c):""}${c.alarmTime&&c.evac?evacStripHTML(c):""}${c.heliLanding?`<div style="margin-top:6px">${heliLzHTML(c)}</div>`:""}
    <hr>
    <div class="formgrid">
-    <div><label>Einsatzstichwort</label><div class="big">${esc(c.keyword||"Noch keine Bewertung")}</div>${alarmSubHTML(c)}</div>
+    <div><label>Einsatzstichwort</label><div class="big">${esc(c.keyword||"Noch keine Bewertung")}</div>${alarmSubHTML(c)}${(c.nbReq||[]).length?`<div style="margin-top:4px;font-size:12px;font-weight:700;color:#b45309">📞 Bei Nachbar-Leitstelle angefragt (noch nicht alarmiert): ${(c.nbReq||[]).map(r=>esc(r.label||r.type)).join(", ")}</div>`:""}</div>
     <div><label>Betroffene</label><div class="big">${esc(c.count||"–")}</div></div>
    </div>
    <div class="suggest-compact"><b>🧠 Vorschlag / alarmierte Mittel</b>${(()=>{const us=c.alarmTime?callUnits(c):[];return us.length?unitStatusListHTML(us):`<div>${c.suggestion||"Noch nicht genügend Angaben."}</div>`})()}${(c.stackedUnits||[]).length?`<div style="margin-top:4px;color:#0369a1;font-weight:700">🔁 Gestapelt: ${(c.stackedUnits||[]).map(id=>db.units.find(u=>String(u.id)===String(id))).filter(Boolean).map(u=>`${esc(u.opta||u.name)} (${esc(u.type)}, Status ${esc(String(u.status))})`).join(", ")}</div>`:""}</div>
@@ -11307,7 +11324,7 @@ function nbSaveUnit(id){
    const loc=nbWacheName(n)||n.district;
    const u={id:Date.now(),org:"Rettungsdienst",type:n.type,name:n.name,opta:n.opta,location:loc,crew:n.crew,skills:n.skills,qual:"",homeLat:lat,homeLng:lng,district:n.district,
      traeger:n.traeger,patLying:n.patLying,patSitting:n.patSitting,status:"2",custom:true,verified:"Eigene Angabe (aus Nachbarkreis übernommen)",duty:{none:true}};
-   db.units.push(u); db.neighborUnits=db.neighborUnits.filter(x=>x!==n);
+   db.units.push(u); db.nbDeletedIds=[...new Set([...(db.nbDeletedIds||[]),String(n.id)])]; db.neighborUnits=db.neighborUnits.filter(x=>x!==n);
    save(); closeModal(); toast(`🗺️ ${u.opta} jetzt eigenes Fahrzeug (${n.district}, ${loc})`); render("mittel"); return;
  }
  save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
@@ -11315,6 +11332,7 @@ function nbSaveUnit(id){
 function nbDeleteUnit(id){
  const n=(db.neighborUnits||[]).find(x=>String(x.id)===String(id)); if(!n)return;
  if(!confirm(`${n.opta||n.name} wirklich löschen?`))return;
+ db.nbDeletedIds=[...new Set([...(db.nbDeletedIds||[]),String(n.id)])]; // v6.54: Standard-Fahrzeug nicht wieder anlegen
  db.neighborUnits=db.neighborUnits.filter(x=>x!==n); save(); toast("🗑️ gelöscht"); render("mittel");
 }
 function nbMittelHTML(){
@@ -16315,7 +16333,11 @@ if(!initVehicleMode()){
  // Geräten beachtet werden.
  if(!IS_MONITOR){
    let resetChanged=false;
+   // v6.54: Fahrzeuge in noch offenen Einsätzen behalten ihren Status (sonst stand z. B. das alarmierte NEF
+   // nach dem Neuladen wieder auf 2, obwohl der Einsatz weiterläuft)
+   const busy=new Set(allOpenCalls().flatMap(c=>c.alarmedUnits||[]).map(String));
    db.units.forEach(u=>{
+     if(busy.has(String(u.id)))return;
      if(!["6","2"].includes(String(u.status))){ setUnitStatus(u,"2"); resetChanged=true; }
    });
    // Fahrzeuge mit Dienstzeiten werden direkt danach über applyDutySchedule() passend gesetzt.
