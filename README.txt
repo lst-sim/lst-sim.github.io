@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.55:
+- Geräteübergreifendes Speichern der Fahrzeuge umfasst jetzt auch Fahrzeuge anderer Landkreise (bearbeitet, neu, gelöscht) sowie selbst angelegte und entfernte Wachen. Bisher wurden nur die eigenen Fahrzeuge übertragen.
+- Änderungen an Nachbar-Fahrzeugen und Wachen werden jetzt automatisch gespeichert und übertragen.
+
 Version 6.54:
 - Fahrzeuge anderer Landkreise: Umbenennen/Löschen bleibt jetzt dauerhaft – das alte Fahrzeug wird beim Neuladen nicht mehr neu angelegt.
 - Fehler behoben: Beim Neuladen der Seite wurden alle Fahrzeuge auf Status 2 gesetzt – auch die, die gerade in einem offenen Einsatz waren (z. B. das NEF). Diese behalten jetzt ihren Status.

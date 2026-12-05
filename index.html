@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.54</span>
+  <span id="versionTag" class="tb-ver">v6.55</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -8736,7 +8736,7 @@ function udAddStationMap(){
    db.stationsCustom=(db.stationsCustom||[]).filter(x=>!(x.org===d.org&&x.name===name));
    db.stationsCustom.push({id:"st"+Date.now().toString(36),org:d.org,name,lat,lng});
    db.stationsHidden=(db.stationsHidden||[]).filter(k=>k!==`${d.org}__${name}`);
-   unitDraft.location=name; unitDraft.pos=""; save(); toast(`📍 Wache „${name}“ angelegt`); render("mittel");
+   unitDraft.location=name; unitDraft.pos=""; save(); toast(`📍 Wache „${name}“ angelegt`); render("mittel"); ghAutoSave("units");
  });
 }
 function udRemoveStation(name){
@@ -8747,7 +8747,7 @@ function udRemoveStation(name){
  db.stationsCustom=(db.stationsCustom||[]).filter(x=>!(x.org===d.org&&x.name===name));
  db.stationsHidden=[...new Set([...(db.stationsHidden||[]),`${d.org}__${name}`])];
  if(unitDraft.location===name)unitDraft.location="";
- save(); toast(`🗑️ Wache „${name}“ entfernt`); render("mittel");
+ save(); toast(`🗑️ Wache „${name}“ entfernt`); render("mittel"); ghAutoSave("units");
 }
 function stationPickHTML(d){
  if(!d.org)return "";
@@ -11325,15 +11325,15 @@ function nbSaveUnit(id){
    const u={id:Date.now(),org:"Rettungsdienst",type:n.type,name:n.name,opta:n.opta,location:loc,crew:n.crew,skills:n.skills,qual:"",homeLat:lat,homeLng:lng,district:n.district,
      traeger:n.traeger,patLying:n.patLying,patSitting:n.patSitting,status:"2",custom:true,verified:"Eigene Angabe (aus Nachbarkreis übernommen)",duty:{none:true}};
    db.units.push(u); db.nbDeletedIds=[...new Set([...(db.nbDeletedIds||[]),String(n.id)])]; db.neighborUnits=db.neighborUnits.filter(x=>x!==n);
-   save(); closeModal(); toast(`🗺️ ${u.opta} jetzt eigenes Fahrzeug (${n.district}, ${loc})`); render("mittel"); return;
+   save(); closeModal(); toast(`🗺️ ${u.opta} jetzt eigenes Fahrzeug (${n.district}, ${loc})`); render("mittel"); ghAutoSave("units"); return;
  }
- save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel");
+ save(); closeModal(); toast(`💾 ${n.opta} gespeichert`); render("mittel"); ghAutoSave("units");
 }
 function nbDeleteUnit(id){
  const n=(db.neighborUnits||[]).find(x=>String(x.id)===String(id)); if(!n)return;
  if(!confirm(`${n.opta||n.name} wirklich löschen?`))return;
  db.nbDeletedIds=[...new Set([...(db.nbDeletedIds||[]),String(n.id)])]; // v6.54: Standard-Fahrzeug nicht wieder anlegen
- db.neighborUnits=db.neighborUnits.filter(x=>x!==n); save(); toast("🗑️ gelöscht"); render("mittel");
+ db.neighborUnits=db.neighborUnits.filter(x=>x!==n); save(); toast("🗑️ gelöscht"); render("mittel"); ghAutoSave("units");
 }
 function nbMittelHTML(){
  const loaned=new Set((db.units||[]).filter(u=>u.neighborLoan).map(u=>String(u.neighborUnitId)));
@@ -11423,6 +11423,7 @@ function vollalarmGroup(type){
 // Die Datei kann auf dem Gerät/in iCloud abgelegt, auf andere Geräte übertragen oder an Claude
 // geschickt werden, um sie fest als Standard ins Programm zu übernehmen.
 const UNIT_RUNTIME_KEYS=["status1Since","status2Due","status3Since","status4Since","status7Since","status8Due","freeSince","gpsUpdatedAt","lat","lng","phoneControlled","terminalSeen","updatedAt","qualNow","qualNowAt","sporadicNext","sporadicUntil","sporadicLast","sporadicPendingOff"];
+const NB_RUNTIME_KEYS=[...new Set(["status","arrKind","arrPt","fwdCall","fwdTo","brFor","brKey","shuttleFrom","sceneUntil","sceneCall","stackedCallId","manualUntil","coverFor","coverEnd","sdsInbox","manvComp","kvDue","phoneAssigned","onend","ownJob","gpsAccuracy",...UNIT_RUNTIME_KEYS])]; // v6.55
 function exportSetup(kind){
  const now=new Date();
  const data={format:"leitstelle.sim",kind,version:(document.getElementById("versionTag")?.textContent||""),scenario:currentScenarioId,exportedAt:now.toISOString()};
@@ -11482,6 +11483,17 @@ function applySetupData(kind,d){
    const loans=(db.units||[]).filter(u=>u.neighborLoan);
    db.units=[...d.units.map(u=>{const o=old.get(String(u.id));const x={...u,userEdited:true};if(o){UNIT_RUNTIME_KEYS.forEach(k=>{if(o[k]!==undefined)x[k]=o[k]});x.status=o.status}else if(!x.status)x.status="2";return x}),...loans];
    if(Array.isArray(d.deletedUnitOptas))db.deletedUnitOptas=d.deletedUnitOptas;
+   // v6.55: Nachbar-Fahrzeuge + Wachen übernehmen (laufender Status/Einsatz des Geräts bleibt erhalten)
+   if(Array.isArray(d.nbDeletedIds))db.nbDeletedIds=d.nbDeletedIds;
+   if(Array.isArray(d.stationsCustom))db.stationsCustom=d.stationsCustom;
+   if(Array.isArray(d.stationsHidden))db.stationsHidden=d.stationsHidden;
+   if(Array.isArray(d.neighborUnits)){
+     const oldN=new Map((db.neighborUnits||[]).map(u=>[String(u.id),u]));
+     db.neighborUnits=d.neighborUnits.map(u=>{const o=oldN.get(String(u.id));const x={...u};if(o)NB_RUNTIME_KEYS.forEach(k=>{if(o[k]!==undefined)x[k]=o[k]});if(!x.status)x.status="2";return x});
+     // neu ausgelieferte Standard-Nachbarfahrzeuge ergänzen (außer gelöschten)
+     const ids=new Set(db.neighborUnits.map(u=>String(u.id))), op=new Set(db.neighborUnits.map(u=>u.opta).filter(Boolean)), gone=new Set((db.nbDeletedIds||[]).map(String));
+     (defaults.neighborUnits||[]).forEach(u=>{if(u.opta&&!ids.has(String(u.id))&&!op.has(u.opta)&&!gone.has(String(u.id)))db.neighborUnits.push({...u})});
+   }
    // Korrekturen/neue Standardfahrzeuge auch auf den geladenen Stand anwenden und wieder speichern
    const mig=lnaSplitMigrate()|ensureWhvAaos(); // v5.74/v5.83
    if(applyDefaultUnitCorrections()||mig){db.cfgDirty_units=true;setTimeout(()=>{try{cfgPut("units")}catch(e){}},1500)}
@@ -11535,7 +11547,10 @@ function b64utf8(str){const bytes=new TextEncoder().encode(str);let bin="";for(l
 function setupData(kind){
  const data={format:"leitstelle.sim",kind,version:(document.getElementById("versionTag")?.textContent||""),scenario:currentScenarioId,exportedAt:new Date().toISOString()};
  if(kind==="aao"){data.aao=JSON.parse(JSON.stringify(db.aao||[]));data.deletedAaoIds=db.deletedAaoIds||[];data.qsConfig=JSON.parse(JSON.stringify(db.qsConfig||{}));data.aaoQty=JSON.parse(JSON.stringify(aaoQtyRules()))}
- else{data.units=(db.units||[]).filter(u=>!u.neighborLoan).map(u=>{const x=JSON.parse(JSON.stringify(u));UNIT_RUNTIME_KEYS.forEach(k=>delete x[k]);delete x.status;return x});data.deletedUnitOptas=db.deletedUnitOptas||[]}
+ else{data.units=(db.units||[]).filter(u=>!u.neighborLoan).map(u=>{const x=JSON.parse(JSON.stringify(u));UNIT_RUNTIME_KEYS.forEach(k=>delete x[k]);delete x.status;return x});data.deletedUnitOptas=db.deletedUnitOptas||[];
+   // v6.55: auch Nachbar-Fahrzeuge, gelöschte Nachbar-Fahrzeuge und eigene/entfernte Wachen geräteübergreifend
+   data.neighborUnits=(db.neighborUnits||[]).map(u=>{const x=JSON.parse(JSON.stringify(u));NB_RUNTIME_KEYS.forEach(k=>delete x[k]);return x});
+   data.nbDeletedIds=db.nbDeletedIds||[]; data.stationsCustom=db.stationsCustom||[]; data.stationsHidden=db.stationsHidden||[]}
  return data;
 }
 let ghBusy=false; const ghAutoTimers={};
@@ -11566,10 +11581,10 @@ async function cfgPut(kind,manual=false){
    return true;
  }catch(e){if(manual)toast("Speichern fehlgeschlagen – Internetverbindung prüfen");return false}
 }
-function setupListJSON(kind,d){const x=JSON.parse(JSON.stringify(kind==="aao"?(d.aao||[]):(d.units||[])));return JSON.stringify(x)+(kind==="aao"?JSON.stringify(d.qsConfig||{}):"")}
+function setupListJSON(kind,d){const x=JSON.parse(JSON.stringify(kind==="aao"?(d.aao||[]):(d.units||[])));return JSON.stringify(x)+(kind==="aao"?JSON.stringify(d.qsConfig||{}):JSON.stringify([d.neighborUnits||[],d.nbDeletedIds||[],d.stationsCustom||[],d.stationsHidden||[]]))}
 function hasOwnEdits(kind){
  if(kind==="aao")return JSON.stringify(db.aao||[])!==JSON.stringify(defaults.aao||[])||(db.deletedAaoIds||[]).length>0||Object.keys(db.qsConfig||{}).length>0||JSON.stringify(aaoQtyRules())!==JSON.stringify(AAO_QTY_DEFAULTS);
- return (db.units||[]).some(u=>u.custom||u.userEdited||u.duty)||(db.deletedUnitOptas||[]).length>0;
+ return (db.units||[]).some(u=>u.custom||u.userEdited||u.duty)||(db.deletedUnitOptas||[]).length>0||(db.neighborUnits||[]).some(u=>u.editedAt||u.custom)||(db.nbDeletedIds||[]).length>0||(db.stationsCustom||[]).length>0||(db.stationsHidden||[]).length>0;
 }
 async function cfgSync(kind,manual=false){
  const remote=await cfgGet(kind);
