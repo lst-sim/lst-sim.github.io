@@ -34,5 +34,19 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Als Monitor verbinden",
+      "short_name": "Monitor verbinden",
+      "description": "QR-Code scannen oder Monitor-Link einfügen",
+      "url": "./index.html?join=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

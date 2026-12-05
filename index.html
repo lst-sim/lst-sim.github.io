@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.56</span>
+  <span id="versionTag" class="tb-ver">v6.57</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -294,6 +294,95 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
  }catch(e){console.warn("Umzug",e)}
  history.replaceState(null,"",location.pathname+location.search);
 })();
+</script>
+<script>
+// v6.57: „Als Monitor verbinden“ – eigener Bereich, um einen Monitor-Link per QR-Code zu scannen oder
+// einzufügen. Funktioniert auch in der installierten App (ohne Adressleiste): der Link wird innerhalb
+// der App geöffnet. Unabhängig vom restlichen Code, damit er schon vor Szenario-/Geräteauswahl geht.
+const LST_JOIN_LAST="lst-join-last";
+let lstJoinStream=null, lstJoinTimer=null;
+function lstJoinEsc(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function lstJoinParse(txt){
+ txt=String(txt||"").trim(); if(!txt)return null;
+ const m=txt.match(/https?:\/\/\S+/); if(m)txt=m[0];
+ let u; try{u=new URL(txt,location.href)}catch(e){return null}
+ if(u.host!==location.host&&!/(^|\.)lst-sim\.github\.io$/i.test(u.host))return null;
+ const q=u.searchParams;
+ const kind=q.get("monitor")?"monitor":q.get("vehicle")?"vehicle":q.get("neighbor")?"neighbor":q.get("caller")?"caller":"";
+ if(!kind)return null;
+ if(kind==="monitor"&&!q.get("sid"))return null;
+ const label=kind==="monitor"?`Monitor · Leitstelle ${q.get("sid")}`:kind==="vehicle"?"Fahrzeug-Terminal":kind==="neighbor"?"Nachbar-Leitstelle":"Anrufer";
+ return {search:u.search,kind,label};
+}
+function lstJoinGo(txt){
+ const r=lstJoinParse(txt);
+ const msg=document.getElementById("lstJoinMsg");
+ if(!r){if(msg){msg.style.color="#b91c1c";msg.textContent="Das ist kein gültiger Monitor-Link von Leitstelle.sim. Bitte den Link aus „📺 Monitor“ am Hauptplatz verwenden."}return false}
+ try{localStorage.setItem(LST_JOIN_LAST,JSON.stringify({search:r.search,label:r.label,at:new Date().toISOString()}))}catch(e){}
+ try{sessionStorage.removeItem("dlrg-jet-monitor-view")}catch(e){}
+ lstJoinStop();
+ if(msg){msg.style.color="#15803d";msg.textContent="✅ Verbinde …"}
+ location.href=location.pathname+r.search; // bleibt in der App (gleiche Adresse)
+ return true;
+}
+function lstJoinStop(){clearInterval(lstJoinTimer);lstJoinTimer=null;if(lstJoinStream){lstJoinStream.getTracks().forEach(t=>t.stop());lstJoinStream=null}}
+function lstJoinLoadJsQR(){return new Promise(res=>{if(window.jsQR)return res(true);const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc.onload=()=>res(!!window.jsQR);sc.onerror=()=>res(false);document.head.appendChild(sc)})}
+async function lstJoinScan(){
+ const msg=document.getElementById("lstJoinMsg"), box=document.getElementById("lstJoinCam"), v=document.getElementById("lstJoinVideo");
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.style.color="#b91c1c";msg.textContent="Kamera wird auf diesem Gerät/Browser nicht unterstützt – bitte Link einfügen.";return}
+ lstJoinStop();
+ try{lstJoinStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}
+ catch(e){msg.style.color="#b91c1c";msg.textContent="Kein Kamerazugriff – bitte Kamera erlauben oder den Link einfügen.";return}
+ box.style.display=""; v.srcObject=lstJoinStream; v.setAttribute("playsinline","");try{await v.play()}catch(e){}
+ msg.style.color="";msg.textContent="QR-Code vom Hauptplatz (📺 Monitor) in den Rahmen halten …";
+ let det=null; try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]})}catch(e){det=null}
+ if(!det&&!(await lstJoinLoadJsQR())){msg.style.color="#b91c1c";msg.textContent="QR-Erkennung konnte nicht geladen werden – bitte Link einfügen.";return}
+ const cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true}); let busy=false;
+ lstJoinTimer=setInterval(async()=>{
+   if(busy||!v.videoWidth)return; busy=true;
+   try{
+     let txt=null;
+     if(det){const r=await det.detect(v);if(r&&r[0])txt=r[0].rawValue}
+     else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=window.jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r)txt=r.data}
+     if(txt){if(!lstJoinGo(txt)){/* weiter scannen */}}
+   }catch(e){}
+   busy=false;
+ },300);
+}
+async function lstJoinPaste(){
+ const ta=document.getElementById("lstJoinText");
+ try{const t=await navigator.clipboard.readText();if(t){ta.value=t;lstJoinGo(t);return}}catch(e){}
+ ta.focus(); const msg=document.getElementById("lstJoinMsg"); msg.style.color="";msg.textContent="Link hier ins Feld einfügen (lange tippen → Einfügen) und dann „Verbinden“.";
+}
+function lstJoinLeave(){
+ if(!confirm("Verbindung als Monitor trennen und zur eigenen Leitstelle zurückkehren?"))return;
+ try{sessionStorage.removeItem("dlrg-jet-monitor-view")}catch(e){}
+ location.href=location.pathname;
+}
+function lstJoinOpen(){
+ let last=null; try{last=JSON.parse(localStorage.getItem(LST_JOIN_LAST)||"null")}catch(e){}
+ const app=document.getElementById("app"); if(!app)return;
+ window.scrollTo(0,0);
+ app.innerHTML=`<div class="card" style="max-width:560px;margin:30px auto">
+  <h2>🔗 Als Monitor verbinden</h2>
+  <p class="muted">Dieses Gerät wird ein weiterer Monitor einer laufenden Leitstelle. Am Hauptplatz oben auf „📺 Monitor“ tippen – dann hier den QR-Code scannen oder den Link einfügen. Geht auch in der installierten App.</p>
+  ${last&&last.search?`<button class="primary" style="width:100%;padding:14px;margin-top:6px;text-align:left" onclick="lstJoinGo(location.origin+location.pathname+${lstJoinEsc(JSON.stringify(last.search))})">↩️ Wieder verbinden: ${lstJoinEsc(last.label||"letzter Monitor")}<small style="display:block;font-weight:400;opacity:.85">zuletzt ${lstJoinEsc(new Date(last.at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</small></button>`:""}
+  <button class="primary" style="width:100%;padding:14px;margin-top:10px" onclick="lstJoinScan()">📷 QR-Code scannen</button>
+  <div id="lstJoinCam" style="display:none;margin-top:10px;position:relative;border-radius:12px;overflow:hidden;background:#000">
+   <video id="lstJoinVideo" muted playsinline style="width:100%;display:block;max-height:60vh;object-fit:cover"></video>
+   <div style="position:absolute;inset:15%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none"></div>
+  </div>
+  <label style="margin-top:14px">…oder Monitor-Link einfügen</label>
+  <textarea id="lstJoinText" rows="3" placeholder="https://lst-sim.github.io/?monitor=1&amp;sid=…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();lstJoinGo(this.value)}"></textarea>
+  <div class="row" style="margin-top:8px;gap:8px">
+   <button onclick="lstJoinPaste()">📋 Einfügen</button>
+   <button class="primary" onclick="lstJoinGo(document.getElementById('lstJoinText').value)">🔗 Verbinden</button>
+   <button onclick="lstJoinStop();location.href=location.pathname">Zurück</button>
+  </div>
+  <p id="lstJoinMsg" class="muted" style="margin-top:10px"></p>
+ </div>`;
+ try{if(typeof uiLocked!=="undefined")uiLocked=true}catch(e){}
+}
 </script>
 <script>
 const DEFAULTS_FRI_WHV={
@@ -1058,6 +1147,7 @@ function switchViewLink(){
 }
 const URL_SCENARIO=new URLSearchParams(location.search).get("scenario");
 let currentScenarioId=(IS_MONITOR||isTerminalLink)&&SCENARIOS[URL_SCENARIO]?URL_SCENARIO:localStorage.getItem("dlrg-jet-scenario");
+if(!isTerminalLink && !IS_MONITOR && new URLSearchParams(location.search).get("join")){lstJoinOpen();throw new Error("Warte auf Monitor-Verbindung")} // v6.57
 if(!isTerminalLink && !IS_MONITOR && (!currentScenarioId||!SCENARIOS[currentScenarioId])){
  document.getElementById("app").innerHTML=`<div class="card" style="max-width:560px;margin:40px auto">
   <h2>Szenario wählen</h2>
@@ -1067,6 +1157,7 @@ if(!isTerminalLink && !IS_MONITOR && (!currentScenarioId||!SCENARIOS[currentScen
   ${csLoad().map(cs=>`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap"><button class="primary" style="flex:1;text-align:left;padding:12px" onclick="chooseScenario('custom-${cs.id}')">${csEsc(cs.label)}<small style="display:block;font-weight:500;opacity:.85">${csEsc(cs.district||"")} · ${csCount(cs)} Fahrzeuge · ${(cs.wachen||[]).length} Wachen · ${(cs.hospitals||[]).length} Kliniken</small></button><button title="Bearbeiten" onclick="csEdit('${cs.id}')">✏️</button><button title="Löschen" onclick="csDelete('${cs.id}')">🗑️</button></div>`).join("")||`<p class="muted" style="font-size:13px">Noch keine.</p>`}
   <button style="width:100%;margin-top:10px;padding:12px" onclick="csNew()">＋ Neues Szenario anlegen</button>
   <p class="muted" style="font-size:12px;margin-top:8px">☁️ Eigene Szenarien werden in der Datenbank gespeichert und stehen auf allen Geräten zur Verfügung.</p>
+  <button style="width:100%;margin-top:14px;padding:12px" onclick="lstJoinOpen()">🔗 Stattdessen als Monitor einer laufenden Leitstelle verbinden</button>
  </div>`;
  csPull().then(ch=>{if(ch&&!csDraft)location.reload()});
  throw new Error("Warte auf Szenario-Auswahl");
@@ -1099,6 +1190,7 @@ if(IS_MONITOR){
     <label style="margin-top:14px">Ansicht</label>
     <div class="answer">${pages.map(x=>`<button style="padding:16px" onclick="monitorPickView('${x[0]}')">${esc(x[1])}</button>`).join("")}</div>
     <p class="muted" style="margin-top:12px">Die Ansicht lässt sich jederzeit über die Seitenleiste oder oben über „Ansicht wechseln“ ändern.</p>
+    <button style="margin-top:8px" onclick="lstJoinLeave()">🔌 Verbindung trennen</button>
    </div>`;
    document.getElementById("monitorLink")?.remove();
    document.querySelector('a[onclick*="dlrg-jet-scenario"]')?.remove();
@@ -1116,6 +1208,7 @@ if(!isTerminalLink && (deviceMode!=="handy" && deviceMode!=="ipad")){
   <p class="muted">Legt das Layout fest (feste Seitenleiste/Funkleiste für iPad, schlankes einspaltiges Layout für Handy). Kann jederzeit oben über „📱⇄📲 Ansicht wechseln“ geändert werden.</p>
   <button class="primary" style="width:100%;margin-top:10px;text-align:left;padding:16px" onclick="chooseDeviceMode('handy')">📱 Handy</button>
   <button class="primary" style="width:100%;margin-top:10px;text-align:left;padding:16px" onclick="chooseDeviceMode('ipad')">📲 iPad / Tablet</button>
+  <button style="width:100%;margin-top:14px;padding:12px" onclick="lstJoinOpen()">🔗 Als Monitor einer laufenden Leitstelle verbinden</button>
  </div>`;
  throw new Error("Warte auf Geräteauswahl");
 }
@@ -1128,7 +1221,8 @@ else{
 }
 if(IS_MONITOR){
  document.querySelector('a[onclick*="dlrg-jet-scenario"]')?.remove();
- document.getElementById("monitorLink")?.remove();
+ // v6.57: statt „Monitor hinzufügen“ → Verbindung trennen (wichtig in der installierten App ohne Adressleiste)
+ {const ml=document.getElementById("monitorLink");if(ml){ml.setAttribute("onclick","lstJoinLeave();return false");ml.title="Monitor-Verbindung trennen";ml.innerHTML="🔌 <span>Trennen</span>"}}
 }
 const defaults=SCENARIOS[currentScenarioId].defaults;
 // Monitore speichern getrennt, damit ein als Monitor genutztes Gerät nicht seine eigenen
@@ -9398,8 +9492,9 @@ function showMonitorQR(){
    <button onclick="window.open(document.getElementById('monitorLinkText').value,'_blank')">👁️ In neuem Fenster öffnen</button>
    <button onclick="render('leitstelle')">Zurück</button>
   </div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><b>Dieses Gerät soll selbst Monitor werden?</b><br><button style="margin-top:6px" onclick="lstJoinOpen()">🔗 Als Monitor verbinden (QR scannen / Link einfügen)</button></div>
   <p class="muted" style="margin-top:10px">Sitzung ${esc(db.cloud.sessionId)} · Szenario ${esc(SCENARIOS[currentScenarioId].label)} · Die Fahrzeug-Automatik läuft nur an diesem Hauptplatz – bitte ihn während der Übung geöffnet lassen.</p>`
-  :`<div class="row"><button class="primary" onclick="openCloudSetup()">☁️ Live-Verbindung einrichten</button><button onclick="render('leitstelle')">Zurück</button></div>`}
+  :`<div class="row"><button class="primary" onclick="openCloudSetup()">☁️ Live-Verbindung einrichten</button><button onclick="lstJoinOpen()">🔗 Als Monitor verbinden</button><button onclick="render('leitstelle')">Zurück</button></div>`}
  </div>`;
  uiLocked=true;
  const target=document.getElementById("qrCanvas");

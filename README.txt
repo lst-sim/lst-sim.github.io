@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.57:
+- Neuer Bereich „🔗 Als Monitor verbinden“: QR-Code des Hauptplatzes mit der Kamera scannen oder Monitor-Link einfügen. Funktioniert auch in der installierten App (ohne Browser-Adressleiste) – der Monitor öffnet sich direkt in der App.
+- Erreichbar über: 📺 Monitor (unten „Dieses Gerät soll selbst Monitor werden?“), die Szenario- und Geräteauswahl beim ersten Start, sowie lange auf das App-Symbol tippen → „Als Monitor verbinden“ (Android/Chrome).
+- „↩️ Wieder verbinden“ mit dem zuletzt genutzten Monitor-Link (z. B. nach Neustart der App).
+- Auf einem Monitor heißt der Knopf oben jetzt „🔌 Trennen“ – damit kommst du in der App zurück zur eigenen Leitstelle.
+
 Version 6.56:
 - Karte springt nicht mehr: Beim Abgleich mit anderen Geräten/Monitoren wird die Karte nur noch aktualisiert statt neu aufgebaut (vorher bei jedem Abgleich, teils sekündlich).
 - Der eingestellte Kartenausschnitt bleibt jetzt auch bei Einsatzende, bei Einsätzen ohne Ort und bei kleinen Ortskorrekturen (unter 500 m) stehen. Auf Monitoren bleibt er immer stehen.
