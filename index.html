@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.55</span>
+  <span id="versionTag" class="tb-ver">v6.56</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1546,8 +1546,18 @@ function karteStagingUpdate(){
 // zurück. Nur bei einem anderen Einsatz bzw. neuem Einsatzort wird neu ausgerichtet.
 const MAP_VIEW={};
 function mapViewKey(c){return `${c&&c.id||"-"}|${c&&c.lat||""}|${c&&c.lng||""}`}
-function mapKeepView(m,name,c){try{m.on("moveend zoomend",()=>{try{const ce=m.getCenter();MAP_VIEW[name]={c:[ce.lat,ce.lng],z:m.getZoom(),key:mapViewKey(c)}}catch(e){}})}catch(e){}}
-function mapStartView(name,c,def,z){const v=MAP_VIEW[name];return v&&v.key===mapViewKey(c)?[v.c,v.z]:[def,z]}
+function mapKeepView(m,name,c){try{m.on("moveend zoomend",()=>{try{const ce=m.getCenter();MAP_VIEW[name]={c:[ce.lat,ce.lng],z:m.getZoom(),key:mapViewKey(c),cid:c?String(c.id):"",cl:c&&Number(c.lat)?[Number(c.lat),Number(c.lng)]:null}}catch(e){}})}catch(e){}}
+// v6.56: Karte springt nur noch, wenn an DIESEM Platz ein anderer Einsatz mit Ort geöffnet wird bzw. der Ort
+// zum ersten Mal oder deutlich (>500 m) geändert wird. Kein Sprung mehr bei Einsatzende/ohne Ort, kleinen
+// Ortskorrekturen oder auf Monitoren (dort bleibt der eingestellte Ausschnitt immer stehen).
+function mapStartView(name,c,def,z){
+ const v=MAP_VIEW[name]; if(!v)return [def,z];
+ const keep=[v.c,v.z], k=mapViewKey(c);
+ if(v.key===k||IS_MONITOR||!c||!Number(c.lat)){v.key=k;return keep}
+ if(v.cid===String(c.id)&&v.cl&&haversineKmSafe(v.cl,[Number(c.lat),Number(c.lng)])<0.5){v.key=k;v.cl=[Number(c.lat),Number(c.lng)];return keep}
+ return [def,z];
+}
+function haversineKmSafe(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function initMap(){
   { const el0=document.getElementById("map"); if(!el0)return; if(el0._leaflet_id||(leafletMap&&leafletMap.getContainer&&leafletMap.getContainer()===el0))return; } // v6.29: nicht doppelt aufbauen
   if(typeof L==="undefined"){
@@ -9322,6 +9332,8 @@ function syncRequestRender(){
  renderCallerBanner();
  if(uiLocked||syncUserIsTyping()||appDirty||document.getElementById("lstModal")||Date.now()-lastUserAct<4000){syncPendingRender=true;return}
  syncPendingRender=false;
+ // v6.56: Kartenseite nur aktualisieren (Marker), nicht neu aufbauen – sonst springt die Karte bei jedem Abgleich
+ if(currentPage==="karte"&&karteSoftRefresh()){try{const b=document.getElementById("karteStagingBtns");if(b)b.innerHTML=karteStagingBtnsHTML(db.currentCall)}catch(e){}return}
  // Kartenausschnitt beim Neuzeichnen beibehalten
  const keep=[];
  if(document.getElementById("map")&&typeof leafletMap!=="undefined"&&leafletMap)try{keep.push(["leafletMap",leafletMap.getCenter(),leafletMap.getZoom()])}catch(e){}

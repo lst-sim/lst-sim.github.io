@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.56:
+- Karte springt nicht mehr: Beim Abgleich mit anderen Geräten/Monitoren wird die Karte nur noch aktualisiert statt neu aufgebaut (vorher bei jedem Abgleich, teils sekündlich).
+- Der eingestellte Kartenausschnitt bleibt jetzt auch bei Einsatzende, bei Einsätzen ohne Ort und bei kleinen Ortskorrekturen (unter 500 m) stehen. Auf Monitoren bleibt er immer stehen.
+- Die Karte springt nur noch, wenn du am eigenen Platz einen anderen Einsatz öffnest oder der Einsatzort neu gesetzt bzw. deutlich geändert wird.
+
 Version 6.55:
 - Geräteübergreifendes Speichern der Fahrzeuge umfasst jetzt auch Fahrzeuge anderer Landkreise (bearbeitet, neu, gelöscht) sowie selbst angelegte und entfernte Wachen. Bisher wurden nur die eigenen Fahrzeuge übertragen.
 - Änderungen an Nachbar-Fahrzeugen und Wachen werden jetzt automatisch gespeichert und übertragen.
