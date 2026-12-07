@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.57</span>
+  <span id="versionTag" class="tb-ver">v6.58</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1139,6 +1139,11 @@ const MONITOR_PARAMS=(()=>{
  return {sid:p.get("sid")||"",db:p.get("db")||"",scenario:p.get("scenario")||""};
 })();
 const IS_MONITOR=!!MONITOR_PARAMS && !isTerminalLink;
+// v6.58: Rolle eines Monitors – "monitor" = Zusatzbildschirm (kein eigener Platz: klingelt nicht, erzeugt keine
+// Übungsanrufe, taucht nicht als Platz auf) · "platz" = eigener, weiterer Platz (eigene Kennung, eigener Name,
+// eigene Notrufannahme). Gespeichert pro Gerät, getrennt von den Einstellungen des Hauptplatzes.
+const MONITOR_ROLE=IS_MONITOR?(()=>{try{return localStorage.getItem("lst-monitor-role")==="platz"?"platz":"monitor"}catch(e){return "monitor"}})():"";
+const LS_SUFFIX=IS_MONITOR?"-mon-"+MONITOR_ROLE:"";
 const MONITOR_VIEW_KEY="dlrg-jet-monitor-view";
 function switchViewLink(){
  if(IS_MONITOR){try{sessionStorage.removeItem(MONITOR_VIEW_KEY)}catch(e){}}
@@ -1182,7 +1187,14 @@ if(IS_MONITOR){
    document.getElementById("app").innerHTML=`<div class="card" style="max-width:560px;margin:40px auto">
     <h2>🖥️ Zusatz-Monitor</h2>
     <p class="muted">Dieser Bildschirm ist live mit der Leitstelle ${esc(MONITOR_PARAMS.sid)} verbunden (${esc(SCENARIOS[currentScenarioId].label)}). Alle Änderungen erscheinen hier und auf allen anderen Monitoren in Echtzeit. Welche Ansicht soll dieser Monitor zeigen?</p>
-    <label>Layout</label>
+    <label>Was ist dieses Gerät?</label>
+    <div class="row">
+     <button id="mRolemonitor" class="${MONITOR_ROLE!=="platz"?"primary":""}" onclick="monitorPickRole('monitor')">🖥️ Zusatzbildschirm</button>
+     <button id="mRoleplatz" class="${MONITOR_ROLE==="platz"?"primary":""}" onclick="monitorPickRole('platz')">🎧 Eigener Platz</button>
+    </div>
+    <p id="mRoleHint" class="muted" style="font-size:12px;margin:4px 0 0"></p>
+    <div id="mRoleName" style="display:none;margin-top:6px"><input id="mDeskName" placeholder="Name des Platzes, z. B. Platz 2" value="${esc((()=>{try{return localStorage.getItem("lst-desk-name-mon-platz")||""}catch(e){return ""}})())}"></div>
+    <label style="margin-top:14px">Layout</label>
     <div class="row">
      <button id="mLayoutipad" class="${dm==="ipad"?"primary":""}" onclick="monitorPickLayout('ipad')">📲 iPad / Bildschirm</button>
      <button id="mLayouthandy" class="${dm==="handy"?"primary":""}" onclick="monitorPickLayout('handy')">📱 Handy</button>
@@ -1197,7 +1209,12 @@ if(IS_MONITOR){
    document.getElementById("deviceSwitchLink")?.remove();
    window.monitorPickLayout=m=>{localStorage.setItem("dlrg-jet-device",m);["ipad","handy"].forEach(x=>document.getElementById("mLayout"+x).className=x===m?"primary":"")};
    if(deviceMode!=="handy"&&deviceMode!=="ipad")localStorage.setItem("dlrg-jet-device",dm);
-   window.monitorPickView=v=>{try{sessionStorage.setItem(MONITOR_VIEW_KEY,v)}catch(e){};location.reload()};
+   window.monitorPickRole=r=>{window._mRole=r;["monitor","platz"].forEach(x=>document.getElementById("mRole"+x).className=x===r?"primary":"");
+     document.getElementById("mRoleName").style.display=r==="platz"?"":"none";
+     document.getElementById("mRoleHint").textContent=r==="platz"?"Ein weiterer Disponenten-Platz: eigener Name, eigene Notrufannahme und Übungsanrufe, Notrufe/Einsätze können hierher verlegt werden.":"Gehört zu einem bestehenden Platz: zeigt alles live an, hier klingelt aber nichts und es entstehen keine eigenen Übungsanrufe."};
+   monitorPickRole(MONITOR_ROLE||"monitor");
+   window.monitorPickView=v=>{try{sessionStorage.setItem(MONITOR_VIEW_KEY,v);const r=window._mRole||"monitor";localStorage.setItem("lst-monitor-role",r);
+     if(r==="platz"){const n=(document.getElementById("mDeskName")?.value||"").trim();if(n)localStorage.setItem("lst-desk-name-mon-platz",n.slice(0,30))}}catch(e){};location.reload()};
    throw new Error("Warte auf Monitor-Ansicht");
  }
  deviceMode=localStorage.getItem("dlrg-jet-device")==="handy"?"handy":"ipad";
@@ -3899,7 +3916,7 @@ function waitTimerText(c){const ms=Date.now()-c.waitingSince,h=Math.floor(ms/360
 function deskBadgeHTML(c){return areaBadgeHTML(c)+deskBadgeHTML0(c)}
 // v5.80: Einsatz im anderen Bereich (wird vom anderen Platz disponiert)
 function areaBadgeHTML(c){if(!c||dispatchArea()==="beide"||!c.location)return "";const a=callAreaOf(c);return a===dispatchArea()?"":` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;vertical-align:middle">📍 ${a==="whv"?"Wilhelmshaven":"Friesland"} – anderer Platz</span>`}
-function deskBadgeHTML0(c){return c&&c.deskId&&c.deskId!==DEVICE_ID&&c!==db.currentCall?` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:800;vertical-align:middle">🎧 offen an ${esc(c.deskName||"anderem Platz")}</span>`:""}
+function deskBadgeHTML0(c){if(c&&c.simDesk&&!c.deskId)return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;vertical-align:middle" title="Vom simulierten Kollegen-Platz angenommen und alarmiert – kann normal weiterbearbeitet werden">👥 Kollegen-Platz</span>`;return c&&c.deskId&&c.deskId!==DEVICE_ID&&c!==db.currentCall?` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:800;vertical-align:middle">🎧 offen an ${esc(c.deskName||"anderem Platz")}</span>`:""}
 function waitBadgeHTML(c){
  if(!c||!c.waitingSince)return "";
  return ` <span class="waitTimer" data-call="${esc(String(c.id))}" style="color:#dc2626;font-weight:900;font-size:16px" title="Wartet seit ${new Date(c.waitingSince).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr">⏸ ${waitTimerText(c)}</span>${c.waitAlerted?` <span style="color:#dc2626;font-weight:900">⏰ erneut vorgelegt</span>`:""}`;
@@ -9178,8 +9195,8 @@ const SYNC_CLIENT_ID=Math.random().toString(36).slice(2,10);
 // anderen Plätzen trotzdem live gezeigt – als Eintrag in activeCalls (siehe syncLocalSlots).
 const SYNC_EXCLUDE=new Set(["cloud","mittelOrgFilter","ivenaAreaFilter","ivenaViewMode","ivenaControlsOpen","currentCall","simProtocols"]);
 // Dauerhafte Geräte-Kennung (für „wird an Platz … abgefragt“ und Übungsanrufe dieses Platzes)
-const DEVICE_ID=(()=>{try{let d=localStorage.getItem("lst-device-id");if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem("lst-device-id",d)}return d}catch(e){return SYNC_CLIENT_ID}})();
-function deskName(){try{const n=localStorage.getItem("lst-desk-name");if(n)return n}catch(e){}return (typeof IS_MONITOR!=="undefined"&&IS_MONITOR?"Monitor ":"Platz ")+DEVICE_ID.slice(0,3).toUpperCase()}
+const DEVICE_ID=(()=>{try{const k="lst-device-id"+(MONITOR_ROLE==="platz"?"-platz":"");let d=localStorage.getItem(k);if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem(k,d)}return d}catch(e){return SYNC_CLIENT_ID}})(); // v6.58: eigener Platz auf einem Monitor = eigene Kennung
+function deskName(){try{const n=localStorage.getItem("lst-desk-name"+LS_SUFFIX);if(n)return n}catch(e){}return (typeof IS_MONITOR!=="undefined"&&IS_MONITOR?"Monitor ":"Platz ")+DEVICE_ID.slice(0,3).toUpperCase()}
 var syncShadow=new Map();   // Slot-Pfad → zuletzt bekannter, synchroner JSON-Stand
 var syncRemote=null;        // Spiegel des entfernten Baums
 var syncSource=null, syncReady=false, syncPushTimer=null, syncPushing=false, syncPushAgain=false;
@@ -9656,7 +9673,7 @@ async function pollCloudUnits(){
    if(["leitstelle","mittel","ivenaZuweisungen","karte"].includes(currentPage))bgRender(currentPage);
  }
 }
-let phoneHere=(()=>{try{return localStorage.getItem("lst-phone-here")!=="0"}catch(e){return true}})();
+let phoneHere=(()=>{if(MONITOR_ROLE==="monitor")return false;try{return localStorage.getItem("lst-phone-here"+LS_SUFFIX)!=="0"}catch(e){return true}})();
 
 // ═══ Nachbar-Fahrzeuge: Koordinaten genauer machen (v5.26) ════════════════════════════════════
 // Neu eingepflegte Wachen haben zunächst nur die ungefähre Ortsmitte. Einmal pro Gerät wird die
@@ -13277,7 +13294,7 @@ function nachbarLks(){
 // Mikrofon oder Tastatur). Orte sind fiktive Adressen an realen Straßen im LK Friesland; der
 // Anrufer-Standort kann wie beim Anrufer-Terminal übernommen werden.
 const SIM_KEY_ON="lst-sim-on", SIM_KEY_VOICE="lst-sim-voice";
-let simOn=(()=>{try{return localStorage.getItem(SIM_KEY_ON)==="1"}catch(e){return false}})();
+let simOn=(()=>{if(MONITOR_ROLE==="monitor")return false;try{return localStorage.getItem(SIM_KEY_ON+LS_SUFFIX)==="1"}catch(e){return false}})();
 let simVoice=(()=>{try{return localStorage.getItem(SIM_KEY_VOICE)==="1"}catch(e){return false}})();
 let simPending=[];          // klingelnde Übungsanrufe (nur dieses Gerät)
 let simNextAt=0, simQueue=[]; // Zeitplan
@@ -14592,7 +14609,10 @@ function simTick(){
 function simRing(pre){
  if(simPending.length>=4&&!pre)return;
  if(!phoneHere){ // v5.45: an diesem Platz werden keine Notrufe angenommen
-   if(!pre&&!acceptingDesks().length)return;
+   if(!acceptingDesks().length){ // v6.58: niemand nimmt an → Kollegen-Platz (falls an)
+     if(simDeskOn()){const sc=pre||simMakeCall();if(sc){sc.ringAt=Date.now();simDeskTake(sc)}renderCallerBanner()}
+     return;
+   }
    simRouteAway(pre||simMakeCall(),pre?"":"gen"); renderCallerBanner(); return;
  }
  const s=pre||simMakeCall(); s.ringAt=Date.now(); simPending.push(s);
@@ -16021,6 +16041,7 @@ function simCtlHTML(){ // v6.12: neue Kopfleiste – Modus-Schalter als Gruppe, 
    ${tog(vehManual(),"#ea580c","🚑","Fahrzeuge",vehManual()?"MANUELL":"AUTO",realEx()?"toast('Bei Realübung arbeiten die Fahrzeuge immer manuell')":"vehManualToggle()",vehManual()?"Fahrzeuge arbeiten NICHT selbst – Status, Freimeldungen und SDS machst du (oder die Handys). Antippen für automatisch.":"Fahrzeuge arbeiten selbst (Status, Transport, Freimeldung, SDS). Antippen, um alles selbst zu steuern.")}
   </div>
   <div class="tb-group tb-tools">
+   ${ico("👥","simDeskToggle()",`${SIM_DESK_NAME}: ${simDeskOn()?"AN – nimmt Übungsanrufe an, die hier ca. 40 s klingeln (oder nicht zugestellt werden könnten), fragt ab und alarmiert. Antippen zum Ausschalten.":"AUS – antippen zum Einschalten"}`,simDeskOn()?" on":" off")}
    ${ico(phoneHere?"📞":"📵","phoneHereToggle()",`Notrufannahme an diesem Platz (${deskName()}): ${phoneHere?"AN – antippen, damit hier keine Anrufe mehr klingeln":"AUS – hier klingeln keine Anrufe; antippen zum Einschalten"}`,phoneHere?" on":" off")}
    ${ico(simVoice?"🔊":"🔇","simToggleVoice()",simVoice?"Sprachmodus – antippen für Textmodus":"Textmodus – antippen für Sprachmodus",simVoice?" on":"")}
    ${simVoice?ico("🗣️","simVoiceDialog()","Anrufer-Stimmen und Plattdeutsch"):""}
@@ -16039,7 +16060,8 @@ function realExToggle(){
 }
 function vehManualToggle(){db.vehManual=!db.vehManual;save();renderSimCtl();toast(db.vehManual?"🚑 Fahrzeuge MANUELL – Status setzt du selbst":"🚑 Fahrzeuge AUTOMATISCH – Besatzungen arbeiten wieder selbst")}
 function phoneHereToggle(){
- phoneHere=!phoneHere; try{localStorage.setItem("lst-phone-here",phoneHere?"1":"0")}catch(e){}
+ if(MONITOR_ROLE==="monitor"){toast("🖥️ Zusatzbildschirm – hier klingeln keine Anrufe. Als eigenen Platz nutzen: oben „Ansicht“ → neu wählen");return}
+ phoneHere=!phoneHere; try{localStorage.setItem("lst-phone-here"+LS_SUFFIX,phoneHere?"1":"0")}catch(e){}
  deskHeartbeat(true);
  // v5.45: Platz nimmt keine Notrufe an → klingelnde Anrufe gehen an einen annehmenden Platz
  if(!phoneHere)while(simPending.length)simRouteAway(simPending.shift());
@@ -16048,7 +16070,7 @@ function phoneHereToggle(){
 }
 function renameDesk(){
  const n=prompt("Name dieses Platzes (z. B. „Platz 1“, „Monitor Funk“):",deskName());
- if(n==null)return; try{if(n.trim())localStorage.setItem("lst-desk-name",n.trim().slice(0,30));else localStorage.removeItem("lst-desk-name")}catch(e){}
+ if(n==null)return; try{if(n.trim())localStorage.setItem("lst-desk-name"+LS_SUFFIX,n.trim().slice(0,30));else localStorage.removeItem("lst-desk-name"+LS_SUFFIX)}catch(e){}
  if(db.currentCall&&db.currentCall.deskId===DEVICE_ID){db.currentCall.deskName=deskName();save()}
  renderSimCtl();
 }
@@ -16068,7 +16090,8 @@ function simToggleVoice(){
  toast(simVoice?"🔊 Übungsanrufe mit Stimme":"🔇 Übungsanrufe als Text");
 }
 function simToggleOn(){
- simOn=!simOn; try{localStorage.setItem(SIM_KEY_ON,simOn?"1":"0")}catch(e){}
+ if(MONITOR_ROLE==="monitor"){toast("🖥️ Zusatzbildschirm – Übungsnotrufe kommen am Hauptplatz");return}
+ simOn=!simOn; try{localStorage.setItem(SIM_KEY_ON+LS_SUFFIX,simOn?"1":"0")}catch(e){}
  simNextAt=0; simQueue=[];
  if(simOn)simSchedule(true); else simFollowQueue=[];
  renderSimCtl();
@@ -16080,7 +16103,7 @@ function simToggleOn(){
 // einem gewählten Platz und wird dort gespielt (regelbasiert oder mit KI). Plätze melden sich in
 // db.desks an, vorbereitete Anrufe liegen in db.simPrepared (beides live synchron).
 function deskHeartbeat(){
- if(isTerminalLink)return;
+ if(isTerminalLink||MONITOR_ROLE==="monitor")return; // v6.58: Zusatzbildschirm ist kein eigener Platz
  db.desks=Array.isArray(db.desks)?db.desks:[];
  let me=db.desks.find(d=>d&&d.id===DEVICE_ID);
  const now=Date.now();
@@ -16089,6 +16112,81 @@ function deskHeartbeat(){
 }
 // andere Plätze, die gerade Notrufe annehmen (wenig belegte zuerst)
 function acceptingDesks(){return activeDesks().filter(d=>d.id!==DEVICE_ID&&d.accept!==false)}
+// ─── v6.58: Simulierter Kollegen-Platz ──────────────────────────────────────────────────────────
+// Nimmt Übungsanrufe an, die hier zu lange klingeln (und kein echter Platz übernimmt) bzw. die gar nicht
+// zugestellt werden könnten (Notrufannahme aus). Er fragt ab (1–3 min) und alarmiert nach AAO-Vorschlag;
+// der Einsatz läuft danach ganz normal weiter (Besatzungen, IVENA, Abschluss) und kann bearbeitet werden.
+// Zeiten sind Annahmen. Ein-/ausschaltbar oben über „👥“ (gemeinsam für alle Plätze).
+const SIM_DESK_NAME="Kollegen-Platz (simuliert)";
+const SIM_DESK_RING_MS=40000; // Annahme: nach 40 s Klingeln nimmt der Kollege ab
+function simDeskOn(){return !!(db&&db.simDesk!==false)}
+function simDeskToggle(){db.simDesk=!simDeskOn();save();renderSimCtl();toast(simDeskOn()?`👥 ${SIM_DESK_NAME} AN – nicht angenommene Übungsanrufe werden dort abgefragt und disponiert`:`👥 ${SIM_DESK_NAME} AUS`)}
+function simDeskTake(sim){
+ if(!sim)return false;
+ const now=Date.now();
+ db.simDeskQueue=Array.isArray(db.simDeskQueue)?db.simDeskQueue:[];
+ db.simDeskQueue.push({sim,owner:DEVICE_ID,takenAt:now,due:now+(sim.isFollow?rnd(30,60):sim.kt?rnd(60,120):rnd(70,170))*1000});
+ const what=sim.num==="19222"?"KTP-Anruf 19222":sim.num==="116117"?"Anruf 116 117":"Notruf 112";
+ (db.simDeskLog=db.simDeskLog||[]).unshift({at:now,what,town:sim.loc?.town||""}); db.simDeskLog=db.simDeskLog.slice(0,50);
+ toast(`👥 ${what} nicht angenommen – ${SIM_DESK_NAME} hat übernommen`);
+ save(); return true;
+}
+function simDeskTick(){
+ if(isTerminalLink||MONITOR_ROLE==="monitor")return;
+ // nur ein Gerät arbeitet den Kollegen-Platz ab (der Platz, der den Anruf hatte – Warteschlange liegt im gemeinsamen Stand)
+ const q=Array.isArray(db.simDeskQueue)?db.simDeskQueue:[]; if(!q.length)return;
+ const now=Date.now(), due=q.filter(x=>now>=x.due&&(!x.owner||x.owner===DEVICE_ID)); if(!due.length)return;
+ db.simDeskQueue=q.filter(x=>!due.includes(x));
+ for(const it of due){try{simDeskFinish(it)}catch(e){console.warn("simDesk",e)}}
+ save(); if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage);
+}
+function simDeskFinish(it){
+ const s=it.sim, now=Date.now();
+ if(s.isFollow){ // Folgeanruf: Kollege vermerkt ihn im bestehenden Einsatz
+   const ref=allOpenCalls().find(x=>String(x.id)===String(s.refCallId));
+   if(ref){(ref.history=ref.history||[]).push({q:"👥 Erneuter Anruf (vom Kollegen-Platz angenommen)",a:`Rufnummer ${s.phone||"bekannt"} – ${String(s.d?.event||"Anrufer meldet sich erneut").slice(0,160)}`});toast(`👥 Kollegen-Platz: erneuter Anruf zu Einsatz #${ref.id} vermerkt`)}
+   return;
+ }
+ if(s.num==="116117"||(s.d&&s.d.kv)){ // ärztlicher Bereitschaftsdienst: nicht unser Einsatz
+   toast("👥 Kollegen-Platz: Anruf 116 117 an den ärztlichen Bereitschaftsdienst weitergegeben"); return;
+ }
+ const c=simDeskBuild(s,it.takenAt,now);
+ if(!c){toast("👥 Kollegen-Platz: Anruf abgearbeitet – kein Einsatz nötig");return}
+ if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
+ toast(c.alarmedUnits.length?`👥 Kollegen-Platz hat alarmiert: ${c.keyword||"Einsatz"} – ${c.location}`:`👥 Kollegen-Platz: ${c.keyword||"Einsatz"} – ${c.location} angelegt, aber kein passendes Fahrzeug frei – bitte disponieren!`);
+}
+function simDeskBuild(s,t0,now){
+ const loc=s.loc||{}; if(!Number.isFinite(Number(loc.lat)))return null;
+ const addr=loc.kind==="home"?loc.addr:String(loc.text||"").replace(/^(am|auf der|auf dem|im|in der) /,"");
+ const id=String(now+Math.floor(Math.random()*99999)).slice(-6);
+ let c;
+ if(s.kt){
+   const d=s.d||{}, kt=d.ktType||"Krankentransport", ft=[d.dest?`Ziel: ${String(d.dest).replace(/^(ins|in die|in das|nach|zur|zum) /,"")}`:"",d.mode||"",d.time||""].filter(Boolean).join(" · ");
+   c={id,kt:true,location:addr,lat:loc.lat,lng:loc.lng,geocodedAddress:addr,count:"1",answers:{ktType:kt,location:addr,freeText:ft},answerLabels:{},
+     history:[{q:"☎️ Anruf über",a:"🚑 19222 – Krankentransport"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},{q:"🚑 Art",a:kt},{q:"📍 Abholort",a:addr},...(ft?[{q:"📝 Freitext",a:ft}]:[])],
+     keyword:kt,suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:"19222",sim:{...s,owner:DEVICE_ID},rmGenerated:true,simDesk:true,deskName:SIM_DESK_NAME};
+ }else{
+   const a=simAnswersFromF(s); a.location=addr;
+   c={id,location:addr,lat:loc.lat,lng:loc.lng,locationIsWater:!!(loc.water||loc.kind==="water"),geocodedAddress:addr,count:a.count||"1",answers:a,answerLabels:{},
+     history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:"112"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},{q:"📍 Notfallort",a:addr},{q:"❓ Was ist passiert?",a:String(s.d?.event||a.event||"")}],
+     keyword:"",suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:"112",sim:{...s,owner:DEVICE_ID},simDesk:true,deskName:SIM_DESK_NAME};
+   if(loc.facility)c.facility=loc.facility;
+ }
+ const keepC=db.currentCall; db.currentCall=c;
+ try{evaluate();
+   c.alarmedUnits=[];
+   for(const uid of (c.proposedUnitIds||[])){const u=db.units.find(x=>x.id===uid);if(!u||!["1","2"].includes(String(u.status)))continue;setUnitStatus(u,"3");c.alarmedUnits.push(uid)}
+   if(!s.kt){c.neighborProposal=[];c.abPlans=[]}
+   if(c.alarmedUnits.length){
+     if(Math.random()<0.6)c.alarmSub=alarmSubtextFor(c);
+     c.alarmTime=new Date().toISOString();
+     c.history.push({q:"🚨 Alarmierung",a:`${SIM_DESK_NAME}: ${c.alarmedUnits.map(x=>{const u=db.units.find(y=>y.id===x);return u?(u.opta||u.name):x}).join(", ")} – ${new Date().toLocaleTimeString("de-DE")}`});
+   }
+ }finally{db.currentCall=keepC}
+ db.activeCalls=db.activeCalls||[]; db.activeCalls.push(c);
+ return c;
+}
+setInterval(()=>{try{simDeskTick()}catch(e){}},3000);
 // Anruf an einen annehmenden Platz weitergeben – gibt es keinen, kommt er hier nicht rein
 function simRouteAway(sim,why){
  const d=acceptingDesks().sort((a,b)=>(a.load||0)-(b.load||0))[0];
@@ -16146,10 +16244,17 @@ function xferAccept(tid){
  save(); renderCallerBanner(); renderCallTimerBar();
 }
 function xferTick(){
- if(isTerminalLink||IS_MONITOR)return;
+ if(isTerminalLink||MONITOR_ROLE==="monitor")return; // v6.58: eigener Platz auf einem Monitor nimmt auch Weiterleitungen an
  // Überlauf: klingelt ein Anruf hier 45 s ohne Annahme, geht er an einen anderen annehmenden Platz
  if(typeof simPending!=="undefined")for(const sp of simPending.slice())if(!sp.overflowed&&Date.now()-(sp.ringAt||Date.now())>45000&&acceptingDesks().length){
    sp.overflowed=true; simPending.splice(simPending.indexOf(sp),1); if(simRouteAway(sp))toast("📞 Anruf nicht angenommen – an anderen Platz weitergeleitet"); renderCallerBanner();
+ }
+ // v6.58: kein (weiterer) echter Platz nimmt an → simulierter Kollegen-Platz übernimmt
+ if(typeof simPending!=="undefined"&&simDeskOn())for(const sp of simPending.slice()){
+   const ring=Date.now()-(sp.ringAt||Date.now());
+   if(ring>SIM_DESK_RING_MS&&(!acceptingDesks().length||sp.overflowed)){ // schon weitergeleitet und wieder nicht angenommen → Kollege
+     simPending.splice(simPending.indexOf(sp),1); simDeskTake(sp); renderCallerBanner();
+   }
  }
  const L=Array.isArray(db.callTransfers)?db.callTransfers:[]; if(!L.length)return;
  const now=Date.now(); let ch=false;
@@ -16426,7 +16531,7 @@ function floatTick(){
  renderFloat();
 }
 
-setInterval(()=>{try{if(!isTerminalLink&&!IS_MONITOR){crewTick();callTick()}}catch(e){console.warn("crewTick",e)}},2000);
+setInterval(()=>{try{if(!isTerminalLink&&!IS_MONITOR){crewTick();callTick()}else if(MONITOR_ROLE==="platz")callTick()}catch(e){console.warn("crewTick",e)}},2000);
 setInterval(()=>{renderCallTimerBar();const clock=document.getElementById("clock");if(clock)clock.textContent=new Date().toLocaleTimeString("de-DE");if(!isTerminalLink){simTick();simSpontaneous();floatTick();simPreparedTick();if(Date.now()%15000<1000)deskHeartbeat()}if(IS_MONITOR)return;applyDutySchedule();autoReturnToStation();autoAdvanceEnRoute();updateWaitTimers()},1000);
 renderSimCtl();
 try{qsSyncRuleFields()}catch(e){}

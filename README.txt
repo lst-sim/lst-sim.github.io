@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.58:
+- Neu: simulierter Kollegen-Platz (oben „👥“, ein-/ausschaltbar, Standard AN). Klingelt ein Übungsanruf ca. 40 s ohne Annahme (und kein echter Platz übernimmt) oder ist die Notrufannahme aus, nimmt der Kollege ab, fragt 1–3 min ab und alarmiert nach AAO-Vorschlag. Der Einsatz läuft danach normal weiter und ist mit „👥 Kollegen-Platz“ markiert. Ist kein passendes Fahrzeug frei, wird der Einsatz trotzdem angelegt (Hinweis: bitte disponieren). 116 117 wird an den ärztlichen Bereitschaftsdienst gegeben, Folgeanrufe werden im bestehenden Einsatz vermerkt. Zeiten sind Annahmen.
+- Neuer Monitor: Auswahl „🖥️ Zusatzbildschirm“ (gehört zu einem bestehenden Platz – hier klingelt nichts, keine eigenen Übungsanrufe) oder „🎧 Eigener Platz“ (eigener Name, eigene Notrufannahme/Übungsanrufe, Notrufe können dorthin verlegt werden). Die Einstellungen des Hauptplatzes auf demselben Gerät bleiben davon unberührt.
+
 Version 6.57:
 - Neuer Bereich „🔗 Als Monitor verbinden“: QR-Code des Hauptplatzes mit der Kamera scannen oder Monitor-Link einfügen. Funktioniert auch in der installierten App (ohne Browser-Adressleiste) – der Monitor öffnet sich direkt in der App.
 - Erreichbar über: 📺 Monitor (unten „Dieses Gerät soll selbst Monitor werden?“), die Szenario- und Geräteauswahl beim ersten Start, sowie lange auf das App-Symbol tippen → „Als Monitor verbinden“ (Android/Chrome).
