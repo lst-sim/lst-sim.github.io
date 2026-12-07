@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.63</span>
+  <span id="versionTag" class="tb-ver">v6.64</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5035,6 +5035,7 @@ function notruf(){
    <div style="margin-top:15px">${outOfArea?`<div class="suggest" style="background:#fff8e1;border-color:#f0c419"><h2>⚠️ Vermutlich nicht zuständig</h2><p>Der Einsatzort scheint auf dem Gebiet der Stadt Wilhelmshaven oder außerhalb des Landkreises Friesland zu liegen (${esc(c.geocodedAddress||c.location)}).</p><div class="row" style="margin:10px 0"><button class="primary" onclick="weiterverbindenCall()">📞 Weiterverbinden</button><button onclick="overrideJurisdiction()">Trotzdem hier bearbeiten</button></div></div>`:(q?qsWithPrefill(q):(c.answers.callType&&c.answers.callType!=="112"&&c.answers.callType!=="116117"?`<div class="suggest"><h2>☎️ Weiterleitung</h2><p>${esc(c.suggestion)}</p><p class="muted">Kein Fall für diese Rettungsleitstelle – kein Alarmvorschlag, keine weiteren Fragen nötig.</p><button onclick="render('leitstelle')">Zur Übersicht</button></div>`:`<div class="suggest"><h2>✅ Abfrage abgeschlossen</h2><p>${c.suggestion||"Kein Alarmvorschlag verfügbar."}</p><div class="row" style="margin:10px 0">${c.alarmTime?`<button class="primary" style="background:#ea580c;border-color:#ea580c" onclick="realarmFromNotruf()">📢 Alarm ändern / erneut senden</button>`:`<button class="primary" onclick="prepareAlarm()">🚨 Vorschlag alarmieren</button>`}<button onclick="render('karte')">🗺️ Notfallort prüfen</button></div><button onclick="toggleNotrufDetails()">🔍 ${notrufDetailsVisible?"Details verbergen":"Interne Codes & Rohdaten anzeigen"}</button><div class="${notrufDetailsVisible?"":"hidden"}" style="margin-top:10px"><hr><b>Einsatzstichwort (intern)</b><div class="big">${esc(c.keyword)}</div><b>Antworten (Rohdaten)</b><pre style="white-space:pre-wrap">${esc(JSON.stringify(c.answers,null,2))}</pre></div></div>`))}</div>
   </div>
   ${leitPanelHTML(c)}
+  ${doorPanelHTML(c)}
   ${bgPanelHTML(c)}
   ${c.sim?`<div id="simChatBox">${simChatHTML(c)}</div>`:""}
   <div class="card"><h3>Abfrageverlauf</h3>${c.history.length?c.history.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(x.q)}</b><br>${esc(x.a)}</div>`).join(""):"<span class='muted'>Noch keine Antworten.</span>"}</div>
@@ -6159,6 +6160,14 @@ function evaluate0(){
    if(lv==="R1N1"&&!req.some(r=>r.type==="NEF"))add("NEF",1,"Rettungsdienst");
    keyword=withRLevel(keyword,lv); sr=lv!=="R0"; c.rZero=lv==="R0";
  }
+ // v6.64: Türöffnung – Patient hinter verschlossener Tür → HLF + DLK automatisch dazu
+ if(doorOpenNeeded(c)){
+   const prev=src; src=firstKwId||src;
+   if(!req.some(r=>r.type==="HLF"))add("HLF",1,"Feuerwehr");
+   if(!req.some(r=>r.type==="DLK"))add("DLK",1,"Feuerwehr");
+   src=prev;
+   if(!/Türöffnung/.test(keyword))keyword=`${keyword} – Türöffnung`;
+ }
  // Nachbar-LK-Fahrzeug nur, wenn es SCHNELLER da ist als das eigene (Eintreffzeit, nicht km).
  const neighborFor=(type,ownEta)=>{
    if(!ip||!["RTW","NEF"].includes(type)||incidentOnWangerooge())return null; // Insel: kein Nachbar-LK
@@ -6631,6 +6640,25 @@ function crewSds(u,call,text){
  return m;
 }
 const hhmm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+// ─── v6.64: Türöffnung ──────────────────────────────────────────────────────────────────────────
+// Hilflose Person hinter verschlossener Tür (Hausnotruf, Sturz, keiner öffnet): HLF + DLK automatisch.
+// Erkennung aus den Angaben der Abfrage oder per Schalter „🚪 Türöffnung“ in der Abfrage.
+const DOOR_RE=/türöffnung|wohnungsöffnung|(wohnung|tür|haustür|wohnungstür|haus)\s+ist\s+(zu|verschlossen|abgeschlossen)|tür\s+(ist\s+)?(verschlossen|abgeschlossen)|(keinen|kein)\s+(hinterlegten\s+)?schlüssel|macht\s+(keiner|niemand)\s+auf|öffnet\s+(keiner|niemand|nicht)|kommt\s+nicht\s+(an|zur)\s+(die\s+)?tür/;
+const DOOR_EVENTS=["Medizinischer Notfall","Reanimation","Sonstiger Notfall",""];
+function doorOpenNeeded(c){
+ if(!c||c.kt)return false;
+ if(c.doorOpen===true)return true; if(c.doorOpen===false)return false;
+ const a=c.answers||{}; if(!DOOR_EVENTS.includes(String(a.event||"")))return false;
+ const t=[a.e_exposure,a.freeText,a.location,...(c.history||[]).map(h=>h.a)].filter(Boolean).join(" ").toLowerCase();
+ return DOOR_RE.test(t);
+}
+function doorSet(id,v){const c=allOpenCalls().find(x=>String(x.id)===String(id));if(!c)return;c.doorOpen=v;(c.history=c.history||[]).push({q:"🚪 Türöffnung",a:v?"nötig – HLF + DLK":"nicht nötig"});if(c===db.currentCall){try{evaluate()}catch(e){}}save();render(currentPage)}
+function doorPanelHTML(c){
+ if(!c||c.kt||!DOOR_EVENTS.includes(String((c.answers||{}).event||"")))return "";
+ const on=doorOpenNeeded(c), auto=on&&c.doorOpen==null;
+ return `<div class="card" style="border-left:6px solid #b91c1c;padding:8px 14px${on?";background:#fef2f2":""}"><div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🚪 Türöffnung?</b> <span class="muted" style="font-size:12px">Person hilflos hinter verschlossener Tür → HLF + DLK</span>${auto?` <span style="font-size:12px;color:#b91c1c;font-weight:700">· aus den Angaben erkannt</span>`:""}</span>
+  <span class="row" style="gap:4px"><button class="${c.doorOpen===true||auto?"primary":""}" onclick="doorSet('${esc(String(c.id))}',true)">Ja</button><button class="${c.doorOpen===false?"primary":""}" onclick="doorSet('${esc(String(c.id))}',false)">Nein</button></span></div></div>`;
+}
 // ─── v6.62: BG-Fälle (Arbeits-, Wege-, Schul-/Kita-Unfall) – Vorstellung beim D-Arzt ──────────────
 // Ohne vitale Bedrohung kann statt eines Rettungsmittels ein Taxi über die BG (bzw. Unfallkasse) zum
 // Durchgangsarzt fahren: entweder direkt von der Leitstelle bestellt oder vom Rettungsdienst vor Ort.

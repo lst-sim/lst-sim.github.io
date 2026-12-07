@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.64:
+- Türöffnung: Ist eine hilflose Person hinter einer verschlossenen Tür (z. B. Hausnotruf, „Tür ist zu“, „kein Schlüssel“, „öffnet nicht“), werden automatisch HLF und DLK mit vorgeschlagen; das Stichwort bekommt den Zusatz „– Türöffnung“. In der Abfrage gibt es dazu den Schalter „🚪 Türöffnung?“ (Ja/Nein), der die automatische Erkennung überstimmt. Gilt bei medizinischen Notfällen, Reanimation und sonstigen Notfällen.
+
 Version 6.63:
 - 45 neue Übungsfälle (42 Notrufe 112, 3 Anrufe 116 117), u. a.: Eis-Einbruch am Dorfteich, Glatteis-Sturz, PKW im Graben bei Glätte, Brustschmerz nach Schneeschippen, Schornsteinbrand, unterkühlte Person, Böllerverletzung (nur 30.12.–1.1.), Adventskranz-Brand, Kollaps nach Sauna, Wattwanderer von der Flut überrascht, abgetriebener Kitesurfer, Kopfsprung ins Flache, Qualle, Sonnenstich, Stichflamme beim Grillen, Wespe im Mund, Motorradsturz, Rasenmäher, Landwirt unter Rundballen, Böschungsbrand, Blitzeinschlag Scheune, vollgelaufener Keller, Reitunfall, Osterfeuer (nur Ostersamstag/-sonntag), Sturmschaden Dach, Wildunfall, Wegeunfälle (Fahrrad, Auffahrunfall), Gabelstapler, Reinigungsmittel im Auge, Kita-Sturz, Nussallergie, Mischintoxikation, Suizidankündigung, vermisster Demenzkranker, Knopfbatterie, Hundebiss, Hausnotruf mit verschlossener Tür, Aufzug, Rauchmelder, E-Bike-Sturz; 116 117: Grippe, Zeckenstich/Wanderröte, Brechdurchfall.
 - Jahreszeiten: Fälle kommen nur in passenden Monaten bzw. in der Saison häufiger (z. B. kein Schwimmer/Segler/Kiter in der Nordsee im Winter, kein Eis-Einbruch im Sommer, Grippe/Noro/Krupp/CO/Sturm im Winterhalbjahr häufiger). Gilt auch für bestehende Fälle und die Tierrettung. Monate und Häufigkeiten sind Annahmen.
