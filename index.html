@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.62</span>
+  <span id="versionTag" class="tb-ver">v6.63</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4360,7 +4360,7 @@ const SUBTEXT_RULES=[
  [/krampf/,"Krampfanfall"],[/brustschmerz|druck auf der brust|herzinfarkt/,"Brustschmerz"],[/lähmung|sprachstörung|hängender mundwinkel/,"V. a. Schlaganfall"],
  [/zucker|unterzucker/,"Unterzucker"],[/alkohol|betrunken/,"Alkohol im Spiel"],[/katheter|harnverhalt/,"Katheterproblem / Harnverhalt"],
  [/einweisung/,"Einweisung durch Hausarzt"],[/entlassung|rücktransport|nach hause/,"Entlassung nach Hause"],[/liegend/,"liegend"],[/tragestuhl|sitzend/,"sitzend / Tragestuhl"]];
-const SUBTEXT_CASE={bg_schnitt:"Arbeitsunfall – Schnittwunde Daumen",bg_umknick:"Arbeitsunfall Baustelle – Sprunggelenk",bg_schule:"Schulunfall – Fingerverletzung",rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
+const SUBTEXT_CASE={eis_einbruch:"Kind im Eis eingebrochen",glatteis_sturz:"Sturz auf Glatteis",glatteis_vu:"PKW im Graben (Glätte)",schnee_acs:"Brustschmerz nach Schneeschippen",schornstein_brand:"Schornsteinbrand",unterkuehlung:"Hilflose Person, unterkühlt",silvester_hand:"Böllerverletzung Hand",advent_brand:"Adventskranz – Gardine brennt",sauna_kollaps:"Kollaps nach Sauna",watt_flut:"2 Pers. im Watt von Flut überrascht",kite_abgetrieben:"Kitesurfer abgetrieben",kopfsprung:"Kopfsprung ins Flache – V. a. HWS",grill_spiritus:"Stichflamme beim Grillen",wespe_mund:"Wespenstich im Mund",motorrad_vu:"Motorrad – Sturz in Kurve",rasenmaeher:"Fuß unter Rasenmäher",landwirt_ballen:"Person unter Rundballen eingeklemmt",flaechenbrand:"Böschungsbrand",blitz_scheune:"Blitzeinschlag Scheune",starkregen_keller:"Keller unter Wasser",reitunfall:"Vom Pferd gefallen",osterfeuer:"Verbrennung am Osterfeuer",sturm_dach:"Dachziegel lösen sich",vu_wild:"Wildunfall – Fahrer leicht verletzt",wege_fahrrad:"Wegeunfall – Fahrradsturz",wege_auto:"Wegeunfall – Auffahrunfall",bg_gabelstapler:"Fuß von Stapler überrollt",bg_augen:"Reinigungsmittel im Auge",kita_sturz:"Kita – Sturz vom Klettergerüst",nuss_kind:"Kind – Nussallergie",drogen_party:"Mischintoxikation Party",suizid_drohung:"Suizidankündigung",demenz_vermisst:"Demenzkranker Bewohner vermisst",knopfbatterie:"Knopfbatterie verschluckt",hundebiss:"Hundebiss Hand",hausnotruf:"Hausnotruf – Pers. hilflos, Tür zu",aufzug:"Person im Aufzug",rauchmelder:"Rauchmelder piept, niemand öffnet",insel_rad:"E-Bike-Sturz, Kopfplatzwunde",bg_schnitt:"Arbeitsunfall – Schnittwunde Daumen",bg_umknick:"Arbeitsunfall Baustelle – Sprunggelenk",bg_schule:"Schulunfall – Fingerverletzung",rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
  kv_katheter:"Katheter verstopft",kv_hwi:"Brennen beim Wasserlassen",ph_poison:"Vergiftung möglich",tier_kuh:"Tier in Notlage",tier_hund_eis:"Hund im Eis",tier_katze:"Katze in Notlage",tier_reh:"Wildunfall",tier_schaf:"Tier in Notlage",
  boat:"Boot in Not",ph_police:"Polizei vor Ort",ph_misdial:"",vu_bus:"Bus beteiligt",uro_harnverhalt:"Harnverhalt",uro_kolik:"V. a. Nierenkolik",kt_dis:"Einweisung durch Hausarzt",
  co_schwer:"V. a. CO-Vergiftung",mani_noro:"Viele Erkrankte – Magen-Darm",mani_essen:"Viele Erkrankte nach dem Essen",ve_manv_gross:"Viele Verletzte auf Veranstaltung",
@@ -5060,7 +5060,7 @@ const E_NA_CATALOG=[
  [/polytrauma|sturz aus|aus (großer|der) höhe|meter (tief|hoch)|vom dach|(von der|von einer) leiter (gefallen|gestürzt)|leitersturz|von der leiter (ge)?fallen/,"Sturz aus Höhe / Polytrauma"], // v6.62: nicht schon bei „Leiterstufe“
  [/amputat|abgetrennt|abgerissen/,"Amputation"],
  // v6.60: „stich“/„schuss“ nicht mehr bei Wespen-/Insektenstich oder Hexenschuss
- [/pfählung|aufgespießt|durchbohrt|messerstich|stichverletz|stichwunde|niedergestochen|(?<!wespen|bienen|insekten|hornissen|zecken|mücken|seiten)stich(?!wort)|schussverletz|angeschossen|(?<!hexen)schuss/,"penetrierende Verletzung"],
+ [/pfählung|aufgespießt|durchbohrt|messerstich|stichverletz|stichwunde|niedergestochen|(?<!wespen|bienen|insekten|hornissen|zecken|mücken|seiten|sonnen)stich(?!wort)|schussverletz|angeschossen|(?<!hexen)schuss/,"penetrierende Verletzung"],
  [/geburt|wehen|blasensprung|schwanger.*(blut|schmerz)/,"Geburt / Schwangerschaftskomplikation"],
  [/anaphyla|allergisch|quaddeln|schwellung (im |am )?hals|zunge schwillt/,"Anaphylaxie"],
  [/brustschmerz|druck auf der brust|herzinfarkt|ausstrahlung (linker )?arm|engegefühl/,"Akutes Koronarsyndrom (V. a.)"],
@@ -6642,7 +6642,7 @@ function bgAuto(t){return BG_RE.test(t)&&BG_INJ_RE.test(t)}
 function bgText(c,truth){
  const a=c&&c.answers||{}, parts=[a.e_exposure,a.freeText,a.event,c&&c.location,...(c&&c.history||[]).map(h=>h.a)];
  if(truth&&c&&c.sim&&c.sim.d){const d=c.sim.d;parts.push(d.event,d.f&&d.f.e,d.hist,c.sim.loc&&c.sim.loc.text,c.sim.loc&&c.sim.loc.addr,c.sim.rel,d.rel)}
- return parts.filter(Boolean).join(" ").toLowerCase();
+ return parts.filter(Boolean).join(" ").toLowerCase().replace(/kollegen-platz/g,""); // v6.63: Systemeintrag „Kollegen-Platz“ zählt nicht
 }
 function isBgCall(c,truth=true){if(!c||c.kt)return false;if(c.bg===true)return true;if(c.bg===false)return false;return bgAuto(bgText(c,truth))}
 function bgVital(c){ // vitale Bedrohung?
@@ -6680,7 +6680,7 @@ function bgTaxiOrder(id){
 // ─── v6.61: Ist ein Krankenhausaufenthalt notwendig? ──────────────────────────────────────────────
 // Kritisch/dringlich (ABCDE auffällig, NA-Indikation, Reanimation) → immer ja. Sonst nur bei Befunden,
 // die typischerweise eine Klinik brauchen (eigene Annahme, angelehnt an übliche Transportindikationen).
-const KH_NEED_RE=/fraktur|bruch|gebrochen|hüfte|schenkelhals|luxation|ausgekugelt|fehlstellung|brust|herz|rhythmus|schlaganfall|lähmung|sprachstörung|halbseit|atemnot|luftnot|asthma|copd|anaphyla|bewusstlos|bewusstsein|krampf|epilep|vergift|intox|überdos|starke blutung|blutet stark|kaffeesatz|teerstuhl|schwanger|wehen|blasensprung|geburt|verbrenn|verbrüh|ertrunk|ertrink|unterkühl|kopfverletzung|gehirnerschütterung|schädel|bewusstlos|sepsis|exsikk|dehydr|delir|akut verwirrt|suizid|psychose|verfolgt|wirres|halluzin|stimmen hör|wahn|fremdgefährd|eigengefährd|nierenkolik|blinddarm|thrombose|embolie|dissektion|aneurysma|meningitis|säugling|fieberkrampf|pseudokrupp|stridor|harnverhalt.{0,30}fieber|fieber.{0,30}schüttel/;
+const KH_NEED_RE=/sturz vom pferd|benommen|hws|wirbelsäule|knopfbatterie|verätz|überrollt|eingeklemmt|teilamputation|explosionsverletzung|fraktur|bruch|gebrochen|hüfte|schenkelhals|luxation|ausgekugelt|fehlstellung|brust|herz|rhythmus|schlaganfall|lähmung|sprachstörung|halbseit|atemnot|luftnot|asthma|copd|anaphyla|bewusstlos|bewusstsein|krampf|epilep|vergift|intox|überdos|starke blutung|blutet stark|kaffeesatz|teerstuhl|schwanger|wehen|blasensprung|geburt|verbrenn|verbrüh|ertrunk|ertrink|unterkühl|kopfverletzung|gehirnerschütterung|schädel|bewusstlos|sepsis|exsikk|dehydr|delir|akut verwirrt|suizid|psychose|verfolgt|wirres|halluzin|stimmen hör|wahn|fremdgefährd|eigengefährd|nierenkolik|blinddarm|thrombose|embolie|dissektion|aneurysma|meningitis|säugling|fieberkrampf|pseudokrupp|stridor|harnverhalt.{0,30}fieber|fieber.{0,30}schüttel/;
 function crewNeedsHospital(info){
  if(!info)return true;
  if(["rea","critical","urgent"].includes(info.sev))return true;
@@ -14657,15 +14657,278 @@ const KV_SIM_CASES=[
 ].map(x=>({...x,num:"116117",get w(){return x.wf()}}));
 
 SIM_CASES.push(...KV_SIM_CASES);
+// ═══ v6.63: 42 weitere Übungsfälle – mit Jahreszeit ═══════════════════════════════════════════════
+// months = nur in diesen Monaten (1–12) · peak = in diesen Monaten doppelt so häufig · when(d) = genaues Datum
+// (z. B. Silvester). Häufigkeiten (w) und Jahreszeiten sind eigene Annahmen.
+const SIM_CASES_V663=[
+ // ── Winter / Kälte ──
+ {id:"eis_einbruch",w:0.5,num:"112",loc:"home",locPrefix:"am Dorfteich hinter ",months:[12,1,2],mk:()=>{const p=simPerson(),age=rint(9,14);return {rel:p.g==="m"?"ein Junge":"ein Mädchen",caller:simPerson("w"),patient:p,age,panic:true,passerby:true,
+   open:["Hilfe! Ein Kind ist auf dem Teich ins Eis eingebrochen!"],
+   event:"Das Kind ist aufs Eis gegangen, in der Mitte ist es eingebrochen. Es hält sich an der Eiskante fest und schreit, kommt aber nicht raus.",
+   f:{event:"Person im Wasser",count:"1",water:"Ja",waterState:"Lebenszeichen",x:"",a:"",b:"",c:"",d:"",e:"",danger:"ja"},
+   onset:"Gerade eben!",hist:"",danger:"Das Eis ist ganz dünn, da kann keiner hin. Ein Mann will mit einer Leiter rüber.",
+   extra:["Es wird immer leiser!","Der Mann legt jetzt die Leiter aufs Eis.","Es hält sich noch fest!"]}}},
+ {id:"glatteis_sturz",w:1.5,num:"112",loc:"road",months:[11,12,1,2,3],peak:[12,1,2],mk:()=>{const p=simPerson("w"),age=rint(55,85);return {rel:"eine ältere Dame",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hallo, hier ist eine Frau auf dem glatten Gehweg gestürzt."],
+   event:"Sie ist auf dem Glatteis ausgerutscht und auf die rechte Hand gefallen. Das Handgelenk steht ganz schief, sie hat starke Schmerzen. Kopf hat sie nicht angeschlagen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz auf Glatteis, Fehlstellung Handgelenk rechts (V. a. Radiusfraktur)",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Sie sagt, sie nimmt nur was gegen Blutdruck.",extra:["Ihr ist ein bisschen kalt, ich hab ihr meine Jacke gegeben.","Hier ist es überall spiegelglatt, passen Sie auf."]}}},
+ {id:"glatteis_vu",w:1.2,num:"112",loc:"road",months:[11,12,1,2,3],peak:[12,1,2],mk:()=>{const p=simPerson(),age=rint(19,70);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, ich bin mit dem Auto auf der glatten Straße in den Graben gerutscht."],
+   event:"Ich bin in der Kurve weggerutscht und mit dem Auto im Graben gelandet, das steht schräg. Ich bin rausgeklettert. Mir tut die Brust vom Gurt weh, sonst geht's.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Gurtprellung Brust, sonst unverletzt",psy:"Nein",danger:"ja"},
+   onset:"Vor ein paar Minuten.",hist:"Nichts.",danger:"Das Auto liegt halb auf der Fahrbahn, und es ist dunkel.",extra:["Da läuft irgendwas aus dem Motor.","Ich steh jetzt hinter der Leitplanke."]}}},
+ {id:"schnee_acs",w:0.6,num:"112",loc:"home",months:[12,1,2],mk:()=>{const p=simPerson("m"),age=rint(58,80);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
+   open:["Hallo, mein Mann hat Schnee geschippt und jetzt hat er so Schmerzen in der Brust!"],
+   event:"Er hat draußen den Schnee weggeschippt, dann kam er rein und hat sich an die Brust gefasst. Es drückt und zieht in den linken Arm. Er ist ganz grau und schwitzt.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Brustschmerz mit Ausstrahlung linker Arm nach Anstrengung, kaltschweißig",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Er hat Bluthochdruck und Zucker.",extra:["Er will sich hinlegen.","Soll ich ihm sein Spray geben? Er hat so ein Nitrospray."]}}},
+ {id:"schornstein_brand",w:0.6,num:"112",loc:"home",months:[10,11,12,1,2,3],peak:[12,1,2],mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:50,fire:true,
+   open:["Hallo, aus unserem Schornstein kommen Flammen und Funken!"],
+   event:"Wir haben den Kaminofen an, und auf einmal kommen oben aus dem Schornstein Flammen und ganz viele Funken. Im Haus ist kein Rauch. Wir sind alle draußen.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit zwei Minuten.",hist:"",inside:"Nein, wir sind alle raus, auch der Hund.",
+   extra:["Das knallt richtig im Schornstein.","Soll ich Wasser in den Ofen kippen?"]}}},
+ {id:"unterkuehlung",w:0.6,num:"112",loc:"road",months:[11,12,1,2,3],mk:()=>{const p=simPerson("m"),age=rint(40,70);return {rel:"ein Mann",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hallo, hier liegt ein Mann an der Bushaltestelle, der ist ganz kalt und zittert nicht mal mehr."],
+   event:"Der liegt auf der Bank an der Bushaltestelle, nur mit dünner Jacke. Der redet ganz langsam und verwaschen, ist eiskalt. Neben ihm liegen leere Flaschen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"Unterkühlung, kalte Haut, Alkohol, verlangsamt",psy:"Nein",danger:"nein"},
+   onset:"Weiß ich nicht, ich hab ihn eben gefunden.",hist:"Weiß ich nicht.",extra:["Ich hab ihm meine Decke aus dem Auto gegeben.","Der schläft immer wieder ein."]}}},
+ {id:"silvester_hand",w:3,num:"112",loc:"road",months:[12,1],when:d=>(d.getMonth()===11&&d.getDate()>=30)||(d.getMonth()===0&&d.getDate()<=1),mk:()=>{const p=simPerson("m"),age=rint(16,35);return {rel:"mein Kumpel",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Hallo, meinem Kumpel ist ein Böller in der Hand explodiert!"],
+   event:"Er hat einen Böller angezündet, der ist sofort in der Hand losgegangen. Die Hand blutet stark, zwei Finger sehen ganz schlimm aus. Er hat auch was im Gesicht abbekommen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Ja",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Explosionsverletzung Hand, Teilamputation Finger, starke Blutung, Verbrennung Gesicht",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben!",hist:"Er hat ein bisschen was getrunken.",extra:["Ich drück ein T-Shirt drauf!","Er ist ganz weiß im Gesicht.","Kann einer die Finger suchen?"]}}},
+ {id:"advent_brand",w:0.8,num:"112",loc:"home",months:[11,12,1],peak:[12],mk:()=>{const p=simPerson("w"),age=rint(60,88);return {rel:"",caller:p,patient:p,age,isSelf:true,fire:true,panic:true,
+   open:["Hilfe, mein Adventskranz brennt, das Feuer geht auf die Gardine!"],
+   event:"Die Kerzen waren runtergebrannt, jetzt brennt der Kranz und die Gardine hat Feuer gefangen. Im Wohnzimmer ist alles voller Rauch. Ich bin im Flur.",
+   f:{event:"Feuer / Rauchentwicklung",count:"1",firePeople:"1",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:"",fireObject:"Wohnung"},
+   onset:"Gerade eben.",hist:"",inside:"Nur ich, ich wohne allein. Ich steh im Flur.",
+   extra:["Ich huste so.","Soll ich Wasser drüberkippen?","Die Wohnungstür ist offen."]}}},
+ {id:"sauna_kollaps",w:0.6,num:"112",loc:"home",locPrefix:"in der Sauna im Freizeitbad, ",months:[10,11,12,1,2,3,4],mk:()=>{const p=simPerson("m"),age=rint(45,75);return {rel:"ein Gast",caller:simPerson(),patient:p,age,staff:true,
+   open:["Hallo, hier ist das Freizeitbad, ein Gast ist nach der Sauna umgekippt."],
+   event:"Er kam aus der Sauna, ist direkt ins kalte Tauchbecken und danach umgekippt. Er war ganz kurz weg, jetzt ist er wieder wach, aber blass und ihm ist schwindelig.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"kurze Bewusstlosigkeit nach Sauna, jetzt wach, Schwindel, blass",psy:"Nein",danger:"nein"},
+   onset:"Vor drei Minuten.",hist:"Er sagt, er nimmt Blutdrucktabletten.",extra:["Er liegt jetzt mit den Beinen hoch.","Unser Bademeister ist bei ihm."]}}},
+ // ── Sommer / warm ──
+ {id:"watt_flut",w:0.8,num:"112",loc:"water",months:[4,5,6,7,8,9,10],peak:[7,8],mk:()=>{const p=simPerson(),age=rint(30,65);return {rel:"zwei Wattwanderer",caller:p,patient:p,age,isSelf:true,panic:true,
+   open:["Hallo, wir sind im Watt und das Wasser kommt, wir kommen nicht mehr zurück!"],
+   event:"Wir sind zu zweit ohne Führer ins Watt gelaufen. Jetzt läuft die Flut auf, vor uns ist ein Priel, das Wasser geht uns schon bis zu den Knien. Wir sehen den Deich, aber das ist weit.",
+   f:{event:"Person im Wasser",count:"2",water:"Ja",waterState:"Lebenszeichen",x:"",a:"",b:"",c:"",d:"",e:"",danger:"ja"},
+   onset:"Seit zehn Minuten steigt das Wasser.",hist:"",danger:"Das Wasser steigt immer schneller, und es wird diesig.",
+   extra:["Mein Handyakku ist bei 15 Prozent.","Wir winken mit einer roten Jacke.","Das Wasser ist jetzt schon an den Oberschenkeln!"]}}},
+ {id:"kite_abgetrieben",w:0.6,num:"112",loc:"water",months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("m"),age=rint(18,45);return {rel:"ein Kitesurfer",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hallo, hier ist ein Kitesurfer weit rausgetrieben, der kommt nicht mehr zurück!"],
+   event:"Der Kite ist ins Wasser gefallen und geht nicht mehr hoch. Der Surfer hängt an seinem Board und treibt mit dem ablandigen Wind immer weiter raus.",
+   f:{event:"Person im Wasser",count:"1",water:"Ja",waterState:"Lebenszeichen",x:"",a:"",b:"",c:"",d:"",e:"",danger:"ja"},
+   onset:"Seit einer Viertelstunde.",hist:"",danger:"Der Wind kommt vom Land, der treibt immer weiter raus.",
+   extra:["Ich seh ihn nur noch als Punkt.","Er hat einen Neoprenanzug an, glaub ich.","Andere Kiter sind schon an Land."]}}},
+ {id:"kopfsprung",w:0.6,num:"112",loc:"water",months:[6,7,8,9],peak:[7,8],mk:()=>{const p=simPerson("m"),age=rint(15,30);return {rel:"mein Freund",caller:simPerson(),patient:p,age,panic:true,
+   open:["Hallo, mein Freund ist vom Steg ins flache Wasser gesprungen und kann seine Beine nicht bewegen!"],
+   event:"Er ist mit dem Kopf voran vom Steg gesprungen, da war es nur knietief. Wir haben ihn rausgezogen. Er sagt, sein Nacken tut weh und er spürt die Beine nicht richtig, die Arme kribbeln.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Kopfsprung ins flache Wasser, Nackenschmerz, Gefühlsstörung Beine, Kribbeln Arme (V. a. HWS-Verletzung)",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Er ist gesund. Getrunken haben wir ein bisschen.",extra:["Er liegt jetzt auf dem Rücken im Sand.","Soll ich ihn auf die Seite drehen?"]}}},
+ {id:"qualle",w:1,num:"112",loc:"water",phoneOnly:true,months:[7,8,9],mk:()=>{const p=simPerson(),age=rint(6,12);return {rel:p.g==="m"?"mein Sohn":"meine Tochter",caller:simPerson("w"),patient:p,age,phoneOnly:true,need:["kvd"],
+   open:["Hallo, mein Kind ist von einer Qualle erwischt worden, das brennt so!"],
+   event:"Beim Baden ist sie an eine Qualle gekommen. Am Bein sind rote Streifen, das brennt, sie weint. Luft kriegt sie gut, sonst ist alles normal.",
+   f:{count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Quallenkontakt Bein, Rötung, Brennen",psy:"Nein",danger:"nein",event:"Medizinischer Notfall"},
+   onset:"Vor zehn Minuten.",hist:"Keine Allergien.",extra:["Hilft da Essig?","Sie will nicht mehr ins Wasser."]}}},
+ {id:"sonnenstich_kind",w:0.8,num:"112",loc:"water",months:[6,7,8],mk:()=>{const p=simPerson(),age=rint(3,9);return {rel:p.g==="m"?"mein Sohn":"meine Tochter",caller:simPerson(),patient:p,age,
+   open:["Hallo, mein Kind war den ganzen Tag am Strand und jetzt hat es Kopfschmerzen und muss spucken."],
+   event:"Wir waren seit Mittag am Strand, ohne Mütze. Jetzt hat das Kind einen ganz roten Kopf, Kopfschmerzen und hat zweimal erbrochen. Es ist müde, redet aber normal.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"V. a. Sonnenstich: roter heißer Kopf, Kopfschmerz, Erbrechen, müde",psy:"Nein",danger:"nein"},
+   onset:"Seit einer halben Stunde.",hist:"Sonst gesund.",extra:["Wir sitzen jetzt im Schatten.","Soll ich ihm was zu trinken geben?"]}}},
+ {id:"grill_spiritus",w:1,num:"112",loc:"home",months:[4,5,6,7,8,9],peak:[6,7,8],mk:()=>{const p=simPerson("m"),age=rint(25,60);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,panic:true,
+   open:["Hilfe, mein Mann hat beim Grillen Spiritus reingekippt, es gab eine Stichflamme!"],
+   event:"Er hat Spiritus auf die Kohle gekippt, da kam eine riesige Stichflamme. Sein Gesicht und der rechte Arm sind verbrannt, die Haare auch. Das T-Shirt hat kurz gebrannt.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Verbrennung Gesicht und rechter Arm durch Stichflamme, Haare versengt",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"Er ist gesund.",extra:["Er hält den Arm unter den Gartenschlauch.","Seine Stimme klingt ein bisschen heiser."]}}},
+ {id:"wespe_mund",w:0.8,num:"112",loc:"home",months:[7,8,9],mk:()=>{const p=simPerson(),age=rint(20,70);return {rel:"meine Schwester",caller:simPerson(),patient:p,age,panic:true,
+   open:["Hallo, meine Schwester hat eine Wespe verschluckt, die hat in den Hals gestochen!"],
+   event:"Die Wespe war in ihrer Limo, sie hat in den Mund gestochen. Jetzt schwillt die Zunge an, sie klingt ganz komisch und sagt, ihr Hals wird eng.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Gefährdet",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"Wespenstich im Mund/Rachen, Schwellung Zunge, Engegefühl im Hals",psy:"Nein",danger:"nein"},
+   onset:"Vor drei Minuten.",hist:"Allergie ist nicht bekannt.",extra:["Sie lutscht jetzt einen Eiswürfel.","Sie kriegt schlechter Luft!"]}}},
+ {id:"motorrad_vu",w:1,num:"112",loc:"road",months:[3,4,5,6,7,8,9,10],peak:[5,6,7,8],mk:()=>{const p=simPerson("m"),age=rint(20,65);return {rel:"ein Motorradfahrer",caller:simPerson(),patient:p,age,passerby:true,panic:true,
+   open:["Hallo, hier ist ein Motorradfahrer in der Kurve gestürzt, der liegt auf der Wiese!"],
+   event:"Der ist in der Kurve weggerutscht und über die Leitplanke auf die Wiese geflogen. Er liegt da, den Helm hat er noch auf. Er stöhnt, das Bein liegt ganz komisch.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"Motorradsturz, Beinfehlstellung, Helm auf",psy:"Nein",danger:"nein"},
+   onset:"Vor zwei Minuten.",hist:"Weiß ich nicht.",danger:"Teile vom Motorrad liegen auf der Straße.",
+   extra:["Soll ich ihm den Helm abnehmen?","Er antwortet nur langsam.","Er atmet so schnell."]}}},
+ {id:"rasenmaeher",w:0.6,num:"112",loc:"home",months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("m"),age=rint(35,80);return {rel:"mein Vater",caller:simPerson(),patient:p,age,
+   open:["Hallo, mein Vater ist mit dem Fuß unter den Rasenmäher gekommen!"],
+   event:"Er ist am Hang ausgerutscht und mit dem Fuß unter den laufenden Rasenmäher gekommen. Der Schuh ist aufgeschnitten, der Fuß blutet stark, an den Zehen sieht es schlimm aus.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Ja",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schnittverletzung Fuß durch Rasenmähermesser, starke Blutung, Zehen verletzt",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"Er nimmt Blutverdünner.",extra:["Ich drück ein Handtuch drauf.","Den Mäher hab ich ausgemacht."]}}},
+ {id:"landwirt_ballen",w:0.4,num:"112",loc:"road",months:[5,6,7,8,9],mk:()=>{const p=simPerson("m"),age=rint(25,70);return {rel:"mein Bruder",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Hallo, auf unserem Hof ist meinem Bruder ein Rundballen aufs Bein gefallen, der ist eingeklemmt!"],
+   event:"Beim Stapeln ist ein Rundballen vom Frontlader gerutscht und liegt auf seinem Bein. Der ist bestimmt 300 Kilo, wir kriegen den nicht weg. Er ist wach und schreit vor Schmerzen.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Bein unter Rundballen eingeklemmt, starke Schmerzen (Arbeitsunfall Landwirtschaft)",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Er ist gesund.",danger:"Der Trecker läuft noch, den mach ich aus.",extra:["Sollen wir den mit dem Trecker wegziehen?","Er wird ganz blass."]}}},
+ {id:"flaechenbrand",w:0.8,num:"112",loc:"road",months:[4,5,6,7,8,9],peak:[7,8],mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,fire:true,
+   open:["Hallo, hier brennt die Böschung an der Straße und das Feuer geht aufs Feld!"],
+   event:"Neben der Straße brennt das trockene Gras auf etwa zwanzig Metern, der Wind treibt es Richtung Getreidefeld. Menschen sind keine in Gefahr.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit ein paar Minuten.",hist:"",inside:"Nein, da ist niemand.",
+   extra:["Das wird immer größer!","Der Rauch zieht über die Straße, man sieht kaum was."]}}},
+ {id:"blitz_scheune",w:0.4,num:"112",loc:"road",months:[5,6,7,8,9],peak:[6,7,8],mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:50,fire:true,panic:true,
+   open:["Hallo, bei uns hat der Blitz in die Scheune eingeschlagen, die brennt!"],
+   event:"Bei dem Gewitter hat es eben laut geknallt, jetzt brennt das Dach von der Scheune. Da ist Heu drin. Die Kühe sind im Stall direkt daneben.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Gerade eben, bei dem Gewitter.",hist:"",inside:"Menschen nicht, aber die Kühe im Stall nebenan!",
+   extra:["Sollen wir die Kühe rausholen?","Das Feuer ist schon richtig hoch."]}}},
+ {id:"starkregen_keller",w:0.8,num:"112",loc:"home",months:[5,6,7,8,9],mk:()=>{const p=simPerson();return {rel:"",caller:p,patient:p,age:rint(35,80),isSelf:true,
+   open:["Hallo, bei uns läuft nach dem Unwetter der Keller voll!"],
+   event:"Nach dem Starkregen kommt das Wasser durch den Kellerboden, das steht schon 30 Zentimeter hoch. Da unten ist die Heizung und der Stromkasten. Verletzt ist niemand.",
+   f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit einer Stunde steigt es.",hist:"",danger:"Ich weiß nicht, ob ich da noch runtergehen kann wegen dem Strom.",extra:["Die Nachbarn haben das auch.","Haben Sie Sandsäcke?"]}}},
+ {id:"reitunfall",w:0.6,num:"112",loc:"road",months:[3,4,5,6,7,8,9,10],mk:()=>{const p=simPerson("w"),age=rint(12,45);return {rel:"eine Reiterin",caller:simPerson("w"),patient:p,age,
+   open:["Hallo, hier ist eine Reiterin vom Pferd gestürzt!"],
+   event:"Das Pferd hat gescheut und sie abgeworfen, sie ist auf den Rücken gefallen. Sie hatte einen Helm auf. Sie liegt noch, ist wach, hat Schmerzen im Rücken und traut sich nicht, sich zu bewegen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz vom Pferd, Rückenschmerzen, Beine bewegbar, Helm getragen",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Keine.",extra:["Das Pferd hab ich eingefangen.","Sie sagt, sie spürt die Beine."]}}},
+ {id:"osterfeuer",w:2,num:"112",loc:"road",months:[3,4],when:d=>{const y=d.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1,E=new Date(y,mo-1,da);const diff=Math.round((new Date(y,d.getMonth(),d.getDate())-E)/86400000);return diff>=-1&&diff<=0},mk:()=>{const p=simPerson("m"),age=rint(16,40);return {rel:"ein Mann",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hallo, hier beim Osterfeuer hat sich einer schwer verbrannt!"],
+   event:"Ein Mann hat Benzin ins Osterfeuer gekippt, die Stichflamme hat ihn erwischt. Die Hose hat gebrannt, wir haben ihn auf dem Boden gelöscht. Beine und Hände sind verbrannt.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Verbrennung beide Beine und Hände durch Stichflamme, großflächig",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"Getrunken hat er.",extra:["Hier sind ganz viele Leute.","Die Feuerwehr vom Ort ist schon hier am Feuer."]}}},
+ // ── Herbst / Sturm ──
+ {id:"sturm_dach",w:0.8,num:"112",loc:"home",months:[10,11,12,1,2,3],peak:[11,12,1,2],mk:()=>{const p=simPerson();return {rel:"",caller:p,patient:p,age:rint(35,80),isSelf:true,
+   open:["Hallo, bei dem Sturm fliegen bei uns die Dachziegel runter!"],
+   event:"Der Sturm hat einen Teil vom Dach abgedeckt, die Ziegel fallen auf den Gehweg und die Straße. Verletzt ist niemand. Wir sind im Haus.",
+   f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit einer Viertelstunde.",hist:"",danger:"Da laufen gleich die Kinder zur Schule lang!",extra:["Jetzt regnet es auch rein.","Ein Ziegel ist aufs Auto vom Nachbarn gefallen."]}}},
+ {id:"vu_wild",w:1,num:"112",loc:"road",peak:[4,5,10,11],mk:()=>{const p=simPerson(),age=rint(19,75);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, ich hab einen Wildunfall gehabt, mit einem Reh."],
+   event:"Mir ist ein Reh vors Auto gesprungen. Die Front ist kaputt, der Airbag ist aufgegangen. Mir tut das Handgelenk weh und die Nase blutet ein bisschen. Das Reh liegt am Straßenrand und bewegt sich noch.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Prellung Handgelenk, leichtes Nasenbluten nach Airbag",psy:"Nein",danger:"ja"},
+   onset:"Vor fünf Minuten.",hist:"Nichts.",danger:"Mein Auto steht mit Warnblinker auf der Straße.",extra:["Muss da ein Jäger kommen?","Das Reh tut mir so leid."]}}},
+ // ── ganzjährig: Wege-, Arbeits-, Schulunfälle ──
+ {id:"wege_fahrrad",w:1,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(20,60);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, ich bin auf dem Weg zur Arbeit mit dem Fahrrad gestürzt."],
+   event:"Ich bin auf dem Weg zur Arbeit mit dem Rad an der Bordsteinkante weggerutscht und aufs Knie und die Hand gefallen. Das Knie ist aufgeschürft und dick, ich kann aber auftreten. Kopf nicht angeschlagen, Helm hatte ich auf.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schürfwunde und Prellung Knie, Prellung Hand (Wegeunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Nein, nichts.",extra:["Muss ich jetzt zum Arzt? Mein Chef sagt, das ist ein Wegeunfall.","Das Fahrrad ist hinüber."]}}},
+ {id:"wege_auto",w:1,num:"112",loc:"road",mk:()=>{const p=simPerson("w"),age=rint(20,60);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, mir ist morgens auf dem Weg zur Arbeit einer hinten draufgefahren."],
+   event:"Ich stand an der Ampel, auf dem Weg zur Arbeit, und einer ist mir hinten reingefahren. Mein Nacken tut weh, sonst geht's. Der andere Fahrer ist unverletzt.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Nackenschmerzen nach Auffahrunfall, keine Ausfälle (Wegeunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Nichts.",danger:"Die Autos stehen noch auf der Kreuzung.",extra:["Die Polizei ist schon unterwegs, hat der andere gesagt.","Ich muss noch meinen Chef anrufen."]}}},
+ {id:"bg_gabelstapler",w:0.5,num:"112",loc:"home",locPrefix:"in einer Lagerhalle, ",mk:()=>{const p=simPerson("m"),age=rint(20,60);return {rel:"ein Kollege",caller:simPerson(),patient:p,age,staff:true,
+   open:["Hallo, hier in der Halle ist einem Kollegen der Gabelstapler über den Fuß gefahren!"],
+   event:"Der Gabelstapler ist rückwärts über seinen rechten Fuß gefahren. Er hat Sicherheitsschuhe an, aber der Fuß tut furchtbar weh und er kann nicht auftreten.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Quetschverletzung Fuß rechts, überrollt, V. a. Fraktur (Arbeitsunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Er ist gesund.",extra:["Sollen wir den Schuh ausziehen?","Unser Ersthelfer ist bei ihm."]}}},
+ {id:"bg_augen",w:0.5,num:"112",loc:"home",locPrefix:"in einem Reinigungsbetrieb, ",mk:()=>{const p=simPerson("w"),age=rint(20,60);return {rel:"eine Kollegin",caller:simPerson(),patient:p,age,staff:true,
+   open:["Hallo, meiner Kollegin ist bei der Arbeit Reinigungsmittel ins Auge gespritzt!"],
+   event:"Beim Umfüllen ist ihr ein Spritzer Grundreiniger ins linke Auge gekommen. Das brennt total, sie kann das Auge nicht aufmachen. Wir spülen gerade mit Wasser.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Verätzung linkes Auge durch Reinigungsmittel (Arbeitsunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor drei Minuten.",hist:"Keine.",extra:["Auf dem Kanister steht was von ätzend.","Wie lange sollen wir spülen?"]}}},
+ {id:"kita_sturz",w:0.5,num:"112",loc:"home",locPrefix:"im Kindergarten, ",mk:()=>{const p=simPerson(),age=rint(3,6);return {rel:"ein Kind",caller:simPerson("w"),patient:p,age,staff:true,
+   open:["Hallo, hier ist der Kindergarten, ein Kind ist vom Klettergerüst gefallen."],
+   event:"Ein Kind ist vom Klettergerüst gefallen, etwa einen Meter, auf den Arm. Der Unterarm sieht ein bisschen schief aus und es weint sehr. Den Kopf hat es nicht angeschlagen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz vom Klettergerüst, Fehlstellung Unterarm (V. a. Fraktur) – Kita-Unfall",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Keine bekannt, die Eltern rufen wir gerade an.",extra:["Wir haben den Arm auf ein Kissen gelegt.","Darf eine Erzieherin mitfahren?"]}}},
+ // ── ganzjährig: weitere Notfälle ──
+ {id:"nuss_kind",w:0.5,num:"112",loc:"home",mk:()=>{const p=simPerson(),age=rint(4,12);return {rel:p.g==="m"?"mein Sohn":"meine Tochter",caller:simPerson("w"),patient:p,age,panic:true,
+   open:["Hilfe, mein Kind hat Nüsse gegessen und jetzt schwillt das Gesicht an!"],
+   event:"Er hat beim Geburtstag einen Keks mit Erdnüssen gegessen, er hat eine Nussallergie. Jetzt hat er überall Quaddeln, die Lippen sind dick und er hustet und pfeift beim Atmen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Gefährdet",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"Anaphylaxie nach Erdnuss, Quaddeln, Lippenschwellung, pfeifende Atmung",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Er hat eine bekannte Erdnussallergie und einen Notfall-Pen.",extra:["Wo genau muss ich den Pen reinstechen?","Er sagt, sein Hals kratzt."]}}},
+ {id:"drogen_party",w:0.8,num:"112",loc:"home",peak:[5,6,7,8,12],mk:()=>{const p=simPerson(),age=rint(16,25);return {rel:"ein Freund",caller:simPerson(),patient:p,age,panic:true,
+   open:["Hallo, auf unserer Party geht es einem total schlecht, der krampft irgendwie!"],
+   event:"Er hat irgendwelche Pillen genommen und Alkohol getrunken. Jetzt ist er total heiß, schwitzt, zittert und zuckt, die Augen sind ganz groß. Er reagiert kaum.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"Mischintoxikation (Pillen + Alkohol), Hyperthermie, Zittern, weite Pupillen",psy:"Nein",danger:"nein"},
+   onset:"Seit einer halben Stunde wird es schlimmer.",hist:"Weiß ich nicht.",extra:["Kriegt der jetzt Ärger mit der Polizei?","Wir haben ihn ins Bad gebracht."]}}},
+ {id:"suizid_drohung",w:0.4,num:"112",loc:"home",mk:()=>{const p=simPerson(),age=rint(20,60);return {rel:"mein Bruder",caller:simPerson(),patient:p,age,panic:true,
+   open:["Hallo, mein Bruder hat mir eben geschrieben, dass er sich das Leben nehmen will!"],
+   event:"Er hat mir eine Nachricht geschickt, dass er nicht mehr will und sich verabschiedet. Ans Telefon geht er nicht. Er wohnt allein, ich bin auf dem Weg zu ihm, brauche aber noch zwanzig Minuten.",
+   f:{event:"Polizeilage",count:"1",x:"",a:"",b:"",c:"",d:"",e:"Suizidankündigung per Nachricht, nicht erreichbar",psy:"Ja",danger:"unbekannt"},
+   onset:"Die Nachricht kam vor zehn Minuten.",hist:"Er hat seit Monaten Depressionen, ist in Behandlung.",danger:"Weiß ich nicht, ob er was im Haus hat.",
+   extra:["Ich hab einen Schlüssel, aber ich bin noch nicht da.","Bitte beeilen Sie sich."]}}},
+ {id:"demenz_vermisst",w:0.4,num:"112",loc:"home",locPrefix:"im Seniorenpflegeheim, ",peak:[11,12,1,2],mk:()=>{const p=simPerson("m"),age=rint(78,92);return {rel:"ein Bewohner",caller:simPerson("w"),patient:p,age,staff:true,
+   open:["Hallo, hier ist das Pflegeheim, ein dementer Bewohner ist verschwunden."],
+   event:"Ein Bewohner mit Demenz ist seit dem Abendessen nicht mehr da, wir haben das ganze Haus und den Garten abgesucht. Er trägt nur Hausschuhe und eine Strickjacke.",
+   f:{event:"Vermisste Person",count:"1",x:"",a:"",b:"",c:"",d:"",e:"",danger:"ja"},
+   onset:"Seit etwa einer Stunde.",hist:"Er hat Demenz und braucht Herztabletten.",danger:"Draußen wird es dunkel und kalt.",
+   extra:["Er läuft gern Richtung Bahnhof, früher hat er da gearbeitet.","Ein Foto haben wir für die Polizei."]}}},
+ {id:"knopfbatterie",w:0.4,num:"112",loc:"home",mk:()=>{const p=simPerson(),age=rint(1,4);return {rel:p.g==="m"?"mein Sohn":"meine Tochter",caller:simPerson("w"),patient:p,age,panic:true,
+   open:["Hallo, mein Kind hat eine Knopfbatterie verschluckt!"],
+   event:"Die Batterie war aus der Fernbedienung, so eine flache runde. Er hat sie in den Mund gesteckt und runtergeschluckt. Er atmet normal, spielt sogar, aber ich hab solche Angst.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Knopfbatterie verschluckt, aktuell beschwerdefrei",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Er ist gesund.",extra:["Soll ich ihn zum Spucken bringen?","Darf er was trinken?"]}}},
+ {id:"hundebiss",w:0.6,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(25,70);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, mich hat gerade ein Hund in die Hand gebissen."],
+   event:"Beim Spazierengehen hat mich ein fremder Hund in die Hand gebissen. Da sind zwei tiefe Löcher, es blutet, aber nicht doll. Die Besitzerin ist noch hier.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Hundebiss Hand, zwei tiefe Bisswunden, mäßige Blutung",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Tetanus weiß ich nicht.",extra:["Muss die Polizei kommen?","Der Hund ist jetzt angeleint."]}}},
+ {id:"hausnotruf",w:1,num:"112",loc:"home",mk:()=>{const p=simPerson("w"),age=rint(78,95);return {rel:"eine Kundin",caller:simPerson(),patient:p,age,staff:true,
+   open:["Guten Tag, hier ist die Hausnotrufzentrale. Eine Kundin hat gedrückt, sie liegt in der Wohnung und kommt nicht hoch."],
+   event:"Frau ist laut eigener Aussage in der Nacht im Bad gestürzt und liegt seitdem auf dem Boden. Sie ist ansprechbar, klagt über Schmerzen in der Hüfte. Die Wohnung ist verschlossen, einen hinterlegten Schlüssel haben wir nicht.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz im Bad, liegt seit Stunden, Hüftschmerz, Wohnung verschlossen",psy:"Nein",danger:"nein"},
+   onset:"Sie sagt, seit heute Nacht.",hist:"Sie hat Herzschwäche und nimmt Blutverdünner.",danger:"Die Wohnungstür ist zu, wir haben keinen Schlüssel.",
+   extra:["Die Nachbarin hat leider auch keinen Schlüssel.","Sie wohnt im zweiten Stock."]}}},
+ {id:"aufzug",w:0.5,num:"112",loc:"home",mk:()=>{const p=simPerson(),age=rint(30,80);return {rel:"ich selbst",caller:p,patient:p,age,isSelf:true,
+   open:["Hallo, ich stecke im Aufzug fest, zwischen zwei Etagen."],
+   event:"Der Aufzug ist zwischen dem dritten und vierten Stock stehen geblieben. Den Notrufknopf hab ich gedrückt, aber da meldet sich keiner. Mir geht es gut, ich hab nur ein bisschen Platzangst.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"",psy:"Nein",danger:"nein"},
+   onset:"Seit zwanzig Minuten.",hist:"",danger:"Nein, ich hab nur Angst.",extra:["Das Licht flackert.","Wie lange dauert das denn?"]}}},
+ {id:"rauchmelder",w:1,num:"112",loc:"home",mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:50,fire:true,
+   open:["Hallo, in der Wohnung von meinem Nachbarn piept seit zehn Minuten der Rauchmelder."],
+   event:"Der Rauchmelder in der Nachbarwohnung piept ununterbrochen. Auf Klingeln macht keiner auf. Es riecht im Treppenhaus ein bisschen angebrannt, Rauch sehe ich nicht.",
+   f:{event:"Feuer / Rauchentwicklung",count:"1",firePeople:"1",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit zehn Minuten.",hist:"",inside:"Weiß ich nicht, der Nachbar ist ein älterer Mann, das Auto steht vor der Tür.",
+   extra:["Unter der Tür kommt jetzt ein bisschen Rauch durch.","Soll ich die Tür eintreten?"]}}},
+ {id:"insel_rad",w:0.6,num:"112",loc:"road",months:[4,5,6,7,8,9,10],peak:[7,8],mk:()=>{const p=simPerson("w"),age=rint(55,80);return {rel:"meine Frau",caller:simPerson("m"),patient:p,age,
+   open:["Hallo, meine Frau ist mit dem E-Bike gestürzt und blutet am Kopf."],
+   event:"Wir sind Urlauber, sie ist mit dem E-Bike in der Kurve auf dem Sand weggerutscht und mit dem Kopf aufs Pflaster. Platzwunde an der Stirn, sie war kurz benommen. Einen Helm hatte sie nicht.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Kopfplatzwunde Stirn nach Sturz, kurz benommen, kein Helm",psy:"Nein",danger:"nein"},
+   onset:"Vor fünf Minuten.",hist:"Sie nimmt Blutverdünner wegen Vorhofflimmern.",extra:["Sie fragt immer wieder, was passiert ist.","Wir wohnen im Ferienhaus hier um die Ecke."]}}}
+];
+// v6.63: 116 117 – weitere Fälle (Jahreszeit beachtet)
+const KV_SIM_CASES_V663=[
+ {id:"kv_grippe",wf:KV_W(1),loc:"home",months:[11,12,1,2,3],peak:[1,2],mk:()=>{const p=simPerson(),age=rint(30,65);return {rel:"ich selbst",caller:p,patient:p,age,
+   open:["Hallo, ich hab seit gestern hohes Fieber und Gliederschmerzen, ich glaub, das ist die Grippe."],
+   event:"Ich hab 39 Fieber, Husten, Kopf- und Gliederschmerzen. Luft krieg ich gut. Ich kann laufen, aber ich fühl mich elend. Mein Hausarzt hat zu.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Fieber 39, Husten, Gliederschmerzen (grippaler Infekt)",psy:"Nein",danger:"nein"},
+   onset:"Seit gestern.",hist:"Sonst gesund.",extra:["Kann ich irgendwo hinkommen?"],
+   kv:{soll:["praxis","beratung"],why:"mobil, keine Warnzeichen – Bereitschaftsdienstpraxis bzw. Beratung."}}}},
+ {id:"kv_zecke",wf:KV_W(0.7),loc:"home",months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson(),age=rint(20,70);return {rel:"ich selbst",caller:p,patient:p,age,
+   open:["Hallo, ich hatte letzte Woche eine Zecke, und jetzt ist da so ein roter Ring."],
+   event:"Vor einer Woche hab ich eine Zecke am Bein entfernt. Jetzt ist da ein roter Fleck, der wird immer größer, wie ein Ring. Fieber hab ich nicht, mir geht es gut.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Wanderröte nach Zeckenstich, kein Fieber",psy:"Nein",danger:"nein"},
+   onset:"Seit drei Tagen.",hist:"Nichts.",extra:["Muss ich da heute noch hin?"],
+   kv:{soll:["praxis","beratung"],why:"nicht dringlich – Bereitschaftsdienstpraxis oder am nächsten Werktag zum Hausarzt."}}}},
+ {id:"kv_noro",wf:KV_W(0.8),loc:"home",months:[10,11,12,1,2,3,4],mk:()=>{const p=simPerson("w"),age=rint(80,92);return {rel:"meine Mutter",caller:simPerson(),patient:p,age,
+   open:["Guten Abend, meine Mutter hat seit heute Mittag Brechdurchfall und kommt kaum noch aus dem Bett."],
+   event:"Sie erbricht seit Mittag und hat Durchfall, sie trinkt ein bisschen Tee. Sie ist schwach, aber klar im Kopf und redet ganz normal. Zur Praxis kann sie so nicht fahren.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Erbrechen und Durchfall seit Stunden, schwach, trinkt etwas",psy:"Nein",danger:"nein"},
+   onset:"Seit heute Mittag.",hist:"Bluthochdruck.",extra:["Im Heim nebenan haben das gerade viele."],
+   kv:{soll:["hausbesuch"],why:"alt, bettlägerig, stabil – Hausbesuch (auf Austrocknung achten)."}}}}
+].map(x=>({...x,num:"116117",get w(){return x.wf()}}));
+SIM_CASES.push(...SIM_CASES_V663,...KV_SIM_CASES_V663);
+// Jahreszeiten auch für bestehende Fälle (Annahmen)
+const SIM_SEASON={swimmer:{months:[5,6,7,8,9],peak:[7,8]},boat:{months:[4,5,6,7,8,9,10],peak:[6,7,8]},tier_hund_eis:{months:[11,12,1,2,3]},hitzschlag:{months:[5,6,7,8,9],peak:[7,8]},
+ ph_sting:{months:[5,6,7,8,9,10],peak:[7,8]},anaph:{peak:[7,8,9]},paed_krupp:{peak:[10,11,12,1,2,3]},mani_noro:{peak:[11,12,1,2,3]},co_schwer:{peak:[11,12,1,2,3]},
+ tree:{peak:[10,11,12,1,2,3]},childfever:{peak:[11,12,1,2,3]},exsikkose:{peak:[6,7,8]},ph_burn:{},ve_kreislauf:{peak:[6,7,8]},kv_gastro:{peak:[11,12,1,2,3]},
+ tier_reh:{peak:[4,5,10,11]},tier_schaf:{months:[3,4,5,6,7,8,9,10]},kopfsprung:{}};
+function simSeasonW(c,d=new Date()){
+ const s={...(SIM_SEASON[c.id]||{}),...(c.months?{months:c.months}:{}),...(c.peak?{peak:c.peak}:{}),...(c.when?{when:c.when}:{})}, m=d.getMonth()+1;
+ if(s.when&&!s.when(d))return 0;
+ if(s.months&&!s.months.includes(m))return 0;
+ return s.peak&&s.peak.includes(m)?2:1;
+}
+
 function simMakeCall0(){
  // Mit KI: bevorzugt ein von der KI frisch erfundener Fall (im Hintergrund vorbereitet)
  if(simAiReady()&&simAiCases.length&&!simMakeCall.noAi){const s=simAiCases.shift();s.created=Date.now();if(s.loc.geo)simGeocode(s);setTimeout(simAiFill,500);return s}
  // Krankentransporte (19222) rufen nicht automatisch an – nur Notrufe 112
  const areaOk=c=>!c.fixedLoc||dispatchArea()==="beide"||areaOfText(`${c.fixedLoc.town||""} ${c.fixedLoc.text||""}`)===dispatchArea(); // v5.75/v5.77
- const pool=SIM_CASES.filter(c=>!c.kt&&c.w>0&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
- const tot=pool.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot, cs=pool[0];
- for(const c of pool){r-=c.w;if(r<=0){cs=c;break}}
- if(!simMakeCall0.noTier&&simTierDue()){cs=pick(SIM_CASES.filter(c=>c.tier&&!(CUSTOM_SC&&c.loc==="water")));simTierMark()}
+ // v6.63: Jahreszeit – z. B. kein Schwimmer in der Nordsee im Winter, kein Eis-Einbruch im Sommer
+ const now0=new Date(), cw=c=>c.w*simSeasonW(c,now0);
+ const pool=SIM_CASES.filter(c=>!c.kt&&cw(c)>0&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
+ const tot=pool.reduce((a,c)=>a+cw(c),0); let r=Math.random()*tot, cs=pool[0];
+ for(const c of pool){r-=cw(c);if(r<=0){cs=c;break}}
+ if(!simMakeCall0.noTier&&simTierDue()){const tp=SIM_CASES.filter(c=>c.tier&&!(CUSTOM_SC&&c.loc==="water")&&simSeasonW(c,now0)>0);if(tp.length){cs=pick(tp);simTierMark()}}
  if(!simMakeCall0.noTier&&!CUSTOM_SC&&currentScenarioId==="fri-whv"){const rr=simRareDue();if(rr){const rc=SIM_CASES.find(c=>c.id===rr);if(rc&&areaOk(rc))cs=rc}}
  if(simMakeCall0.forceCase){cs=SIM_CASES.find(c=>c.id===simMakeCall0.forceCase)||cs;simMakeCall0.forceCase=null}
  const d=cs.mk();
@@ -15450,6 +15713,11 @@ function simAnswerFor(c,text){
     case "stay":out.push(pick(["Ja, ich bleib dran.","Ja, ich bin hier."]));break;
     case "door":out.push(me?pick(["Ich versuch zur Tür zu kommen… okay, ist auf.","Ich komm hier nicht hoch, die Nachbarin hat einen Schlüssel."]):pick(["Okay, ich mach die Haustür auf.","Ja, ich mach draußen Licht an.","Ich schick meinen Sohn raus zum Winken."]));break;
     case "loc":if(s.loc.custom){out.push(`${s.loc.text}.`);break}
+     if(s.loc.facility&&!s.addrFloor&&!/pflege|heim|hospital/i.test(s.loc.facility)){ // v6.63: andere Einrichtungen (Kita, Halle, Teich …) eigene Beschreibung
+       const f=s.loc.facility.toLowerCase();
+       s.addrFloor=/teich/.test(f)?"hinter den Häusern, Sie sehen uns am Ufer":/sauna|bad/.test(f)?"im Saunabereich, bitte am Empfang melden":/kinder|schule|sporthalle/.test(f)?"bitte vorne am Haupteingang, ich warte da":"bitte zur Hofeinfahrt, ich winke";
+       s.addrDesc="";
+     }
      if(s.loc.facility&&!s.addrFloor){const hosp=/hospital/i.test(s.loc.facility);s.addrFloor=hosp?"bitte an der Pforte melden, man bringt Sie hin":pick(["Wohnbereich 1","Wohnbereich 2","Wohnbereich 3"])+`, Zimmer ${rint(3,38)}`;s.addrDesc=hosp?"":"Haupteingang, an der Pforte klingeln, ich komme runter"}
      if(s.loc.kind==="home"&&!s.addrFloor){s.addrFloor=pick(["Erdgeschoss","Erdgeschoss","erster Stock rechts","erster Stock links","zweiter Stock"]);s.addrDesc=pick(["das gelbe Haus mit der Hecke","rotes Backsteinhaus","das Haus mit dem Carport","Eingang hinten über den Hof",""])}
      {const tl=String(text).toLowerCase();
