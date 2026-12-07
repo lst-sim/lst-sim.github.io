@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.68:
+- Auslaufende Betriebsstoffe (Öl, Kraftstoff): Die Polizei wird mitalarmiert. Stellt die Feuerwehr erst vor Ort auslaufende Betriebsstoffe fest, fordert sie die Polizei per SDS nach (2–5 min nach Eintreffen, Annahme) – auch wenn „ohne Polizei“ alarmiert wurde.
+- Der Übungsfall Ölspur wird nicht mehr von der Polizei gemeldet, sondern von einem Verkehrsteilnehmer.
+
 Version 6.67:
 - Streifenwagen als Fahrzeuge (Organisation Polizei, Typ FuStW): Wilhelmshaven 3, Varel 2, Jever, Schortens, Sande, Zetel, Bockhorn, Wangerland, Wangerooge je 1. Kennungen sind fiktiv, Standort = Ortsmitte (ungefähr), Anzahl angenommen.
 - Wird die Polizei mitalarmiert, fahren die nächsten freien Streifenwagen selbst zum Einsatz (Status 3 → 4, danach wieder frei); fehlen welche, gehen die übrigen als Anfrage an die Polizeileitstelle. Die Ankunftsmeldung kommt bei Status 4.

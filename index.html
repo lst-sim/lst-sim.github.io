@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.67</span>
+  <span id="versionTag" class="tb-ver">v6.68</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4375,7 +4375,7 @@ const SUBTEXT_RULES=[
  [/krampf/,"Krampfanfall"],[/brustschmerz|druck auf der brust|herzinfarkt/,"Brustschmerz"],[/lähmung|sprachstörung|hängender mundwinkel/,"V. a. Schlaganfall"],
  [/zucker|unterzucker/,"Unterzucker"],[/alkohol|betrunken/,"Alkohol im Spiel"],[/katheter|harnverhalt/,"Katheterproblem / Harnverhalt"],
  [/einweisung/,"Einweisung durch Hausarzt"],[/entlassung|rücktransport|nach hause/,"Entlassung nach Hause"],[/liegend/,"liegend"],[/tragestuhl|sitzend/,"sitzend / Tragestuhl"]];
-const SUBTEXT_CASE={polreq_gewahrsam:"Pol. Gewahrsam – Kopfplatzwunde",polreq_vu:"Pol. vor Ort – VU, 1 Pat.",polreq_hilflos:"Pol. – hilflose Person",polreq_oelspur:"Ölspur (Pol. vor Ort)",polreq_tuer:"Türöffnung – Pol. vor Ort",polreq_psych:"Pol. – Transport Psychiatrie",polreq_kfzbrand:"PKW-Brand (Pol. vor Ort)",polreq_tier:"Rinder auf Fahrbahn",eis_einbruch:"Kind im Eis eingebrochen",glatteis_sturz:"Sturz auf Glatteis",glatteis_vu:"PKW im Graben (Glätte)",schnee_acs:"Brustschmerz nach Schneeschippen",schornstein_brand:"Schornsteinbrand",unterkuehlung:"Hilflose Person, unterkühlt",silvester_hand:"Böllerverletzung Hand",advent_brand:"Adventskranz – Gardine brennt",sauna_kollaps:"Kollaps nach Sauna",watt_flut:"2 Pers. im Watt von Flut überrascht",kite_abgetrieben:"Kitesurfer abgetrieben",kopfsprung:"Kopfsprung ins Flache – V. a. HWS",grill_spiritus:"Stichflamme beim Grillen",wespe_mund:"Wespenstich im Mund",motorrad_vu:"Motorrad – Sturz in Kurve",rasenmaeher:"Fuß unter Rasenmäher",landwirt_ballen:"Person unter Rundballen eingeklemmt",flaechenbrand:"Böschungsbrand",blitz_scheune:"Blitzeinschlag Scheune",starkregen_keller:"Keller unter Wasser",reitunfall:"Vom Pferd gefallen",osterfeuer:"Verbrennung am Osterfeuer",sturm_dach:"Dachziegel lösen sich",vu_wild:"Wildunfall – Fahrer leicht verletzt",wege_fahrrad:"Wegeunfall – Fahrradsturz",wege_auto:"Wegeunfall – Auffahrunfall",bg_gabelstapler:"Fuß von Stapler überrollt",bg_augen:"Reinigungsmittel im Auge",kita_sturz:"Kita – Sturz vom Klettergerüst",nuss_kind:"Kind – Nussallergie",drogen_party:"Mischintoxikation Party",suizid_drohung:"Suizidankündigung",demenz_vermisst:"Demenzkranker Bewohner vermisst",knopfbatterie:"Knopfbatterie verschluckt",hundebiss:"Hundebiss Hand",hausnotruf:"Hausnotruf – Pers. hilflos, Tür zu",aufzug:"Person im Aufzug",rauchmelder:"Rauchmelder piept, niemand öffnet",insel_rad:"E-Bike-Sturz, Kopfplatzwunde",bg_schnitt:"Arbeitsunfall – Schnittwunde Daumen",bg_umknick:"Arbeitsunfall Baustelle – Sprunggelenk",bg_schule:"Schulunfall – Fingerverletzung",rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
+const SUBTEXT_CASE={polreq_gewahrsam:"Pol. Gewahrsam – Kopfplatzwunde",polreq_vu:"Pol. vor Ort – VU, 1 Pat.",polreq_hilflos:"Pol. – hilflose Person",th_oelspur:"Ölspur",polreq_tuer:"Türöffnung – Pol. vor Ort",polreq_psych:"Pol. – Transport Psychiatrie",polreq_kfzbrand:"PKW-Brand (Pol. vor Ort)",polreq_tier:"Rinder auf Fahrbahn",eis_einbruch:"Kind im Eis eingebrochen",glatteis_sturz:"Sturz auf Glatteis",glatteis_vu:"PKW im Graben (Glätte)",schnee_acs:"Brustschmerz nach Schneeschippen",schornstein_brand:"Schornsteinbrand",unterkuehlung:"Hilflose Person, unterkühlt",silvester_hand:"Böllerverletzung Hand",advent_brand:"Adventskranz – Gardine brennt",sauna_kollaps:"Kollaps nach Sauna",watt_flut:"2 Pers. im Watt von Flut überrascht",kite_abgetrieben:"Kitesurfer abgetrieben",kopfsprung:"Kopfsprung ins Flache – V. a. HWS",grill_spiritus:"Stichflamme beim Grillen",wespe_mund:"Wespenstich im Mund",motorrad_vu:"Motorrad – Sturz in Kurve",rasenmaeher:"Fuß unter Rasenmäher",landwirt_ballen:"Person unter Rundballen eingeklemmt",flaechenbrand:"Böschungsbrand",blitz_scheune:"Blitzeinschlag Scheune",starkregen_keller:"Keller unter Wasser",reitunfall:"Vom Pferd gefallen",osterfeuer:"Verbrennung am Osterfeuer",sturm_dach:"Dachziegel lösen sich",vu_wild:"Wildunfall – Fahrer leicht verletzt",wege_fahrrad:"Wegeunfall – Fahrradsturz",wege_auto:"Wegeunfall – Auffahrunfall",bg_gabelstapler:"Fuß von Stapler überrollt",bg_augen:"Reinigungsmittel im Auge",kita_sturz:"Kita – Sturz vom Klettergerüst",nuss_kind:"Kind – Nussallergie",drogen_party:"Mischintoxikation Party",suizid_drohung:"Suizidankündigung",demenz_vermisst:"Demenzkranker Bewohner vermisst",knopfbatterie:"Knopfbatterie verschluckt",hundebiss:"Hundebiss Hand",hausnotruf:"Hausnotruf – Pers. hilflos, Tür zu",aufzug:"Person im Aufzug",rauchmelder:"Rauchmelder piept, niemand öffnet",insel_rad:"E-Bike-Sturz, Kopfplatzwunde",bg_schnitt:"Arbeitsunfall – Schnittwunde Daumen",bg_umknick:"Arbeitsunfall Baustelle – Sprunggelenk",bg_schule:"Schulunfall – Fingerverletzung",rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
  kv_katheter:"Katheter verstopft",kv_hwi:"Brennen beim Wasserlassen",ph_poison:"Vergiftung möglich",tier_kuh:"Tier in Notlage",tier_hund_eis:"Hund im Eis",tier_katze:"Katze in Notlage",tier_reh:"Wildunfall",tier_schaf:"Tier in Notlage",
  boat:"Boot in Not",ph_police:"Polizei vor Ort",ph_misdial:"",vu_bus:"Bus beteiligt",uro_harnverhalt:"Harnverhalt",uro_kolik:"V. a. Nierenkolik",kt_dis:"Einweisung durch Hausarzt",
  co_schwer:"V. a. CO-Vergiftung",mani_noro:"Viele Erkrankte – Magen-Darm",mani_essen:"Viele Erkrankte nach dem Essen",ve_manv_gross:"Viele Verletzte auf Veranstaltung",
@@ -6677,6 +6677,7 @@ function policeReason(c){
  if(!c||c.kt)return null;
  const a=c.answers||{}, ev=String(a.event||""), L=typeof leitKey==="function"?leitKey(c):"", P=typeof callPrio==="function"?callPrio(c):null;
  const t=[a.e_exposure,a.freeText,c.keyword,...(c.history||[]).filter(h=>!/Notfallort|Abholort|📍/.test(h.q||"")).map(h=>h.a)].filter(Boolean).join(" ").toLowerCase();
+ if(c.polNachf)return c.polNachf; // v6.68: von den Kräften vor Ort nachgefordert
  if(isManvCall(c)||ev==="MANI"||ev==="MANB")return "MANV";
  if(/suizid|selbstmord|das leben nehmen|umbringen will|will (sich|mich) umbringen|springen will|nicht mehr leben/.test(t))return "Suizid / Suizidandrohung";
  if(ev==="Polizeilage"||/schlägerei|messerangriff|messerstich|niedergestochen|mit (einem|dem) messer (angegriffen|bedroht|verletzt)|\bgeschlagen|zusammengeschlagen|häusliche gewalt|gewalttät|überfall|\bbedroht|bedrohung|waffe|schüsse|\bgeschossen/.test(t))return "Gewalt / Polizeilage";
@@ -6691,15 +6692,31 @@ function policeReason(c){
  if(doorOpenNeeded(c))return "Türöffnung";
  if(L==="tod"&&P&&P.lv==="E")return "unklarer Todesfall";
  if(L==="gift"&&(c.leitAns||{}).absicht==="Ja")return "Absichtliche Vergiftung";
+ if(BETRIEB_RE.test(t))return "Auslaufende Betriebsstoffe";
  if(/gas(geruch|austritt|leck)|gasexplosion|gefahrgut|gefahrstoff/.test(t))return "Gefahrenlage (Gas/Gefahrstoff)";
  if(ev==="Technische Hilfeleistung"&&/straße|fahrbahn|baum|ölspur|kreuzung/.test(t))return "Verkehrsabsicherung";
  return null;
+}
+// v6.68: auslaufende Betriebsstoffe (Öl, Kraftstoff) → Polizei (Absicherung, Verursacher/Umweltdelikt)
+const BETRIEB_RE=/ölspur|öl läuft|läuft öl|ölfleck|diesel|benzin (läuft|tritt)|kraftstoff|betriebsstoff|läuft (irgendwas|was|etwas) aus|ausgelaufen|läuft aus dem (motor|tank)|tritt .{0,15}aus/;
+// Feuerwehr vor Ort stellt auslaufende Betriebsstoffe fest → fordert die Polizei nach (auch wenn „ohne Polizei“ alarmiert)
+function betriebNachfTick(c,now){
+ if(!c.alarmTime||c.endTime||c.polAuto||c._betrDone)return false;
+ const fw=callUnits(c).find(u=>u.org==="Feuerwehr"&&String(u.status)==="4"&&!unitPhoneLive(u)); if(!fw)return false;
+ const d=c.sim&&c.sim.d||{}, truth=[d.event,d.danger,...(d.extra||[]),(d.f||{}).e].filter(Boolean).join(" ").toLowerCase();
+ if(!BETRIEB_RE.test(truth)&&!BETRIEB_RE.test(bgText(c,false))){c._betrDone=true;return false}
+ if(!c._betrAt){c._betrAt=(fw.status4Since||now)+rint(2,5)*60000;return false}
+ if(now<c._betrAt)return false;
+ c._betrDone=true; c.noPolice=false; c.polNachf="Auslaufende Betriebsstoffe (Nachforderung Feuerwehr)";
+ crewSds(fw,c,"Auslaufende Betriebsstoffe an der Einsatzstelle – bitte Polizei nachfordern (Absicherung, Verursacher, ggf. Untere Wasserbehörde).");
+ (c.history=c.history||[]).push({q:`📟 Nachforderung (${fw.opta||fw.name})`,a:"Polizei – auslaufende Betriebsstoffe"});
+ return true;
 }
 function policeWanted(c){if(!c||c.kt||c.noPolice)return null;return policeReason(c)||(c.withPolice?"auf Anforderung":null)}
 const POL_ARR_TXT={"Verkehrsunfall":"übernimmt Absicherung und Unfallaufnahme","MANV":"sperrt ab, regelt den Verkehr und unterstützt die Einsatzleitung","Brand":"sperrt ab und regelt den Verkehr","Reanimation":"unterstützt vor Ort (ggf. Todesermittlung)",
  "Psychischer Ausnahmezustand":"unterstützt bei der Eigensicherung","Suizid / Suizidandrohung":"übernimmt die Lage und sichert die Einsatzkräfte","Tiernotfall":"sichert ab und ermittelt den Halter","Türöffnung":"begleitet die Türöffnung",
  "Person im Wasser":"unterstützt bei Absperrung und Suche","Vermisste Person":"übernimmt die Personensuche (Fahndung)","Evakuierung":"sperrt ab und unterstützt die Räumung","unklarer Todesfall":"übernimmt die Todesermittlung",
- "Gewalt / Polizeilage":"ist an der Einsatzstelle","Absichtliche Vergiftung":"nimmt Ermittlungen auf","Gefahrenlage (Gas/Gefahrstoff)":"sperrt weiträumig ab","Verkehrsabsicherung":"sichert die Fahrbahn ab","auf Anforderung":"ist an der Einsatzstelle"};
+ "Gewalt / Polizeilage":"ist an der Einsatzstelle","Absichtliche Vergiftung":"nimmt Ermittlungen auf","Gefahrenlage (Gas/Gefahrstoff)":"sperrt weiträumig ab","Verkehrsabsicherung":"sichert die Fahrbahn ab","Auslaufende Betriebsstoffe":"sichert ab und ermittelt den Verursacher","Auslaufende Betriebsstoffe (Nachforderung Feuerwehr)":"sichert ab und ermittelt den Verursacher","auf Anforderung":"ist an der Einsatzstelle"};
 function policeAutoTick(c,now){
  if(!c.alarmTime||c.endTime)return false;
  if(c.doorPolice&&!c.polAuto)c.polAuto={...c.doorPolice,reason:"Türöffnung"}; // aus v6.65
@@ -8863,7 +8880,7 @@ function callTick(){
  try{if(kvTick(now))changed=true}catch(e){console.warn(e)} // v5.97 KV-Dienst
  for(const c of allOpenCalls()){
    if(c.kt||c.mergedInto||(c.deskId&&c.deskId!==DEVICE_ID))continue;
-   try{if(policeAutoTick(c,now))changed=true}catch(e){console.warn(e)} // v6.66
+   try{if(betriebNachfTick(c,now))changed=true;if(policeAutoTick(c,now))changed=true}catch(e){console.warn(e)} // v6.66/v6.68
    const us=callUnits(c);
    try{if(policeTick(c,now))changed=true;if(c.manvComps&&manvCompTick(c,now))changed=true;if(bigEventManvTick(c,now))changed=true}catch(e){console.warn(e)} // v5.66
    if(c.alarmTime&&us.some(isAirUnit)&&(!c.heliLanding||(c.heliForN||c.heliLanding.forN||1)<us.filter(isAirUnit).length)&&Number.isFinite(Number(c.lat)))heliPickLanding(c);
@@ -15025,11 +15042,11 @@ const SIM_CASES_V663=[
    event:"Er lief ohne Jacke an der Straße entlang, weiß nicht, wo er wohnt, und ist ganz durchgefroren. Er sitzt jetzt bei uns im warmen Streifenwagen.",
    f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / desorientiert",e:"akut verwirrt, unterkühlt, Herkunft unbekannt",psy:"Nein",danger:"nein"},
    onset:"Wir haben ihn vor zehn Minuten gefunden.",hist:"Weiß er nicht. Er hat ein Armband vom Pflegeheim, glaube ich.",danger:"Nein.",extra:["Wir versuchen gerade, die Angehörigen zu finden."]}}},
- {id:"polreq_oelspur",w:0.8,num:"112",loc:"road",mk:()=>{const c=simPerson(),p=simPerson();return {rel:"",caller:c,patient:p,age:40,staff:true,policeCaller:true,policeSafe:true,
-   open:[`Polizei, ${c.last}. Wir haben hier eine lange Ölspur auf der Fahrbahn, ein Motorradfahrer wäre fast gestürzt – bitte Feuerwehr zum Abstreuen.`],
-   event:"Über etwa 500 Meter zieht sich eine Ölspur über die Fahrbahn, vermutlich von einem Lkw. Verletzt ist niemand. Wir sichern ab.",
+ {id:"th_oelspur",w:0.8,num:"112",loc:"road",mk:()=>{const c=simPerson(),p=simPerson();return {rel:"",caller:c,patient:p,age:40,passerby:true,
+   open:["Hallo, hier ist eine lange Ölspur auf der Straße, ein Motorradfahrer wäre eben fast gestürzt!"],
+   event:"Über etwa 500 Meter zieht sich eine Ölspur über die Fahrbahn, vermutlich von einem Lkw. Verletzt ist niemand.",
    f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
-   onset:"Seit einer halben Stunde ungefähr.",hist:"",danger:"Es ist richtig glatt, gerade in der Kurve.",extra:["Wir haben die Straße halbseitig gesperrt."]}}},
+   onset:"Seit einer halben Stunde ungefähr.",hist:"",danger:"Es ist richtig glatt, gerade in der Kurve.",extra:["Ich hab meinen Warnblinker an und steh am Rand."]}}},
  {id:"polreq_tuer",w:0.7,num:"112",loc:"home",mk:()=>{const c=simPerson(),p=simPerson("w"),age=rint(75,92);return {rel:"eine Bewohnerin",caller:c,patient:p,age,staff:true,policeCaller:true,policeSafe:true,
    open:[`Polizei, ${c.last}. Nachbarn haben eine ältere Dame seit zwei Tagen nicht gesehen, die Tür ist verschlossen und sie öffnet nicht. Wir hören leises Rufen – bitte Feuerwehr zur Türöffnung und einen RTW.`],
    event:"Aus der Wohnung kommt leises Rufen, die Frau antwortet aber nicht richtig. Die Tür ist verschlossen, einen Schlüssel hat niemand. Wohnung im ersten Stock, Balkon zur Straße.",
