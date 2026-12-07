@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.65:
+- Türöffnung: Beim Alarmieren wird automatisch die Polizei angefordert (1 Streifenwagen über die fiktive Polizeileitstelle, steht im Einsatz unter den Anfragen und im Verlauf). Nach 5–15 min (Annahme) meldet der Streifenwagen per SDS, dass er vor Ort ist. Stichwort-Zusatz jetzt „– Türöffnung (+ Polizei)“.
+
 Version 6.64:
 - Türöffnung: Ist eine hilflose Person hinter einer verschlossenen Tür (z. B. Hausnotruf, „Tür ist zu“, „kein Schlüssel“, „öffnet nicht“), werden automatisch HLF und DLK mit vorgeschlagen; das Stichwort bekommt den Zusatz „– Türöffnung“. In der Abfrage gibt es dazu den Schalter „🚪 Türöffnung?“ (Ja/Nein), der die automatische Erkennung überstimmt. Gilt bei medizinischen Notfällen, Reanimation und sonstigen Notfällen.
 

@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.64</span>
+  <span id="versionTag" class="tb-ver">v6.65</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -6166,7 +6166,7 @@ function evaluate0(){
    if(!req.some(r=>r.type==="HLF"))add("HLF",1,"Feuerwehr");
    if(!req.some(r=>r.type==="DLK"))add("DLK",1,"Feuerwehr");
    src=prev;
-   if(!/Türöffnung/.test(keyword))keyword=`${keyword} – Türöffnung`;
+   if(!/Türöffnung/.test(keyword))keyword=`${keyword} – Türöffnung (+ Polizei)`;
  }
  // Nachbar-LK-Fahrzeug nur, wenn es SCHNELLER da ist als das eigene (Eintreffzeit, nicht km).
  const neighborFor=(type,ownEta)=>{
@@ -6652,11 +6652,32 @@ function doorOpenNeeded(c){
  const t=[a.e_exposure,a.freeText,a.location,...(c.history||[]).map(h=>h.a)].filter(Boolean).join(" ").toLowerCase();
  return DOOR_RE.test(t);
 }
+// v6.65: Bei Türöffnung wird beim Alarmieren automatisch die Polizei angefordert (1 Streifenwagen, fiktive
+// Polizeileitstelle wie im Menü „👮 Polizeileitstelle“). Eintreffen nach 5–15 min (Annahme).
+function doorPoliceTick(c,now){
+ if(!c.alarmTime||c.endTime||!doorOpenNeeded(c))return false;
+ if(!c.doorPolice){
+   const note="Türöffnung – hilflose Person hinter verschlossener Tür";
+   c.externalRequests=c.externalRequests||[];
+   if(!c.externalRequests.some(r=>r.kind==="polizei"))c.externalRequests.unshift({id:now,kind:"polizei",label:"👮 Polizei",unit:"Streifenwagen",count:1,note,time:new Date(now).toISOString(),auto:true});
+   c.doorPolice={at:now,arriveAt:now+rint(5,15)*60000};
+   (c.history=c.history||[]).push({q:"👮 Polizei angefordert",a:`1x Streifenwagen – ${note} (automatisch)`});
+   toast(`👮 Türöffnung: Polizei angefordert (Einsatz #${c.id})`);
+   return true;
+ }
+ if(!c.doorPolice.arrived&&now>=c.doorPolice.arriveAt){
+   c.doorPolice.arrived=true;
+   sdsLog({dir:"in",opta:"👮 Polizei (Streifenwagen)",callId:String(c.id),text:"Streifenwagen an der Einsatzstelle eingetroffen – Türöffnung wird begleitet.",read:false});
+   (c.history=c.history||[]).push({q:"👮 Polizei vor Ort",a:"Streifenwagen eingetroffen, begleitet die Türöffnung"});
+   return true;
+ }
+ return false;
+}
 function doorSet(id,v){const c=allOpenCalls().find(x=>String(x.id)===String(id));if(!c)return;c.doorOpen=v;(c.history=c.history||[]).push({q:"🚪 Türöffnung",a:v?"nötig – HLF + DLK":"nicht nötig"});if(c===db.currentCall){try{evaluate()}catch(e){}}save();render(currentPage)}
 function doorPanelHTML(c){
  if(!c||c.kt||!DOOR_EVENTS.includes(String((c.answers||{}).event||"")))return "";
  const on=doorOpenNeeded(c), auto=on&&c.doorOpen==null;
- return `<div class="card" style="border-left:6px solid #b91c1c;padding:8px 14px${on?";background:#fef2f2":""}"><div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🚪 Türöffnung?</b> <span class="muted" style="font-size:12px">Person hilflos hinter verschlossener Tür → HLF + DLK</span>${auto?` <span style="font-size:12px;color:#b91c1c;font-weight:700">· aus den Angaben erkannt</span>`:""}</span>
+ return `<div class="card" style="border-left:6px solid #b91c1c;padding:8px 14px${on?";background:#fef2f2":""}"><div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🚪 Türöffnung?</b> <span class="muted" style="font-size:12px">Person hilflos hinter verschlossener Tür → HLF + DLK, Polizei wird beim Alarmieren angefordert</span>${auto?` <span style="font-size:12px;color:#b91c1c;font-weight:700">· aus den Angaben erkannt</span>`:""}</span>
   <span class="row" style="gap:4px"><button class="${c.doorOpen===true||auto?"primary":""}" onclick="doorSet('${esc(String(c.id))}',true)">Ja</button><button class="${c.doorOpen===false?"primary":""}" onclick="doorSet('${esc(String(c.id))}',false)">Nein</button></span></div></div>`;
 }
 // ─── v6.62: BG-Fälle (Arbeits-, Wege-, Schul-/Kita-Unfall) – Vorstellung beim D-Arzt ──────────────
@@ -8768,6 +8789,7 @@ function callTick(){
  try{if(kvTick(now))changed=true}catch(e){console.warn(e)} // v5.97 KV-Dienst
  for(const c of allOpenCalls()){
    if(c.kt||c.mergedInto||(c.deskId&&c.deskId!==DEVICE_ID))continue;
+   try{if(doorPoliceTick(c,now))changed=true}catch(e){console.warn(e)} // v6.65
    const us=callUnits(c);
    try{if(policeTick(c,now))changed=true;if(c.manvComps&&manvCompTick(c,now))changed=true;if(bigEventManvTick(c,now))changed=true}catch(e){console.warn(e)} // v5.66
    if(c.alarmTime&&us.some(isAirUnit)&&(!c.heliLanding||(c.heliForN||c.heliLanding.forN||1)<us.filter(isAirUnit).length)&&Number.isFinite(Number(c.lat)))heliPickLanding(c);
