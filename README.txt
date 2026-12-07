@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.67:
+- Streifenwagen als Fahrzeuge (Organisation Polizei, Typ FuStW): Wilhelmshaven 3, Varel 2, Jever, Schortens, Sande, Zetel, Bockhorn, Wangerland, Wangerooge je 1. Kennungen sind fiktiv, Standort = Ortsmitte (ungefähr), Anzahl angenommen.
+- Wird die Polizei mitalarmiert, fahren die nächsten freien Streifenwagen selbst zum Einsatz (Status 3 → 4, danach wieder frei); fehlen welche, gehen die übrigen als Anfrage an die Polizeileitstelle. Die Ankunftsmeldung kommt bei Status 4.
+- Funkrufgruppen: neue Polizei-Gruppen „P FRI 1/2“ (Standardgruppe der Streifenwagen). In einer Polizei-Gruppe sind Streifenwagen auf der Karte NICHT sichtbar; setzt du sie in eine Feuerwehr- (oder andere) Gruppe, siehst du ihren Standort.
+- Neue Übungsfälle: Nachforderungen durch die Polizei – Gewahrsam mit Kopfplatzwunde, Unfallaufnahme mit Verletzter, hilflose Person, Ölspur, Türöffnung, Transport in die Psychiatrie, PKW-Brand, Rinder auf der Fahrbahn.
+
 Version 6.66:
 - Polizei wird bei passenden Einsätzen automatisch mitalarmiert: Verkehrsunfall, MANV, Brand, Reanimation, Suizid/Suizidandrohung, psychischer Ausnahmezustand, Gewalt/Polizeilage, Tiernotfall, Person im Wasser, vermisste Person, Evakuierung, Türöffnung, unklarer Todesfall, absichtliche Vergiftung, Gas/Gefahrstoff, Verkehrsabsicherung (z. B. Baum auf der Fahrbahn). Anzahl Streifenwagen: meist 1, bei Brand/Suche/Evakuierung/Suizid 2, bei MANV 3 (Annahme). Ankunftsmeldung per SDS nach 5–15 min.
 - Im Fenster „Alarmierung vorbereiten“: „Mit Polizei“ / „Ohne Polizei“ – damit auch ohne Polizei alarmierbar, oder bei anderen Einsätzen die Polizei dazunehmen.
