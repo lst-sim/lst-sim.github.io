@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.58</span>
+  <span id="versionTag" class="tb-ver">v6.59</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -16147,15 +16147,50 @@ function simDeskFinish(it){
    if(ref){(ref.history=ref.history||[]).push({q:"👥 Erneuter Anruf (vom Kollegen-Platz angenommen)",a:`Rufnummer ${s.phone||"bekannt"} – ${String(s.d?.event||"Anrufer meldet sich erneut").slice(0,160)}`});toast(`👥 Kollegen-Platz: erneuter Anruf zu Einsatz #${ref.id} vermerkt`)}
    return;
  }
- if(s.num==="116117"||(s.d&&s.d.kv)){ // ärztlicher Bereitschaftsdienst: nicht unser Einsatz
-   toast("👥 Kollegen-Platz: Anruf 116 117 an den ärztlichen Bereitschaftsdienst weitergegeben"); return;
- }
+ if(s.num==="110"){toast("👥 Kollegen-Platz: Anruf 110 an die Polizei weitergeleitet");return} // nur 110 wird weitergeleitet
+ if(s.num==="116117"||(s.d&&s.d.kv)){simDeskKv(s,it.takenAt,now);return} // v6.59: 116 117 disponiert diese Leitstelle selbst
  const c=simDeskBuild(s,it.takenAt,now);
  if(!c){toast("👥 Kollegen-Platz: Anruf abgearbeitet – kein Einsatz nötig");return}
  if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
  toast(c.alarmedUnits.length?`👥 Kollegen-Platz hat alarmiert: ${c.keyword||"Einsatz"} – ${c.location}`:`👥 Kollegen-Platz: ${c.keyword||"Einsatz"} – ${c.location} angelegt, aber kein passendes Fahrzeug frei – bitte disponieren!`);
 }
-function simDeskBuild(s,t0,now){
+// v6.59: 116 117 – der Kollege entscheidet wie im Übungs-Soll des Falls (erste passende Option):
+// Hausbesuch/Leichenschau → ÄBD alarmieren · Praxis/Beratung/Apotheke → Anruf ohne Fahrzeug abschließen ·
+// Rettungsdienst → wie 112 nach AAO.
+function simDeskKv(s,t0,now){
+ const kv=s.d&&s.d.kv, ch=kv&&Array.isArray(kv.soll)?kv.soll[0]:null;
+ const loc=s.loc||{}, addr=loc.kind==="home"?loc.addr:String(loc.text||"").replace(/^(am|auf der|auf dem|im|in der) /,"");
+ if(!ch||ch==="rd"){
+   const c=simDeskBuild(s,t0,now,"116117");
+   if(!c){toast("👥 Kollegen-Platz: Anruf 116 117 abgearbeitet – kein Einsatz nötig");return}
+   if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
+   toast(c.alarmedUnits.length?`👥 Kollegen-Platz: 116 117 → Rettungsdienst alarmiert (${c.keyword||"Einsatz"} – ${c.location})`:`👥 Kollegen-Platz: 116 117 → Rettungsdienst nötig (${c.location}), aber kein Fahrzeug frei – bitte disponieren!`);
+   return;
+ }
+ const label=(KV_CHOICES.find(x=>x[0]===ch)||[,ch])[1];
+ const c={id:String(now+Math.floor(Math.random()*99999)).slice(-6),location:addr,lat:loc.lat,lng:loc.lng,geocodedAddress:addr,count:"1",answers:{callType:"116117",location:addr},answerLabels:{},
+   history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:CALLER_NUMBERS["116117"].label},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},{q:"📍 Ort",a:addr},{q:"❓ Anliegen",a:String(s.d?.event||"").slice(0,200)},{q:"🩺 KV-Dienst",a:label+(kv.why?` – ${kv.why}`:"")}],
+   keyword:"",suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:"116117",sim:{...s,owner:DEVICE_ID},simDesk:true,deskName:SIM_DESK_NAME,kvd:true,kvChoice:ch};
+ if(ch==="hausbesuch"||ch==="leichenschau"){
+   const keepC=db.currentCall; db.currentCall=c;
+   try{kvEvaluate(c);
+     c.alarmedUnits=[];
+     for(const uid of (c.proposedUnitIds||[])){const u=db.units.find(x=>x.id===uid);if(!u||!["1","2"].includes(String(u.status)))continue;setUnitStatus(u,"3");c.alarmedUnits.push(uid)}
+     if(c.alarmedUnits.length){c.alarmTime=new Date().toISOString();c.history.push({q:"🚨 Alarmierung",a:`${SIM_DESK_NAME}: ${c.alarmedUnits.map(x=>{const u=db.units.find(y=>y.id===x);return u?(u.opta||u.name):x}).join(", ")} – ohne Sonderrechte – ${new Date().toLocaleTimeString("de-DE")}`})}
+   }finally{db.currentCall=keepC}
+   db.activeCalls=db.activeCalls||[]; db.activeCalls.push(c);
+   if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
+   toast(c.alarmedUnits.length?`👥 Kollegen-Platz: ${c.keyword} – ${addr}`:`👥 Kollegen-Platz: ${c.keyword||"ÄBD"} – ${addr}, aber kein ÄBD frei – bitte disponieren!`);
+   return;
+ }
+ // Praxis / Beratung / Apotheke: ohne Fahrzeug abgeschlossen (steht in den abgeschlossenen Einsätzen)
+ const P=kvNearestPraxis(c);
+ if(ch==="praxis")c.history[c.history.length-1].a+=` – ${P.n}, ${P.addr}`;
+ c.keyword="KV – "+label.replace(/^\S+\s/,""); c.phoneDone="kv_"+ch; c.alarmedUnits=[]; c.endTime=new Date().toISOString();
+ db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>300)db.logs.length=300;
+ toast(`👥 Kollegen-Platz: 116 117 – ${label.replace(/^\S+\s/,"")} (${addr}), ohne Fahrzeug abgeschlossen`);
+}
+function simDeskBuild(s,t0,now,via){
  const loc=s.loc||{}; if(!Number.isFinite(Number(loc.lat)))return null;
  const addr=loc.kind==="home"?loc.addr:String(loc.text||"").replace(/^(am|auf der|auf dem|im|in der) /,"");
  const id=String(now+Math.floor(Math.random()*99999)).slice(-6);
@@ -16168,8 +16203,8 @@ function simDeskBuild(s,t0,now){
  }else{
    const a=simAnswersFromF(s); a.location=addr;
    c={id,location:addr,lat:loc.lat,lng:loc.lng,locationIsWater:!!(loc.water||loc.kind==="water"),geocodedAddress:addr,count:a.count||"1",answers:a,answerLabels:{},
-     history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:"112"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},{q:"📍 Notfallort",a:addr},{q:"❓ Was ist passiert?",a:String(s.d?.event||a.event||"")}],
-     keyword:"",suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:"112",sim:{...s,owner:DEVICE_ID},simDesk:true,deskName:SIM_DESK_NAME};
+     history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:via==="116117"?CALLER_NUMBERS["116117"].label:"112"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},...(via==="116117"?[{q:"🚑 Hochgestuft",a:`Kein Fall für den KV-Dienst – Rettungsdienst${s.d?.kv?.why?` (${s.d.kv.why})`:""}`}]:[]),{q:"📍 Notfallort",a:addr},{q:"❓ Was ist passiert?",a:String(s.d?.event||a.event||"")}],
+     keyword:"",suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:via||"112",sim:{...s,owner:DEVICE_ID},simDesk:true,deskName:SIM_DESK_NAME};
    if(loc.facility)c.facility=loc.facility;
  }
  const keepC=db.currentCall; db.currentCall=c;
