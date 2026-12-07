@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.66:
+- Polizei wird bei passenden Einsätzen automatisch mitalarmiert: Verkehrsunfall, MANV, Brand, Reanimation, Suizid/Suizidandrohung, psychischer Ausnahmezustand, Gewalt/Polizeilage, Tiernotfall, Person im Wasser, vermisste Person, Evakuierung, Türöffnung, unklarer Todesfall, absichtliche Vergiftung, Gas/Gefahrstoff, Verkehrsabsicherung (z. B. Baum auf der Fahrbahn). Anzahl Streifenwagen: meist 1, bei Brand/Suche/Evakuierung/Suizid 2, bei MANV 3 (Annahme). Ankunftsmeldung per SDS nach 5–15 min.
+- Im Fenster „Alarmierung vorbereiten“: „Mit Polizei“ / „Ohne Polizei“ – damit auch ohne Polizei alarmierbar, oder bei anderen Einsätzen die Polizei dazunehmen.
+- Fehler behoben: Medizinische Übungsfälle am Strand (z. B. allergische Reaktion) wurden automatisch als „Person im Wasser“ gewertet.
+
 Version 6.65:
 - Türöffnung: Beim Alarmieren wird automatisch die Polizei angefordert (1 Streifenwagen über die fiktive Polizeileitstelle, steht im Einsatz unter den Anfragen und im Verlauf). Nach 5–15 min (Annahme) meldet der Streifenwagen per SDS, dass er vor Ort ist. Stichwort-Zusatz jetzt „– Türöffnung (+ Polizei)“.
 

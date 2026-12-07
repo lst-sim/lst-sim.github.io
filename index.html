@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.65</span>
+  <span id="versionTag" class="tb-ver">v6.66</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -6166,7 +6166,7 @@ function evaluate0(){
    if(!req.some(r=>r.type==="HLF"))add("HLF",1,"Feuerwehr");
    if(!req.some(r=>r.type==="DLK"))add("DLK",1,"Feuerwehr");
    src=prev;
-   if(!/Türöffnung/.test(keyword))keyword=`${keyword} – Türöffnung (+ Polizei)`;
+   if(!/Türöffnung/.test(keyword))keyword=`${keyword} – Türöffnung`;
  }
  // Nachbar-LK-Fahrzeug nur, wenn es SCHNELLER da ist als das eigene (Eintreffzeit, nicht km).
  const neighborFor=(type,ownEta)=>{
@@ -6445,6 +6445,7 @@ function prepareAlarm(){
      const u=o.unitId!=null?db.units.find(x=>x.id===o.unitId):null;const km=u?geographicRank(u):null;
      return u?`<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" style="width:auto" ${(c.optionalChecked||[]).map(String).includes(String(u.id))?"checked":""} onchange="toggleOptionalUnit('${String(u.id)}',this.checked)"> ${esc(u.opta||u.name)} – ${esc(u.type)}${km!=null&&km<999?` <small class="muted">(ca. ${estimatedEtaMinutes(u)} min)</small>`:""} <small class="muted">· ${esc(o.aao)}</small></label>`
        :`<div class="muted" style="margin:4px 0">☐ ${esc(o.type)} – nicht verfügbar <small>· ${esc(o.aao)}</small></div>`}).join("")}</div>`:""}
+   ${polAlarmRowHTML(c)}
    ${(c.proposedUnitIds.length+(c.neighborProposal||[]).length)?"":`<div class="suggest" style="margin-top:8px;background:#fff1f1;border-color:#f3b4b4">⚠️ Kein Einsatzmittel verfügbar. Der Einsatz wird trotzdem alarmiert und angelegt – Fahrzeuge können über „Fahrzeuge bearbeiten“ oder später per Nachforderung ergänzt werden.</div>`}
    ${xtext?`<label style="margin-top:12px">XABCDE</label><pre style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:10px">${esc(xtext)}</pre>`:""}
    <label style="margin-top:12px">💬 Subtext (kurz, steht unter dem Stichwort)</label>
@@ -6652,32 +6653,78 @@ function doorOpenNeeded(c){
  const t=[a.e_exposure,a.freeText,a.location,...(c.history||[]).map(h=>h.a)].filter(Boolean).join(" ").toLowerCase();
  return DOOR_RE.test(t);
 }
-// v6.65: Bei Türöffnung wird beim Alarmieren automatisch die Polizei angefordert (1 Streifenwagen, fiktive
-// Polizeileitstelle wie im Menü „👮 Polizeileitstelle“). Eintreffen nach 5–15 min (Annahme).
-function doorPoliceTick(c,now){
- if(!c.alarmTime||c.endTime||!doorOpenNeeded(c))return false;
- if(!c.doorPolice){
-   const note="Türöffnung – hilflose Person hinter verschlossener Tür";
+// ─── v6.66: Polizei automatisch mitalarmieren ───────────────────────────────────────────────────
+// Bei VU, MANV, Brand, Reanimation, Suizid(-androhung), psychischem Ausnahmezustand, Gewalt, Tiernotfall,
+// Person im Wasser, vermisster Person, Evakuierung, Türöffnung, unklarem Todesfall, Verkehrsgefährdung …
+// wird beim Alarmieren die (fiktive) Polizeileitstelle angefragt. Im Alarmierungsfenster abwählbar
+// („ohne Polizei“) oder bei anderen Einsätzen manuell dazu. Anzahl/Zeiten sind Annahmen.
+function policeReason(c){
+ if(!c||c.kt)return null;
+ const a=c.answers||{}, ev=String(a.event||""), L=typeof leitKey==="function"?leitKey(c):"", P=typeof callPrio==="function"?callPrio(c):null;
+ const t=[a.e_exposure,a.freeText,c.keyword,...(c.history||[]).filter(h=>!/Notfallort|Abholort|📍/.test(h.q||"")).map(h=>h.a)].filter(Boolean).join(" ").toLowerCase();
+ if(isManvCall(c)||ev==="MANI"||ev==="MANB")return "MANV";
+ if(/suizid|selbstmord|das leben nehmen|umbringen will|will (sich|mich) umbringen|springen will|nicht mehr leben/.test(t))return "Suizid / Suizidandrohung";
+ if(ev==="Polizeilage"||/schlägerei|messerangriff|messerstich|niedergestochen|mit (einem|dem) messer (angegriffen|bedroht|verletzt)|\bgeschlagen|zusammengeschlagen|häusliche gewalt|gewalttät|überfall|\bbedroht|bedrohung|waffe|schüsse|\bgeschossen/.test(t))return "Gewalt / Polizeilage";
+ if(ev==="Verkehrsunfall"||/(^|_)VU\b|verkehrsunfall/i.test(String(c.keyword||"")))return "Verkehrsunfall";
+ if(ev==="Feuer / Rauchentwicklung")return "Brand";
+ if(ev==="Reanimation"||(L==="kollaps"&&P&&P.lv==="E")||/reanimation/i.test(String(c.keyword||"")))return "Reanimation";
+ if(L==="psych"||/psych\. ausnahme|psychischer ausnahme/i.test(String(c.keyword||""))||(a.psy==="Ja"&&/verfolgt|wahn|aggressiv|randaliert|fremdgefährd|eigengefährd|tobt|schreit rum/.test(t)))return "Psychischer Ausnahmezustand";
+ if(ev==="Tierrettung")return "Tiernotfall";
+ if(ev==="Person im Wasser")return "Person im Wasser";
+ if(ev==="Vermisste Person")return "Vermisste Person";
+ if(ev==="Evakuierung")return "Evakuierung";
+ if(doorOpenNeeded(c))return "Türöffnung";
+ if(L==="tod"&&P&&P.lv==="E")return "unklarer Todesfall";
+ if(L==="gift"&&(c.leitAns||{}).absicht==="Ja")return "Absichtliche Vergiftung";
+ if(/gas(geruch|austritt|leck)|gasexplosion|gefahrgut|gefahrstoff/.test(t))return "Gefahrenlage (Gas/Gefahrstoff)";
+ if(ev==="Technische Hilfeleistung"&&/straße|fahrbahn|baum|ölspur|kreuzung/.test(t))return "Verkehrsabsicherung";
+ return null;
+}
+function policeWanted(c){if(!c||c.kt||c.noPolice)return null;return policeReason(c)||(c.withPolice?"auf Anforderung":null)}
+const POL_ARR_TXT={"Verkehrsunfall":"übernimmt Absicherung und Unfallaufnahme","MANV":"sperrt ab, regelt den Verkehr und unterstützt die Einsatzleitung","Brand":"sperrt ab und regelt den Verkehr","Reanimation":"unterstützt vor Ort (ggf. Todesermittlung)",
+ "Psychischer Ausnahmezustand":"unterstützt bei der Eigensicherung","Suizid / Suizidandrohung":"übernimmt die Lage und sichert die Einsatzkräfte","Tiernotfall":"sichert ab und ermittelt den Halter","Türöffnung":"begleitet die Türöffnung",
+ "Person im Wasser":"unterstützt bei Absperrung und Suche","Vermisste Person":"übernimmt die Personensuche (Fahndung)","Evakuierung":"sperrt ab und unterstützt die Räumung","unklarer Todesfall":"übernimmt die Todesermittlung",
+ "Gewalt / Polizeilage":"ist an der Einsatzstelle","Absichtliche Vergiftung":"nimmt Ermittlungen auf","Gefahrenlage (Gas/Gefahrstoff)":"sperrt weiträumig ab","Verkehrsabsicherung":"sichert die Fahrbahn ab","auf Anforderung":"ist an der Einsatzstelle"};
+function policeAutoTick(c,now){
+ if(!c.alarmTime||c.endTime)return false;
+ if(c.doorPolice&&!c.polAuto)c.polAuto={...c.doorPolice,reason:"Türöffnung"}; // aus v6.65
+ const why=policeWanted(c); if(!why&&!c.polAuto)return false;
+ if(!c.polAuto){
+   const pc=!!(c.sim&&c.sim.d&&c.sim.d.policeCaller);
+   const n=why==="MANV"?3:["Brand","Vermisste Person","Evakuierung","Gefahrenlage (Gas/Gefahrstoff)","Suizid / Suizidandrohung"].includes(why)?2:1;
    c.externalRequests=c.externalRequests||[];
-   if(!c.externalRequests.some(r=>r.kind==="polizei"))c.externalRequests.unshift({id:now,kind:"polizei",label:"👮 Polizei",unit:"Streifenwagen",count:1,note,time:new Date(now).toISOString(),auto:true});
-   c.doorPolice={at:now,arriveAt:now+rint(5,15)*60000};
-   (c.history=c.history||[]).push({q:"👮 Polizei angefordert",a:`1x Streifenwagen – ${note} (automatisch)`});
-   toast(`👮 Türöffnung: Polizei angefordert (Einsatz #${c.id})`);
+   if(!c.externalRequests.some(r=>r.kind==="polizei"))c.externalRequests.unshift({id:now,kind:"polizei",label:"👮 Polizei",unit:"Streifenwagen",count:n,note:why,time:new Date(now).toISOString(),auto:true});
+   c.polAuto={at:now,reason:why,n,arriveAt:now+(pc?0:rint(5,15)*60000),already:pc};
+   (c.history=c.history||[]).push({q:"👮 Polizei mitalarmiert",a:pc?`Polizei ist bereits vor Ort (${why})`:`${n}x Streifenwagen – ${why} (automatisch)`});
+   if(!pc)toast(`👮 Polizei mitalarmiert (${why}) – Einsatz #${c.id}`);
    return true;
  }
- if(!c.doorPolice.arrived&&now>=c.doorPolice.arriveAt){
-   c.doorPolice.arrived=true;
-   sdsLog({dir:"in",opta:"👮 Polizei (Streifenwagen)",callId:String(c.id),text:"Streifenwagen an der Einsatzstelle eingetroffen – Türöffnung wird begleitet.",read:false});
-   (c.history=c.history||[]).push({q:"👮 Polizei vor Ort",a:"Streifenwagen eingetroffen, begleitet die Türöffnung"});
+ const A=c.polAuto;
+ if(!A.arrived&&now>=A.arriveAt){
+   A.arrived=true;
+   if(!A.already){
+     const txt=`Streifenwagen an der Einsatzstelle eingetroffen – ${POL_ARR_TXT[A.reason]||"ist an der Einsatzstelle"}.`;
+     sdsLog({dir:"in",opta:"👮 Polizei (Streifenwagen)",callId:String(c.id),text:txt,read:false});
+     (c.history=c.history||[]).push({q:"👮 Polizei vor Ort",a:txt});
+   }
    return true;
  }
  return false;
+}
+function polSet(v){const c=db.currentCall;if(!c)return;const r=policeReason(c);c.noPolice=!v;c.withPolice=!!v&&!r;save();prepareAlarm()}
+function polAlarmRowHTML(c){
+ if(!c||c.kt)return "";
+ if(c.polAuto)return `<div class="suggest" style="margin-top:10px;background:#eff6ff;border-color:#93c5fd">👮 Polizei ist bereits angefordert (${esc(c.polAuto.reason)})</div>`;
+ const r=policeReason(c), on=!!policeWanted(c);
+ return `<div class="suggest" style="margin-top:10px;background:${on?"#eff6ff":"#f8fafc"};border-color:${on?"#93c5fd":"#e2e8f0"};display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <span>👮 <b>Polizei</b> ${on?`wird mitalarmiert – ${esc(r||"auf Anforderung")}`:r?`<span style="color:#b91c1c">wird NICHT mitalarmiert</span> (vorgesehen bei: ${esc(r)})`:"– nicht vorgesehen"}</span>
+  <span class="row" style="gap:4px"><button class="${on?"primary":""}" onclick="polSet(true)">Mit Polizei</button><button class="${!on?"primary":""}" onclick="polSet(false)">Ohne Polizei</button></span></div>`;
 }
 function doorSet(id,v){const c=allOpenCalls().find(x=>String(x.id)===String(id));if(!c)return;c.doorOpen=v;(c.history=c.history||[]).push({q:"🚪 Türöffnung",a:v?"nötig – HLF + DLK":"nicht nötig"});if(c===db.currentCall){try{evaluate()}catch(e){}}save();render(currentPage)}
 function doorPanelHTML(c){
  if(!c||c.kt||!DOOR_EVENTS.includes(String((c.answers||{}).event||"")))return "";
  const on=doorOpenNeeded(c), auto=on&&c.doorOpen==null;
- return `<div class="card" style="border-left:6px solid #b91c1c;padding:8px 14px${on?";background:#fef2f2":""}"><div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🚪 Türöffnung?</b> <span class="muted" style="font-size:12px">Person hilflos hinter verschlossener Tür → HLF + DLK, Polizei wird beim Alarmieren angefordert</span>${auto?` <span style="font-size:12px;color:#b91c1c;font-weight:700">· aus den Angaben erkannt</span>`:""}</span>
+ return `<div class="card" style="border-left:6px solid #b91c1c;padding:8px 14px${on?";background:#fef2f2":""}"><div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🚪 Türöffnung?</b> <span class="muted" style="font-size:12px">Person hilflos hinter verschlossener Tür → HLF + DLK + Polizei</span>${auto?` <span style="font-size:12px;color:#b91c1c;font-weight:700">· aus den Angaben erkannt</span>`:""}</span>
   <span class="row" style="gap:4px"><button class="${c.doorOpen===true||auto?"primary":""}" onclick="doorSet('${esc(String(c.id))}',true)">Ja</button><button class="${c.doorOpen===false?"primary":""}" onclick="doorSet('${esc(String(c.id))}',false)">Nein</button></span></div></div>`;
 }
 // ─── v6.62: BG-Fälle (Arbeits-, Wege-, Schul-/Kita-Unfall) – Vorstellung beim D-Arzt ──────────────
@@ -8789,7 +8836,7 @@ function callTick(){
  try{if(kvTick(now))changed=true}catch(e){console.warn(e)} // v5.97 KV-Dienst
  for(const c of allOpenCalls()){
    if(c.kt||c.mergedInto||(c.deskId&&c.deskId!==DEVICE_ID))continue;
-   try{if(doorPoliceTick(c,now))changed=true}catch(e){console.warn(e)} // v6.65
+   try{if(policeAutoTick(c,now))changed=true}catch(e){console.warn(e)} // v6.66
    const us=callUnits(c);
    try{if(policeTick(c,now))changed=true;if(c.manvComps&&manvCompTick(c,now))changed=true;if(bigEventManvTick(c,now))changed=true}catch(e){console.warn(e)} // v5.66
    if(c.alarmTime&&us.some(isAirUnit)&&(!c.heliLanding||(c.heliForN||c.heliLanding.forN||1)<us.filter(isAirUnit).length)&&Number.isFinite(Number(c.lat)))heliPickLanding(c);
@@ -14226,7 +14273,7 @@ function simAnswersFromF(sim){
  for(const [k,v] of Object.entries(f)){if(v==null||String(v).trim()==="")continue;a[SIM_F2A[k]||k]=String(v)}
  if(a.e_exposure==null&&a.x_massive)a.e_exposure="Unauffällig";
  if(!a.event){const d=sim.d||{},t=String(d.event||"").toLowerCase();
-   a.event=(sim.loc&&sim.loc.kind==="water")?"Person im Wasser":d.fire||/brennt|feuer|rauch/.test(t)?"Feuer / Rauchentwicklung":d.cpr?"Reanimation":/unfall|zusammengestoßen|aufgefahren/.test(t)?"Verkehrsunfall":"Medizinischer Notfall"}
+   a.event=(sim.loc&&sim.loc.kind==="water"&&(f.water==="Ja"||/im wasser|ertrink|ertrunk|untergegangen|treibt|abgetrieben|eingebrochen/.test(t)))?"Person im Wasser":d.fire||/brennt|feuer|rauch/.test(t)?"Feuer / Rauchentwicklung":d.cpr?"Reanimation":/unfall|zusammengestoßen|aufgefahren/.test(t)?"Verkehrsunfall":"Medizinischer Notfall"}
  return a;
 }
 function simSollAao(sim){
