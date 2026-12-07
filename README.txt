@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.61:
+- RTW/NKTW (und AEF) transportieren nur noch, wenn ein Krankenhausaufenthalt notwendig ist: bei kritischen/dringlichen Patienten (ABCDE auffällig, Notarzt-Indikation, Reanimation) oder typischen Klinik-Befunden (z. B. Fraktur/Hüfte, Brustschmerz, Schlaganfall, Atemnot, Krampfanfall, Vergiftung, Schwangerschaft/Geburt, Psychose). Sonst: vor Ort versorgt und zu Hause belassen bzw. an den ÄBD/Hausarzt verwiesen. In der KV-Dienstzeit bittet die Besatzung manchmal (ca. 25 %, Annahme) um einen ÄBD-Hausbesuch – dafür entsteht ein neuer 116-117-Vorgang zum Disponieren. Krankentransporte und MANV unverändert.
+- Fehler behoben (bestand schon länger): Bei der Besatzungs-Entscheidung zählte „Unauffällig“ (Kreislauf) als „auffällig“ – dadurch galt fast jeder Patient als dringlich und wurde transportiert.
+- Neues Leitsymptom „🤯 Kopfschmerz“ mit Fragen zu Beginn (schlagartig), neurologischen Ausfällen, Fieber/Nackensteife, Sturz auf den Kopf, Kohlenmonoxid (mehrere Betroffene/CO-Melder) und ob die Person selbst zur Praxis kann; dazu Anweisungen bis zum Eintreffen.
+
 Version 6.60:
 - 116 117, Hausbesuch wegen Katheter/urologischem Problem: Ist ein AEF (Gemeindenotfallsanitäter) frei, wird es statt des ÄBD vorgeschlagen bzw. vom Kollegen-Platz alarmiert (ohne Sonderrechte). Gilt auch bei der eigenen Abfrage.
 - Kollegen-Platz: Hausbesuch außerhalb der KV-Dienstzeit → Rettungsdienst R0 statt ÄBD (wie die Empfehlung bei der Abfrage). Leichenschau weiter über den ÄBD.

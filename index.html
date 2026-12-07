@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.60</span>
+  <span id="versionTag" class="tb-ver">v6.61</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4607,6 +4607,15 @@ const LEIT=[
    ["erwartet","War der Tod erwartet (schwere Erkrankung, palliativ)?",[["Ja",null],["Nein / unklar","E"]]],
    ["zeichen","Gibt es sichere Todeszeichen (Leichenflecken, Starre)?",[["Ja",null],["Nein / unsicher","E"]]]],
   instr:[]},
+ // v6.61: Kopfschmerz – Warnzeichen zuerst (Subarachnoidalblutung, Schlaganfall, Meningitis, Trauma, Kohlenmonoxid)
+ {k:"kopf",kw:"Kopfschmerz",ic:"🤯",l:"Kopfschmerz",base:"A",kv:true,q:[
+   ["beginn","Wie hat der Kopfschmerz angefangen?",[["Langsam / wie bekannt (z. B. Migräne)",null],["Schlagartig, stärkster Schmerz des Lebens","D"]]],
+   ["neuro","Lähmung, Sprach- oder Sehstörung, Verwirrtheit oder sehr schläfrig?",[["Nein",null],["Ja","D"]]],
+   ["nacken","Fieber mit steifem Nacken oder Hautflecken?",[["Nein",null],["Fieber, Nacken nicht steif",null],["Ja","D"]]],
+   ["trauma","Nach Sturz oder Schlag auf den Kopf?",[["Nein",null],["Ja","C"]]],
+   ["co","Haben mehrere Personen Kopfschmerzen/Übelkeit oder piept ein CO-Melder?",[["Nein",null],["Ja","D"]]],
+   ["mobil","Kann die Person selbst zur Praxis kommen?",[["Ja","Ω"],["Nein",null]]]],
+  instr:["kopf","tuer","medis"]},
  {k:"unklar",kw:"Med. Notfall",ic:"❔",l:"Unklare Erkrankung / Schwäche",base:"A",q:[
    ["ploetzlich","Plötzlich aufgetreten?",[["Nein, schleichend",null],["Ja","B"]]],
    ["fieber","Fieber oder Infekt?",[["Nein",null],["Ja",null]]],
@@ -4630,6 +4639,7 @@ const LEIT_INSTR={
  gift:["☠️ Vergiftung","Kein Erbrechen auslösen, nichts zu trinken geben. Packungen, Reste oder Flaschen bereitlegen. Ist die Person bewusstlos und atmet: Seitenlage."],
  psych:["🧠 Eigenschutz","Bringen Sie sich nicht selbst in Gefahr. Halten Sie Abstand und bleiben Sie ruhig. Wenn Sie sich bedroht fühlen, gehen Sie in einen sicheren Raum."],
  geburt:["🤰 Geburt","Die Frau soll sich hinlegen. Legen Sie saubere Handtücher bereit und heizen Sie den Raum. Ziehen Sie nicht am Kind. Ist das Kind da: abtrocknen, auf den Bauch der Mutter legen, zudecken. Die Nabelschnur nicht durchschneiden."],
+ kopf:["🤯 Kopfschmerz","Lassen Sie die Person mit leicht erhöhtem Oberkörper in einem ruhigen, abgedunkelten Raum liegen und nicht allein. Werden Sprache, Kraft in Armen/Beinen oder das Bewusstsein schlechter, rufen Sie sofort wieder an. Bei Verdacht auf Kohlenmonoxid (CO-Melder piept, mehrere Personen betroffen): alle sofort ins Freie, Fenster und Türen öffnen, keine Schalter betätigen."],
  kind:["🧒 Kind","Kind nicht zu warm anziehen, Getränke anbieten. Bei Atemgeräuschen aufrecht halten und beruhigen, frische Luft."],
  verbrennung:["🔥 Verbrennung","Kleine Verbrennungen sofort mit fließendem, nicht eiskaltem Wasser kühlen. Großflächige Verbrennungen und Kinder nicht lange kühlen (Unterkühlung) – mit einem sauberen Tuch abdecken und warm halten. Kleidung, die festklebt, nicht abreißen."],
  ersticken:["🥩 Ersticken","Kann die Person nicht mehr husten: Oberkörper nach vorne beugen und bis zu 5 kräftige Schläge zwischen die Schulterblätter geben. Hilft das nicht: bis zu 5 Oberbauchstöße (von hinten umfassen, Faust unter das Brustbein, kräftig nach innen-oben ziehen). Abwechselnd wiederholen. Bei Säuglingen statt Oberbauchstößen 5 Stöße auf die Brust mit zwei Fingern."]
@@ -4710,7 +4720,7 @@ function leitQSubmit(id){
  answer(id,L.q.map(([qk,qt])=>`${qt.replace(/\?.*$/,"?")} ${c.leitAns[qk]}`).join(" · "));
 }
 // Übungs-Check: passendes Leitsymptom aus dem Fall erraten
-const LEIT_GUESS=[["ersticken",/verschluck|erstick|bekommt keine luft.*(essen|bonbon)/],["geburt",/wehen|geburt|schwanger|fruchtblase|ssw/],["schlag",/schlaganfall|hängt|verwaschen|lähmung|fazialis|sprachstör/],["brust",/brust|herz|acs|infarkt|angina/],["krampf",/krampf|epilep/],["allergie",/allerg|anaphyl|wespe|biene|quaddel|schwellung/],["zucker",/zucker|hypoglyk|diabet/],["gift",/vergift|tablett|alkohol|drogen|intox|überdosis/],["psych",/suizid|psych|verwirrt.*aggress|droht/],["verbrennung",/verbrenn|verbrüh/],["atemnot",/atemnot|luftnot|asthma|copd|atmet schwer/],["blutung",/blut(et|ung)|nasenbluten/],["kind",/fieber.*kind|kind.*fieber|pseudokrupp|krupp/],["bauch",/bauch|kolik|erbrech|übel/],["sturz",/sturz|gestürzt|fraktur|gefallen|verletz/],["kollaps",/bewusstlos|kollab|ohnmacht|synkope/],["tod",/eingeschlafen|verstorben|palliativ|erwarteter tod/],["rezept",/rezept|tabletten ausgegangen/],["pflege",/katheter/],["harn",/wasserlassen|blasenentz/],["ruecken",/rücken|hexenschuss|lumbago/],["infekt",/fieber|husten|infekt|bronchitis/]];
+const LEIT_GUESS=[["ersticken",/verschluck|erstick|bekommt keine luft.*(essen|bonbon)/],["geburt",/wehen|geburt|schwanger|fruchtblase|ssw/],["schlag",/schlaganfall|hängt|verwaschen|lähmung|fazialis|sprachstör/],["brust",/brust|herz|acs|infarkt|angina/],["krampf",/krampf|epilep/],["allergie",/allerg|anaphyl|wespe|biene|quaddel|schwellung/],["zucker",/zucker|hypoglyk|diabet/],["gift",/vergift|tablett|alkohol|drogen|intox|überdosis/],["psych",/suizid|psych|verwirrt.*aggress|droht/],["verbrennung",/verbrenn|verbrüh/],["atemnot",/atemnot|luftnot|asthma|copd|atmet schwer/],["blutung",/blut(et|ung)|nasenbluten/],["kind",/fieber.*kind|kind.*fieber|pseudokrupp|krupp/],["bauch",/bauch|kolik|erbrech|übel/],["sturz",/sturz|gestürzt|fraktur|gefallen|verletz/],["kollaps",/bewusstlos|kollab|ohnmacht|synkope/],["tod",/eingeschlafen|verstorben|palliativ|erwarteter tod/],["rezept",/rezept|tabletten ausgegangen/],["pflege",/katheter/],["harn",/wasserlassen|blasenentz/],["ruecken",/rücken|hexenschuss|lumbago/],["kopf",/kopfschmerz|kopfweh|migräne/],["infekt",/fieber|husten|infekt|bronchitis/]];
 function leitGuess(c){const d=c.sim&&c.sim.d;if(!d)return null;const t=[d.event,(d.f||{}).e,d.hist].join(" ").toLowerCase();if(/palliativ|eingeschlafen|erwarteter tod/.test(t))return "tod";if(d.kv&&/katheter/.test(t))return "pflege";const g=LEIT_GUESS.find(([,re])=>re.test(t));return g?g[0]:"unklar"}
 
 const QS_BASE=[
@@ -6586,7 +6596,7 @@ function crewCaseInfo(call){
  const pats=Math.max(0,Number((f&&f.count)||A.personDanger||A.count||1)||0);
  const rea=ev==="Reanimation"||!!(S&&S.cpr)||!!(call&&call.reaLater)||(/keine normale/i.test(b)&&/bewusstlos/i.test(d));
  const critical=rea||x==="Ja"||/verlegt/i.test(a)||/keine normale/i.test(b)||/schock|relevante/i.test(cc)||/bewusstlos/i.test(d);
- const urgent=!critical&&(/gefährdet/i.test(a)||/auffällig/i.test(b)||/auffällig/i.test(cc)||/krampf|getrübt|neuro/i.test(d)||/R1N1|NA-Indikation/.test(call?.keyword||"")||!!eNaIndication({answers:{e_exposure:text}}));
+ const urgent=!critical&&(/gefährdet/i.test(a)||/(^|[^n])auffällig/i.test(b)||/(^|[^n])auffällig/i.test(cc)||/krampf|getrübt|neuro/i.test(d)||/R1N1|NA-Indikation/.test(call?.keyword||"")||!!eNaIndication({answers:{e_exposure:text}}));
  const minor=!critical&&!urgent&&(!!(S&&S.phoneOnly)||/^R0/.test(call?.keyword||"")||(/^(nein)?$/i.test(x)&&/^(frei)?$/i.test(a)&&/^(normal)?$/i.test(b)&&/^(unauffällig)?$/i.test(cc)&&/^(wach)?/i.test(d)));
  const noPatient=pats===0||(S&&S.misdial)||(!rea&&!x&&!b&&!d&&["Feuer / Rauchentwicklung","Technische Hilfeleistung","Sonstiger Notfall","Vermisste Person"].includes(ev)&&!Number(A.personDanger||A.firePeople||A.trapped||0)&&!(f&&Number(f.count)));
  const sev=rea?"rea":critical?"critical":urgent?"urgent":minor?"minor":"normal";
@@ -6620,6 +6630,37 @@ function crewSds(u,call,text){
  return m;
 }
 const hhmm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+// ─── v6.61: Ist ein Krankenhausaufenthalt notwendig? ──────────────────────────────────────────────
+// Kritisch/dringlich (ABCDE auffällig, NA-Indikation, Reanimation) → immer ja. Sonst nur bei Befunden,
+// die typischerweise eine Klinik brauchen (eigene Annahme, angelehnt an übliche Transportindikationen).
+const KH_NEED_RE=/fraktur|bruch|gebrochen|hüfte|schenkelhals|luxation|ausgekugelt|fehlstellung|brust|herz|rhythmus|schlaganfall|lähmung|sprachstörung|halbseit|atemnot|luftnot|asthma|copd|anaphyla|bewusstlos|bewusstsein|krampf|epilep|vergift|intox|überdos|starke blutung|blutet stark|kaffeesatz|teerstuhl|schwanger|wehen|blasensprung|geburt|verbrenn|verbrüh|ertrunk|ertrink|unterkühl|kopfverletzung|gehirnerschütterung|schädel|bewusstlos|sepsis|exsikk|dehydr|delir|akut verwirrt|suizid|psychose|verfolgt|wirres|halluzin|stimmen hör|wahn|fremdgefährd|eigengefährd|nierenkolik|blinddarm|thrombose|embolie|dissektion|aneurysma|meningitis|säugling|fieberkrampf|pseudokrupp|stridor|harnverhalt.{0,30}fieber|fieber.{0,30}schüttel/;
+function crewNeedsHospital(info){
+ if(!info)return true;
+ if(["rea","critical","urgent"].includes(info.sev))return true;
+ const t=String(info.text||"");
+ if(/unterzucker|hypogly/.test(t)&&!/bewusstlos|krampf/.test(t))return false; // BZ korrigiert, isst etwas → bleibt zu Hause
+ return KH_NEED_RE.test(t);
+}
+// Ergebnis ohne Transport: zu Hause belassen · vor Ort behandelt + an ÄBD/Hausarzt verwiesen ·
+// selten: Besatzung bittet die Leitstelle um einen ÄBD-Hausbesuch (nur in der KV-Dienstzeit). Anteile = Annahmen.
+function crewHomeOutcome(call,info){
+ const duty=kvOnDuty(), r=Math.random(), t=String(info&&info.text||"");
+ const treat=/unterzucker|hypogly/.test(t)?"Blutzucker korrigiert, Pat. hat gegessen":/platzwunde|schnitt|wunde|abschürf/.test(t)?"Wunde versorgt":/schmerz/.test(t)?"Schmerzen gelindert":/fieber|infekt|husten|grippe/.test(t)?"untersucht, Vitalwerte stabil":"untersucht, Vitalwerte unauffällig";
+ if(duty&&r<0.25)return {kind:"kvReq",txt:`Pat. vor Ort versorgt (${treat}), kein KH-Aufenthalt notwendig. Bitte ÄBD-Hausbesuch zur Weiterbehandlung veranlassen.`};
+ if(r<0.6)return {kind:"refer",txt:`Pat. vor Ort versorgt (${treat}), kein KH-Aufenthalt notwendig – ${duty?"an den ärztlichen Bereitschaftsdienst (116 117 / Bereitschaftspraxis) verwiesen":"Weiterbehandlung über den Hausarzt, bei Verschlechterung 116 117 bzw. 112"}.`};
+ return {kind:"home",txt:`Pat. vor Ort versorgt (${treat}), kein KH-Aufenthalt notwendig – verbleibt zu Hause${/heim|pflege/i.test(String(call&&call.location||"")+t)?" in der Einrichtung, Pflege informiert":", Angehörige/Hausarzt informiert"}.`};
+}
+// Besatzung bittet um ÄBD-Hausbesuch → neuer 116-117-Vorgang (Vorschlag ÄBD), den die Leitstelle disponiert
+function crewKvReferral(u,call){
+ const now=Date.now(), id=String(now+Math.floor(Math.random()*99999)).slice(-6);
+ const c={id,location:call.location||"",lat:call.lat,lng:call.lng,geocodedAddress:call.geocodedAddress||call.location||"",count:"1",answers:{callType:"116117",location:call.location||""},answerLabels:{},
+   history:[{q:"📨 Anforderung",a:`${u.opta||u.name}: ÄBD-Hausbesuch für Pat. aus Einsatz #${call.id} – kein KH-Aufenthalt notwendig, ärztliche Weiterbehandlung vor Ort`}],
+   keyword:"",suggestion:"",createdAt:new Date(now).toISOString(),callerNumber:"116117",kvd:true,kvChoice:"hausbesuch",kvFrom:String(call.id)};
+ const keep=db.currentCall; db.currentCall=c; try{kvEvaluate(c)}catch(e){}finally{db.currentCall=keep}
+ db.activeCalls=db.activeCalls||[]; db.activeCalls.push(c);
+ if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
+ return c;
+}
 function crewPlan(u,call){
  if(evacInit(call)){evacPlan(u,call);return} // v5.63: Evakuierung
  const info=crewCaseInfo(call), now=Date.now(), isNef=u.type==="NEF";
@@ -6735,13 +6776,14 @@ function crewPlan(u,call){
  }
  if(isManvCall(call)){return} // Sichtung läuft noch – Besatzung wartet auf die Lagemeldung
  if(info.noPatient||idx>=info.pats){u.crew={callId:String(call.id),mode:"none",doneAt:now+rint(info.noPatient?8:3,info.noPatient?20:8)*60000,info};return}
- const homeP=info.sev==="minor"?0.7:info.sev==="normal"?0.2:0;
  // SK1 (kritisch) = direkt transportieren, SK2 = möglichst schnell, SK3 = wenn's passt
  const dur={rea:[35,50],critical:[12,20],urgent:[15,25],normal:[15,25],minor:[15,30]}[info.sev];
  const t=rint(dur[0],dur[1]);
- if(Math.random()<homeP){u.crew={callId:String(call.id),mode:"home",patient:idx,doneAt:now+t*60000,info};return}
  // weitere Patienten (2., 3. RTW …) sind andere Personen: eigenes Alter/Geschlecht, oft leichter verletzt
  const inf=idx>0?{...info,age:rint(18,80),gender:Math.random()<0.5?"M":"W",sev:info.sev==="rea"?"critical":Math.random()<0.5?info.sev:"normal"}:info;
+ // v6.61: Transport nur, wenn ein Krankenhausaufenthalt notwendig ist – sonst bleibt der Patient zu Hause
+ // (ggf. vor Ort behandelt) bzw. wird an den ÄBD / Hausarzt verwiesen.
+ if(!call.kt&&!crewNeedsHospital(inf)){u.crew={callId:String(call.id),mode:"home",patient:idx,doneAt:now+t*60000,info:inf,homeOut:crewHomeOutcome(call,inf)};return}
  u.crew={callId:String(call.id),mode:"transport",patient:idx,departAt:now+t*60000,registerAt:now+Math.max(2,t-rint(3,7))*60000,info:inf};
  // v5.35: selten – Patient zu schwer für den RTW → Nachforderung SRTW (bei Schwerlast-Fällen immer)
  if(CREW_TRANSPORT.has(u.type)&&!["KTH","RTH","ITH"].includes(u.type)&&idx===0&&call.sim&&call.sim.d&&call.sim.d.co==="schwer")u.crew.hbo={askAt:now+rint(6,10)*60000};
@@ -6856,7 +6898,9 @@ function crewTick(){
      if(C.mode==="none"&&now>=C.doneAt&&aefMustStay(u,call,C)){C.doneAt=now+60000;continue} // v6.36
      if(C.mode==="none"&&now>=C.doneAt&&!rtwMayFree(u,call)){C.doneAt=now+60000;if(!C.waitTx){C.waitTx=true;crewSds(u,call,"Kein eigener Patient – bleiben vor Ort, bis der Patient abtransportiert wird.");changed=true}continue} // v6.03
      if(C.mode==="none"&&now>=C.doneAt){crewSds(u,call,C.info&&C.info.noPatient?"Kein Patient vor Ort – Einsatzende, wieder einsatzbereit.":"Kein weiterer Patient für uns – Einsatzende, wieder einsatzbereit.");setUnitStatus(u,"1");delete u.crew;changed=true;continue}
-     if(C.mode==="home"&&now>=C.doneAt){crewSds(u,call,`Pat. vor Ort versorgt, kein Transport notwendig (ambulant/Hausarzt). Einsatzende ${hhmm(now)} – wieder einsatzbereit.`);(call.history=call.history||[]).push({q:`🏠 ${u.opta||u.name}`,a:"Pat. vor Ort versorgt, kein Transport"});setUnitStatus(u,"1");delete u.crew;changed=true;continue}
+     if(C.mode==="home"&&now>=C.doneAt){const O=C.homeOut||{kind:"home",txt:"Pat. vor Ort versorgt, kein KH-Aufenthalt notwendig."};
+       crewSds(u,call,`${O.txt} Einsatzende ${hhmm(now)} – wieder einsatzbereit.`);(call.history=call.history||[]).push({q:`🏠 ${u.opta||u.name}`,a:O.txt});
+       if(O.kind==="kvReq"){try{const k=crewKvReferral(u,call);toast(`🩺 ÄBD-Hausbesuch angefordert (${call.location||"Einsatzort"}) – bitte disponieren`);call.history.push({q:"🩺 ÄBD angefordert",a:`neuer Vorgang #${k.id}`})}catch(e){console.warn(e)}}setUnitStatus(u,"1");delete u.crew;changed=true;continue}
      if(C.mode==="transport"&&C.hbo&&!C.hbo.done){
        if(!C.hbo.asked&&now>=C.hbo.askAt){C.hbo.asked=true;C.hbo.askedAt=now;
          crewSds(u,call,"Schwere CO-Vergiftung (CO-Hb deutlich erhöht, Bewusstseinsstörung) – Indikation Druckkammer. Bitte Druckkammer anfragen und RTH für den Transport alarmieren – alternativ KTH Northern 06, dann fliegt unser Notarzt mit.");
@@ -6943,10 +6987,11 @@ function aefCrewPlan(u,call,info,now){
    u.crew={callId:cid,mode:"none",doneAt:now+rint(8,15)*60000,info:{...info},aefSupport:true,owner:DEVICE_ID};
    crewSds(u,call,"Gemeindenotfallsanitäter unterstützt die Besatzung vor Ort – frei, sobald der Patient abtransportiert ist.");return}
  const uro=aefUroCase(call), sev=info.sev;
- const p=["rea","critical"].includes(sev)?0:uro?0.75:sev==="minor"?0.55:sev==="normal"?0.35:0.1; // Annahmen
- if(Math.random()<p){
+ // v6.61: wie beim RTW – Transport nur, wenn ein KH-Aufenthalt notwendig ist (Katheterprobleme löst das AEF meist selbst)
+ const needKH=uro?(/fieber|schüttel|blut/.test(String(info.text||""))||sev!=="minor"&&sev!=="normal"):crewNeedsHospital(info);
+ if(!needKH){
    u.crew={callId:cid,mode:"none",doneAt:now+rint(uro?25:20,uro?45:35)*60000,info:{...info},aefSolved:true,owner:DEVICE_ID};
-   const txt=uro?"Katheter gelegt bzw. gewechselt, Urin fließt ab – Patient verbleibt zu Hause, Hausarzt informiert. Kein Transport nötig.":"Patient vor Ort versorgt und beraten – kein Transport nötig, Weiterbehandlung über Hausarzt.";
+   const txt=uro?"Katheter gelegt bzw. gewechselt, Urin fließt ab – kein KH-Aufenthalt notwendig, Patient verbleibt zu Hause, Hausarzt informiert.":crewHomeOutcome(call,info).txt.replace("Bitte ÄBD-Hausbesuch zur Weiterbehandlung veranlassen.","an den ärztlichen Bereitschaftsdienst verwiesen.");
    crewSds(u,call,txt); (call.history=call.history||[]).push({q:`🩺 ${u.opta||u.name} (G-NFS)`,a:txt}); call._aefSolved=true; return;
  }
  const need=["rea","critical"].includes(sev)?"RTW + NEF":(sev==="urgent"&&!uro&&rLevelOf(call)!=="R0")?"RTW":"NKTW oder KTW";
@@ -9081,7 +9126,7 @@ function sdsAnswerFor(u,text,neighbor){
  if(/klinik|krankenhaus|zielort|ziel\b|ivena/.test(t))return asg?`Zielklinik ${asg.hospitalName}, PZC ${asg.pzc||"–"}, an ca. ${hhmm(asg.eta)} Uhr.`:st==="4"?"Zielklinik noch nicht festgelegt, Versorgung läuft.":"Kein Patient an Bord.";
  if(/patient|verletzt|lage|wie viele|zustand|sk ?\d|sichtung/.test(t)){
    if(call&&call.manvReports&&call.manvReports.length){const R=call.manvReports.slice(-1)[0];return `Lage: ${R.total} Betroffene – ${R.rot} rot, ${R.gelb} gelb, ${R.gruen} grün, ${R.blau} blau, ${R.schwarz} schwarz.`}
-   if(st==="4"&&C&&C.info)return C.mode==="home"?"1 Pat., leicht verletzt/erkrankt, Versorgung vor Ort, voraussichtlich kein Transport.":C.mode==="none"?"Kein Patient für uns.":`1 Pat. ${C.info.gender||""}${C.info.age!=null?`, ${C.info.age} J.`:""} – ${pzcRmiLabel(C.info.rmi)||"in Versorgung"}${C.info.sk?`, SK ${["","I","II","III","IV"][C.info.sk]}${C.info.card?` (Karte ${C.info.card})`:""}`:""}${C.info.inj?`, ${C.info.inj}`:""}, Transport geplant.`;
+   if(st==="4"&&C&&C.info)return C.mode==="home"?"1 Pat., kein KH-Aufenthalt notwendig – Versorgung vor Ort, kein Transport.":C.mode==="none"?"Kein Patient für uns.":`1 Pat. ${C.info.gender||""}${C.info.age!=null?`, ${C.info.age} J.`:""} – ${pzcRmiLabel(C.info.rmi)||"in Versorgung"}${C.info.sk?`, SK ${["","I","II","III","IV"][C.info.sk]}${C.info.card?` (Karte ${C.info.card})`:""}`:""}${C.info.inj?`, ${C.info.inj}`:""}, Transport geplant.`;
    return st==="3"?"Noch nicht vor Ort, Lage folgt.":st==="4"?"Lageerkundung läuft, Meldung folgt.":"Kein Einsatz mit Patienten.";
  }
  if(/einsatzbereit|frei\b|verfügbar|könnt ihr|können sie (übernehmen|fahren)/.test(t))return ["1","2"].includes(st)?"Ja, einsatzbereit.":`Negativ, ${where}.`;
