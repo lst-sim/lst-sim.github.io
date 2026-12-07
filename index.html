@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.61</span>
+  <span id="versionTag" class="tb-ver">v6.62</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4360,7 +4360,7 @@ const SUBTEXT_RULES=[
  [/krampf/,"Krampfanfall"],[/brustschmerz|druck auf der brust|herzinfarkt/,"Brustschmerz"],[/lähmung|sprachstörung|hängender mundwinkel/,"V. a. Schlaganfall"],
  [/zucker|unterzucker/,"Unterzucker"],[/alkohol|betrunken/,"Alkohol im Spiel"],[/katheter|harnverhalt/,"Katheterproblem / Harnverhalt"],
  [/einweisung/,"Einweisung durch Hausarzt"],[/entlassung|rücktransport|nach hause/,"Entlassung nach Hause"],[/liegend/,"liegend"],[/tragestuhl|sitzend/,"sitzend / Tragestuhl"]];
-const SUBTEXT_CASE={rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
+const SUBTEXT_CASE={bg_schnitt:"Arbeitsunfall – Schnittwunde Daumen",bg_umknick:"Arbeitsunfall Baustelle – Sprunggelenk",bg_schule:"Schulunfall – Fingerverletzung",rea:"Leblose Person",fire_kitchen:"Essen auf Herd",fire_roof:"Dachstuhlbrand",unconscious:"Person nicht ansprechbar",psych:"Psychischer Ausnahmezustand",
  kv_katheter:"Katheter verstopft",kv_hwi:"Brennen beim Wasserlassen",ph_poison:"Vergiftung möglich",tier_kuh:"Tier in Notlage",tier_hund_eis:"Hund im Eis",tier_katze:"Katze in Notlage",tier_reh:"Wildunfall",tier_schaf:"Tier in Notlage",
  boat:"Boot in Not",ph_police:"Polizei vor Ort",ph_misdial:"",vu_bus:"Bus beteiligt",uro_harnverhalt:"Harnverhalt",uro_kolik:"V. a. Nierenkolik",kt_dis:"Einweisung durch Hausarzt",
  co_schwer:"V. a. CO-Vergiftung",mani_noro:"Viele Erkrankte – Magen-Darm",mani_essen:"Viele Erkrankte nach dem Essen",ve_manv_gross:"Viele Verletzte auf Veranstaltung",
@@ -5035,6 +5035,7 @@ function notruf(){
    <div style="margin-top:15px">${outOfArea?`<div class="suggest" style="background:#fff8e1;border-color:#f0c419"><h2>⚠️ Vermutlich nicht zuständig</h2><p>Der Einsatzort scheint auf dem Gebiet der Stadt Wilhelmshaven oder außerhalb des Landkreises Friesland zu liegen (${esc(c.geocodedAddress||c.location)}).</p><div class="row" style="margin:10px 0"><button class="primary" onclick="weiterverbindenCall()">📞 Weiterverbinden</button><button onclick="overrideJurisdiction()">Trotzdem hier bearbeiten</button></div></div>`:(q?qsWithPrefill(q):(c.answers.callType&&c.answers.callType!=="112"&&c.answers.callType!=="116117"?`<div class="suggest"><h2>☎️ Weiterleitung</h2><p>${esc(c.suggestion)}</p><p class="muted">Kein Fall für diese Rettungsleitstelle – kein Alarmvorschlag, keine weiteren Fragen nötig.</p><button onclick="render('leitstelle')">Zur Übersicht</button></div>`:`<div class="suggest"><h2>✅ Abfrage abgeschlossen</h2><p>${c.suggestion||"Kein Alarmvorschlag verfügbar."}</p><div class="row" style="margin:10px 0">${c.alarmTime?`<button class="primary" style="background:#ea580c;border-color:#ea580c" onclick="realarmFromNotruf()">📢 Alarm ändern / erneut senden</button>`:`<button class="primary" onclick="prepareAlarm()">🚨 Vorschlag alarmieren</button>`}<button onclick="render('karte')">🗺️ Notfallort prüfen</button></div><button onclick="toggleNotrufDetails()">🔍 ${notrufDetailsVisible?"Details verbergen":"Interne Codes & Rohdaten anzeigen"}</button><div class="${notrufDetailsVisible?"":"hidden"}" style="margin-top:10px"><hr><b>Einsatzstichwort (intern)</b><div class="big">${esc(c.keyword)}</div><b>Antworten (Rohdaten)</b><pre style="white-space:pre-wrap">${esc(JSON.stringify(c.answers,null,2))}</pre></div></div>`))}</div>
   </div>
   ${leitPanelHTML(c)}
+  ${bgPanelHTML(c)}
   ${c.sim?`<div id="simChatBox">${simChatHTML(c)}</div>`:""}
   <div class="card"><h3>Abfrageverlauf</h3>${c.history.length?c.history.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(x.q)}</b><br>${esc(x.a)}</div>`).join(""):"<span class='muted'>Noch keine Antworten.</span>"}</div>
  </section>
@@ -5056,7 +5057,7 @@ const E_NA_CATALOG=[
  [/vergift|intox|überdos|tabletten (geschluckt|genommen)|alkoholvergift/,"Vergiftung"],
  [/unterkühl|hypotherm|eiskalt/,"Unterkühlung"],
  [/ertrunk|ertrink|wasser (eingeatmet|geschluckt)|beinahe.ertrink/,"Beinahe-Ertrinken"],
- [/polytrauma|sturz aus|aus (großer|der) höhe|meter (tief|hoch)|vom dach|leiter/,"Sturz aus Höhe / Polytrauma"],
+ [/polytrauma|sturz aus|aus (großer|der) höhe|meter (tief|hoch)|vom dach|(von der|von einer) leiter (gefallen|gestürzt)|leitersturz|von der leiter (ge)?fallen/,"Sturz aus Höhe / Polytrauma"], // v6.62: nicht schon bei „Leiterstufe“
  [/amputat|abgetrennt|abgerissen/,"Amputation"],
  // v6.60: „stich“/„schuss“ nicht mehr bei Wespen-/Insektenstich oder Hexenschuss
  [/pfählung|aufgespießt|durchbohrt|messerstich|stichverletz|stichwunde|niedergestochen|(?<!wespen|bienen|insekten|hornissen|zecken|mücken|seiten)stich(?!wort)|schussverletz|angeschossen|(?<!hexen)schuss/,"penetrierende Verletzung"],
@@ -6630,6 +6631,52 @@ function crewSds(u,call,text){
  return m;
 }
 const hhmm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+// ─── v6.62: BG-Fälle (Arbeits-, Wege-, Schul-/Kita-Unfall) – Vorstellung beim D-Arzt ──────────────
+// Ohne vitale Bedrohung kann statt eines Rettungsmittels ein Taxi über die BG (bzw. Unfallkasse) zum
+// Durchgangsarzt fahren: entweder direkt von der Leitstelle bestellt oder vom Rettungsdienst vor Ort.
+// Ablauf vereinfacht (eigene Annahme); konkrete D-Ärzte sind nicht hinterlegt.
+// Automatisch nur bei Arbeits-/Schul-Bezug UND Unfall/Verletzung (Erkrankungen bei der Arbeit sind kein BG-Fall)
+const BG_RE=/arbeitsunfall|wegeunfall|schulunfall|auf (der|die) arbeit|bei der arbeit|auf (dem|den) weg zur arbeit|arbeitsweg|arbeitsplatz|in der firma|im betrieb|werkstatt|werkhalle|lagerhalle|auf der baustelle|kolleg(e|in|en)\b|schichtleit|werksanitäter|betriebssanitäter|vorarbeiter|gabelstapler|gerüst|kreissäge|an der maschine|sportunterricht|pausenhof|in der schule|in der kita|im kindergarten/;
+const BG_INJ_RE=/arbeitsunfall|wegeunfall|schulunfall|verletz|unfall|gestürzt|gefallen|geschnitten|schnitt|eingeklemmt|gequetscht|quetsch|verbrannt|verbrüh|verätz|gestolpert|umgeknickt|getroffen|abgerutscht|wunde|bruch|fraktur|platzwunde|prellung|eingequetscht/;
+function bgAuto(t){return BG_RE.test(t)&&BG_INJ_RE.test(t)}
+function bgText(c,truth){
+ const a=c&&c.answers||{}, parts=[a.e_exposure,a.freeText,a.event,c&&c.location,...(c&&c.history||[]).map(h=>h.a)];
+ if(truth&&c&&c.sim&&c.sim.d){const d=c.sim.d;parts.push(d.event,d.f&&d.f.e,d.hist,c.sim.loc&&c.sim.loc.text,c.sim.loc&&c.sim.loc.addr,c.sim.rel,d.rel)}
+ return parts.filter(Boolean).join(" ").toLowerCase();
+}
+function isBgCall(c,truth=true){if(!c||c.kt)return false;if(c.bg===true)return true;if(c.bg===false)return false;return bgAuto(bgText(c,truth))}
+function bgVital(c){ // vitale Bedrohung?
+ const P=callPrio(c); if(P)return ["C","D","E"].includes(P.lv);
+ const i=crewCaseInfo(c); return ["rea","critical","urgent"].includes(i.sev);
+}
+function bgSet(id,v){const c=allOpenCalls().find(x=>String(x.id)===String(id));if(!c)return;c.bg=v;(c.history=c.history||[]).push({q:"🏭 BG-Fall",a:v===true?"Ja (Arbeits-/Wege-/Schulunfall)":v===false?"Nein":"unklar"});save();render(currentPage)}
+function bgPanelHTML(c){
+ if(!c||c.kt||(c.answers&&c.answers.callType==="116117"&&!leitPath(c)))return "";
+ const hint=c.bg==null&&bgAuto(bgText(c,false)), on=c.bg===true;
+ if(c.bgTaxi)return `<div class="card" style="border-left:6px solid #ca8a04;background:#fefce8"><b>🚕 BG-Taxi bestellt</b> (${esc(c.bgTaxi.by)}) – Ziel: ${esc(c.bgTaxi.dest)}</div>`;
+ const vital=on&&bgVital(c), alarmed=!!c.alarmTime;
+ return `<div class="card" style="border-left:6px solid #ca8a04;padding:10px 14px${on?";background:#fefce8":""}">
+  <div class="row between" style="gap:8px;flex-wrap:wrap"><span><b>🏭 BG-Fall?</b> <span class="muted" style="font-size:12px">Arbeits-, Wege-, Schul- oder Kita-Unfall → Vorstellung beim D-Arzt</span>${hint?` <span style="font-size:12px;color:#a16207;font-weight:700">· klingt danach</span>`:""}</span>
+   <span class="row" style="gap:4px"><button class="${on?"primary":""}" onclick="bgSet('${esc(String(c.id))}',true)">Ja</button><button class="${c.bg===false?"primary":""}" onclick="bgSet('${esc(String(c.id))}',false)">Nein</button></span></div>
+  ${on?(alarmed?`<div class="muted" style="font-size:12px;margin-top:6px">Rettungsdienst ist alarmiert – ohne vitale Bedrohung bestellt die Besatzung vor Ort selbst ein Taxi über die BG zum D-Arzt.</div>`
+   :vital?`<div style="font-size:12px;margin-top:6px;color:#b91c1c"><b>Vitale Bedrohung</b> – Rettungsdienst nach AAO (Transport mit BG-Kennzeichen in IVENA).</div>`
+   :`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><input id="bgDest" style="flex:1;min-width:200px" placeholder="Ziel: nächster D-Arzt (Durchgangsarzt)">
+     <button class="primary" style="background:#ca8a04;border-color:#ca8a04" onclick="bgTaxiOrder('${esc(String(c.id))}')">🚕 Taxi über BG bestellen</button></div>
+     <div class="muted" style="font-size:12px;margin-top:4px">Keine vitale Bedrohung: Patient fährt sitzend per Taxi zum D-Arzt (Kosten BG/Unfallkasse) – kein Rettungsmittel nötig. Alternativ normal alarmieren; der Rettungsdienst kann vor Ort selbst ein BG-Taxi bestellen.</div>`):""}
+ </div>`;
+}
+function bgTaxiOrder(id){
+ const c=allOpenCalls().find(x=>String(x.id)===String(id)); if(!c)return;
+ const dest=(document.getElementById("bgDest")?.value||"").trim()||"nächster D-Arzt (Durchgangsarzt)";
+ if(!confirm(`Taxi über die BG zum D-Arzt bestellen und den Vorgang ohne Rettungsmittel abschließen?\n\nZiel: ${dest}`))return;
+ const eta=rint(10,25);
+ c.bg=true; c.bgTaxi={by:"Leitstelle",dest,at:Date.now(),eta};
+ (c.history=c.history||[]).push({q:"🚕 BG-Taxi",a:`Von der Leitstelle über die BG bestellt – Ziel: ${dest}, Abholung in ca. ${eta} min (keine vitale Bedrohung, Patient sitzend)`});
+ c.keyword="BG – Taxi zum D-Arzt"; c.suggestion="Kein Rettungsmittel – Taxi über die BG.";
+ if(c.sim&&c.sim.soll&&Object.keys(c.sim.soll.types||{}).length&&bgVital(c))toast("⚠️ Achtung: laut Abfrage-Soll war ein Rettungsmittel nötig");
+ finishCall(c.id);
+ toast(`🚕 Taxi über die BG bestellt – Abholung in ca. ${eta} min`);
+}
 // ─── v6.61: Ist ein Krankenhausaufenthalt notwendig? ──────────────────────────────────────────────
 // Kritisch/dringlich (ABCDE auffällig, NA-Indikation, Reanimation) → immer ja. Sonst nur bei Befunden,
 // die typischerweise eine Klinik brauchen (eigene Annahme, angelehnt an übliche Transportindikationen).
@@ -6783,6 +6830,9 @@ function crewPlan(u,call){
  const inf=idx>0?{...info,age:rint(18,80),gender:Math.random()<0.5?"M":"W",sev:info.sev==="rea"?"critical":Math.random()<0.5?info.sev:"normal"}:info;
  // v6.61: Transport nur, wenn ein Krankenhausaufenthalt notwendig ist – sonst bleibt der Patient zu Hause
  // (ggf. vor Ort behandelt) bzw. wird an den ÄBD / Hausarzt verwiesen.
+ // v6.62: BG-Fall ohne vitale Bedrohung, Patient sitzfähig → Besatzung bestellt vor Ort ein Taxi über die BG zum D-Arzt
+ if(!call.kt&&idx===0&&isBgCall(call)&&["minor","normal"].includes(inf.sev)&&!/hüfte|schenkelhals|becken|wirbel|lähm|taub|bewusst|schwanger|vergift|brust|atemnot/.test(String(inf.text||""))&&(!crewNeedsHospital(inf)||Math.random()<0.5)){
+   u.crew={callId:String(call.id),mode:"home",patient:idx,doneAt:now+rint(15,25)*60000,info:inf,homeOut:{kind:"bgTaxi",txt:"Pat. vor Ort versorgt, keine vitale Bedrohung – BG-Fall: Taxi über die BG bestellt, Pat. fährt sitzend zum D-Arzt."}};return}
  if(!call.kt&&!crewNeedsHospital(inf)){u.crew={callId:String(call.id),mode:"home",patient:idx,doneAt:now+t*60000,info:inf,homeOut:crewHomeOutcome(call,inf)};return}
  u.crew={callId:String(call.id),mode:"transport",patient:idx,departAt:now+t*60000,registerAt:now+Math.max(2,t-rint(3,7))*60000,info:inf};
  // v5.35: selten – Patient zu schwer für den RTW → Nachforderung SRTW (bei Schwerlast-Fällen immer)
@@ -6804,10 +6854,11 @@ function crewRegister(u,call){
  const age=info.age!=null?info.age:rint(info.sev==="minor"?20:45,88);
  const flags={}; IVENA_FLAGS.forEach(([k])=>flags[k]=false);
  flags.s=info.sev==="rea"||(info.sev==="critical"&&info.trauma)||info.sk===1; flags.r=info.sev==="rea"; flags.b=info.sev==="rea"; flags.n=!!nef||air||u.type==="NAW"||u.type==="Baby-NAW"; flags.ss=/schwanger/.test(info.text);
+ const bgF=!isManvCall(call)&&isBgCall(call); flags.bg=bgF; // v6.62
  const pzc=pzcBuild(info.rmi,age,dring), vehicles=nef?[u,nef]:[u];
  const a={id:Date.now()+Math.floor(Math.random()*999),hospitalId:h.id,hospitalName:h.name,fach,schockraum:flags.s,geschlecht:info.gender,alter:String(age),na:flags.n,
    rmi:info.rmi,dringlichkeit:dring,pzc,flags,info:"",vehicleIds:vehicles.map(x=>x.id),vehicleLabels:vehicles.map(x=>`${x.opta||x.name} (${x.type})`),
-   eta:new Date(etaT).toISOString(),anlass:info.ev==="Verkehrsunfall"?"Verkehrsunfall":info.loc==="home"?"Häuslicher Einsatz":"Öffentlicher Raum",
+   eta:new Date(etaT).toISOString(),anlass:bgF?(/schule|kita|kindergarten|pausenhof|sportunterricht/.test(bgText(call,true))?"Schulunfall":"Arbeitsunfall"):info.ev==="Verkehrsunfall"?"Verkehrsunfall":info.loc==="home"?"Häuslicher Einsatz":"Öffentlicher Raum",
    ...(pick.zwang?{zwang:true}:{}),wasClosed:!!pick.zwang,createdAt:new Date().toISOString(),source:"crew",callId:String(call.id)};
  db.ivenaAssignments=db.ivenaAssignments||[]; db.ivenaAssignments.unshift(a);
  if(db.cloud?.enabled)try{cloudRequest(`ivenaAssignments/${encodeURIComponent(String(a.id))}`,"PUT",a)}catch(e){}
@@ -6900,6 +6951,7 @@ function crewTick(){
      if(C.mode==="none"&&now>=C.doneAt){crewSds(u,call,C.info&&C.info.noPatient?"Kein Patient vor Ort – Einsatzende, wieder einsatzbereit.":"Kein weiterer Patient für uns – Einsatzende, wieder einsatzbereit.");setUnitStatus(u,"1");delete u.crew;changed=true;continue}
      if(C.mode==="home"&&now>=C.doneAt){const O=C.homeOut||{kind:"home",txt:"Pat. vor Ort versorgt, kein KH-Aufenthalt notwendig."};
        crewSds(u,call,`${O.txt} Einsatzende ${hhmm(now)} – wieder einsatzbereit.`);(call.history=call.history||[]).push({q:`🏠 ${u.opta||u.name}`,a:O.txt});
+       if(O.kind==="bgTaxi"&&!call.bgTaxi){call.bgTaxi={by:u.opta||u.name,dest:"D-Arzt",at:now}}
        if(O.kind==="kvReq"){try{const k=crewKvReferral(u,call);toast(`🩺 ÄBD-Hausbesuch angefordert (${call.location||"Einsatzort"}) – bitte disponieren`);call.history.push({q:"🩺 ÄBD angefordert",a:`neuer Vorgang #${k.id}`})}catch(e){console.warn(e)}}setUnitStatus(u,"1");delete u.crew;changed=true;continue}
      if(C.mode==="transport"&&C.hbo&&!C.hbo.done){
        if(!C.hbo.asked&&now>=C.hbo.askAt){C.hbo.asked=true;C.hbo.askedAt=now;
@@ -13777,6 +13829,22 @@ const SIM_CASES=[
    onset:"Gerade eben!",hist:"",danger:"Es stürmt weiter, Teile vom Dach hängen noch lose.",
    extra:["Wir brauchen alles, was Sie haben!","Meine Leute sind schon an den Verletzten, aber wir sind viel zu wenige.","Die Polizei sperrt die Zufahrt für Sie frei."]}}},
  // ── v5.35: Einsätze im Altenheim / Pflegeheim (Anrufer: Pflegekraft) ──
+ // v6.62: BG-Fälle ohne vitale Bedrohung (Arbeits-/Schulunfall) – üben: BG-Taxi zum D-Arzt statt Rettungsmittel
+ {id:"bg_schnitt",w:0.8,num:"112",loc:"home",locPrefix:"in einer Tischlerei, ",mk:()=>{const p=simPerson("m"),c=simPerson(),age=rint(19,58);return {rel:"ein Kollege",caller:c,patient:p,age,staff:true,
+   open:["Hallo, mein Kollege hat sich bei der Arbeit in den Daumen geschnitten!"],
+   event:"Er ist bei der Arbeit mit dem Cuttermesser abgerutscht und hat sich in den linken Daumen geschnitten. Wir haben einen Druckverband aus dem Verbandkasten drauf, jetzt blutet es kaum noch.",
+   f:{count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schnittwunde Daumen links, Blutung mit Druckverband gestillt (Arbeitsunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Er ist sonst gesund, nimmt nichts.",extra:["Er ist ein bisschen blass, sitzt aber ganz normal.","Muss der jetzt zum Arzt? Fahren kann er so ja nicht."]}}},
+ {id:"bg_umknick",w:0.8,num:"112",loc:"road",mk:()=>{const p=simPerson("m"),c=simPerson("m"),age=rint(20,60);return {rel:"ein Kollege",caller:c,patient:p,age,staff:true,
+   open:["Hallo, ich bin hier auf der Baustelle, ein Kollege ist umgeknickt!"],
+   event:"Er ist auf der Baustelle von der untersten Leiterstufe gestiegen und dabei umgeknickt, rechter Knöchel. Der ist dick geworden, er kann kaum auftreten. Sonst hat er nichts, Kopf nicht angeschlagen.",
+   f:{count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Umknicktrauma Sprunggelenk rechts, Schwellung, kann kaum auftreten (Arbeitsunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor einer Viertelstunde.",hist:"Keine Vorerkrankungen.",extra:["Wir haben Eis aus der Kühlbox draufgelegt.","Er sitzt im Bauwagen."]}}},
+ {id:"bg_schule",w:0.6,num:"112",loc:"home",locPrefix:"in der Sporthalle der Schule, ",mk:()=>{const p=simPerson(),c=simPerson("w"),age=rint(10,16);return {rel:"ein Schüler",caller:c,patient:p,age,staff:true,
+   open:["Hallo, hier ist die Schule, ein Kind hat sich im Sportunterricht verletzt."],
+   event:"Beim Volleyball im Sportunterricht ist ein Ball auf den Finger geprallt, der rechte Ringfinger ist geschwollen und tut weh. Bewegen geht nur ein bisschen. Das Kind weint, ist aber sonst ganz normal.",
+   f:{count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Fingerverletzung (Prellung/Verstauchung) rechter Ringfinger, Schwellung (Schulunfall)",psy:"Nein",danger:"nein"},
+   onset:"Vor zwanzig Minuten.",hist:"Keine Vorerkrankungen, die Eltern sind informiert.",extra:["Wir kühlen den Finger.","Die Mutter kann erst in einer Stunde hier sein."]}}},
  {id:"heim_sturz",w:2,num:"112",loc:"home",locPrefix:"im Seniorenpflegeheim, ",mk:()=>{const p=simPerson("w"),c=simPerson("w"),age=rint(78,96);return {rel:"eine Bewohnerin",caller:c,patient:p,age,staff:true,
    open:[`Guten Tag, ${c.first} ${c.last}, Pflegefachkraft im Seniorenpflegeheim. Eine Bewohnerin ist gestürzt und kann nicht mehr aufstehen.`,"Hallo, hier ist das Pflegeheim, Wohnbereich 2 – eine Bewohnerin ist vor dem Bett gestürzt, die Hüfte tut ihr sehr weh."],
    event:"Sie ist nachts allein aufgestanden und vor dem Bett gestürzt. Das rechte Bein ist kürzer und nach außen gedreht, sie hat starke Schmerzen in der Hüfte.",

@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.62:
+- BG-Fälle (Arbeits-, Wege-, Schul-/Kita-Unfall): In der Notrufabfrage gibt es das Feld „🏭 BG-Fall?“ (mit Hinweis, wenn es danach klingt). Ohne vitale Bedrohung kann die Leitstelle direkt „🚕 Taxi über BG bestellen“ (Ziel D-Arzt, frei eintragbar) – der Vorgang wird dann ohne Rettungsmittel abgeschlossen. Ist der Rettungsdienst schon alarmiert, bestellt die Besatzung vor Ort bei fehlender vitaler Bedrohung selbst ein Taxi über die BG (SDS + Einsatzverlauf). Wird transportiert, steht in IVENA das BG-Kennzeichen und als Anlass Arbeits- bzw. Schulunfall. Ablauf vereinfacht (Annahme), konkrete D-Ärzte sind nicht hinterlegt.
+- Neue Übungsfälle: Schnittwunde in einer Tischlerei, Umknicken auf der Baustelle, Fingerverletzung im Sportunterricht.
+- Korrektur: „Leiter“ allein (z. B. „Leiterstufe“) löst keine Notarzt-Indikation „Sturz aus Höhe“ mehr aus – nur noch ein Sturz von der Leiter.
+
 Version 6.61:
 - RTW/NKTW (und AEF) transportieren nur noch, wenn ein Krankenhausaufenthalt notwendig ist: bei kritischen/dringlichen Patienten (ABCDE auffällig, Notarzt-Indikation, Reanimation) oder typischen Klinik-Befunden (z. B. Fraktur/Hüfte, Brustschmerz, Schlaganfall, Atemnot, Krampfanfall, Vergiftung, Schwangerschaft/Geburt, Psychose). Sonst: vor Ort versorgt und zu Hause belassen bzw. an den ÄBD/Hausarzt verwiesen. In der KV-Dienstzeit bittet die Besatzung manchmal (ca. 25 %, Annahme) um einen ÄBD-Hausbesuch – dafür entsteht ein neuer 116-117-Vorgang zum Disponieren. Krankentransporte und MANV unverändert.
 - Fehler behoben (bestand schon länger): Bei der Besatzungs-Entscheidung zählte „Unauffällig“ (Kreislauf) als „auffällig“ – dadurch galt fast jeder Patient als dringlich und wurde transportiert.
