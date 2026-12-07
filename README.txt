@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.60:
+- 116 117, Hausbesuch wegen Katheter/urologischem Problem: Ist ein AEF (Gemeindenotfallsanitäter) frei, wird es statt des ÄBD vorgeschlagen bzw. vom Kollegen-Platz alarmiert (ohne Sonderrechte). Gilt auch bei der eigenen Abfrage.
+- Kollegen-Platz: Hausbesuch außerhalb der KV-Dienstzeit → Rettungsdienst R0 statt ÄBD (wie die Empfehlung bei der Abfrage). Leichenschau weiter über den ÄBD.
+- Fehler behoben (bestand schon länger): „Wespenstich“ und „Hexenschuss“ wurden als penetrierende Verletzung mit Notarzt-Indikation gewertet („stich“/„schuss“). Insekten-/Seitenstiche und Hexenschuss zählen jetzt nicht mehr; Messerstich, Stich-/Schussverletzung weiterhin.
+
 Version 6.59:
 - Kollegen-Platz disponiert jetzt auch 116 117 selbst (vorher nur weitergegeben – das war falsch, diese Leitstelle macht 112 und 116 117): Hausbesuch/Leichenschau → ÄBD wird alarmiert (ohne Sonderrechte) · Praxis/Beratung/Apotheke → Anruf ohne Fahrzeug abgeschlossen · Warnzeichen → Rettungsdienst nach AAO. Die Entscheidung folgt dem Übungs-Soll des jeweiligen Falls.
 - Nur Anrufe 110 werden vom Kollegen-Platz an die Polizei weitergeleitet.

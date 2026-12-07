@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.59</span>
+  <span id="versionTag" class="tb-ver">v6.60</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5048,7 +5048,8 @@ const E_NA_CATALOG=[
  [/ertrunk|ertrink|wasser (eingeatmet|geschluckt)|beinahe.ertrink/,"Beinahe-Ertrinken"],
  [/polytrauma|sturz aus|aus (großer|der) höhe|meter (tief|hoch)|vom dach|leiter/,"Sturz aus Höhe / Polytrauma"],
  [/amputat|abgetrennt|abgerissen/,"Amputation"],
- [/pfählung|aufgespießt|durchbohrt|stich|schuss/,"penetrierende Verletzung"],
+ // v6.60: „stich“/„schuss“ nicht mehr bei Wespen-/Insektenstich oder Hexenschuss
+ [/pfählung|aufgespießt|durchbohrt|messerstich|stichverletz|stichwunde|niedergestochen|(?<!wespen|bienen|insekten|hornissen|zecken|mücken|seiten)stich(?!wort)|schussverletz|angeschossen|(?<!hexen)schuss/,"penetrierende Verletzung"],
  [/geburt|wehen|blasensprung|schwanger.*(blut|schmerz)/,"Geburt / Schwangerschaftskomplikation"],
  [/anaphyla|allergisch|quaddeln|schwellung (im |am )?hals|zunge schwillt/,"Anaphylaxie"],
  [/brustschmerz|druck auf der brust|herzinfarkt|ausstrahlung (linker )?arm|engegefühl/,"Akutes Koronarsyndrom (V. a.)"],
@@ -14329,6 +14330,16 @@ function kvUnits(){return (db.units||[]).filter(u=>u.type==="ÄBD")}
 function kvEvaluate(c){
  const ch=c.kvChoice;
  c.sr=false; c.rZero=true; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[]; c.neighborProposal=[];
+ // v6.60: Katheter-/urologischer Hausbesuch → AEF (G-NFS legen/wechseln Katheter), wenn eins frei ist
+ if(ch==="hausbesuch"&&aefUroCase(c)){
+   const a=availableUnits("AEF","Rettungsdienst")[0];
+   if(a){
+     c.keyword="KV – Hausbesuch Katheter (AEF)";
+     c.proposal=[{...a,aefRole:"uro"}]; c.proposedUnitIds=[a.id];
+     c.suggestion=`${a.opta||a.name} (AEF, Gemeindenotfallsanitäter) – Katheter vor Ort, ohne Sonderrechte${Number.isFinite(geographicRank(a))&&geographicRank(a)<999?` (ca. ${estimatedEtaMinutes(a)} min)`:""}`;
+     return;
+   }
+ }
  if(ch==="hausbesuch"||ch==="leichenschau"){
    const cand=nearestFirst(kvUnits().filter(u=>["1","2"].includes(String(u.status))));
    const u=cand[0]||null;
@@ -16158,10 +16169,14 @@ function simDeskFinish(it){
 // Hausbesuch/Leichenschau → ÄBD alarmieren · Praxis/Beratung/Apotheke → Anruf ohne Fahrzeug abschließen ·
 // Rettungsdienst → wie 112 nach AAO.
 function simDeskKv(s,t0,now){
- const kv=s.d&&s.d.kv, ch=kv&&Array.isArray(kv.soll)?kv.soll[0]:null;
+ const kv=s.d&&s.d.kv; let ch=kv&&Array.isArray(kv.soll)?kv.soll[0]:null;
  const loc=s.loc||{}, addr=loc.kind==="home"?loc.addr:String(loc.text||"").replace(/^(am|auf der|auf dem|im|in der) /,"");
+ // v6.60: außerhalb der KV-Dienstzeit kein ÄBD-Hausbesuch → Rettungsdienst R0 (wie die Empfehlung bei der Abfrage);
+ // Katheter-Fälle zuerst ans AEF, wenn eins frei ist
+ let offDuty=false;
+ if(ch==="hausbesuch"&&!kvOnDuty()&&!(aefUroCase({sim:s})&&availableUnits("AEF","Rettungsdienst").length)){ch="rd";offDuty=true}
  if(!ch||ch==="rd"){
-   const c=simDeskBuild(s,t0,now,"116117");
+   const c=simDeskBuild(s,t0,now,"116117",offDuty);
    if(!c){toast("👥 Kollegen-Platz: Anruf 116 117 abgearbeitet – kein Einsatz nötig");return}
    if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
    toast(c.alarmedUnits.length?`👥 Kollegen-Platz: 116 117 → Rettungsdienst alarmiert (${c.keyword||"Einsatz"} – ${c.location})`:`👥 Kollegen-Platz: 116 117 → Rettungsdienst nötig (${c.location}), aber kein Fahrzeug frei – bitte disponieren!`);
@@ -16190,7 +16205,7 @@ function simDeskKv(s,t0,now){
  db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>300)db.logs.length=300;
  toast(`👥 Kollegen-Platz: 116 117 – ${label.replace(/^\S+\s/,"")} (${addr}), ohne Fahrzeug abgeschlossen`);
 }
-function simDeskBuild(s,t0,now,via){
+function simDeskBuild(s,t0,now,via,r0){
  const loc=s.loc||{}; if(!Number.isFinite(Number(loc.lat)))return null;
  const addr=loc.kind==="home"?loc.addr:String(loc.text||"").replace(/^(am|auf der|auf dem|im|in der) /,"");
  const id=String(now+Math.floor(Math.random()*99999)).slice(-6);
@@ -16203,9 +16218,10 @@ function simDeskBuild(s,t0,now,via){
  }else{
    const a=simAnswersFromF(s); a.location=addr;
    c={id,location:addr,lat:loc.lat,lng:loc.lng,locationIsWater:!!(loc.water||loc.kind==="water"),geocodedAddress:addr,count:a.count||"1",answers:a,answerLabels:{},
-     history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:via==="116117"?CALLER_NUMBERS["116117"].label:"112"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},...(via==="116117"?[{q:"🚑 Hochgestuft",a:`Kein Fall für den KV-Dienst – Rettungsdienst${s.d?.kv?.why?` (${s.d.kv.why})`:""}`}]:[]),{q:"📍 Notfallort",a:addr},{q:"❓ Was ist passiert?",a:String(s.d?.event||a.event||"")}],
+     history:[{q:"☎️ Über welche Nummer ist der Anruf eingegangen?",a:via==="116117"?CALLER_NUMBERS["116117"].label:"112"},{q:"👥 Angenommen",a:`${SIM_DESK_NAME} – hat hier nicht angenommen`},...(via==="116117"?[r0?{q:"🚑 Rettungsdienst (R0)",a:"Hausbesuch nötig, KV-Dienst außerhalb der Dienstzeit – Rettungsdienst ohne Sonderrechte"}:{q:"🚑 Hochgestuft",a:`Kein Fall für den KV-Dienst – Rettungsdienst${s.d?.kv?.why?` (${s.d.kv.why})`:""}`}]:[]),{q:"📍 Notfallort",a:addr},{q:"❓ Was ist passiert?",a:String(s.d?.event||a.event||"")}],
      keyword:"",suggestion:"",createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-20000,callerNumber:via||"112",sim:{...s,owner:DEVICE_ID},simDesk:true,deskName:SIM_DESK_NAME};
    if(loc.facility)c.facility=loc.facility;
+   if(r0)c.rOverride="R0";
  }
  const keepC=db.currentCall; db.currentCall=c;
  try{evaluate();
