@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.70</span>
+  <span id="versionTag" class="tb-ver">v6.71</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4415,7 +4415,7 @@ function incidentListHTML(list,total){
     }
     const stateColor=CALL_PHASES[callPhase(c)][1];
     return `<div onclick="toggleIncidentExpand('${esc(String(c.id))}')" title="${esc(CALL_PHASES[callPhase(c)][0])}" style="cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:6px solid ${stateColor};border-radius:10px;padding:8px 14px;margin-top:${i===0?0:-9}px;position:relative;z-index:${(total||list.length)-i};box-shadow:0 2px 5px rgba(0,0,0,.10);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-      ${callPhaseHTML(c,true)}<b>#${esc(c.id)}</b>${waitBadgeHTML(c)}${deskBadgeHTML(c)} <span class="muted">${esc(c.keyword||"Noch keine Bewertung")}</span>${alarmSubHTML(c,"margin-left:2px")}
+      ${callPhaseHTML(c,true)}<b>#${esc(c.id)}</b>${waitBadgeHTML(c)}${deskBadgeHTML(c)} <span class="muted">${esc(c.keyword||"Noch keine Bewertung")}</span>
       ${c.alarmTime&&c.police?policeStripHTML(c):""}${c.alarmTime&&isManvCall(c)?manvStripHTML(c):""}${c.alarmTime&&c.evac?evacStripHTML(c):""}
      </div>`;
   }).join("");

@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.71:
+- Der Zusatztext zur Alarmierung (z. B. „Brustschmerz, kaltschweißig“) steht in der Einsatzliste nicht mehr in der zugeklappten Zeile, sondern erst, wenn der Einsatz geöffnet wird.
+
 Version 6.70:
 - Karte sachlicher: Wachen nur noch als farbige Punkte (Feuerwehr rot, Rettungsdienst orange, DLRG türkis, THW blau, DRK dunkelrot), Krankenhäuser als kleines blaues „H“-Quadrat, Legende unten links. Bereitstellungsraum und RMHP ohne Symbole („BR“, „RMHP“).
 
