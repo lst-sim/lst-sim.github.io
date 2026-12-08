@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.75:
+- Kopfleiste noch schmaler: niedrigere Schalter, kleinere Schrift, mehr Abstand zwischen den Knöpfen.
+
 Version 6.74:
 - Kopfleiste: Schalter schmaler und einzeln mit Abstand statt als zusammenhängender Block.
 
