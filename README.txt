@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.69:
+- MANV-Lagen deutlich seltener: Anteil an den Übungsanrufen von ca. 2 % auf ca. 0,2 % gesenkt (MANI/MANB/Amok/Bus-Unfall seltener, Verkehrsunfälle mit 4 Verletzten nur noch selten).
+- Kollegen-Platz übernimmt Einsätze jetzt ganz: Ist kein passendes Fahrzeug frei, fragt er den Nachbarkreis an bzw. alarmiert das nächste eigene Fahrzeug, sobald eins frei wird (nach 90 s ohne freies Fahrzeug zusätzlich Nachbar-Anfrage; bei Ablehnung wieder auf die Warteliste). Ohne Stichwort (z. B. Tierrettung) alarmiert er nach Einsatzart (z. B. HLF). Kein „bitte disponieren“ mehr.
+- SDS-Eingang einklappbar (Tipp auf die Überschrift; eingeklappt mit Zahl der ungelesenen).
+
 Version 6.68:
 - Auslaufende Betriebsstoffe (Öl, Kraftstoff): Die Polizei wird mitalarmiert. Stellt die Feuerwehr erst vor Ort auslaufende Betriebsstoffe fest, fordert sie die Polizei per SDS nach (2–5 min nach Eintreffen, Annahme) – auch wenn „ohne Polizei“ alarmiert wurde.
 - Der Übungsfall Ölspur wird nicht mehr von der Polizei gemeldet, sondern von einem Verkehrsteilnehmer.

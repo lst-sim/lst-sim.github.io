@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.68</span>
+  <span id="versionTag" class="tb-ver">v6.69</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -8925,9 +8925,13 @@ function callTick(){
 
 // ─── SDS-Eingang (Nachrichten der Fahrzeuge an die Leitstelle) ───
 function sdsReplyTo(unitId){openSdsCompose();setTimeout(()=>{const b=document.querySelector(`[data-up="sdsTarget"][data-v="own:${unitId}"]`)||document.querySelector(`[data-up="sdsTarget"][data-v="neighbor:${unitId}"]`);if(b){b.closest("details")?.setAttribute("open","");unitPickSet("sdsTarget",b,"")}document.getElementById("sdsText")?.focus()},0)}
+// v6.69: SDS-Eingang einklappbar (pro Gerät gemerkt) – eingeklappt nur Überschrift mit Zahl der ungelesenen
+function sdsCollapsed(){try{return localStorage.getItem("lst-sds-collapsed")==="1"}catch(e){return false}}
+function sdsToggle(){try{localStorage.setItem("lst-sds-collapsed",sdsCollapsed()?"0":"1")}catch(e){}render(currentPage)}
 function sdsInHTML(){
  const list=(db.sdsIn||[]).slice(0,8), unread=(db.sdsIn||[]).filter(m=>!m.read).length;
- return `<div class="card"><div class="row between"><h2 style="margin:0">📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:""}</h2>${(db.sdsIn||[]).length?`<button style="font-size:12px;padding:3px 8px" onclick="(db.sdsIn||[]).forEach(m=>m.read=true);save();render('leitstelle')">✓ gelesen</button>`:""}</div>
+ if(sdsCollapsed())return `<div class="card" style="padding:8px 14px;cursor:pointer" onclick="sdsToggle()"><h2 style="margin:0;font-size:16px">▶ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:` <small class="muted" style="font-weight:400">(${(db.sdsIn||[]).length})</small>`}</h2></div>`;
+ return `<div class="card"><div class="row between"><h2 style="margin:0;cursor:pointer" onclick="sdsToggle()" title="Einklappen">▼ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:""}</h2>${(db.sdsIn||[]).length?`<button style="font-size:12px;padding:3px 8px" onclick="(db.sdsIn||[]).forEach(m=>m.read=true);save();render('leitstelle')">✓ gelesen</button>`:""}</div>
   ${list.length?list.map(m=>`<div style="border-top:1px solid var(--line);padding:6px 0;font-size:13px;${m.dir==="out"?"color:#1e3a8a;opacity:.8":m.read?"opacity:.7":"font-weight:600"}">${m.dir==="out"?"📤 an ":""}<b>${esc(m.opta)}</b> <small class="muted">${hhmm(m.time)}${m.callId?` · #${esc(m.callId)}`:""}</small>${m.dir!=="out"&&m.unitId!=null?` <button style="font-size:11px;padding:1px 6px" onclick="sdsReplyTo(${esc(JSON.stringify(String(m.unitId)))})" title="Antworten">↩️</button>`:""}<br>${m.re?`<small class="muted">↪ „${esc(m.re)}“</small><br>`:""}${esc(m.text)}</div>`).join(""):`<p class="muted" style="font-size:13px">Noch keine SDS.</p>`}
   ${(db.sdsIn||[]).length>8?`<small class="muted">… ${(db.sdsIn||[]).length-8} ältere</small> `:""}${(db.sdsIn||[]).length?`<button style="font-size:12px;padding:3px 8px;color:#b91c1c" onclick="if(confirm('Alle SDS im Eingang löschen?')){db.sdsIn=[];save();render('leitstelle')}">🗑 leeren</button>`:""}</div>`;
 }
@@ -13896,33 +13900,33 @@ const SIM_CASES=[
    f:{event:"Polizeilage",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Kopfplatzwunde Stirn, kurz benommen, Prellungen an den Armen",psy:"Nein",danger:"nein"},
    onset:"Vor etwa zwanzig Minuten.",hist:"Sie nimmt keine Medikamente, sagt sie.",danger:"Nein, der Täter sitzt bei uns im Streifenwagen.",
    extra:["Wir bleiben vor Ort, bis Ihre Kollegen da sind.","Die Kinder sind bei der Nachbarin."]}}},
- {id:"pol_amok",w:0.12,num:"112",loc:"home",locPrefix:"im Einkaufszentrum, ",mk:()=>{const c=simPerson(),n=rint(8,24);return {rel:"die Verletzten",caller:c,patient:simPerson(),age:35,staff:true,policeCaller:true,amok:true,
+ {id:"pol_amok",w:0.01,num:"112",loc:"home",locPrefix:"im Einkaufszentrum, ",mk:()=>{const c=simPerson(),n=rint(8,24);return {rel:"die Verletzten",caller:c,patient:simPerson(),age:35,staff:true,policeCaller:true,amok:true,
    open:[`Polizei, Einsatzleitstelle, ${c.last}. AMOKLAGE im Einkaufszentrum! Es sind Schüsse gefallen, mehrere Verletzte – wir brauchen Rettungsdienst in großer Zahl. Täter noch nicht gestellt, Kräfte nur in den Bereitstellungsraum!`],
    event:`Im Einkaufszentrum sind Schüsse gefallen. Nach ersten Meldungen sind mindestens ${n} Personen verletzt, einige schwer. Der Täter ist noch im Gebäude, Spezialkräfte sind angefordert.`,
    f:{event:"Polizeilage",count:String(n),x:"Ja",a:"",b:"",c:"",d:"",e:"Schuss- und Stichverletzungen",psy:"Nein",danger:"ja"},
    onset:"Vor etwa acht Minuten kam der erste Notruf bei uns.",hist:"",danger:"Der Täter ist bewaffnet und noch nicht gestellt. Gefahrenbereich ist das ganze Gelände!",
    extra:["Wir richten eine Patientenübergabestelle am Bereitstellungsraum ein.","Bitte keine Kräfte auf das Gelände!","Weitere Verletzte melden wir nach."]}}},
  // ── v5.66: MANI – Massenanfall von Infizierten/Erkrankten ──
- {id:"mani_noro",w:0.35,num:"112",loc:"home",locPrefix:"im Seniorenpflegeheim, ",mk:()=>{const c=simPerson("w"),n=rint(10,26);return {rel:"die Bewohner",caller:c,patient:simPerson(),age:84,staff:true,
+ {id:"mani_noro",w:0.04,num:"112",loc:"home",locPrefix:"im Seniorenpflegeheim, ",mk:()=>{const c=simPerson("w"),n=rint(10,26);return {rel:"die Bewohner",caller:c,patient:simPerson(),age:84,staff:true,
    open:[`${c.first} ${c.last}, Pflegeheim. Bei uns haben seit heute Nacht ganz viele Bewohner Brechdurchfall – einigen geht es richtig schlecht!`],
    event:`Seit heute Nacht haben ${n} Bewohner Erbrechen und Durchfall, dazu zwei Pflegekräfte. Einige sind ganz schlapp und trinken nicht mehr, eine Bewohnerin ist kaum noch wach. Wir vermuten Noroviren.`,
    f:{event:"MANI",count:String(n),x:"",a:"",b:"",c:"",d:"",e:"Erbrechen, Durchfall, Austrocknung – Verdacht Norovirus",psy:"Nein",danger:"nein"},
    onset:"Seit heute Nacht, und es werden immer mehr.",hist:"Die meisten sind sehr alt und haben viele Vorerkrankungen.",danger:"Das ist ansteckend – bitte mit Schutzkleidung kommen.",
    extra:["Das Gesundheitsamt haben wir schon informiert.","Die Hausärztin ist heute nicht erreichbar.","Schutzkittel haben wir hier, falls Ihre Leute welche brauchen."]}}},
- {id:"mani_essen",w:0.35,num:"112",loc:"home",mk:()=>{const c=simPerson(),n=rint(8,30);return {rel:"die Gäste",caller:c,patient:simPerson(),age:45,panic:true,
+ {id:"mani_essen",w:0.04,num:"112",loc:"home",mk:()=>{const c=simPerson(),n=rint(8,30);return {rel:"die Gäste",caller:c,patient:simPerson(),age:45,panic:true,
    open:["Hallo, wir sind auf einer Hochzeitsfeier – ganz vielen ist schlecht geworden, die übergeben sich alle!"],
    event:`Nach dem Essen ist ganz vielen Gästen schlecht geworden, so ${n} Leute. Die übergeben sich und haben Bauchkrämpfe, eine ältere Frau ist umgekippt.`,
    f:{event:"MANI",count:String(n),x:"",a:"",b:"",c:"",d:"",e:"Übelkeit, Erbrechen, Bauchkrämpfe nach dem Essen – Verdacht Lebensmittelvergiftung",psy:"Nein",danger:"nein"},
    onset:"So eine Stunde nach dem Essen ging das los.",hist:"Die waren alle am gleichen Buffet.",
    extra:["Es werden immer mehr.","Der Caterer ist schon weg.","Sollen wir Wasser verteilen?"]}}},
  // ── v5.66: MANB – Massenanfall von (unverletzt) Betroffenen ──
- {id:"manb_bus",w:0.35,num:"112",loc:"road",mk:()=>{const c=simPerson("m"),n=rint(25,48);return {rel:"die Fahrgäste",caller:c,patient:simPerson(),age:70,staff:true,
+ {id:"manb_bus",w:0.04,num:"112",loc:"road",mk:()=>{const c=simPerson("m"),n=rint(25,48);return {rel:"die Fahrgäste",caller:c,patient:simPerson(),age:70,staff:true,
    open:[`${c.last}, ich bin Busfahrer. Mein Reisebus hat Qualm aus dem Motorraum gehabt – ich habe ${n} Fahrgäste draußen am Straßenrand stehen.`],
    event:`Der Reisebus hatte Rauch aus dem Motorraum, ich habe alle rausgeholt. Verletzt ist eigentlich keiner, aber es sind ${n} ältere Leute, viele frieren, einige brauchen ihre Medikamente aus dem Gepäck, und eine Dame ist beim Aussteigen gestürzt.`,
    f:{event:"MANB",count:String(n),x:"",a:"",b:"",c:"",d:"",e:"Reisegruppe, unverletzt, Kälte, eine Person gestürzt",psy:"Nein",danger:"ja"},
    onset:"Vor zehn Minuten.",hist:"Das ist eine Seniorenreisegruppe.",danger:"Der Bus steht auf dem Seitenstreifen, die Leute stehen an der Leitplanke.",
    extra:["Ein Ersatzbus kommt frühestens in zwei Stunden.","Es fängt an zu regnen.","Die Feuerwehr ist auch schon unterwegs, glaube ich."]}}},
- {id:"manb_brand",w:0.35,num:"112",loc:"home",mk:()=>{const c=simPerson("m"),n=rint(15,35);return {rel:"die Bewohner",caller:c,patient:simPerson(),age:40,staff:true,
+ {id:"manb_brand",w:0.04,num:"112",loc:"home",mk:()=>{const c=simPerson("m"),n=rint(15,35);return {rel:"die Bewohner",caller:c,patient:simPerson(),age:40,staff:true,
    open:[`Feuerwehr, Einsatzleiter ${c.last}. Wohnungsbrand im Mehrfamilienhaus ist unter Kontrolle, aber das Haus ist nicht mehr bewohnbar – wir haben ${n} Bewohner, die betreut und untergebracht werden müssen.`],
    event:`Brand im Keller, Rauch durchs ganze Treppenhaus. Alle ${n} Bewohner sind draußen, verletzt ist nach unserem Stand keiner, aber darunter sind Kinder und ältere Leute. Das Haus kann heute keiner mehr betreten.`,
    f:{event:"MANB",count:String(n),x:"",a:"",b:"",c:"",d:"",e:"Bewohner unverletzt, Haus unbewohnbar, Betreuung und Unterkunft nötig",psy:"Nein",danger:"nein"},
@@ -14092,7 +14096,7 @@ const SIM_CASES=[
    f:{count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Bewusstseinsgetrübt",e:"Platzwunde an der Stirn",psy:"Nein",danger:"nein"},
    onset:"Keine Ahnung, ich bin gerade vorbeigekommen.",hist:"Ich kenn den nicht.",
    extra:["Der blutet ein bisschen an der Stirn.","Jetzt bewegt er sich ein bisschen."]}}},
- {id:"vu_trapped",w:1.2,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=pick([1,1,2,2,3,4]),t=n>1&&Math.random()<0.35?2:1;
+ {id:"vu_trapped",w:1.2,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=Math.random()<0.03?4:pick([1,1,1,2,2,3]),t=n>1&&Math.random()<0.35?2:1;
    const NUM=["","ein","zwei","drei","vier"];
    return {rel:"der Fahrer",caller:simPerson(),patient:p,age,passerby:true,
    open:[n>1?`Hier ist ein schwerer Unfall, ein Auto ist gegen einen Baum gefahren, da sitzen mehrere Leute drin!`:"Hier ist ein schwerer Unfall, ein Auto ist gegen einen Baum gefahren!"],
@@ -14101,14 +14105,14 @@ const SIM_CASES=[
    trappedText:t>1?"Ja, zwei kommen nicht raus, Fahrer und Beifahrer, die Türen klemmen!":"Ja, der Fahrer kommt nicht raus, die Tür klemmt und die Beine stecken fest!",
    onset:"Gerade eben, ich bin direkt dahinter gefahren.",hist:"Ich kenn die Leute nicht.",danger:"Es riecht nach Benzin, das läuft da was aus.",
    extra:["Da kommt ein bisschen Rauch aus dem Motorraum!","Hier halten jetzt noch andere Autos an.",...(n>2?["Hinten sitzt noch ein Kind, das weint die ganze Zeit!"]:[]),...(n>1?["Die Beifahrerin redet, aber sie blutet am Kopf."]:[])]}}},
- {id:"vu_light",w:5,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=pick([2,2,3,3,4]);
+ {id:"vu_light",w:5,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=Math.random()<0.02?4:pick([1,2,2,2,3]); // v6.69: 4 Verletzte (= MANV) nur noch selten
    return {rel:"die andere Fahrerin",caller:simPerson(),patient:p,age,
    open:["Hallo, wir hatten einen Unfall, zwei Autos sind zusammengestoßen."],
    event:`An der Kreuzung ist mir einer reingefahren. Wir sind alle ausgestiegen, die andere Fahrerin hat Nackenschmerzen.${n>2?` Bei ihr im Auto saßen noch ${n===3?"ein Kind":"ihr Mann und ein Kind"}, ${n===3?"das":"die"} klagen auch über Schmerzen.`:""}`,
    f:{event:"Verkehrsunfall",count:String(n),trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Nackenschmerzen, Prellung",psy:"Nein",danger:"nein"},
    onset:"Vor drei Minuten.",hist:"Weiß ich nicht.",danger:"Die Autos stehen noch auf der Kreuzung, hier ist viel Verkehr.",
    extra:["Brauchen wir auch die Polizei?","Mir tut auch die Schulter ein bisschen weh.",...(n>2?["Das Kind weint die ganze Zeit."]:[])]}}},
- {id:"vu_bus",w:0.4,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=rint(5,8);
+ {id:"vu_bus",w:0.05,num:"112",loc:"road",mk:()=>{const p=simPerson(),age=rint(19,70),n=rint(5,8);
    return {rel:"die Fahrgäste",caller:simPerson(),patient:p,age,passerby:true,panic:true,
    open:["Hier ist ein ganz schwerer Unfall, ein Kleinbus und ein Auto, da sind ganz viele Verletzte!"],
    event:`Ein Kleinbus ist mit einem Auto zusammengestoßen, der Bus liegt halb im Graben. Ich zähl so ${n} Verletzte, ein paar bluten, der Autofahrer ist eingeklemmt.`,
@@ -16711,6 +16715,8 @@ function simDeskTake(sim){
 function simDeskTick(){
  if(isTerminalLink||MONITOR_ROLE==="monitor")return;
  // nur ein Gerät arbeitet den Kollegen-Platz ab (der Platz, der den Anruf hatte – Warteschlange liegt im gemeinsamen Stand)
+ let chg=false; for(const c of (db.activeCalls||[]))if(c.simDesk&&((c.simDeskWait||[]).length||(c.simDeskNbTypes||[]).length)&&!c.endTime&&(!c.sim||!c.sim.owner||c.sim.owner===DEVICE_ID)){try{if(simDeskRetry(c))chg=true}catch(e){}}
+ if(chg){save();if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage)}
  const q=Array.isArray(db.simDeskQueue)?db.simDeskQueue:[]; if(!q.length)return;
  const now=Date.now(), due=q.filter(x=>now>=x.due&&(!x.owner||x.owner===DEVICE_ID)); if(!due.length)return;
  db.simDeskQueue=q.filter(x=>!due.includes(x));
@@ -16729,7 +16735,7 @@ function simDeskFinish(it){
  const c=simDeskBuild(s,it.takenAt,now);
  if(!c){toast("👥 Kollegen-Platz: Anruf abgearbeitet – kein Einsatz nötig");return}
  if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
- toast(c.alarmedUnits.length?`👥 Kollegen-Platz hat alarmiert: ${c.keyword||"Einsatz"} – ${c.location}`:`👥 Kollegen-Platz: ${c.keyword||"Einsatz"} – ${c.location} angelegt, aber kein passendes Fahrzeug frei – bitte disponieren!`);
+ toast(c.alarmedUnits.length?`👥 Kollegen-Platz hat alarmiert: ${c.keyword||"Einsatz"} – ${c.location}`:`👥 Kollegen-Platz: ${c.keyword||"Einsatz"} – ${c.location} – wartet auf freies Fahrzeug`);
 }
 // v6.59: 116 117 – der Kollege entscheidet wie im Übungs-Soll des Falls (erste passende Option):
 // Hausbesuch/Leichenschau → ÄBD alarmieren · Praxis/Beratung/Apotheke → Anruf ohne Fahrzeug abschließen ·
@@ -16745,7 +16751,7 @@ function simDeskKv(s,t0,now){
    const c=simDeskBuild(s,t0,now,"116117",offDuty);
    if(!c){toast("👥 Kollegen-Platz: Anruf 116 117 abgearbeitet – kein Einsatz nötig");return}
    if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
-   toast(c.alarmedUnits.length?`👥 Kollegen-Platz: 116 117 → Rettungsdienst alarmiert (${c.keyword||"Einsatz"} – ${c.location})`:`👥 Kollegen-Platz: 116 117 → Rettungsdienst nötig (${c.location}), aber kein Fahrzeug frei – bitte disponieren!`);
+   toast(`👥 Kollegen-Platz: 116 117 → Rettungsdienst (${c.keyword||"Einsatz"} – ${c.location})${c.alarmedUnits.length?" alarmiert":" – wartet auf freies Fahrzeug"}`);
    return;
  }
  const label=(KV_CHOICES.find(x=>x[0]===ch)||[,ch])[1];
@@ -16760,8 +16766,9 @@ function simDeskKv(s,t0,now){
      if(c.alarmedUnits.length){c.alarmTime=new Date().toISOString();c.history.push({q:"🚨 Alarmierung",a:`${SIM_DESK_NAME}: ${c.alarmedUnits.map(x=>{const u=db.units.find(y=>y.id===x);return u?(u.opta||u.name):x}).join(", ")} – ohne Sonderrechte – ${new Date().toLocaleTimeString("de-DE")}`})}
    }finally{db.currentCall=keepC}
    db.activeCalls=db.activeCalls||[]; db.activeCalls.push(c);
+   if(!c.alarmedUnits.length){c.simDeskWait=["ÄBD"];c.simDeskWaitSince=Date.now();c.simDeskNbAsked=["ÄBD"]}
    if(db.cloud?.enabled)setTimeout(()=>{try{pushCallCloud(c)}catch(e){}},0);
-   toast(c.alarmedUnits.length?`👥 Kollegen-Platz: ${c.keyword} – ${addr}`:`👥 Kollegen-Platz: ${c.keyword||"ÄBD"} – ${addr}, aber kein ÄBD frei – bitte disponieren!`);
+   toast(c.alarmedUnits.length?`👥 Kollegen-Platz: ${c.keyword} – ${addr}`:`👥 Kollegen-Platz: ${c.keyword||"ÄBD"} – ${addr} – ÄBD wird alarmiert, sobald einer frei ist`);
    return;
  }
  // Praxis / Beratung / Apotheke: ohne Fahrzeug abgeschlossen (steht in den abgeschlossenen Einsätzen)
@@ -16789,11 +16796,11 @@ function simDeskBuild(s,t0,now,via,r0){
    if(loc.facility)c.facility=loc.facility;
    if(r0)c.rOverride="R0";
  }
- const keepC=db.currentCall; db.currentCall=c;
+ const keepC=db.currentCall; db.currentCall=c; let nbList=[];
  try{evaluate();
    c.alarmedUnits=[];
    for(const uid of (c.proposedUnitIds||[])){const u=db.units.find(x=>x.id===uid);if(!u||!["1","2"].includes(String(u.status)))continue;setUnitStatus(u,"3");c.alarmedUnits.push(uid)}
-   if(!s.kt){c.neighborProposal=[];c.abPlans=[]}
+   if(!s.kt){nbList=(c.neighborProposal||[]).map(nid=>(db.neighborUnits||[]).find(n=>String(n.id)===String(nid))).filter(Boolean);c.neighborProposal=[];c.abPlans=[]}
    if(c.alarmedUnits.length){
      if(Math.random()<0.6)c.alarmSub=alarmSubtextFor(c);
      c.alarmTime=new Date().toISOString();
@@ -16801,7 +16808,55 @@ function simDeskBuild(s,t0,now,via,r0){
    }
  }finally{db.currentCall=keepC}
  db.activeCalls=db.activeCalls||[]; db.activeCalls.push(c);
+ simDeskFill(c,nbList);
  return c;
+}
+// v6.69: Der Kollege übernimmt den Einsatz ganz: fehlende Fahrzeuge werden nachalarmiert, sobald eins frei
+// wird, nach 90 s aus dem Nachbarkreis angefragt; ohne Stichwort (z. B. Tierrettung) alarmiert er nach Einsatzart.
+const SIM_DESK_FALLBACK={"Medizinischer Notfall":["RTW"],"Reanimation":["RTW","NEF"],"Sonstiger Notfall":["RTW"],"Tierrettung":["HLF"],"Technische Hilfeleistung":["HLF"],"Feuer / Rauchentwicklung":["HLF","DLK"],"Vermisste Person":["RTW"],"":["RTW"]};
+function simDeskFill(c,nbList){
+ const miss=(c.proposal||[]).filter(x=>x&&x.missing).map(x=>String(x.type).replace(/ – .*/,""));
+ let wait=[...miss];
+ if(!c.alarmedUnits.length&&!miss.length&&!(nbList||[]).length){ // kein Vorschlag (z. B. „Noch unklar“)
+   const ev=String((c.answers||{}).event||"");
+   wait=[...(SIM_DESK_FALLBACK[ev]||SIM_DESK_FALLBACK[""])];
+   if(!c.keyword||/unklar/i.test(c.keyword))c.keyword=`${ev||"Einsatz"} (Kollegen-Platz)`;
+ }
+ c.simDeskWait=wait; c.simDeskWaitSince=Date.now(); c.simDeskNbTypes=(nbList||[]).map(n=>n.type);
+ (nbList||[]).forEach(nu=>{try{nbOutRequest(c.id,NEIGHBOR_LEITSTELLE[nu.district],{unitId:nu.id,type:nu.type})}catch(e){}});
+ simDeskRetry(c);
+}
+function simDeskRetry(c){
+ // Nachbar-Anfrage abgelehnt? → Typ wieder auf die Warteliste (eigenes freies Fahrzeug oder anderer Nachbar)
+ c.simDeskWait=c.simDeskWait||[];
+ for(const t of (c.simDeskNbTypes||[]).slice()){
+   const pending=(c.nbReq||[]).some(r=>r.type===t), have=callUnits(c).some(u=>u.type===t);
+   if(have){c.simDeskNbTypes.splice(c.simDeskNbTypes.indexOf(t),1);continue}
+   if(!pending){c.simDeskNbTypes.splice(c.simDeskNbTypes.indexOf(t),1);if(!c.simDeskWait.includes(t)){c.simDeskWait.push(t);c.simDeskWaitSince=Date.now();c.simDeskNbAsked=(c.simDeskNbAsked||[]).filter(x=>x!==t)}}
+ }
+ if(!c.simDeskWait.length)return false;
+ const keep=db.currentCall; db.currentCall=c; let ch=false;
+ try{
+   for(const t of c.simDeskWait.slice()){
+     const u=/ÄBD|KV/.test(t)?nearestFirst(kvUnits().filter(x=>["1","2"].includes(String(x.status))))[0]:availableUnits(t)[0];
+     if(!u)continue;
+     setUnitStatus(u,"3"); c.alarmedUnits=c.alarmedUnits||[]; c.alarmedUnits.push(u.id); appendUnitToCall(c,u,"Kollegen-Platz");
+     c.simDeskWait.splice(c.simDeskWait.indexOf(t),1); ch=true;
+     if(!c.alarmTime)c.alarmTime=new Date().toISOString();
+     (c.history=c.history||[]).push({q:"🚨 Alarmierung",a:`${SIM_DESK_NAME}: ${u.opta||u.name} (${u.type}) – ${new Date().toLocaleTimeString("de-DE")}`});
+   }
+   if(c.simDeskWait.length&&Date.now()-(c.simDeskWaitSince||0)>90000){
+     c.simDeskNbAsked=c.simDeskNbAsked||[];
+     for(const t of c.simDeskWait){
+       if(c.simDeskNbAsked.includes(t))continue; c.simDeskNbAsked.push(t);
+       const ip=callDestinationPoint(c,null);
+       const nu=(db.neighborUnits||[]).filter(n=>n.type===t&&["1","2"].includes(String(n.status))&&NEIGHBOR_LEITSTELLE[n.district])
+         .map(n=>{const h=unitPoint(n);return {n,d:ip&&h?haversine(ip[0],ip[1],h[0],h[1]):999}}).sort((a,b)=>a.d-b.d)[0];
+       if(nu){try{nbOutRequest(c.id,NEIGHBOR_LEITSTELLE[nu.n.district],{unitId:nu.n.id,type:t});c.simDeskNbTypes=c.simDeskNbTypes||[];c.simDeskNbTypes.push(t);c.simDeskWait=c.simDeskWait.filter(x=>x!==t);(c.history=c.history||[]).push({q:"📞 Nachbarkreis",a:`${SIM_DESK_NAME}: ${t} angefragt (${nu.n.opta||nu.n.name})`});ch=true}catch(e){}}
+     }
+   }
+ }finally{db.currentCall=keep}
+ return ch;
 }
 setInterval(()=>{try{simDeskTick()}catch(e){}},3000);
 // Anruf an einen annehmenden Platz weitergeben – gibt es keinen, kommt er hier nicht rein
