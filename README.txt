@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.72:
+- Sachliche Ansicht (Standard): überall Text statt Symbolen/Emojis, Seitenleiste mit Wörtern (Lage, Karte, Fahrzeuge …), Werkzeugknöpfe oben als Text (Kollege, Annahme, Text, Vorlage, Protokoll), ruhigere Flächen mit kleineren Rundungen und ohne Schatten. Umschalten unten auf der Lage-Seite („Symbole anzeigen“ / „sachlich anzeigen“). Fahrzeug- und Anrufer-Handys bleiben unverändert.
+
 Version 6.71:
 - Der Zusatztext zur Alarmierung (z. B. „Brustschmerz, kaltschweißig“) steht in der Einsatzliste nicht mehr in der zugeklappten Zeile, sondern erst, wenn der Einsatz geöffnet wird.
 

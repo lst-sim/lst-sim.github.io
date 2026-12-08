@@ -256,6 +256,23 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 @media (max-width:900px){#topbar{flex-wrap:wrap!important;row-gap:6px}#topbar #simCtl{order:3;flex:1 0 100%}}
 @media (max-width:420px){#topbar .tb-ico{width:30px}#topbar .tb-tog{padding:4px 6px}}
 
+
+/* v6.72: Sachliche Ansicht (Standard) – ruhigere Flächen, kleinere Radien, keine Schatten, Text statt Symbolen */
+html[data-ui="plain"]{--bg:#eceff2;--line:#cfd6dd}
+html[data-ui="plain"] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html[data-ui="plain"] .card{border-radius:6px!important;box-shadow:none!important;border:1px solid var(--line)}
+html[data-ui="plain"] button,html[data-ui="plain"] .btn,html[data-ui="plain"] .tb-btn{border-radius:4px!important;box-shadow:none!important}
+html[data-ui="plain"] h2{font-weight:700;letter-spacing:0}
+html[data-ui="plain"] .suggest,html[data-ui="plain"] .suggest-compact{border-radius:4px}
+html[data-ui="plain"] .pill,html[data-ui="plain"] .status{border-radius:3px}
+html[data-ui="plain"] .bereiche-card nav button{font-size:12px!important;font-weight:600!important;line-height:1.15;padding:0 4px!important;white-space:normal;text-align:center}
+html[data-ui="plain"] #topbar .tb-logo{display:none!important}
+html[data-ui="plain"] #topbar .tb-btn span{display:inline!important}
+html[data-ui="plain"] #topbar .tb-btn{padding:4px 9px}
+html[data-ui="plain"] #topbar .tb-ico{width:auto!important;padding:0 7px!important;font-size:11px;font-weight:600;color:#374151;white-space:nowrap}
+html[data-ui="plain"] #topbar .tb-btn{font-size:12px}
+@media (max-width:1400px){html[data-ui="plain"] #topbar .tb-btn{padding:3px 6px}html[data-ui="plain"] #topbar .tb-ver{display:none}}
+html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-through}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -263,7 +280,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.71</span>
+  <span id="versionTag" class="tb-ver">v6.72</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1244,6 +1261,39 @@ if(!isTerminalLink && (deviceMode!=="handy" && deviceMode!=="ipad")){
  throw new Error("Warte auf Geräteauswahl");
 }
 if(!isTerminalLink)document.documentElement.setAttribute("data-device",deviceMode);
+// ─── v6.72: Sachliche Ansicht (Standard, umschaltbar unten auf der Lage-Seite) ───────────────────
+// Entfernt Emoji/Bildsymbole aus allen sichtbaren Texten; reine Symbol-Knöpfe bekommen ihren Kurztitel.
+function uiPlain(){try{return localStorage.getItem("lst-ui")!=="bunt"}catch(e){return true}}
+function uiToggle(){try{localStorage.setItem("lst-ui",uiPlain()?"bunt":"plain")}catch(e){}location.reload()}
+const EMOJI_RE=/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u20E3|\p{Emoji_Modifier})*(?:\u200D(?:\p{Extended_Pictographic})(?:\uFE0F)*)*\uFE0F?/gu;
+const EMOJI_TEST=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+function plainText(t){return t.replace(EMOJI_RE,"").replace(/\uFE0F/g,"").replace(/[ \t]{2,}/g," ").replace(/^\s+(?=\S)/,m=>m.includes("\n")?m:"")}
+function plainify(root){
+ if(!root||!uiPlain())return;
+ const skip=el=>el&&el.closest&&el.closest("textarea,input,select,script,style,[data-keep-emoji],.leaflet-tile-pane");
+ const w=document.createTreeWalker(root.nodeType===3?root.parentNode:root,NodeFilter.SHOW_TEXT,null);
+ const touched=new Set(); let n;
+ while((n=w.nextNode())){
+   if(!EMOJI_TEST.test(n.nodeValue)||skip(n.parentElement))continue;
+   const nv=plainText(n.nodeValue); if(nv!==n.nodeValue){n.nodeValue=nv;touched.add(n.parentElement)}
+ }
+ // Knöpfe, die nur aus einem Symbol bestanden: Kurztitel anzeigen
+ for(const el of touched){
+   const b=el&&el.closest&&el.closest("button,a,.tb-btn");
+   if(b&&!b.textContent.trim()&&b.title){b.textContent=plainText(b.title).split(/:| – |\(/)[0].trim().slice(0,22)||"•"}
+ }
+ if(root.querySelectorAll)root.querySelectorAll("[title]").forEach(e=>{if(EMOJI_TEST.test(e.title))e.title=plainText(e.title).trim()});
+}
+if(!isTerminalLink){
+ document.documentElement.setAttribute("data-ui",uiPlain()?"plain":"bunt");
+ if(uiPlain()){
+   let pend=false; const q=new Set();
+   const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")q.add(m.target.parentElement);else m.addedNodes.forEach(x=>q.add(x.nodeType===3?x.parentElement:x))}
+     if(!pend){pend=true;queueMicrotask(()=>{pend=false;const list=[...q];q.clear();mo.disconnect();try{list.forEach(x=>x&&x.isConnected&&plainify(x))}finally{mo.observe(document.body,{childList:true,subtree:true,characterData:true})}})}});
+   const start=()=>{plainify(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})};
+   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+ }
+}
 else{
  // Terminal-Links (Fahrzeug/Nachbar/Anrufer) zeigen weder Szenario- noch Geräte-Umschalter an.
  document.getElementById("deviceSwitchLink")?.remove();
@@ -1562,12 +1612,13 @@ function statusOptionsFor(u){
  return opts;
 }
 const NAV_PAGES=NAV_PAGES_ALL;
+const NAV_SHORT={leitstelle:"Lage",karte:"Karte",mittel:"Fahr\u00adzeuge",aao:"AAO",ivena:"IVENA",ivenaZuweisungen:"Zuwei\u00adsungen",nachbarLks:"Nachbar-LK",funk:"Funk",manv:"MANV",ecall:"eCall",veranstaltung:"Veran\u00adstaltung"};
 function navHTML(active){
  const pages=currentScenarioId==="fri-whv"?NAV_PAGES:NAV_PAGES.filter(x=>x[0]!=="nachbarLks");
  return `<nav style="--navbtn:min(70px,calc((100vh - 190px) / ${pages.length} - 10px));position:static;padding:0;background:transparent;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;align-items:center">${pages.map(x=>{
    const icon=x[1].split(" ")[0];
    const nEc=x[0]==="ecall"?ecallOpenCount():0;
-   const content=x[0]==="aao"?`<span style="font-weight:800;font-size:15px">AAO</span>`:`<span style="font-size:min(36px,calc(var(--navbtn,70px) * .5));line-height:1">${icon}</span>`;
+   const content=uiPlain()?`<span>${esc(NAV_SHORT[x[0]]||x[1].replace(/^\S+\s/,""))}</span>`:x[0]==="aao"?`<span style="font-weight:800;font-size:15px">AAO</span>`:`<span style="font-size:min(36px,calc(var(--navbtn,70px) * .5));line-height:1">${icon}</span>`;
    return `<button class="${active===x[0]?"active":""}" style="position:relative;width:70px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0" title="${esc(x[1])}" onclick="render('${x[0]}')">${content}${nEc?`<span style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:999px;min-width:22px;height:22px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">${nEc}</span>`:""}</button>`;
  }).join("")}</nav>`;
 }
@@ -4470,7 +4521,8 @@ function dashboard(){
     const head=whv.length?`<button onclick="whvToggle()" style="width:100%;text-align:left;margin-top:${rest.length?12:0}px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 14px;font-weight:800;color:#3730a3">${coll?"▶":"▼"} Wilhelmshaven (${whv.length} ${whv.length===1?"Einsatz":"Einsätze"})${coll?" – eingeklappt, zum Aufklappen tippen":""}</button>`:"";
     return incidentListHTML(rest,sortedCalls.length)+head+incidentListHTML(shownWhv,sortedCalls.length);
   })()}</div>
-   <p class="muted" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
+   <p class="muted" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>
+   <p class="muted" style="font-size:11px;margin:2px 0 0">Darstellung: ${uiPlain()?"sachlich":"mit Symbolen"} · <a href="#" onclick="uiToggle();return false">${uiPlain()?"Symbole anzeigen":"sachlich anzeigen"}</a></p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
  </section>
  <aside>
   <div class="card dash-stats">
@@ -16623,7 +16675,8 @@ const simRenderChat=simRefresh;
 // ─── Kopfleiste: 🔇/🔊 (Text/Stimme), 🎲 Übungsnotrufe an/aus, 🤖 KI ─────────────────────────────
 function simCtlHTML(){ // v6.12: neue Kopfleiste – Modus-Schalter als Gruppe, Werkzeuge als Symbolknöpfe
  const tog=(on,col,ic,lbl,st,onclick,title)=>`<button class="tb-tog${on?" on":""}" style="--c:${col}" onclick="${onclick}" title="${esc(title)}"><span class="ic">${ic}</span><span class="lbl">${lbl}</span><span class="st">${st}</span></button>`;
- const ico=(ic,onclick,title,extra="")=>`<button class="tb-ico${extra}" onclick="${onclick}" title="${esc(title)}">${ic}</button>`;
+ const PL={"simDeskToggle()":"Kollege","phoneHereToggle()":phoneHere?"Annahme":"Annahme aus","simToggleVoice()":simVoice?"Sprache":"Text","simVoiceDialog()":"Stimmen","simPrepDialog()":"Vorlage","render('protokolle')":"Protokoll"};
+ const ico=(ic,onclick,title,extra="")=>`<button class="tb-ico${extra}" onclick="${onclick}" title="${esc(title)}">${uiPlain()&&PL[onclick]?PL[onclick]:ic}</button>`; // v6.72: sachlich = Textknöpfe
  return `<div class="tb-group tb-modes">
    ${tog(simOn,"#16a34a","🎲","Notrufe",simOn?"AN":"AUS","simToggleOn()",`Automatische Übungsnotrufe ${simOn?"ausschalten":"einschalten"}`)}
    ${tog(realEx(),"#7c3aed","🎯","Realübung",realEx()?"AN":"AUS","realExToggle()",`Realübung: parallel zu einer echten Übung – alle Fahrzeuge frei wählbar, keine Übungsanrufe, Fahrzeuge arbeiten nicht selbst. Antippen zum ${realEx()?"Ausschalten":"Einschalten"}.`)}
