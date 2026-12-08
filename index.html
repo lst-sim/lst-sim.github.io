@@ -263,7 +263,7 @@ html[data-device="handy"] .fach-grid{grid-template-columns:1fr}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.69</span>
+  <span id="versionTag" class="tb-ver">v6.70</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1742,16 +1742,16 @@ function renderStagingMarkerOnMap(){
  }
  for(const c of allOpenCalls()){ // v6.25: Rettungsmittelhalteplätze
    const rp=c.rmhp; if(!rp||!Number.isFinite(Number(rp.lat)))continue;
-   const icon=L.divIcon({html:`<div style="background:#b91c1c;color:#fff;border-radius:6px;padding:2px 6px;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap">🚑 RMHP</div>`,className:"",iconSize:[64,24],iconAnchor:[32,12]});
+   const icon=L.divIcon({html:`<div style="background:#b91c1c;color:#fff;border-radius:6px;padding:2px 6px;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap">RMHP</div>`,className:"",iconSize:[64,24],iconAnchor:[32,12]});
    L.marker([Number(rp.lat),Number(rp.lng)],{icon}).addTo(mapLayer("br")).bindPopup(`<b>🚑 Rettungsmittelhalteplatz</b><br>${esc(rp.name)}<br><small>Einsatz #${esc(c.id)} – Rettungsmittel retten/versorgen hier; nach Status 7 mind. 3 min Standzeit</small>`);
  }
  // Bereitstellungsorte aller offenen Einsätze anzeigen
  for(const c of allOpenCalls()){
    const Ls=callStagings(c);
    Ls.forEach((st,bi)=>{
-   const lbl=Ls.length>1?`🅿️ BR ${bi+1}`:"🅿️ BR";
+   const lbl=Ls.length>1?`BR ${bi+1}`:"BR";
    const icon=L.divIcon({html:`<div style="background:#0369a1;color:#fff;border-radius:6px;padding:2px 6px;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap">${lbl}</div>`,className:"",iconSize:[Ls.length>1?58:44,24],iconAnchor:[Ls.length>1?29:22,12]});
-   const m=L.marker([Number(st.lat),Number(st.lng)],{icon}).addTo(mapLayer("br")).bindPopup(`<b>${lbl.replace("🅿️ ","🅿️ Bereitstellungsraum ").replace(/BR$/,"").trim()}</b><br>${esc(st.name)}<br><small>Einsatz #${esc(c.id)} – Landfahrzeuge sammeln hier${Ls.length>1?" (jedes Fahrzeug fährt den nächstgelegenen an)":""}</small>`);
+   const m=L.marker([Number(st.lat),Number(st.lng)],{icon}).addTo(mapLayer("br")).bindPopup(`<b>${lbl.replace("BR","Bereitstellungsraum").trim()}</b><br>${esc(st.name)}<br><small>Einsatz #${esc(c.id)} – Landfahrzeuge sammeln hier${Ls.length>1?" (jedes Fahrzeug fährt den nächstgelegenen an)":""}</small>`);
    if(bi===0&&db.currentCall&&String(c.id)===String(db.currentCall.id))stagingMarker=m;
    });
  }
@@ -1801,7 +1801,7 @@ function vehicleMapEmoji(u){
 }
 const STATION_ORGS=["Rettungsdienst","Feuerwehr","THW","DLRG","DRK"];
 const STATION_EMOJI={DLRG:"🌊",Rettungsdienst:"🚑",Feuerwehr:"🚒",THW:"🛠️",DRK:"✚"};
-const STATION_COLOR={DLRG:"#0284c7",Rettungsdienst:"#e30613",Feuerwehr:"#dc2626",THW:"#2563eb",DRK:"#c8102e"};
+const STATION_COLOR={DLRG:"#0891b2",Rettungsdienst:"#f59e0b",Feuerwehr:"#dc2626",THW:"#1d4ed8",DRK:"#9f1239"}; // v6.70: Wachen als farbige Punkte
 // Kleiner, fester Versatz je Organisation, damit z. B. Rettungsdienst- und DLRG-Wache am
 // selben Ort nicht exakt übereinanderliegen. Reine Kartendarstellung, keine echte Präzision.
 const STATION_JITTER={DLRG:[0.0035,-0.0035],Rettungsdienst:[-0.0035,0.0035],Feuerwehr:[0.0035,0.0035],THW:[-0.0035,-0.0035]};
@@ -1819,12 +1819,20 @@ function renderStationMarkersOnMap(){
    if(!pt)return;
    const j=override?[0,0]:(STATION_JITTER[g.org]||[0,0]);
    const icon=L.divIcon({
-     html:`<div style="background:#fff;border-radius:8px;padding:2px 5px;font-size:15px;border:2px solid ${STATION_COLOR[g.org]};box-shadow:0 1px 4px rgba(0,0,0,.3)">${STATION_EMOJI[g.org]}</div>`,
-     className:"", iconSize:[30,24], iconAnchor:[15,12]
+     html:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[g.org]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
+     className:"", iconSize:[16,16], iconAnchor:[8,8]
    });
    L.marker([pt[0]+j[0],pt[1]+j[1]],{icon}).addTo(leafletMap)
      .bindPopup(`<b>${esc(g.org)}-Wache ${esc(g.location||"")}</b><br>${g.units.length} Fahrzeug(e)<br><small>${g.units.map(u=>esc(u.opta||u.name)).join(", ")}</small>`);
  });
+ // Legende (einmal je Karte)
+ if(!leafletMap._stLegend){
+   const lg=L.control({position:"bottomleft"});
+   lg.onAdd=()=>{const d=L.DomUtil.create("div");d.style.cssText="background:rgba(255,255,255,.92);border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;font:12px/1.5 system-ui,sans-serif;color:#1f2937";
+     d.innerHTML=[["Feuerwehr","Feuerwehr"],["Rettungsdienst","Rettungsdienst"],["DLRG","DLRG"],["THW","THW"],["DRK","DRK"]].map(([k,t])=>`<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STATION_COLOR[k]};border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);margin-right:6px;vertical-align:-1px"></span>${t}</div>`).join("")+`<div><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;margin-right:6px;vertical-align:-1px"></span>Krankenhaus</div>`;
+     return d};
+   lg.addTo(leafletMap); leafletMap._stLegend=lg;
+ }
 }
 function renderHospitalMarkersOnMap(){
  if(!leafletMap||typeof L==="undefined")return;
@@ -1832,8 +1840,8 @@ function renderHospitalMarkersOnMap(){
  (db.ivena||[]).forEach(h=>{if(!HOSPITAL_OVERRIDE[h.name])(byPlace[h.place||"?"]=byPlace[h.place||"?"]||[]).push(h)});
  const addHospitalMarker=(h,lat,lng)=>{
    const icon=L.divIcon({
-     html:`<div style="background:#fff;border-radius:50%;padding:3px 5px;font-size:15px;border:2px solid #0284c7;box-shadow:0 1px 4px rgba(0,0,0,.3)">🏥</div>`,
-     className:"", iconSize:[26,26], iconAnchor:[13,13]
+     html:`<div style="width:16px;height:16px;background:#1d4ed8;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)">H</div>`,
+     className:"", iconSize:[18,18], iconAnchor:[9,9]
    });
    L.marker([lat,lng],{icon}).addTo(leafletMap)
      .bindPopup(`<b>${esc(h.name)}</b><br>${esc(h.place||"")}<br><span class="status ${ivenaStatusClass(h.status)}">${esc((h.status||"").toUpperCase())}</span>`);
