@@ -267,6 +267,23 @@ html[data-ui="plain"] .suggest,html[data-ui="plain"] .suggest-compact{border-rad
 html[data-ui="plain"] .pill,html[data-ui="plain"] .status{border-radius:3px}
 html[data-ui="plain"] .bereiche-card nav button{font-size:12px!important;font-weight:600!important;line-height:1.15;padding:0 4px!important;white-space:normal;text-align:center}
 html[data-ui="plain"] #topbar .tb-logo{display:none!important}
+/* v6.73: Kopfleiste sachlich – Schalter mit Klartext, Rest im Menü */
+.tb-menu-wrap{display:none;position:relative}
+html[data-ui="plain"] .tb-menu-wrap{display:block}
+html[data-ui="plain"] #homeLink,html[data-ui="plain"] #monitorLink,html[data-ui="plain"] #deviceSwitchLink,html[data-ui="plain"] #topbar a[onclick*="dlrg-jet-scenario"]{display:none!important}
+.tb-menu-btn{border:1px solid #d1d5db;background:#fff;color:#1f2937;border-radius:4px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:0;white-space:nowrap}
+.tb-menu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #cfd6dd;border-radius:4px;min-width:230px;padding:4px 0;z-index:1200;box-shadow:0 6px 18px rgba(15,23,42,.12)}
+.tb-menu button{display:block;width:100%;text-align:left;border:0;border-radius:0!important;background:#fff;padding:8px 14px;font-size:13px;font-weight:500;color:#1f2937;min-height:0;cursor:pointer}
+.tb-menu button:hover{background:#f1f5f9}
+.tb-menu hr{border:0;border-top:1px solid #e5e7eb;margin:4px 0}
+.tb-menu .tb-mh{padding:6px 14px 2px;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em}
+html[data-ui="plain"] #topbar .tb-tog .lbl{display:inline!important}
+html[data-ui="plain"] #topbar .tb-tog .ic{display:none}
+html[data-ui="plain"] #topbar .tb-tog{padding:6px 10px;font-size:12px}
+html[data-ui="plain"] #topbar .tb-clock{font-variant-numeric:tabular-nums;font-weight:600;color:#374151}
+@media (min-width:1360px){html[data-ui="plain"] #topbar .tb-clock{display:inline-block!important;font-size:13px;padding:3px 8px;border-radius:4px}}
+@media (min-width:1240px){html[data-ui="plain"] #topbar .tb-name{display:inline!important}}
+@media (max-width:1180px){html[data-ui="plain"] #topbar .tb-tog{padding:5px 7px;font-size:11px}html[data-ui="plain"] #topbar .tb-tog .st{font-size:9.5px;padding:0 4px}}
 html[data-ui="plain"] #topbar .tb-btn span{display:inline!important}
 html[data-ui="plain"] #topbar .tb-btn{padding:4px 9px}
 html[data-ui="plain"] #topbar .tb-ico{width:auto!important;padding:0 7px!important;font-size:11px;font-weight:600;color:#374151;white-space:nowrap}
@@ -280,7 +297,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.72</span>
+  <span id="versionTag" class="tb-ver">v6.73</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -292,6 +309,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
   <a id="deviceSwitchLink" href="#" onclick="switchViewLink();return false" class="tb-btn" title="Ansicht wechseln (Tablet/Handy)">📱 <span>Ansicht</span></a>
   <a href="#" onclick="localStorage.removeItem('dlrg-jet-scenario');location.reload();return false" class="tb-btn" title="Szenario wechseln">🔀 <span>Szenario</span></a>
   <span id="tbClock" class="tb-clock" title="Uhrzeit"></span>
+  <div id="tbMenuWrap" class="tb-menu-wrap"><button id="tbMenuBtn" class="tb-menu-btn" onclick="tbMenuToggle(event)">Menü ▾</button><div id="tbMenu" class="tb-menu" style="display:none"></div></div>
  </div>
 </header>
 <div id="callTimerBar" style="position:fixed;top:0;left:0;right:0;z-index:1000"></div>
@@ -16674,6 +16692,7 @@ const simRenderChat=simRefresh;
 
 // ─── Kopfleiste: 🔇/🔊 (Text/Stimme), 🎲 Übungsnotrufe an/aus, 🤖 KI ─────────────────────────────
 function simCtlHTML(){ // v6.12: neue Kopfleiste – Modus-Schalter als Gruppe, Werkzeuge als Symbolknöpfe
+ if(uiPlain())return simCtlPlainHTML();
  const tog=(on,col,ic,lbl,st,onclick,title)=>`<button class="tb-tog${on?" on":""}" style="--c:${col}" onclick="${onclick}" title="${esc(title)}"><span class="ic">${ic}</span><span class="lbl">${lbl}</span><span class="st">${st}</span></button>`;
  const PL={"simDeskToggle()":"Kollege","phoneHereToggle()":phoneHere?"Annahme":"Annahme aus","simToggleVoice()":simVoice?"Sprache":"Text","simVoiceDialog()":"Stimmen","simPrepDialog()":"Vorlage","render('protokolle')":"Protokoll"};
  const ico=(ic,onclick,title,extra="")=>`<button class="tb-ico${extra}" onclick="${onclick}" title="${esc(title)}">${uiPlain()&&PL[onclick]?PL[onclick]:ic}</button>`; // v6.72: sachlich = Textknöpfe
@@ -16717,6 +16736,41 @@ function renameDesk(){
  renderSimCtl();
 }
 setInterval(()=>{const el=document.getElementById("tbClock");if(el)el.textContent=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})},1000); // v6.12: Uhr in der Kopfleiste
+// v6.73: sachliche Kopfleiste – alle Schalter gleich gebaut („Bezeichnung + Zustand“), selten Gebrauchtes im Menü
+function simCtlPlainHTML(){
+ const tog=(on,col,lbl,st,onclick,title)=>`<button class="tb-tog${on?" on":""}" style="--c:${col}" onclick="${onclick}" title="${esc(title)}"><span class="lbl">${lbl}</span><span class="st">${st}</span></button>`;
+ const mon=MONITOR_ROLE==="monitor";
+ return `<div class="tb-group tb-modes">
+   ${tog(simOn,"#16a34a","Übungsnotrufe",simOn?"AN":"AUS",mon?"toast('Zusatzbildschirm – Übungsnotrufe kommen am Hauptplatz')":"simToggleOn()",`Automatische Übungsnotrufe ${simOn?"ausschalten":"einschalten"}`)}
+   ${tog(realEx(),"#7c3aed","Realübung",realEx()?"AN":"AUS","realExToggle()","Realübung: parallel zu einer echten Übung – alle Fahrzeuge frei wählbar, keine Übungsanrufe, Fahrzeuge arbeiten nicht selbst.")}
+   ${tog(vehManual(),"#ea580c","Fahrzeuge",vehManual()?"MANUELL":"AUTO",realEx()?"toast('Bei Realübung arbeiten die Fahrzeuge immer manuell')":"vehManualToggle()","Fahrzeuge arbeiten selbst (AUTO) oder nur durch dich/die Handys (MANUELL).")}
+  </div>
+  <div class="tb-group tb-tools">
+   ${tog(simDeskOn(),"#0f766e","Kollegen-Platz",simDeskOn()?"AN":"AUS","simDeskToggle()","Simulierter Kollege nimmt nicht angenommene Übungsanrufe an und disponiert sie.")}
+   ${tog(phoneHere,"#1d4ed8","Notrufannahme",phoneHere?"AN":"AUS","phoneHereToggle()",`Notrufannahme an diesem Platz (${deskName()})`)}
+   ${tog(simVoice,"#475569","Gespräch",simVoice?"SPRACHE":"TEXT","simToggleVoice()","Übungsanrufer per Text oder Sprache")}
+  </div>`;
+}
+function tbMenuToggle(ev){
+ ev&&ev.stopPropagation();
+ const m=document.getElementById("tbMenu"); if(!m)return;
+ if(m.style.display!=="none"){m.style.display="none";return}
+ const it=(t,f)=>`<button onclick="document.getElementById('tbMenu').style.display='none';${f}">${t}</button>`;
+ m.innerHTML=`<div class="tb-mh">Übung</div>
+  ${it("Eigenen Notruf vorbereiten","simPrepDialog()")}
+  ${it("Anruferprotokolle und Lernliste","render('protokolle')")}
+  ${simVoice?it("Anrufer-Stimmen","simVoiceDialog()"):""}
+  <hr><div class="tb-mh">Platz und Monitore</div>
+  ${IS_MONITOR?it("Monitor-Verbindung trennen","lstJoinLeave()"):it("Weiteren Monitor hinzufügen (QR)","showMonitorQR()")}
+  ${IS_MONITOR?"":it("Dieses Gerät als Monitor verbinden","lstJoinOpen()")}
+  ${it(`Platzname ändern (${esc(deskName())})`,"renameDesk()")}
+  <hr><div class="tb-mh">Ansicht</div>
+  ${it("Layout wechseln (Tablet/Handy)","switchViewLink()")}
+  ${it("Darstellung mit Symbolen","uiToggle()")}
+  ${IS_MONITOR?"":it("Szenario wechseln","localStorage.removeItem('dlrg-jet-scenario');location.reload()")}`;
+ m.style.display="block";
+}
+document.addEventListener("click",e=>{const m=document.getElementById("tbMenu");if(m&&m.style.display!=="none"&&!e.target.closest("#tbMenuWrap"))m.style.display="none"});
 function renderSimCtl(){
  areaSelSync(); const dt=document.getElementById("deskTag"); if(dt)dt.textContent=(db.cloud?.enabled&&!isTerminalLink)?"🎧 "+deskName():"";
  const el=document.getElementById("simCtl");if(!el)return;
