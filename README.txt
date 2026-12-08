@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.74:
+- Kopfleiste: Schalter schmaler und einzeln mit Abstand statt als zusammenhängender Block.
+
 Version 6.73:
 - Kopfleiste überarbeitet (sachliche Ansicht): links Name, Mitte zwei Gruppen gleich gebauter Schalter mit Klartext und Zustand – „Übungsnotrufe / Realübung / Fahrzeuge“ und „Kollegen-Platz / Notrufannahme / Gespräch (Text/Sprache)“ –, rechts Bereich Friesland/Wilhelmshaven und „Menü“. Im Menü: eigenen Notruf vorbereiten, Anruferprotokolle, Anrufer-Stimmen, Monitor hinzufügen bzw. als Monitor verbinden/trennen, Platzname, Layout, Darstellung mit Symbolen, Szenario wechseln. Uhr ab breiten Bildschirmen.
 

@@ -279,7 +279,14 @@ html[data-ui="plain"] #homeLink,html[data-ui="plain"] #monitorLink,html[data-ui=
 .tb-menu .tb-mh{padding:6px 14px 2px;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em}
 html[data-ui="plain"] #topbar .tb-tog .lbl{display:inline!important}
 html[data-ui="plain"] #topbar .tb-tog .ic{display:none}
-html[data-ui="plain"] #topbar .tb-tog{padding:6px 10px;font-size:12px}
+html[data-ui="plain"] #topbar .tb-tog{padding:4px 8px;font-size:11.5px;gap:5px;border:1px solid #d1d5db!important;border-radius:4px!important}
+/* v6.74: schmalere Knöpfe mit Abstand statt zusammenhängender Gruppe */
+html[data-ui="plain"] #topbar .tb-group{gap:6px;border:0;background:transparent;overflow:visible}
+html[data-ui="plain"] #topbar .tb-group>*+*{border-left:1px solid #d1d5db!important}
+html[data-ui="plain"] #topbar .tb-tog .st{font-size:9.5px;padding:0 4px}
+html[data-ui="plain"] #topbar .tb-tools{margin-left:10px}
+html[data-ui="plain"] .tb-menu-btn{padding:4px 9px;font-size:11.5px}
+html[data-ui="plain"] #topbar .tb-area button{padding:4px 10px;font-size:11.5px}
 html[data-ui="plain"] #topbar .tb-clock{font-variant-numeric:tabular-nums;font-weight:600;color:#374151}
 @media (min-width:1360px){html[data-ui="plain"] #topbar .tb-clock{display:inline-block!important;font-size:13px;padding:3px 8px;border-radius:4px}}
 @media (min-width:1240px){html[data-ui="plain"] #topbar .tb-name{display:inline!important}}
@@ -297,7 +304,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.73</span>
+  <span id="versionTag" class="tb-ver">v6.74</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
