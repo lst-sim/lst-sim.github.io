@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.75</span>
+  <span id="versionTag" class="tb-ver">v6.76</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -16850,7 +16850,7 @@ function simDeskTick(){
  let chg=false; for(const c of (db.activeCalls||[]))if(c.simDesk&&((c.simDeskWait||[]).length||(c.simDeskNbTypes||[]).length)&&!c.endTime&&(!c.sim||!c.sim.owner||c.sim.owner===DEVICE_ID)){try{if(simDeskRetry(c))chg=true}catch(e){}}
  if(chg){save();if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage)}
  const q=Array.isArray(db.simDeskQueue)?db.simDeskQueue:[]; if(!q.length)return;
- const now=Date.now(), due=q.filter(x=>now>=x.due&&(!x.owner||x.owner===DEVICE_ID)); if(!due.length)return;
+ const now=Date.now(), due=q.filter(x=>now>=x.due&&(!x.owner||x.owner===DEVICE_ID)&&!(x.sim&&x.sim.dupOf&&q.some(o=>o!==x&&o.sim&&String(o.sim.id)===String(x.sim.dupOf)))); if(!due.length)return; // v6.76: Zeuge wartet auf den Erstanruf
  db.simDeskQueue=q.filter(x=>!due.includes(x));
  for(const it of due){try{simDeskFinish(it)}catch(e){console.warn("simDesk",e)}}
  save(); if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage);
@@ -16863,6 +16863,7 @@ function simDeskFinish(it){
    return;
  }
  if(s.num==="110"){toast("👥 Kollegen-Platz: Anruf 110 an die Polizei weitergeleitet");return} // nur 110 wird weitergeleitet
+ {const tgt=simDeskMergeTarget(s);if(tgt){simDeskMerge(s,tgt,it.takenAt,now);return}} // v6.76: weiterer Anruf zum selben Einsatz → zusammenführen
  if(s.num==="116117"||(s.d&&s.d.kv)){simDeskKv(s,it.takenAt,now);return} // v6.59: 116 117 disponiert diese Leitstelle selbst
  const c=simDeskBuild(s,it.takenAt,now);
  if(!c){toast("👥 Kollegen-Platz: Anruf abgearbeitet – kein Einsatz nötig");return}
@@ -16909,6 +16910,25 @@ function simDeskKv(s,t0,now){
  c.keyword="KV – "+label.replace(/^\S+\s/,""); c.phoneDone="kv_"+ch; c.alarmedUnits=[]; c.endTime=new Date().toISOString();
  db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>300)db.logs.length=300;
  toast(`👥 Kollegen-Platz: 116 117 – ${label.replace(/^\S+\s/,"")} (${addr}), ohne Fahrzeug abgeschlossen`);
+}
+// v6.76: Der Kollege führt weitere Anrufe zum selben Ereignis (Zeugen, Zweitanrufer) mit dem offenen Einsatz zusammen –
+// wie beim Hinweis „Gleicher Ort wie ein offener Einsatz“ (≤ 350 m, gleiches Ereignis).
+function simDeskMergeTarget(s){
+ if(!s||s.kt||s.num==="116117")return null;
+ const open=allOpenCalls().filter(c=>c&&!c.kt&&!c.mergedInto&&!c.endTime);
+ if(s.dupOf){const t=open.find(c=>c.sim&&String(c.sim.id)===String(s.dupOf));if(t)return t}
+ const L=s.loc||{}; if(!Number.isFinite(Number(L.lat)))return null;
+ return open.find(c=>Number.isFinite(Number(c.lat))&&haversine(Number(L.lat),Number(L.lng),Number(c.lat),Number(c.lng))<=0.35&&(!c.sim||c.sim.caseId===s.caseId||String(c.sim.id)===String(s.dupOf)))||null;
+}
+function simDeskMerge(s,tgt,t0,now){
+ const addr=s.loc?(s.loc.kind==="home"?s.loc.addr:String(s.loc.text||"")):"";
+ const what=String(s.d?.event||"").slice(0,180);
+ (tgt.history=tgt.history||[]).push({q:`📎 Weiterer Anruf zusammengeführt (${SIM_DESK_NAME}${s.phone?` · ${s.phone}`:""})`,a:`${s.d?.witness?"Zeuge/Passant":"Anrufer"}${addr?` – ${addr}`:""}${what?`: ${what}`:""}`});
+ const id=String(now+Math.floor(Math.random()*99999)).slice(-6);
+ const rec={id,location:addr,lat:s.loc?.lat,lng:s.loc?.lng,answers:{callType:s.num||"112"},history:[{q:"👥 Angenommen",a:SIM_DESK_NAME},{q:"📎 Zusammengeführt",a:`mit Einsatz #${tgt.id}`}],
+   keyword:`→ zusammengeführt mit #${tgt.id}`,mergedInto:String(tgt.id),createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-10000,endTime:new Date(now).toISOString(),callerNumber:s.num||"112",simDesk:true,deskName:SIM_DESK_NAME,alarmedUnits:[]};
+ db.logs=db.logs||[]; db.logs.unshift(typeof slimLoggedCall==="function"?slimLoggedCall(rec):rec); if(db.logs.length>300)db.logs.length=300;
+ toast(`👥 Kollegen-Platz: weiterer Anruf mit Einsatz #${tgt.id} zusammengeführt`);
 }
 function simDeskBuild(s,t0,now,via,r0){
  const loc=s.loc||{}; if(!Number.isFinite(Number(loc.lat)))return null;
