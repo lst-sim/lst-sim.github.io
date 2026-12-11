@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.81</span>
+  <span id="versionTag" class="tb-ver">v6.82</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1965,6 +1965,20 @@ const STATION_COLOR={DLRG:"#0891b2",Rettungsdienst:"#f59e0b",Feuerwehr:"#dc2626"
 // Kleiner, fester Versatz je Organisation, damit z. B. Rettungsdienst- und DLRG-Wache am
 // selben Ort nicht exakt übereinanderliegen. Reine Kartendarstellung, keine echte Präzision.
 const STATION_JITTER={DLRG:[0.0035,-0.0035],Rettungsdienst:[-0.0035,0.0035],Feuerwehr:[0.0035,0.0035],THW:[-0.0035,-0.0035]};
+// v6.82: Wachen in allen Szenarien. Position: Einzeladresse (STATION_OVERRIDE) → selbst angelegte
+// Wache → Ortsmitte (AREA_CENTERS, wie bisher in Friesland) → hinterlegter Wachen-Standort der
+// Fahrzeuge (homeLat/homeLng, z. B. LST Ostfriesland, Wilhelmshaven, eigene Szenarien).
+// JUH/MHD (Hilfsorganisationen wie DRK) in der DRK-Farbe. Wachen am selben Punkt = ein Marker.
+const STATION_COLOR_ORG={JUH:"DRK",MHD:"DRK"};
+function stationMapPoint(org,location,units){
+ const override=STATION_OVERRIDE[`${org}__${location}`]; if(override)return {pt:override,exact:true};
+ const cs=(db.stationsCustom||[]).find(x=>x.org===org&&x.name===location);
+ if(cs&&numOk(cs.lat)&&numOk(cs.lng))return {pt:[Number(cs.lat),Number(cs.lng)],exact:true};
+ if(AREA_CENTERS[location])return {pt:AREA_CENTERS[location],exact:false};
+ const h=units.find(u=>numOk(u.homeLat)&&numOk(u.homeLng));
+ if(h)return {pt:[Number(h.homeLat),Number(h.homeLng)],exact:true,approx:units.some(u=>u.approxGeo)||/ungef/i.test(String(h.verified||""))};
+ return null;
+}
 function renderStationMarkersOnMap(){
  if(!leafletMap||typeof L==="undefined")return;
  const groups={};
@@ -1973,23 +1987,32 @@ function renderStationMarkersOnMap(){
    const key=`${u.org}__${u.location||"?"}`;
    (groups[key]=groups[key]||{org:u.org,location:u.location,units:[]}).units.push(u);
  });
+ // Wachen derselben Farbe am selben Punkt zusammenfassen (z. B. FTZ + ABC-Zug, Krummhörn Ortsmitte)
+ const spots={}, orgsAt={};
  Object.values(groups).forEach(g=>{
-   const override=STATION_OVERRIDE[`${g.org}__${g.location}`];
-   const pt=override||AREA_CENTERS[g.location];
-   if(!pt)return;
-   const j=override?[0,0]:(STATION_JITTER[g.org]||[0,0]);
+   const p=stationMapPoint(g.org,g.location,g.units); if(!p)return;
+   const col=STATION_COLOR_ORG[g.org]||g.org; if(!STATION_COLOR[col])return;
+   const j=p.exact?[0,0]:(STATION_JITTER[col]||[0,0]);
+   const pt=[p.pt[0]+j[0],p.pt[1]+j[1]], ck=pt[0].toFixed(4)+","+pt[1].toFixed(4);
+   const sk=col+"@"+ck;
+   const s=spots[sk]=spots[sk]||{col,pt,ck,st:[]}; s.st.push({...g,approx:!!p.approx});
+   (orgsAt[ck]=orgsAt[ck]||new Set()).add(col);
+ });
+ Object.values(spots).forEach(s=>{
+   // Verschiedene Farben exakt am selben Punkt leicht versetzen, damit beide sichtbar bleiben
+   let pt=s.pt; if(orgsAt[s.ck].size>1){const j=STATION_JITTER[s.col]||[0,0];pt=[pt[0]+j[0]*0.12,pt[1]+j[1]*0.12]}
    const icon=L.divIcon({
-     html:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[g.org]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
+     html:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
      className:"", iconSize:[16,16], iconAnchor:[8,8]
    });
-   L.marker([pt[0]+j[0],pt[1]+j[1]],{icon}).addTo(leafletMap)
-     .bindPopup(`<b>${esc(g.org)}-Wache ${esc(g.location||"")}</b><br>${g.units.length} Fahrzeug(e)<br><small>${g.units.map(u=>esc(u.opta||u.name)).join(", ")}</small>`);
+   const html=s.st.map(g=>`<b>${esc(g.org)}-Wache ${esc(g.location||"")}</b>${g.approx?" <small>(Standort ungefähr)</small>":""}<br>${g.units.length} Fahrzeug(e)<br><small>${g.units.map(u=>esc(u.opta||u.name)).join(", ")}</small>`).join("<hr style='margin:4px 0'>");
+   L.marker(pt,{icon}).addTo(leafletMap).bindPopup(html,{maxHeight:260});
  });
  // Legende (einmal je Karte)
  if(!leafletMap._stLegend){
    const lg=L.control({position:"bottomleft"});
    lg.onAdd=()=>{const d=L.DomUtil.create("div");d.style.cssText="background:rgba(255,255,255,.92);border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;font:12px/1.5 system-ui,sans-serif;color:#1f2937";
-     d.innerHTML=[["Feuerwehr","Feuerwehr"],["Rettungsdienst","Rettungsdienst"],["DLRG","DLRG"],["THW","THW"],["DRK","DRK"]].map(([k,t])=>`<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STATION_COLOR[k]};border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);margin-right:6px;vertical-align:-1px"></span>${t}</div>`).join("")+`<div><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;margin-right:6px;vertical-align:-1px"></span>Krankenhaus</div>`;
+     d.innerHTML=[["Feuerwehr","Feuerwehr"],["Rettungsdienst","Rettungsdienst"],["DLRG","DLRG"],["THW","THW"],["DRK",(db.units||[]).some(u=>u.org==="JUH"||u.org==="MHD")?"DRK · JUH · MHD":"DRK"]].map(([k,t])=>`<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STATION_COLOR[k]};border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);margin-right:6px;vertical-align:-1px"></span>${t}</div>`).join("")+`<div><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;margin-right:6px;vertical-align:-1px"></span>Krankenhaus</div>`;
      return d};
    lg.addTo(leafletMap); leafletMap._stLegend=lg;
  }

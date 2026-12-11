@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.82:
+- Karte: Wachen jetzt auch in den anderen Szenarien als farbige Punkte nach der bisherigen Legende (Feuerwehr rot, Rettungsdienst orange, DLRG türkis, THW blau, DRK dunkelrot). LST Ostfriesland: alle Wachen aus Aurich, Leer, Wittmund und Emden (vorher nur Friesland). Fri/WHV: die Wilhelmshavener Wachen fehlten bisher und sind jetzt da. Eigene Szenarien: Wachen an der dort gesetzten Position.
+- Position: wie bisher Einzeladresse bzw. Ortsmitte in Friesland, sonst der hinterlegte Wachen-Standort der Fahrzeuge. Ist der nur ungefähr (Ortsmitte), steht im Popup „Standort ungefähr“.
+- JUH und MHD (Aurich, Wiesmoor, Emden, Rhauderfehn) in der DRK-Farbe, Legende dann „DRK · JUH · MHD“.
+- Wachen gleicher Farbe am exakt selben Punkt (z. B. FTZ + ABC-Zug Aurich, Krummhörn Ost/Süd/West/Mitte) sind ein Punkt mit allen Wachen im Popup.
+- Übung Bremen und Übung 2 haben keine Wachen-Standorte hinterlegt und bleiben ohne Wachen auf der Karte.
+
 Version 6.81:
 - LST Ostfriesland: Die AEF (Gemeindenotfallsanitäter) für Friesland sind wieder da. Sie stehen nicht in den Standarddaten, sondern wurden im Szenario Fri/WHV angelegt; beim Öffnen von LST Ostfriesland werden sie von dort übernommen (gleiches Gerät, Fahrzeuge Typ AEF), mit allem wie in Fri/WHV: Vorschlag und Alarmierung (z. B. Katheter, R0), NKTW + AEF = RTW. Findet sich auf dem Gerät kein AEF, wird es beim nächsten Öffnen erneut versucht.
 
