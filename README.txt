@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.81:
+- LST Ostfriesland: Die AEF (Gemeindenotfallsanitäter) für Friesland sind wieder da. Sie stehen nicht in den Standarddaten, sondern wurden im Szenario Fri/WHV angelegt; beim Öffnen von LST Ostfriesland werden sie von dort übernommen (gleiches Gerät, Fahrzeuge Typ AEF), mit allem wie in Fri/WHV: Vorschlag und Alarmierung (z. B. Katheter, R0), NKTW + AEF = RTW. Findet sich auf dem Gerät kein AEF, wird es beim nächsten Öffnen erneut versucht.
+
 Version 6.80:
 - LST Ostfriesland: Wilhelmshaven ist jetzt Nachbar-LK (LST Friesland-Wilhelmshaven) wie Ammerland, Wesermarsch und Oldenburg. Seine RTW, NEF und KTW (aus dem Szenario Fri/WHV, ohne Reserve) kommen nur per Anfrage bzw. als Nachbar-Vorschlag, wenn sie schneller da sind. Wilhelmshaven fragt auch selbst bei uns an. Ausnahme: Die zwei ÄBD „Wilhelmshaven/Friesland“ bleiben eigene Einheiten, weil sie Friesland mitversorgen.
 

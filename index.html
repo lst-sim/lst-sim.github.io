@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.80</span>
+  <span id="versionTag" class="tb-ver">v6.81</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1405,6 +1405,21 @@ const KEY=SCENARIOS[currentScenarioId].storageKey+(IS_MONITOR?"-monitor":"");
 // Tiefe Kopie, damit Änderungen (z. B. an AAOs) nie die mitgelieferten Standardwerte verändern.
 const HAD_LOCAL_DATA=!!localStorage.getItem(KEY);
 let db=JSON.parse(localStorage.getItem(KEY)||"null")||JSON.parse(JSON.stringify(defaults));
+// v6.81: LST Ostfriesland – die AEF (Gemeindenotfallsanitäter) für Friesland stehen nicht in den Standarddaten,
+// sondern wurden im Szenario Fri/WHV selbst angelegt. Sie werden von dort (gleiches Gerät) übernommen, inkl. Alarmierung.
+function regionImportFriAef(silent){
+ if(!REGION||!REGION.includeFri||!Array.isArray(db.units))return 0;
+ let src=null;try{src=JSON.parse(localStorage.getItem(SCENARIOS["fri-whv"].storageKey)||"null")}catch(e){}
+ const aefs=((src&&src.units)||[]).filter(u=>u&&u.type==="AEF");
+ const have=new Set(db.units.filter(u=>u.type==="AEF").map(u=>u.opta||u.name));
+ let id=Math.max(70000,...db.units.map(u=>Number(u.id)||0))+1, n=0;
+ for(const u of aefs){if(have.has(u.opta||u.name))continue;const x={...u,id:id++,district:"Friesland",status:"2"};
+   ["crew","status3Since","status4Since","status1Since","status2Due","freeSince","phoneLive","pos","route"].forEach(k=>delete x[k]);
+   x.verified=(u.verified?u.verified+" · ":"")+"aus Szenario Fri/WHV übernommen";db.units.push(x);n++}
+ if(n){db.aefImported=true;if(!silent)setTimeout(()=>{try{toast(`🩺 ${n} AEF aus dem Szenario Fri/WHV übernommen`)}catch(e){}},1500)}
+ return n;
+}
+if(REGION&&REGION.includeFri&&!db.aefImported){try{regionImportFriAef()}catch(e){console.warn("AEF-Import",e)}}
 if(!Array.isArray(db.units))db.units=[];
 if(!Array.isArray(db.callers))db.callers=[];
 if(!Array.isArray(db.pendingCallerRequests))db.pendingCallerRequests=[];
