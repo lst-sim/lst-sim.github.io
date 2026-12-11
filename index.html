@@ -325,7 +325,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.83</span>
+  <span id="versionTag" class="tb-ver">v6.84</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -6309,7 +6309,7 @@ function evaluate0(){
    src="base";
  }
  // Nur die höchste passende AAO alarmieren.
- let activeAao=[], winAao=null;
+ let activeAao=[], winAao=null, optAao=null;
  {
    const groups=new Map();
    for(const r of req){if(r.src==="r0mod")continue;const k=String(r.src);if(!groups.has(k))groups.set(k,0);groups.set(k,groups.get(k)+1)}
@@ -6392,6 +6392,10 @@ function evaluate0(){
      for(const k of Object.keys(kwMap).map(String)){if(!groups.has(k)&&!active.includes(k)&&!blocked(k)&&aaoCombinable(win,k))active.push(k)}
      for(const ca of customAaoMatches(c)){const k=String(ca.id);if(!groups.has(k)&&!active.includes(k)&&!blocked(k)&&!(ca.units||[]).some(x=>!x.opt))active.push(k)}
      activeAao=active;
+     // v6.84: Optionale Fahrzeuge aller passenden AAOs anbieten – auch von AAOs, die nicht mit der
+     // führenden kombiniert werden (z. B. nur optionale Fahrzeuge, Kombination „nein“). Sie werden
+     // nur zum Anhaken angeboten, nicht alarmiert. Ausgeschlossene AAOs bleiben draußen.
+     optAao=[...active,...new Set([...groups.keys(),...Object.keys(kwMap).map(String),...customAaoMatches(c).map(ca=>String(ca.id))])].filter((k,i,arr)=>k!=="base"&&arr.indexOf(k)===i&&(active.includes(k)||!blocked(k)));
    }else{c.aaoWinner=null;c.aaoWinnerId=null;c.aaoExcluded=[];activeAao=[...Object.keys(kwMap).map(String),...customAaoMatches(c).filter(ca=>!(ca.units||[]).some(x=>!x.opt)).map(ca=>String(ca.id))]}
  }
 
@@ -6498,7 +6502,7 @@ function evaluate0(){
    const offer=[], seen=new Set();
    // Angeboten werden die optionalen Fahrzeuge ALLER passenden AAOs (auch Standard-AAOs, deren
    // Fahrzeuge über den festen Abfragezweig kommen, und AAOs nur mit optionalen Fahrzeugen).
-   const offerIds=[...new Set(activeAao)].filter(k=>k!=="base");
+   const offerIds=[...new Set(optAao||activeAao)].filter(k=>k!=="base");
    for(const id of offerIds){
      for(const x of aaoOptUnits(id)){
        const va=vollalarmGroup(x.type), aaoName=(aaoEntry(id)?.name)||String(id);

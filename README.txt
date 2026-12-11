@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.84:
+- Fehler behoben: Optionale Fahrzeuge wurden nicht angeboten, wenn ihre AAO zwar passte, aber nicht mit der führenden AAO kombiniert wird (Kombination „nein“) – z. B. AAOs, die nur optionale Fahrzeuge haben. Jetzt stehen im Fenster „Alarmierung vorbereiten“ die optionalen Fahrzeuge aller passenden AAOs zum Anhaken. Alarmiert wird weiterhin nur, was angehakt ist. Ausgeschlossene AAOs bleiben draußen.
+
 Version 6.83:
 - Kopfleiste bricht nicht mehr um. LST Ostfriesland: Bereich als Auswahlfeld („Bereich: Aurich ▾“) statt sechs Knöpfen; Warteschlange als kleines Feld „5 wartend“ daneben (nur wenn jemand wartet).
 - Verbindungsanzeige („Live“, „verbinde …“) bis 1440 px Breite nur als farbiger Punkt (voller Text beim Darüberfahren), Platzname einzeilig.
