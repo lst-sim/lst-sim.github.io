@@ -1607,6 +1607,20 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.79:
+- Neues Szenario „LST Ostfriesland (AUR · LER · WTM · FRI · EMD)“ mit eigenem Spielstand. Hinweis: Die echte KRLO disponiert nur Aurich, Leer und Wittmund; Friesland und Emden sind auf Wunsch mit drin.
+- Fahrzeuge: LK Aurich komplett aus dem Funkplan LK Aurich (Stand 31.08.2023; Feuerwehr, Rettungsdienst, DRK, JUH, DLRG, THW). Leer, Wittmund und Emden laut BOS-Fahrzeuge.info (Abruf 12/2026; Reserve und a.D. weggelassen). Friesland wie im Szenario Fri/WHV (ohne Wilhelmshaven). Zusammen ca. 950 Einheiten.
+- Standorte der Wachen aus OpenStreetMap, sonst per Adresse. Wo beides nicht ging, steht die Wache in der Ortsmitte und ist beim Fahrzeug als „Standort ungefähr (Ortsmitte)“ markiert (u. a. Krummhörn Ost/Süd/West/Mitte, mehrere DRK-Ortsvereine).
+- Streifenwagen in den neuen Bereichen wie bisher fiktiv (Kennung erfunden, Standort Ortsmitte).
+- Bereiche je Platz oben umschaltbar (Aurich, Leer, Wittmund, Friesland, Emden oder Alle). Übungsanrufe, realistischer Stand und eCalls kommen aus dem gewählten Bereich; Einsatzorte in echten Orten der Region, Straße per OSM-Rückwärtssuche.
+- Überlauf: Die anderen Bereiche haben simulierte Plätze mit eigener Warteschlange (Aufkommen und Bearbeitungszeit sind Annahmen, mit gelegentlichen Lastspitzen). Warten insgesamt mehr als 4 Anrufe und hat dieser Platz höchstens einen, klingelt ein Anruf aus dem überlasteten Bereich hier („Überlauf Aurich“). Die Warteschlange steht neben der Bereichswahl.
+- Mittagspause RTW LK Leer: Zeiten sind eine ANNAHME (11:30–14:00, je 45 min, je Wache gleichmäßig verteilt). In der Pause nur für Notfälle ab R1 alarmierbar, nicht für R0 und Krankentransport. Anzeige „Mittagspause“ am Fahrzeug.
+- Alle Ostfriesischen Inseln (Borkum, Juist, Norderney, Baltrum, Langeoog, Spiekeroog, Wangerooge) gelten als Inseln: kein Landfahrzeug übers Wasser, Inselfahrzeuge bleiben auf ihrer Insel.
+- 116 117 nur im Bereich Friesland, weil nur dort ein ÄBD hinterlegt ist.
+- Ersthelfer-Alarm (angelehnt an Corhelper, Übung, keine Verbindung zur echten App): bei Reanimation automatisch (abschaltbar) Ersthelfer im Umkreis von 5 km. Simulierte Ersthelfer (Anzahl, Zusage, Anfahrt sind Annahmen) und echte Handys per QR-Code (Menü → „Ersthelfer-Alarm“, braucht die Firebase-Datenbank). Handy-Ansicht: Anmelden, Alarm, „Ich fahre hin“, Navigation, „Bin vor Ort“. Rückmeldungen stehen im Einsatzverlauf.
+- Nachbar-Leitstelle in diesem Szenario: GOL (Ammerland, Wesermarsch, Oldenburg). Wilhelmshaven ist nicht enthalten.
+- Noch offen: Szenario GOL.
+
 Version 6.78:
 - Neues Szenario „Friesland / Wilhelmshaven – klassisch“ (eigener Spielstand, gleiche Fahrzeuge/AAO): ohne AEF, ohne KV-Dienst (keine Anrufe 116 117, keine ÄBD, Verweis an den Hausarzt), Notrufabfrage nach X-ABCDE ohne Leitsymptome. Eigene Fahrzeuge melden in IVENA nicht selbst an, sondern schicken den Anmeldewunsch per SDS (Klinik, Fachbereich, PZC, Patient, Ankunft); unter IVENA-Zuweisungen steht er als „Anmeldewunsch per SDS“ und wird mit „In IVENA anmelden“ übernommen. Fahrzeuge aus Nachbarkreisen melden weiterhin selbst an.
 
