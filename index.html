@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.79</span>
+  <span id="versionTag" class="tb-ver">v6.80</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1086,8 +1086,11 @@ function regionDefaults(R){
 const REGION_OF={id:"of",label:"LST Ostfriesland",
  areas:[{k:"aur",label:"Aurich",district:"Aurich",rm:4},{k:"ler",label:"Leer",district:"Leer",rm:4},{k:"wtm",label:"Wittmund",district:"Wittmund",rm:2},{k:"fri",label:"Friesland",district:"Friesland",rm:3},{k:"emd",label:"Emden",district:"Emden",rm:2}],
  ...REGION_OF_DATA, includeFri:true,
- nbMap:{Ammerland:"gol",Wesermarsch:"gol","Oldenburg (Stadt)":"gol","Oldenburg (Land)":"gol"},
- neighborUnits:()=>DEFAULTS_FRI_WHV.neighborUnits.filter(n=>["Ammerland","Wesermarsch","Oldenburg (Stadt)","Oldenburg (Land)"].includes(n.district)).map(n=>({...n})),
+ nbMap:{Wilhelmshaven:"friwhv",Ammerland:"gol",Wesermarsch:"gol","Oldenburg (Stadt)":"gol","Oldenburg (Land)":"gol"},
+ // v6.80: Wilhelmshaven ist Nachbar (LST Friesland-Wilhelmshaven) – Rettungsmittel aus dem Szenario Fri/WHV, nur per Anfrage
+ neighborUnits:()=>[...DEFAULTS_FRI_WHV.units.filter(u=>u.org==="Rettungsdienst"&&["RTW","NEF","KTW","NKTW"].includes(u.type)&&/wilhelmshaven/i.test(`${u.location||""} ${u.opta||""}`)&&String(u.status)!=="6").map(u=>({id:u.id,name:u.name,opta:u.opta,type:u.type,district:"Wilhelmshaven",status:"1",crew:u.crew||"2",skills:u.skills||"",verified:u.verified||"",address:u.address||"",lat:u.homeLat,lng:u.homeLng,...(u.approxGeo?{approxGeo:true}:{})})),
+   ...DEFAULTS_FRI_WHV.neighborUnits.filter(n=>["Ammerland","Wesermarsch","Oldenburg (Stadt)","Oldenburg (Land)"].includes(n.district)).map(n=>({...n}))],
+ nbPlaces:[["Wilhelmshaven","Wilhelmshaven",53.526,8.108],["Wilhelmshaven","Wilhelmshaven-Voslapp",53.602,8.108],["Wilhelmshaven","Wilhelmshaven-Fedderwarden",53.582,8.056]],
  out:[["Oldenburg",53.1435,8.2146],["Westerstede",53.2570,7.9290],["Papenburg",53.0770,7.3990],["Wilhelmshaven",53.5260,8.1080]],
  // v6.81: RTW im LK Leer mit Mittagspause – Zeiten ANNAHME (11:30–14:00, je 45 min, gestaffelt)
  breaks:[{district:"Leer",types:["RTW"],orgs:["Rettungsdienst"],from:"11:30",to:"14:00",dur:45}],

@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.80:
+- LST Ostfriesland: Wilhelmshaven ist jetzt Nachbar-LK (LST Friesland-Wilhelmshaven) wie Ammerland, Wesermarsch und Oldenburg. Seine RTW, NEF und KTW (aus dem Szenario Fri/WHV, ohne Reserve) kommen nur per Anfrage bzw. als Nachbar-Vorschlag, wenn sie schneller da sind. Wilhelmshaven fragt auch selbst bei uns an. Ausnahme: Die zwei ÄBD „Wilhelmshaven/Friesland“ bleiben eigene Einheiten, weil sie Friesland mitversorgen.
+
 Version 6.79:
 - Neues Szenario „LST Ostfriesland (AUR · LER · WTM · FRI · EMD)“ mit eigenem Spielstand. Hinweis: Die echte KRLO disponiert nur Aurich, Leer und Wittmund; Friesland und Emden sind auf Wunsch mit drin.
 - Fahrzeuge: LK Aurich komplett aus dem Funkplan LK Aurich (Stand 31.08.2023; Feuerwehr, Rettungsdienst, DRK, JUH, DLRG, THW). Leer, Wittmund und Emden laut BOS-Fahrzeuge.info (Abruf 12/2026; Reserve und a.D. weggelassen). Friesland wie im Szenario Fri/WHV (ohne Wilhelmshaven). Zusammen ca. 950 Einheiten.
