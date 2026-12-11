@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.77:
+- Weniger eCalls: zufällige eCalls kommen jetzt im Mittel alle 2 Stunden statt alle 20 Minuten. Auf der eCall-Seite neben „Zufällig“ einstellbar (1, 2, 4 oder 8 Stunden).
+
 Version 6.76:
 - Kollegen-Platz führt Notrufe zusammen: Weitere Anrufe zum selben Ereignis (Zeugen, Zweitanrufer am selben Ort ≤ 350 m) werden nicht mehr als eigener Einsatz angelegt, sondern mit dem offenen Einsatz zusammengeführt (Eintrag im Verlauf, Anruf in den abgeschlossenen als „→ zusammengeführt mit #…“). Kommt der Zeugenanruf vor dem Erstanruf an die Reihe, wartet er, bis der Erstanruf angelegt ist.
 

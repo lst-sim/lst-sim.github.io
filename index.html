@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.76</span>
+  <span id="versionTag" class="tb-ver">v6.77</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -8841,9 +8841,11 @@ function ecallArrivalTick(){
 function ecallAutoTick(now){
  if(realEx())return; // v6.06
  if(IS_MONITOR||!db.ecallAuto)return;
- if(!db.ecallNextAt){db.ecallNextAt=now+(-Math.log(1-Math.random()))*(db.ecallEveryMin||20)*60000;return}
+ // v6.77: seltener – im Mittel alle 2 Stunden (vorher 20 min), auf der eCall-Seite einstellbar
+ if(!db.ecallNextAt){db.ecallNextAt=now+(-Math.log(1-Math.random()))*(db.ecallEveryMin||120)*60000;return}
  if(now>=db.ecallNextAt){db.ecallNextAt=0;ecallCreate()}
 }
+try{if(db&&!db.ecallV677){db.ecallV677=true;db.ecallNextAt=0;if(db.ecallEveryMin&&db.ecallEveryMin<60)db.ecallEveryMin=120}}catch(e){} // v6.77: alten 20-min-Takt verwerfen
 function ecallToggleAuto(){db.ecallAuto=!db.ecallAuto;db.ecallNextAt=0;save();render("ecall");toast(db.ecallAuto?"📡 eCalls kommen ab jetzt zufällig":"📡 Automatische eCalls aus")}
 
 // ── Schematische Draufsicht (keine Herstellerzeichnung) ──
@@ -8911,6 +8913,7 @@ function ecallPage(){
    <span style="flex:1"></span>
    ${ec?`<button onclick="ecDetailsOpen=!ecDetailsOpen;render('ecall')">${ecDetailsOpen?"Daten ausblenden":"🚗 Fahrzeugdaten"}</button>`:""}
    <button class="${db.ecallAuto?"primary":""}" onclick="ecallToggleAuto()">${db.ecallAuto?"🎲 Zufällig: AN":"🎲 Zufällig: AUS"}</button>
+   <select onchange="db.ecallEveryMin=Number(this.value);db.ecallNextAt=0;save();toast('eCalls: im Mittel alle '+this.selectedOptions[0].text)" title="Wie oft zufällige eCalls kommen (Mittelwert)">${[[60,"1 Stunde"],[120,"2 Stunden"],[240,"4 Stunden"],[480,"8 Stunden"]].map(([v,t])=>`<option value="${v}"${(db.ecallEveryMin||120)===v?" selected":""}>${t}</option>`).join("")}</select>
    <button onclick="ecallCreate().then(e=>{ecSel=e.id;render('ecall')})">＋ eCall jetzt</button></div>`;
  let left="", right="";
  if(ec){
