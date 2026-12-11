@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.83:
+- Kopfleiste bricht nicht mehr um. LST Ostfriesland: Bereich als Auswahlfeld („Bereich: Aurich ▾“) statt sechs Knöpfen; Warteschlange als kleines Feld „5 wartend“ daneben (nur wenn jemand wartet).
+- Verbindungsanzeige („Live“, „verbinde …“) bis 1440 px Breite nur als farbiger Punkt (voller Text beim Darüberfahren), Platzname einzeilig.
+- Unter 1100 px Breite fallen die Zustandsfelder (AN/AUS/AUTO/TEXT) an den Schaltern weg; der Zustand bleibt an der Farbe erkennbar.
+- Handy: Die Schalterreihe beginnt links und lässt sich seitlich wischen (vorher links und rechts abgeschnitten).
+
 Version 6.82:
 - Karte: Wachen jetzt auch in den anderen Szenarien als farbige Punkte nach der bisherigen Legende (Feuerwehr rot, Rettungsdienst orange, DLRG türkis, THW blau, DRK dunkelrot). LST Ostfriesland: alle Wachen aus Aurich, Leer, Wittmund und Emden (vorher nur Friesland). Fri/WHV: die Wilhelmshavener Wachen fehlten bisher und sind jetzt da. Eigene Szenarien: Wachen an der dort gesetzten Position.
 - Position: wie bisher Einzeladresse bzw. Ortsmitte in Friesland, sonst der hinterlegte Wachen-Standort der Fahrzeuge. Ist der nur ungefähr (Ortsmitte), steht im Popup „Standort ungefähr“.

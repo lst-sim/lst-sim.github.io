@@ -307,6 +307,17 @@ html[data-ui="plain"] #topbar .tb-ico{width:auto!important;padding:0 7px!importa
 html[data-ui="plain"] #topbar .tb-btn{font-size:12px}
 @media (max-width:1400px){html[data-ui="plain"] #topbar .tb-btn{padding:3px 6px}html[data-ui="plain"] #topbar .tb-ver{display:none}}
 html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-through}
+/* v6.83: Bereichswahl LST Ostfriesland als Auswahlfeld */
+#topbar .tb-areasel{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#topbar .tb-areasel label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#6b7280;margin:0}
+#topbar .tb-areasel select{font:600 12px system-ui,sans-serif;color:#111827;background:#fff;border:1px solid #d1d5db;border-radius:4px;padding:3px 22px 3px 7px;min-height:0;height:auto;width:auto;max-width:130px;cursor:pointer}
+#topbar .tb-q{font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:1px 6px}
+#topbar .tb-q:empty{display:none}
+#topbar #syncState,#topbar #deskTag{white-space:nowrap}
+@media (max-width:1440px){#topbar #syncState .stxt{display:none}}
+@media (max-width:860px){#topbar #simCtl{justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none}#topbar #simCtl::-webkit-scrollbar{display:none}#topbar #simCtl .tb-group{flex:0 0 auto}}
+@media (max-width:1200px){#topbar .tb-areasel .lbl{display:none}#topbar .tb-areasel select{max-width:110px}}
+@media (max-width:1100px){html[data-ui="plain"] #topbar .tb-tog .st{display:none}html[data-ui="plain"] #topbar .tb-tog{padding:4px 7px}html[data-ui="plain"] #topbar .tb-group{gap:4px}#topbar .tb-left{gap:6px}#topbar .tb-brand{padding-right:6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -314,7 +325,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.82</span>
+  <span id="versionTag" class="tb-ver">v6.83</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3269,7 +3280,11 @@ function areaBlend(list){
 }
 function crossAreaLabel(u){return crossAreaRd(u)?(REGION?` (aus ${regionAreaLabel(unitArea(u))})`:unitArea(u)==="whv"?" (aus WHV)":" (aus Friesland)"):""}
 function areaSelSync(){const e=document.getElementById("areaSel");if(!e)return;
- if(REGION){const show=!isTerminalLink&&!IS_MONITOR;e.style.display=show?"":"none";const v=dispatchArea();e.innerHTML=[...REGION.areas.map(a=>[a.k,a.label]),["beide","Alle"]].map(([k,t])=>`<button data-v="${k}" class="${v===k?"on":""}" onclick="setDispatchArea('${k}')">${t}</button>`).join("")+`<span id="regionQ" style="margin-left:6px;font-weight:700;color:#b45309;font-size:12px"></span>`;return}
+ // v6.83: Großleitstelle – Bereich als kompaktes Auswahlfeld statt sechs Knöpfen (Kopfleiste bricht sonst um)
+ if(REGION){const show=!isTerminalLink&&!IS_MONITOR;e.style.display=show?"":"none";e.className="tb-area tb-areasel";const v=dispatchArea();
+   const opts=[...REGION.areas.map(a=>[a.k,a.label]),["beide","Alle Bereiche"]].map(([k,t])=>`<option value="${k}"${v===k?" selected":""}>${t}</option>`).join("");
+   const q=document.getElementById("regionQ"), qt=q?q.textContent:"", qtt=q?q.title:"";
+   e.innerHTML=`<label title="Welcher Bereich wird an diesem Platz disponiert?"><span class="lbl">Bereich</span><select onchange="setDispatchArea(this.value)">${opts}</select></label><span id="regionQ" class="tb-q" title="${qtt}">${qt}</span>`;return}
 const show=SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY()&&!isTerminalLink&&!IS_MONITOR;e.style.display=show?"":"none";const v=dispatchArea();e.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 // Boote von DRK und DLRG auf Wangerooge bleiben an der Insel: nur Einsätze auf der Insel oder auf
 // dem Wasser rund um Wangerooge (bis 8 km von der Inselmitte). Der Seenotrettungskreuzer/-boot der
@@ -9726,7 +9741,7 @@ function syncSetState(st){
  const el=document.getElementById("syncState"); if(!el)return;
  const map={live:["#16a34a","● Live"],connecting:["#d97706","● verbinde …"],waiting:["#d97706","● warte auf Hauptplatz"],error:["#dc2626","● Sync-Fehler"],off:["",""]};
  const [col,txt]=map[st]||map.off;
- el.innerHTML=txt?`<span style="color:${col}">${IS_MONITOR?"🖥️ Monitor ":""}${txt}</span>`:"";
+ el.innerHTML=txt?`<span style="color:${col}" title="${esc(txt.replace("● ",""))}">${IS_MONITOR?"🖥️ Monitor ":""}<span class="sdot">●</span><span class="stxt">${txt.replace("●","")}</span></span>`:""; // v6.83: schmal nur Punkt
 }
 function scheduleStateSync(){
  if(!syncReady)return;
@@ -15442,7 +15457,7 @@ function regionLoadTick(now){
    if(!L.burst&&Math.random()<0.0004*dt){L.burst=rint(3,6);L.q+=L.burst} // Lastspitze (Unwetter, größere Lage)
    if(L.q>0&&Math.random()<dt/rnd(70,120)){L.q--;if(L.burst)L.burst=Math.max(0,L.burst-1)}
  }
- const tot=regionQueueTotal(), el=document.getElementById("regionQ"); if(el){el.textContent=tot>0?`⏳ ${tot}`:"";el.title=Object.entries(regionLoad).filter(([k,x])=>x.q).map(([k,x])=>`${regionAreaLabel(k)}: ${x.q} wartend`).join(" · ")||"keine Anrufe in der Warteschlange"}
+ const tot=regionQueueTotal(), el=document.getElementById("regionQ"); if(el){el.textContent=tot>0?`${tot} wartend`:"";el.title=Object.entries(regionLoad).filter(([k,x])=>x.q).map(([k,x])=>`${regionAreaLabel(k)}: ${x.q} wartend`).join(" · ")||"keine Anrufe in der Warteschlange"}
  if(tot>4&&simPending.length<=1&&phoneHere&&now-regionOverflowAt>45000){
    const [k,L]=Object.entries(regionLoad).sort((x,y)=>y[1].q-x[1].q)[0]||[]; if(!k||!L.q)return;
    const keep=dispatchArea; let sc=null;
