@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.78:
+- Neues Szenario „Friesland / Wilhelmshaven – klassisch“ (eigener Spielstand, gleiche Fahrzeuge/AAO): ohne AEF, ohne KV-Dienst (keine Anrufe 116 117, keine ÄBD, Verweis an den Hausarzt), Notrufabfrage nach X-ABCDE ohne Leitsymptome. Eigene Fahrzeuge melden in IVENA nicht selbst an, sondern schicken den Anmeldewunsch per SDS (Klinik, Fachbereich, PZC, Patient, Ankunft); unter IVENA-Zuweisungen steht er als „Anmeldewunsch per SDS“ und wird mit „In IVENA anmelden“ übernommen. Fahrzeuge aus Nachbarkreisen melden weiterhin selbst an.
+
 Version 6.77:
 - Weniger eCalls: zufällige eCalls kommen jetzt im Mittel alle 2 Stunden statt alle 20 Minuten. Auf der eCall-Seite neben „Zufällig“ einstellbar (1, 2, 4 oder 8 Stunden).
 

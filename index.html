@@ -314,7 +314,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.77</span>
+  <span id="versionTag" class="tb-ver">v6.78</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1060,6 +1060,9 @@ const DEFAULTS_UEBUNG2={
 };
 const SCENARIOS={
  "fri-whv":{label:"Friesland / Wilhelmshaven",storageKey:"dlrg-jet-v3-2",defaults:DEFAULTS_FRI_WHV},
+ // v6.78: wie Fri/WHV, aber „klassisch“: ohne AEF, ohne KV-Dienst (116 117), Abfrage nach X-ABCDE ohne Leitsymptome,
+ // eigene Fahrzeuge melden IVENA-Anmeldungen per SDS – die Leitstelle meldet an (nur Nachbar-Fahrzeuge melden selbst an)
+ "fri-whv-klassik":{label:"Friesland / Wilhelmshaven – klassisch",storageKey:"dlrg-jet-v3-2-klassik",defaults:DEFAULTS_FRI_WHV,base:"fri-whv",flags:{noAef:true,noKv:true,noLeit:true,sdsIvena:true}},
  "bremen":{label:"Übung Bremen",storageKey:"dlrg-jet-v3-2-bremen",defaults:DEFAULTS_BREMEN},
  "uebung2":{label:"Übung 2",storageKey:"dlrg-jet-v3-2-uebung2",defaults:DEFAULTS_UEBUNG2}
 };
@@ -1234,6 +1237,8 @@ if(!isTerminalLink && !IS_MONITOR && (!currentScenarioId||!SCENARIOS[currentScen
  throw new Error("Warte auf Szenario-Auswahl");
 }
 if(!currentScenarioId||!SCENARIOS[currentScenarioId])currentScenarioId="fri-whv";
+const SC_BASE=(SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].base)||currentScenarioId; // v6.78: Abwandlungen eines Szenarios
+const SC_FLAGS=(SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].flags)||{};
 // Geräteauswahl (📱 Handy / 📲 iPad): steuert per data-device-Attribut das Layout (feste
 // Seitenleiste + feste Funkrufgruppen-Leiste für iPad vs. schlankes, einspaltiges Layout ohne
 // feste Elemente für Handy). Wird einmalig ganz am Anfang abgefragt, danach in localStorage
@@ -1247,7 +1252,7 @@ let deviceMode=localStorage.getItem("dlrg-jet-device");
 let monitorStartPage=null;
 if(IS_MONITOR){
  try{monitorStartPage=sessionStorage.getItem(MONITOR_VIEW_KEY)}catch(e){}
- const pages=NAV_PAGES_ALL.filter(x=>currentScenarioId==="fri-whv"||x[0]!=="nachbarLks");
+ const pages=NAV_PAGES_ALL.filter(x=>SC_BASE==="fri-whv"||x[0]!=="nachbarLks");
  if(!monitorStartPage||!pages.some(x=>x[0]===monitorStartPage)){
    const dm=deviceMode==="handy"?"handy":"ipad";
    document.getElementById("app").innerHTML=`<div class="card" style="max-width:560px;margin:40px auto">
@@ -1649,7 +1654,7 @@ function statusOptionsFor(u){
 const NAV_PAGES=NAV_PAGES_ALL;
 const NAV_SHORT={leitstelle:"Lage",karte:"Karte",mittel:"Fahr\u00adzeuge",aao:"AAO",ivena:"IVENA",ivenaZuweisungen:"Zuwei\u00adsungen",nachbarLks:"Nachbar-LK",funk:"Funk",manv:"MANV",ecall:"eCall",veranstaltung:"Veran\u00adstaltung"};
 function navHTML(active){
- const pages=currentScenarioId==="fri-whv"?NAV_PAGES:NAV_PAGES.filter(x=>x[0]!=="nachbarLks");
+ const pages=SC_BASE==="fri-whv"?NAV_PAGES:NAV_PAGES.filter(x=>x[0]!=="nachbarLks");
  return `<nav style="--navbtn:min(70px,calc((100vh - 190px) / ${pages.length} - 10px));position:static;padding:0;background:transparent;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;align-items:center">${pages.map(x=>{
    const icon=x[1].split(" ")[0];
    const nEc=x[0]==="ecall"?ecallOpenCount():0;
@@ -2157,7 +2162,7 @@ function unitPhoneLive(u){return !!(u&&u.phoneControlled&&Number(u.terminalSeen|
 function findUnitHospitalAssignment(u){
  // Jüngste IVENA-Zuweisung, in der dieses Fahrzeug als Transportmittel geführt wird.
  const list=(db.ivenaAssignments||[]).filter(a=>!a.deleted&&(a.vehicleIds||[]).some(id=>String(id)===String(u.id)));
- if(!list.length)return null;
+ if(!list.length){const r=u.crew&&u.crew.ivenaReq&&(db.ivenaRequests||[]).find(x=>String(x.id)===String(u.crew.ivenaReq));return r?r.a:null} // v6.78: noch nicht angemeldet – Ziel trotzdem bekannt
  return list.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0))[0];
 }
 function interpolatePoint(from,to,frac){
@@ -3145,7 +3150,7 @@ function notAlarmable(u){return !!u&&(!!u.noAlarm||u.type==="Wachturm")}
 const AREA_KEY="lst-dispatch-area";
 // v5.80: Ein Platz disponiert entweder Friesland oder WHV (kein „beide“ mehr). Die Wahl gilt je Fenster/Tab
 // (sessionStorage), damit ein zweiter Bildschirm bzw. ein zweites Fenster den anderen Bereich übernehmen kann.
-function dispatchArea(){if(currentScenarioId!=="fri-whv"||CUSTOM_SC_EARLY())return "beide";try{const v=sessionStorage.getItem(AREA_KEY)||localStorage.getItem(AREA_KEY);return v==="whv"?"whv":"fri"}catch(e){return "fri"}}
+function dispatchArea(){if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY())return "beide";try{const v=sessionStorage.getItem(AREA_KEY)||localStorage.getItem(AREA_KEY);return v==="whv"?"whv":"fri"}catch(e){return "fri"}}
 function CUSTOM_SC_EARLY(){return !!((SCENARIOS[currentScenarioId]||{}).custom)}
 function setDispatchArea(v){v=v==="whv"?"whv":"fri";try{sessionStorage.setItem(AREA_KEY,v);localStorage.setItem(AREA_KEY,v)}catch(e){};areaSelSync();toast(v==="whv"?"📍 Dieser Platz disponiert Wilhelmshaven":"📍 Dieser Platz disponiert Friesland");render(currentPage)}
 function areaOfText(t){return /wilhelmshaven/i.test(String(t||""))?"whv":"fri"}
@@ -3169,7 +3174,7 @@ function areaBlend(list){
  return out;
 }
 function crossAreaLabel(u){return crossAreaRd(u)?(unitArea(u)==="whv"?" (aus WHV)":" (aus Friesland)"):""}
-function areaSelSync(){const e=document.getElementById("areaSel");if(!e)return;const show=currentScenarioId==="fri-whv"&&!CUSTOM_SC_EARLY()&&!isTerminalLink&&!IS_MONITOR;e.style.display=show?"":"none";const v=dispatchArea();e.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function areaSelSync(){const e=document.getElementById("areaSel");if(!e)return;const show=SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY()&&!isTerminalLink&&!IS_MONITOR;e.style.display=show?"":"none";const v=dispatchArea();e.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 // Boote von DRK und DLRG auf Wangerooge bleiben an der Insel: nur Einsätze auf der Insel oder auf
 // dem Wasser rund um Wangerooge (bis 8 km von der Inselmitte). Der Seenotrettungskreuzer/-boot der
 // DGzRS fährt dagegen überall hin.
@@ -3202,6 +3207,7 @@ function aefUroCase(c){
 }
 function aefEta(x){return x&&x.neighbor?x.neighborEta:(x&&!x.missing?estimatedEtaMinutes(x):null)}
 function aefApply(c,selected,used,keyword){
+ if(SC_FLAGS.noAef)return; // v6.78
  if(!c||c.kt||isManvCall(c)||c.manvPatients||Number(c.answers&&c.answers.count)>3)return;
  c.aefNote=null;
  const free=()=>availableUnits("AEF","Rettungsdienst").filter(x=>!used.has(x.id));
@@ -3240,6 +3246,7 @@ function aefApply(c,selected,used,keyword){
  }
 }
 function availableUnits(type,org=null){
+ if(SC_FLAGS.noAef&&type==="AEF")return [];
  const orgOk=u=>!org||u.org===org||(org==="DLRG"&&u.wasserrettung);
  const prim=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&(!type||u.type===type)&&orgOk(u)&&(org==="DRK"||!drkBackground(u))&&["1","2"].includes(u.status)&&islandReachable(u))));
  if(prim.length)return prim;
@@ -3363,7 +3370,7 @@ function rmIvenaHistory(fromT,toT){
  return out;
 }
 function realisticMode(){
- if(currentScenarioId!=="fri-whv"||CUSTOM_SC_EARLY())return realisticModeOld();
+ if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY())return realisticModeOld();
  if(!confirm("Realistischen Stand erzeugen?\n\nDie letzten 3 Stunden werden im Zeitraffer durchgespielt: Einsätze in Friesland und Wilhelmshaven, die noch laufen, stehen danach auf dem Startbildschirm und können normal weiter bearbeitet werden. Dazu kommen IVENA-Anmeldungen des Tages (auch aus den Nachbar-LKs).\n\nDeine eigenen offenen Einsätze bleiben unverändert."))return;
  const now=Date.now(), H=3, start=now-H*3600000;
  applyDutySchedule();
@@ -4549,7 +4556,7 @@ function dashboard(){
   </div>
   ${calls.length?`<div id="incidentStack" style="display:flex;flex-direction:column;margin-top:4px">${(()=>{
     // v6.43: Einsätze in Wilhelmshaven als eigene, einklappbare Gruppe
-    const split=currentScenarioId==="fri-whv"&&!CUSTOM_SC_EARLY();
+    const split=SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY();
     const whv=split?sortedCalls.filter(c=>callAreaOf(c)==="whv"):[], rest=sortedCalls.filter(c=>!whv.includes(c));
     const coll=whvCollapsed(), cur=db.currentCall&&String(db.currentCall.id);
     const shownWhv=coll?whv.filter(c=>String(c.id)===cur):whv;
@@ -4754,7 +4761,7 @@ const LEIT_INSTR={
  verbrennung:["🔥 Verbrennung","Kleine Verbrennungen sofort mit fließendem, nicht eiskaltem Wasser kühlen. Großflächige Verbrennungen und Kinder nicht lange kühlen (Unterkühlung) – mit einem sauberen Tuch abdecken und warm halten. Kleidung, die festklebt, nicht abreißen."],
  ersticken:["🥩 Ersticken","Kann die Person nicht mehr husten: Oberkörper nach vorne beugen und bis zu 5 kräftige Schläge zwischen die Schulterblätter geben. Hilft das nicht: bis zu 5 Oberbauchstöße (von hinten umfassen, Faust unter das Brustbein, kräftig nach innen-oben ziehen). Abwechselnd wiederholen. Bei Säuglingen statt Oberbauchstößen 5 Stöße auf die Brust mit zwei Fingern."]
 };
-function leitOf(k){return LEIT.find(x=>x.k===k||x.l===k)}
+function leitOf(k){if(typeof SC_FLAGS!=="undefined"&&SC_FLAGS.noLeit)return undefined;return LEIT.find(x=>x.k===k||x.l===k)}
 // v6.08: Leitsymptom-Weg (vor X-ABCDE gewählt) – dann entfällt X-ABCDE, die AAO richtet sich nach der Dringlichkeit
 function leitPath(c){const a=(c&&c.answers)||{};return !!leitOf(a.leit)}
 // v6.08: Leitsymptom vor oder nach X-ABCDE – gültig ist, was gewählt wurde
@@ -5520,6 +5527,7 @@ function questionHTML(q){
    if(own)return skip("eigene Frage");
    return phoneQHTML(id,label,c);
  }
+ if(SC_FLAGS.noLeit&&["leit","leitQ","leitLate","leitQLate","dispo"].includes(type))return skip("nicht in diesem Szenario"); // v6.78: klassische X-ABCDE-Abfrage
  if(type==="leit"){if((e!=="Medizinischer Notfall"&&c.answers.callType!=="116117")||isManv(c))return skip("nicht zutreffend");return leitHTML(id,label)} // v6.07 (+116117)
  if(["leitLate","leitQLate"].includes(type)&&(e!=="Medizinischer Notfall"||isManv(c)))return skip("nicht zutreffend");
  if(type==="leitQ"){if(!leitOf(c.answers.leit))return skip(c.answers.leit==="später"?"nach X-ABCDE":"nicht zutreffend");return leitQHTML(id,c)}
@@ -5535,7 +5543,7 @@ function questionHTML(q){
 
  if(type==="calltype") return `<label>${label}</label><div class="answer">
    <button onclick="answer('${id}','112')">🚨 112 – Feuerwehr/Rettungsdienst-Notruf</button>
-   <button onclick="answer('${id}','116117')">☎️ 116 117 – Ärztlicher Bereitschaftsdienst</button>
+   ${SC_FLAGS.noKv?"":`<button onclick="answer('${id}','116117')">☎️ 116 117 – Ärztlicher Bereitschaftsdienst</button>`}
    <button onclick="answer('${id}','110')">👮 110 – Polizeinotruf</button>
  </div>`;
 
@@ -6618,7 +6626,7 @@ function alarmProposal(){
  // angefragt werden (sie entscheidet und alarmiert selbst). Vorschläge werden automatisch angefragt.
  const nbAsk=(c.neighborProposal||[]).map(nid=>(db.neighborUnits||[]).find(n=>String(n.id)===String(nid))).filter(Boolean);
  c.neighborProposal=[];
- const manvNow=isManvCall(c)&&currentScenarioId==="fri-whv";
+ const manvNow=isManvCall(c)&&SC_BASE==="fri-whv";
  // v5.34: beim MANV werden Nachbar-Fahrzeuge ohne Rückfrage direkt alarmiert (Nachbar-LST wird informiert)
  if(manvNow){c.alarmedUnits=c.alarmedUnits||[];for(const nu of nbAsk)if(["1","2"].includes(String(nu.status)))manvNbAlarm(c,nu,null)}
  else setTimeout(()=>nbAsk.forEach(nu=>nbOutRequest(c.id,NEIGHBOR_LEITSTELLE[nu.district],{unitId:nu.id,type:nu.type})),300);
@@ -7072,7 +7080,7 @@ function crewPlan(u,call){
  u.crew={callId:String(call.id),mode:"transport",patient:idx,departAt:now+t*60000,registerAt:now+Math.max(2,t-rint(3,7))*60000,info:inf};
  // v5.35: selten – Patient zu schwer für den RTW → Nachforderung SRTW (bei Schwerlast-Fällen immer)
  if(CREW_TRANSPORT.has(u.type)&&!["KTH","RTH","ITH"].includes(u.type)&&idx===0&&call.sim&&call.sim.d&&call.sim.d.co==="schwer")u.crew.hbo={askAt:now+rint(6,10)*60000};
- if(u.type==="RTW"&&idx===0&&currentScenarioId==="fri-whv"&&info.sev!=="rea"&&((call.sim&&call.sim.d&&call.sim.d.srtw)||(!isManvCall(call)&&Math.random()<0.012)))
+ if(u.type==="RTW"&&idx===0&&SC_BASE==="fri-whv"&&info.sev!=="rea"&&((call.sim&&call.sim.d&&call.sim.d.srtw)||(!isManvCall(call)&&Math.random()<0.012)))
    u.crew.srtw={askAt:now+rint(4,8)*60000,kg:(call.sim&&call.sim.d&&call.sim.d.weightKg)||rint(205,280)};
  // NEF auf demselben Einsatz: begleitet bei kritischen Patienten (sonst frei, wenn der RTW entschieden hat)
  const nef=(call.alarmedUnits||[]).map(id=>db.units.find(x=>String(x.id)===String(id))).find(x=>x&&x.type==="NEF"&&!unitPhoneLive(x)&&String(x.status)==="4"&&!(x.crew&&x.crew.follow)&&!(x.crew&&x.crew.mode==="stay")&&!firstRdStays(call,x));
@@ -7095,10 +7103,21 @@ function crewRegister(u,call){
    rmi:info.rmi,dringlichkeit:dring,pzc,flags,info:"",vehicleIds:vehicles.map(x=>x.id),vehicleLabels:vehicles.map(x=>`${x.opta||x.name} (${x.type})`),
    eta:new Date(etaT).toISOString(),anlass:bgF?(/schule|kita|kindergarten|pausenhof|sportunterricht/.test(bgText(call,true))?"Schulunfall":"Arbeitsunfall"):info.ev==="Verkehrsunfall"?"Verkehrsunfall":info.loc==="home"?"Häuslicher Einsatz":"Öffentlicher Raum",
    ...(pick.zwang?{zwang:true}:{}),wasClosed:!!pick.zwang,createdAt:new Date().toISOString(),source:"crew",callId:String(call.id)};
+ const lab=pzcRmiLabel(info.rmi);
+ // v6.78: Szenario „klassisch“ – eigene Fahrzeuge melden nicht selbst an, sondern schicken den Anmeldewunsch per SDS;
+ // die Leitstelle meldet unter IVENA-Zuweisungen an. Nachbar-Fahrzeuge melden weiterhin selbst an.
+ if(SC_FLAGS.sdsIvena&&!u.neighborLoan&&!u.district&&!isManvCall(call)){
+   a.source="lst"; a.requestedBy=u.opta||u.name;
+   db.ivenaRequests=db.ivenaRequests||[]; db.ivenaRequests.unshift({id:a.id,a,unitId:u.id,callId:String(call.id),at:Date.now()});
+   C.registered=true; C.hospId=h.id; C.drive=drive; C.ivenaReq=a.id;
+   const fl=IVENA_FLAGS.filter(([k])=>a.flags[k]).map(([,l])=>l).join(", ");
+   crewSds(u,call,`Bitte IVENA-Anmeldung: ${h.name}${fach?` (${fachLabel(fach)})`:""} – PZC ${pzc} – Pat. ${info.gender||"?"}, ${age} J. – ${lab}${fl?` – ${fl}`:""} – Ankunft ca. ${hhmm(etaT)}`);
+   (call.history=call.history||[]).push({q:`📨 IVENA-Wunsch (${u.opta||u.name})`,a:`${h.name} · PZC ${pzc} · an ${hhmm(etaT)} – Anmeldung durch die Leitstelle`});
+   return;
+ }
  db.ivenaAssignments=db.ivenaAssignments||[]; db.ivenaAssignments.unshift(a);
  if(db.cloud?.enabled)try{cloudRequest(`ivenaAssignments/${encodeURIComponent(String(a.id))}`,"PUT",a)}catch(e){}
  C.registered=true; C.asgId=a.id; C.hospId=h.id; C.drive=drive;
- const lab=pzcRmiLabel(info.rmi);
  crewSds(u,call,`${info.sk?`SK ${["","I","II","III","IV"][info.sk]}${info.card?` (Anhängekarte ${info.card})`:""} – `:""}Pat. ${info.gender||"?"}, ${age} J. – ${lab} – IVENA angemeldet: ${h.name}${fach?` (${fachLabel(fach)})`:""}, PZC ${pzc}${flags.s?", Schockraum":""}${flags.n?", arztbegleitet":""}, Ankunft ca. ${hhmm(etaT)} Uhr${pick.zwang?" – ZWANGSZUWEISUNG":""}.`);
  const call2=call; call2.history=call2.history||[]; call2.history.push({q:`🏥 IVENA (${u.opta||u.name})`,a:`${h.name} · PZC ${pzc} · an ${hhmm(etaT)}`});
 }
@@ -10055,7 +10074,7 @@ const NB_REQ_REASONS=["alle eigenen RTW sind gebunden","Ihr Fahrzeug ist schnell
 const NB_REQ_KW=[["RTW","R1_Med. Notfall"],["RTW","R1_Sturz"],["RTW","R1_Atemnot"],["NEF","R1N1_Kreislauf Schwer – NEF-Nachforderung"],["RTW+NEF","R1N1_Bewusstlos"],["RTW","R1_VU"]];
 let nbReqNextAt=0;
 function nbReqTick(){
- if(currentScenarioId!=="fri-whv")return;
+ if(SC_BASE!=="fri-whv")return;
  if(allOpenCalls().some(c=>c&&isManvCall(c)&&!c.endTime))return; // während eines eigenen MANV keine Anfragen von außen
  if(!simOn||isTerminalLink||IS_MONITOR)return;
  const now=Date.now();
@@ -12122,7 +12141,7 @@ function isBuiltinAao(id){const s=String(id);return LINKED_AAO_IDS.has(s)||(/^wh
 // Zu jeder Standard-AAO gibt es eine WHV-Fassung (ID „whv-<id>“), einzeln bearbeitbar. Bei einem Einsatz
 // in Wilhelmshaven gilt die WHV-Fassung, sonst die Friesland-Fassung. Wasser-AAOs: BF statt DLRG.
 let AAO_AREA_CTX=null;
-function callAreaOf(c){if(currentScenarioId!=="fri-whv"||CUSTOM_SC_EARLY()||!c)return "fri";return /wilhelmshaven/i.test(`${c.location||""} ${c.geocodedAddress||""}`)?"whv":"fri"}
+function callAreaOf(c){if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY()||!c)return "fri";return /wilhelmshaven/i.test(`${c.location||""} ${c.geocodedAddress||""}`)?"whv":"fri"}
 function whvAaoVariant(base){
  const v=JSON.parse(JSON.stringify(base)), water=(base.rules&&base.rules.event==="Person im Wasser")||(base.units||[]).some(x=>x.org==="DLRG"&&/^(RTB|GW Wasserrettung)$/.test(x.type))||String(base.id)==="19";
  v.id="whv-"+base.id; v.area="whv"; v.name="WHV – "+String(base.name||"").replace(/^DLRG /,"");
@@ -12142,7 +12161,7 @@ function whvAaoVariant(base){
  return v;
 }
 function ensureWhvAaos(){
- if(currentScenarioId!=="fri-whv"||CUSTOM_SC_EARLY()||!Array.isArray(db.aao))return false;
+ if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY()||!Array.isArray(db.aao))return false;
  const del=(db.deletedAaoIds||[]).map(String); let ch=false;
  // v5.83: GW-W der BF als „GW Wasserrettung“ statt festem Fahrzeug – in den WHV-AAOs normal bearbeitbar
  db.aao.forEach(a=>{if(a.area!=="whv"||!Array.isArray(a.units))return;a.units.forEach(x=>{if(x.opta==="Florian Wilhelmshaven 01/58-01"&&x.type==="GW"){x.type="GW Wasserrettung";delete x.opta;ch=true}})});
@@ -12277,10 +12296,10 @@ function aaoRowHTML(a){
 }
 function aaoAreaView(){try{return localStorage.getItem("lst-aao-area")==="whv"?"whv":"fri"}catch(e){return "fri"}}
 function setAaoAreaView(v){try{localStorage.setItem("lst-aao-area",v)}catch(e){};render("aao")}
-function aaoInView(a){if(currentScenarioId!=="fri-whv"||CUSTOM_SC_EARLY())return true;const v=aaoAreaView();return v==="whv"?(a.area==="whv"||(!a.area&&!isBuiltinAao(a.id))):a.area!=="whv"}
+function aaoInView(a){if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY())return true;const v=aaoAreaView();return v==="whv"?(a.area==="whv"||(!a.area&&!isBuiltinAao(a.id))):a.area!=="whv"}
 function aaoGroupsHTML(){
  const by={}; (db.aao||[]).filter(aaoInView).forEach(a=>{const t=aaoTopic(a);(by[t]=by[t]||[]).push(a)});
- const v=aaoAreaView(), areaBar=currentScenarioId==="fri-whv"&&!CUSTOM_SC_EARLY()?`<div class="seg" style="margin:8px 0">${[["fri","Friesland"],["whv","Wilhelmshaven"]].map(([k,t])=>`<button class="${v===k?"on":""}" onclick="setAaoAreaView('${k}')">${t}</button>`).join("")}</div><p class="muted" style="font-size:12px;margin:0 0 6px">${v==="whv"?"Diese AAOs gelten nur für Einsätze in Wilhelmshaven und lassen sich unabhängig von Friesland ändern. Eigene AAOs ohne Bereich gelten für beide.":"Diese AAOs gelten für Einsätze in Friesland. Eigene AAOs ohne Bereich gelten auch für Wilhelmshaven."}</p>`:"";
+ const v=aaoAreaView(), areaBar=SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY()?`<div class="seg" style="margin:8px 0">${[["fri","Friesland"],["whv","Wilhelmshaven"]].map(([k,t])=>`<button class="${v===k?"on":""}" onclick="setAaoAreaView('${k}')">${t}</button>`).join("")}</div><p class="muted" style="font-size:12px;margin:0 0 6px">${v==="whv"?"Diese AAOs gelten nur für Einsätze in Wilhelmshaven und lassen sich unabhängig von Friesland ändern. Eigene AAOs ohne Bereich gelten für beide.":"Diese AAOs gelten für Einsätze in Friesland. Eigene AAOs ohne Bereich gelten auch für Wilhelmshaven."}</p>`:"";
  return areaBar+`<div class="row" style="gap:6px;margin:8px 0"><button onclick="aaoAllTopics(true)">▾ Alle aufklappen</button><button onclick="aaoAllTopics(false)">▸ Alle einklappen</button></div>`+
   aaoTopicsList().filter(t=>by[t]).map(t=>{const list=by[t].sort((x,y)=>aaoSortKey(x).localeCompare(aaoSortKey(y),"de",{numeric:true}));const open=!aaoOpen||aaoOpen[t]!==false;
    return `<details ${open?"open":""} ontoggle="aaoToggleTopic(${esc(JSON.stringify(t))},this.open)" style="border:1px solid #e2e8f0;border-radius:10px;margin:8px 0;padding:0 10px">
@@ -12296,7 +12315,7 @@ function editAAO(id){
  const src=id==null?null:db.aao.find(x=>String(x.id)===String(id));
  aaoDraft=src?JSON.parse(JSON.stringify(src)):{id:null,name:"",keyword:"",rules:{event:"Medizinischer Notfall"},units:[{type:"RTW",n:1,org:"Rettungsdienst"}],active:true};
  aaoDraft.units=(aaoDraft.units||[]).map(x=>({type:x.type||"",n:x.n==="pat"?"pat":(Number(x.n)||1),org:x.org||"",opt:!!x.opt,bf:!!x.bf,opta:x.opta||""}));
- if(!aaoDraft.id&&currentScenarioId==="fri-whv"&&aaoAreaView()==="whv")aaoDraft.area="whv";
+ if(!aaoDraft.id&&SC_BASE==="fri-whv"&&aaoAreaView()==="whv")aaoDraft.area="whv";
  aaoDraft._rules=[...Object.entries(aaoDraft.rules||{}).map(([k,v])=>({k,v:String(v)})),...(Array.isArray(aaoDraft.orRules)?aaoDraft.orRules:[]).filter(r=>r&&r.k).map(r=>({k:r.k,v:String(r.v),or:true}))];
  aaoDraft.fr=aaoDraft.fr||"auto"; aaoDraft.frMin=aaoDraft.frMin??3;
  aaoDraft.combine=aaoDraft.combine||"nein"; aaoDraft.combineWith=(aaoDraft.combineWith||[]).map(String); aaoDraft.excludeWith=(aaoDraft.excludeWith||[]).map(String);
@@ -12318,13 +12337,13 @@ function aaoEditor(){
    <input style="flex:1 1 140px;min-width:120px" list="aaoTypeList" value="${esc(u.type)}" placeholder="Fahrzeugtyp" oninput="aaoDraft.units[${i}].type=this.value">
    <select style="flex:1 1 160px;min-width:140px" onchange="aaoDraft.units[${i}].org=this.value"><option value="">beliebige Organisation</option>${[...new Set([...orgs,u.org].filter(Boolean))].map(o=>`<option ${o===u.org?"selected":""}>${esc(o)}</option>`).join("")}</select>
    <label title="Optional: wird nicht automatisch alarmiert, sondern bei der Alarmierung zum Anhaken angeboten" style="display:flex;gap:4px;align-items:center;font-weight:500;white-space:nowrap;margin:0"><input type="checkbox" style="width:auto" ${u.opt?"checked":""} onchange="aaoDraft.units[${i}].opt=this.checked"> optional</label>
-   ${currentScenarioId==="fri-whv"?`<label title="Nur Fahrzeuge der Berufsfeuerwehr Wilhelmshaven" style="display:flex;gap:4px;align-items:center;font-weight:500;white-space:nowrap;margin:0"><input type="checkbox" style="width:auto" ${u.bf?"checked":""} onchange="aaoDraft.units[${i}].bf=this.checked"> nur BF WHV</label>`:""}
+   ${SC_BASE==="fri-whv"?`<label title="Nur Fahrzeuge der Berufsfeuerwehr Wilhelmshaven" style="display:flex;gap:4px;align-items:center;font-weight:500;white-space:nowrap;margin:0"><input type="checkbox" style="width:auto" ${u.bf?"checked":""} onchange="aaoDraft.units[${i}].bf=this.checked"> nur BF WHV</label>`:""}
    ${u.opta?`<span class="pill" title="Genau dieses Fahrzeug">🎯 ${esc(u.opta)} <a href="#" onclick="aaoDraft.units[${i}].opta='';render('aao');return false">✕</a></span>`:""}
    <button title="Fahrzeug entfernen" onclick="aaoDraft.units.splice(${i},1);render('aao')">✕</button></div>`;
  document.getElementById("app").innerHTML=`<div class="card">
   <h2>✏️ ${d.id==null?"AAO anlegen":"AAO bearbeiten"}</h2>
   <label>Name</label><input id="aaoName" value="${esc(d.name)}" oninput="aaoDraft.name=this.value">
-  ${currentScenarioId==="fri-whv"&&!(d.id!=null&&isBuiltinAao(d.id))?`<label>Gilt für</label><div class="seg">${[["","Friesland + WHV"],["fri","nur Friesland"],["whv","nur Wilhelmshaven"]].map(([k,t])=>`<button class="${(d.area||"")===k?"on":""}" onclick="aaoDraft.area='${k}';render('aao')">${t}</button>`).join("")}</div>`:""}
+  ${SC_BASE==="fri-whv"&&!(d.id!=null&&isBuiltinAao(d.id))?`<label>Gilt für</label><div class="seg">${[["","Friesland + WHV"],["fri","nur Friesland"],["whv","nur Wilhelmshaven"]].map(([k,t])=>`<button class="${(d.area||"")===k?"on":""}" onclick="aaoDraft.area='${k}';render('aao')">${t}</button>`).join("")}</div>`:""}
   ${d.note?`<p class="muted" style="font-size:12px;margin:6px 0 0">ℹ️ ${esc(d.note)}</p>`:""}
   <label>Themenfeld</label><input list="aaoTopicList" value="${esc(d.topic||"")}" placeholder="leer = automatisch (${esc(aaoTopic({...d,topic:""}))})" oninput="aaoDraft.topic=this.value"><datalist id="aaoTopicList">${aaoTopicsList().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
   ${manv?`<p class="muted" style="margin-top:8px">Meldestichwort wird bei MANV automatisch gebildet („MANV – … – n Verletzte“). Die RTW-Anzahl steigt automatisch auf mindestens 1 RTW je 3 Verletzte.</p>`:`<label>Meldestichwort</label><input value="${esc(d.keyword||"")}" placeholder="${builtin?"leer = Standard":"leer = Name"}" oninput="aaoDraft.keyword=this.value">`}
@@ -13147,9 +13166,29 @@ function ivenaZuweisungen(){
  // Klinikansicht wie im echten IVENA: Krankenhaus auswählen → alle Zuweisungen dieses Hauses.
  document.getElementById("app").innerHTML=`${ivenaManvBannerHTML()}<div class="card ivc">
   <div class="row between ivc-head"><div><h2>📋 IVENA-Zuweisungen</h2><p class="muted">Simulierte Patiententransporte: Fahrzeug(e) → Zielklinik. Rein trainingsintern, keine Verbindung zum realen IVENA.</p></div><button class="primary" onclick="openIvenaAssignment()">➕ Neue Zuweisung</button></div>
+  ${ivenaRequestsHTML()}
   ${ivenaIncomingHTML()}
  </div>`;
 }
+// v6.78: Anmeldewünsche der Fahrzeuge per SDS (Szenario „klassisch“)
+function ivenaRequestsHTML(){
+ const L=(db.ivenaRequests||[]).filter(r=>!r.done); if(!L.length)return "";
+ return `<div class="card" style="border-left:6px solid #f59e0b;margin:10px 0"><h3 style="margin:0 0 6px">📨 Anmeldewünsche per SDS (${L.length})</h3>
+  ${L.map(r=>{const a=r.a;return `<div class="row between" style="gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #eee">
+   <span><b>${esc(a.requestedBy||"")}</b> → ${esc(a.hospitalName)}${a.fach?` (${esc(fachLabel(a.fach))})`:""} · PZC ${esc(a.pzc||"")} · ${esc(a.geschlecht||"?")}, ${esc(a.alter||"?")} J. · an ${hhmm(a.eta)}</span>
+   <span class="row" style="gap:4px"><button class="primary" onclick="ivenaRequestDo('${r.id}')">In IVENA anmelden</button><button onclick="ivenaRequestDrop('${r.id}')">Verwerfen</button></span></div>`}).join("")}</div>`;
+}
+function ivenaRequestDo(id){
+ const r=(db.ivenaRequests||[]).find(x=>String(x.id)===String(id)); if(!r||r.done)return;
+ const a={...r.a,createdAt:new Date().toISOString(),source:"lst"};
+ db.ivenaAssignments=db.ivenaAssignments||[]; db.ivenaAssignments.unshift(a); r.done=true;
+ if(db.cloud?.enabled)try{cloudRequest(`ivenaAssignments/${encodeURIComponent(String(a.id))}`,"PUT",a)}catch(e){}
+ const u=db.units.find(x=>String(x.id)===String(r.unitId)); if(u&&u.crew&&u.crew.ivenaReq===r.id)u.crew.asgId=a.id;
+ const call=allOpenCalls().find(c=>String(c.id)===String(r.callId))||null;
+ if(call)(call.history=call.history||[]).push({q:"🏥 IVENA (Leitstelle)",a:`${a.hospitalName} · PZC ${a.pzc} · für ${a.requestedBy}`});
+ save(); toast(`IVENA: ${a.requestedBy} bei ${a.hospitalName} angemeldet`); render(currentPage);
+}
+function ivenaRequestDrop(id){const r=(db.ivenaRequests||[]).find(x=>String(x.id)===String(id));if(r){r.done=true;save();render(currentPage)}}
 // v5.86: Fachrichtungen-Editor neu – Kacheln zum Antippen, bleibt in der normalen Seitenansicht
 let ivenaFachEdit=null; // {hid, sel:Set}
 function openIvenaFachrichtungen(hid){
@@ -13486,7 +13525,7 @@ function funkGroupPanel(letter){
  const current=db.funkChannels[letter];
  const bg=FUNK_GROUP_COLORS[letter];
  const textColor=letter==="R"?"#111":"#fff";
- const isFri=currentScenarioId==="fri-whv";
+ const isFri=SC_BASE==="fri-whv";
  return `<div style="flex:1;min-width:130px">
   <div style="background:${bg};border:1.5px solid #111;border-radius:6px;padding:8px 6px;font-family:'Courier New',monospace;color:${textColor};text-align:center;aspect-ratio:2/1;display:flex;align-items:flex-start;justify-content:center">
    ${isFri?`<select onchange="setFunkChannel('${letter}',this.value)" style="background:transparent;color:${textColor};border:none;font-family:'Courier New',monospace;font-weight:700;font-size:15px;text-align:center;letter-spacing:1px;appearance:none;-webkit-appearance:none;padding:0;margin:0;width:auto">
@@ -14662,7 +14701,7 @@ function simTierMark(){try{localStorage.setItem("lst-sim-tier-day",simDayKey(Dat
 // Sa/So/Feiertag 8–8 Uhr. Bereitschaftsdienstpraxis Wilhelmshaven (Klinikum, Friedrich-Paffrath-Str. 100):
 // Mo–Fr 20–21 Uhr, Sa/So/Feiertag 10–12 und 20–22 Uhr. Feiertage werden hier nicht erkannt.
 const KV_COLOR="#0d9488";
-function kvOnDuty(d=new Date()){const w=d.getDay(),h=d.getHours();return h<8||w===0||w===6||([1,2,4].includes(w)&&h>=18)||([3,5].includes(w)&&h>=13)}
+function kvOnDuty(d=new Date()){if(SC_FLAGS.noKv)return false;const w=d.getDay(),h=d.getHours();return h<8||w===0||w===6||([1,2,4].includes(w)&&h>=18)||([3,5].includes(w)&&h>=13)}
 // v5.98: mehrere Bereitschaftsdienstpraxen. open(d) → true/false, null = Sprechzeiten unbekannt.
 const KV_PRAXEN=[
  {n:"Bereitschaftsdienstpraxis Wilhelmshaven",addr:"Klinikum Wilhelmshaven, Friedrich-Paffrath-Str. 100",lat:53.54582,lng:8.08495,hours:"Mo–Fr 20–21, Sa/So/Feiertag 10–12 + 20–22 Uhr",
@@ -14683,7 +14722,7 @@ const KV_CHOICES=[
  ["apotheke","💊 Notdienst-Apotheke","Rezept/Medikament über Notdienst-Apotheke"],
  ["rd","🚑 Doch Notfall → Rettungsdienst","Als 112-Notfall weiter abfragen"]
 ];
-function kvUnits(){return (db.units||[]).filter(u=>u.type==="ÄBD")}
+function kvUnits(){if(SC_FLAGS.noKv)return [];return (db.units||[]).filter(u=>u.type==="ÄBD")}
 function kvEvaluate(c){
  const ch=c.kvChoice;
  c.sr=false; c.rZero=true; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[]; c.neighborProposal=[];
@@ -15212,11 +15251,11 @@ function simMakeCall0(){
  const areaOk=c=>!c.fixedLoc||dispatchArea()==="beide"||areaOfText(`${c.fixedLoc.town||""} ${c.fixedLoc.text||""}`)===dispatchArea(); // v5.75/v5.77
  // v6.63: Jahreszeit – z. B. kein Schwimmer in der Nordsee im Winter, kein Eis-Einbruch im Sommer
  const now0=new Date(), cw=c=>c.w*simSeasonW(c,now0);
- const pool=SIM_CASES.filter(c=>!c.kt&&cw(c)>0&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
+ const pool=SIM_CASES.filter(c=>!c.kt&&cw(c)>0&&!(SC_FLAGS.noKv&&c.num==="116117")&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
  const tot=pool.reduce((a,c)=>a+cw(c),0); let r=Math.random()*tot, cs=pool[0];
  for(const c of pool){r-=cw(c);if(r<=0){cs=c;break}}
  if(!simMakeCall0.noTier&&simTierDue()){const tp=SIM_CASES.filter(c=>c.tier&&!(CUSTOM_SC&&c.loc==="water")&&simSeasonW(c,now0)>0);if(tp.length){cs=pick(tp);simTierMark()}}
- if(!simMakeCall0.noTier&&!CUSTOM_SC&&currentScenarioId==="fri-whv"){const rr=simRareDue();if(rr){const rc=SIM_CASES.find(c=>c.id===rr);if(rc&&areaOk(rc))cs=rc}}
+ if(!simMakeCall0.noTier&&!CUSTOM_SC&&SC_BASE==="fri-whv"){const rr=simRareDue();if(rr){const rc=SIM_CASES.find(c=>c.id===rr);if(rc&&areaOk(rc))cs=rc}}
  if(simMakeCall0.forceCase){cs=SIM_CASES.find(c=>c.id===simMakeCall0.forceCase)||cs;simMakeCall0.forceCase=null}
  const d=cs.mk();
  if(SIM_SELF[cs.id]&&Math.random()<(SIM_SELF_RATE[cs.id]||0.4)){
