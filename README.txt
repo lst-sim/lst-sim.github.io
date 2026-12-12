@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.88:
+- Fahrzeug anlegen/bearbeiten: Standort an einer Stelle mit drei Wegen – „Wache“ (aus der Liste wählen, suchen oder neue Wache auf der Karte anlegen), „Auf der Karte“ (Punkt antippen) oder „Koordinaten“ (Breite, Länge). Eins reicht. Darunter steht, welcher Standort gerade gilt. Ohne Wache wird das Fahrzeug unter „Eigener Standort“ geführt. Ohne jeden Standort lässt sich nicht speichern.
+- Fahrzeug im Nachbarkreis: Hinweis ergänzt, dass Wache, Kartenpunkt oder Koordinaten reichen.
+- Fehler behoben (selbst eingebaut in v6.52, betraf erst die Szenarien LST Ostfriesland und GOL): Wurde dort ein eigenes Rettungsdienst-Fahrzeug mit Landkreis (z. B. Ammerland, Aurich) gespeichert, wurde es zum Nachbarkreis-Fahrzeug, weil nur Friesland/Wilhelmshaven als eigene Kreise galten. Jetzt zählen dort alle Bereiche des Szenarios als eigene Kreise.
+
 Version 6.87:
 - GOL: Die 15 Wachen, die beim ersten Abruf fehlten, sind nachgeladen (BOS-Fahrzeuge.info, Abruf 12/2026): u. a. DRK RW Barßel und Friesoythe, RD Delmenhorst RW Delme Klinikum, JUH OV Nordenham, LK Wesermarsch FTZ Brake, FF Cappeln (Cappeln, Elsten, Schwichteler), FF Hude (Altmoorhausen, Wüsting), FF Nordenham OF Abbehausen, DLRG OG Ganderkesee und Friesoythe, DRK BS Lemwerder, WF ExxonMobil GasWest. Jetzt 260 Wachen, ca. 1.070 Fahrzeuge.
 - Weiterhin gilt: nur was auf BOS-Fahrzeuge.info eingetragen ist – im LK Cloppenburg fehlen dort weiter einige Rettungswachen und Ortswehren.
