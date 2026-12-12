@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.02:
+- Auch in den anderen Szenarien Funkrufnamen für die Boote ohne Kennung abgeleitet (Kennzahl 79, gleiche Regeln wie in GOL; Hinweis „Funkrufname abgeleitet (…)“):
+  • Fri/WHV (und damit auch LST Ostfriesland): DLRG Wangerooge Boot „Olli“ → Pelikan Friesland 78/79-01 (Wachennummer 78 wie der Wachturm Wangerooge); DRK Wasserwacht Wangerooge → Rotkreuz Friesland 43/79-01 (FF Wangerooge 18 ergäbe 48, die hat schon DRK Varel → nächste freie Nummer der 4x-Reihe).
+  • LST Ostfriesland: FF Borkum → Florian Leer 10/79-01; FF Uplengen-Mitte → Florian Leer 15/79-01; DLRG OG Leer → Pelikan Leer 71/79-01 (EMSADLER) und 71/79-02 (EMSFALKE); DLRG OG Borkum → Pelikan Leer 70/79-01; DLRG OG Esens → Pelikan Wittmund 72/79-01 und 72/79-02 (71 hat schon OG Wittmund).
+  Bootsnamen stehen jetzt im Hinweis. Gespeicherte Daten werden beim Öffnen einmalig umgestellt.
+- Unverändert mit eigenem Namen: Seenotrettungskreuzer/-boote (Schiffsname), Hubschrauber (Christoph …), OrgL, LNA, ÄBD, Abrollbehälter (laufen über das WLF) sowie die fiktiven Übungsfahrzeuge in „Übung Bremen“ und „Übung 2“.
+- Hinweis: In den echten Daten Friesland haben DLRG-Boote die Kennzahl 78 (z. B. Pelikan Friesland 72/78-01, 75/78-01), die FTZ Jever 79 (Florian Friesland 19/79-01). Abgeleitet wurde wie gewünscht mit 79.
+
 Version 7.01:
 - GOL: THW-Boote mit ausgedachtem Funkrufnamen nach dem Muster des einzigen bekannten THW-Boots (THW Wardenburg „Heros Wardenburg 86/81“): Heros Cloppenburg 86/81, Heros Hude-Bookholzberg 86/81 und 86/81-2, Heros Nordenham 86/81 und 86/81-2. Hinweis „Funkrufname ausgedacht (Übung …)“.
 - Fahrzeuge ohne Funkrufnamen heißen nur noch „Wache – Typ“ (ohne den Zusatz „Funkrufname nicht veröffentlicht“) – in allen Szenarien, auch gespeicherte. In GOL betrifft das nur noch das Boot der WF PreussenElektra.
