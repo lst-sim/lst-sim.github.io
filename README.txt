@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.97:
+- Funkrufnamen: Bei vielen Fahrzeugen (v. a. GOL, LK Oldenburg, Delmenhorst, Ammerland) stand der Funkrufname nur im Hinweis und das Fahrzeug hieß „Wache – Typ (Funkrufname nicht veröffentlicht)“. Grund: Mein Einlesen erkannte Namen mit Bindestrich („Oldenburg-Land“), ohne Ort („Pelikan 71/17-01“), „Rettungsdienst Ammerland …“ und Schreibweisen ohne Trennstrich nicht. Jetzt steht der Funkrufname als normaler Funkrufname, der Rest bleibt Hinweis (z. B. „Florian Oldenburg-Land 18/30-02“, Hinweis „DLA(K) 23/12“). Bereits gespeicherte Fahrzeuge werden beim Öffnen umgestellt – in allen Szenarien, auch selbst angelegte. Dabei fallen in GOL 5 doppelt gelistete Fahrzeuge weg (dasselbe Fahrzeug stand bei FTZ und Ortsfeuerwehr). Noch 54 Fahrzeuge in GOL haben in der Quelle wirklich keinen Funkrufnamen.
+- Ausrückzeit: alle hauptamtlich besetzten Fahrzeuge in allen Szenarien 3 min – Rettungsdienst, Luftrettung, Polizei, Nachbar-Rettungsmittel, Seenotrettungskreuzer, Berufs-/Werkfeuerwehr (BF, FuRW, WF) und FTZ (vorher teils 1 oder 2 min). Selbst eingetragene Ausrückzeiten bei diesen Fahrzeugen werden einmalig auf 3 min gesetzt; bei Ehrenamtlichen bleiben sie.
+
 Version 6.96:
 - Handy: Untere Leiste neu – Beschriftungen einzeilig und klein (vorher Riesenschrift, Buchstaben untereinander umgebrochen), dunkle Leiste ohne Kästen, aktive Seite rot. Die Leiste lässt sich seitlich wischen und springt automatisch zur aktiven Seite.
 
