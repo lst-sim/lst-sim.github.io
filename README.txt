@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.87:
+- GOL: Die 15 Wachen, die beim ersten Abruf fehlten, sind nachgeladen (BOS-Fahrzeuge.info, Abruf 12/2026): u. a. DRK RW Barßel und Friesoythe, RD Delmenhorst RW Delme Klinikum, JUH OV Nordenham, LK Wesermarsch FTZ Brake, FF Cappeln (Cappeln, Elsten, Schwichteler), FF Hude (Altmoorhausen, Wüsting), FF Nordenham OF Abbehausen, DLRG OG Ganderkesee und Friesoythe, DRK BS Lemwerder, WF ExxonMobil GasWest. Jetzt 260 Wachen, ca. 1.070 Fahrzeuge.
+- Weiterhin gilt: nur was auf BOS-Fahrzeuge.info eingetragen ist – im LK Cloppenburg fehlen dort weiter einige Rettungswachen und Ortswehren.
+
 Version 6.86:
 - Fahrzeuge: Bei allen Organisationen (DLRG, DRK, JUH, MHD, THW, Polizei, Luftrettung, DGzRS …) lassen sich jetzt Landkreis/Stadt und Wache aufklappen – wie bisher bei Feuerwehr und Rettungsdienst. Kopfzeile je Kreis und Wache mit Anzahl Fahrzeuge und davon frei. Gibt es bei einer Organisation nur einen Kreis, entfällt die Kreis-Ebene. Welche Kreise/Wachen offen sind, merkt sich das Gerät.
 
