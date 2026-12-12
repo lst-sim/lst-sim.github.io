@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.93:
+- Optionales HLF stand immer „nicht verfügbar“: Ein AAO-Eintrag findet nur Fahrzeuge mit genau dem eingetragenen Typ UND der eingetragenen Organisation. Steht dort z. B. „HLF“ mit Organisation „Rettungsdienst“ (es gibt kein RD-HLF) oder ein Typ wie „HLF 20“ (Fahrzeuge heißen „HLF“), passt kein Fahrzeug. Jetzt:
+  • Gibt es kein Fahrzeug des Typs mit dieser Organisation, gilt der Eintrag für alle Organisationen.
+  • Gibt es den genauen Typ nicht, wird der Grundtyp genommen („HLF 20“ → HLF, „LF 10/6“ → LF; Groß-/Kleinschreibung egal).
+  Gilt für Pflicht- und optionale Fahrzeuge. Bestehende, richtig eingetragene Typen/Organisationen ändern sich nicht (z. B. RTW Rettungsdienst ≠ RTW DRK).
+
 Version 6.92:
 - Ursache „optionale Fahrzeuge fehlen“ gefunden: Die AAO war je Szenario getrennt gespeichert. Die in Friesland/Wilhelmshaven eingestellten optionalen Fahrzeuge (z. B. R1N1_Reanimation: NKTW, RTW, HLF optional) gab es in GOL, LST Ostfriesland usw. gar nicht – dort galt die Standard-AAO ohne optionale Fahrzeuge. Darum fehlte die Liste.
 - Jetzt gilt EINE gemeinsame AAO (inkl. Abfrage-Einstellungen und Zusatzalarmierung nach Fahrzeugmenge) für alle Szenarien, auch eigene. Gespeichert wird am Platz von Friesland/Wilhelmshaven (Live-Datenbank) bzw. auf dem Gerät. Eine Änderung in einem Szenario gilt beim nächsten Öffnen in allen anderen.

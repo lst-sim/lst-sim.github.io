@@ -326,7 +326,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.92</span>
+  <span id="versionTag" class="tb-ver">v6.93</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -6157,6 +6157,7 @@ function evaluate0(){
  // alarmiert.
  let src="base"; const kwMap={};
  const add=(type,n=1,org=null,extra={})=>{
+   type=aaoTypeFix(type); org=aaoOrgFix(type,org); // v6.93
    const va=vollalarmGroup(type);
    if(va){ // Vollalarm: alle verfügbaren Fahrzeuge der Orts-/Gliederung
      for(const u of va.units.filter(VA_FREE))req.push({type:u.type,org:u.org,src,exact:u.id});
@@ -6563,7 +6564,7 @@ function evaluate0(){
          offer.push(ids.length?{unitIds:ids,type:va.kreis?`Kreisalarm ${va.org}`:`Vollalarm ${va.org} ${va.location}`,aao:aaoName}:{unitId:null,type:x.type,aao:aaoName});
          continue;
        }
-       const pool=availableUnits(x.type,x.org||null), want=aaoN(x,a);
+       const ty=aaoTypeFix(x.type), pool=availableUnits(ty,aaoOrgFix(ty,x.org)), want=aaoN(x,a);
        let got=0;
        for(const u of pool){if(got>=want)break;if(used.has(u.id)||seen.has(u.id))continue;seen.add(u.id);offer.push({unitId:u.id,type:u.type,aao:aaoName});got++}
        for(;got<want;got++)offer.push({unitId:null,type:x.type,aao:aaoName});
@@ -12448,6 +12449,13 @@ function aaoRulesEdited(id){return !!(db.aao||[]).find(a=>String(a.id)===String(
 function aaoUnits(id){if(aaoRulesEdited(id))return [];return (aaoEntry(id)?.units||[]).filter(x=>x&&String(x.type||"").trim()&&!x.opt)}
 // Optionale Fahrzeuge einer AAO: werden nicht automatisch alarmiert, sondern im Alarmierungs-
 // fenster zum Anhaken angeboten.
+// v6.93: Passt die in der AAO eingetragene Organisation zu keinem Fahrzeug dieses Typs (z. B. HLF mit
+// „Rettungsdienst“), gilt der Eintrag für alle Organisationen – sonst wäre das Fahrzeug nie verfügbar.
+// v6.93: Typ wie „HLF 20“ oder „LF 10/6“ → Fahrzeugtyp „HLF“/„LF“, wenn es den genauen Typ nicht gibt
+function aaoTypeFix(type){const t=String(type||"").trim();if(!t)return type;const us=db.units||[];if(us.some(u=>u.type===t)||vollalarmGroup(t))return t;
+ const b=t.replace(/[\s\d\/].*$/,"").replace(/-$/,"");if(b&&us.some(u=>u.type===b))return b;
+ const ci=us.find(u=>String(u.type||"").toLowerCase()===t.toLowerCase());return ci?ci.type:t}
+function aaoOrgFix(type,org){if(!org||!type)return org||null;const us=db.units||[];if(us.some(u=>u.type===type&&(u.org===org||(org==="DLRG"&&u.wasserrettung))))return org;return us.some(u=>u.type===type)?null:org}
 function aaoOptUnits(id){return (aaoEntry(id)?.units||[]).filter(x=>x&&String(x.type||"").trim()&&x.opt)}
 function aaoKeyword(id,fallback){if(aaoRulesEdited(id))return fallback;const k=String(aaoEntry(id)?.keyword||"").trim();return k||fallback}
 // Kombination: "nein" (Standard) = nur allein, "ja" = mit allen passenden AAOs, "mit" = nur mit
