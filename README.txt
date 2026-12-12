@@ -1607,6 +1607,18 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.86:
+- Fahrzeuge: Bei allen Organisationen (DLRG, DRK, JUH, MHD, THW, Polizei, Luftrettung, DGzRS …) lassen sich jetzt Landkreis/Stadt und Wache aufklappen – wie bisher bei Feuerwehr und Rettungsdienst. Kopfzeile je Kreis und Wache mit Anzahl Fahrzeuge und davon frei. Gibt es bei einer Organisation nur einen Kreis, entfällt die Kreis-Ebene. Welche Kreise/Wachen offen sind, merkt sich das Gerät.
+
+Version 6.85:
+- Neues Szenario „GOL – Großleitstelle Oldenburger Land (OL · DEL · WST · CLP · BRA)“ mit eigenem Spielstand. Bereiche oben wählbar: Oldenburg, LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch oder alle.
+- Fahrzeuge und Wachen laut BOS-Fahrzeuge.info (Abruf 12/2026): 245 Wachen, ca. 1.000 Fahrzeuge (LK Oldenburg 54 Wachen/227 Fahrzeuge, Ammerland 53/181, Cloppenburg 40/203, Wesermarsch 65/187, Stadt Oldenburg 21/122, Delmenhorst 12/82). Weggelassen: a.D., Reserve, Jugend-, Anhänger- und Kräder. Fahrzeuge ohne veröffentlichten Funkrufnamen heißen „Wache – Typ (Funkrufname nicht veröffentlicht)“. Standort = Kartenmitte der jeweiligen Wachenseite.
+- LÜCKEN: Nur was auf BOS-Fahrzeuge.info eingetragen ist. Vor allem im LK Cloppenburg fehlen Rettungswachen (nur RW Cloppenburg und Löningen gefunden) und viele Ortswehren. 15 Wachen konnten nicht abgerufen werden (Seite antwortete nicht mehr): JUH OV Nordenham, FF Cappeln (Elsten, Cappeln, Schwichteler), FF Hude OF Altmoorhausen und Wüsting, DRK RW Barßel, DRK RW Friesoythe, RD Delmenhorst RW Delme Klinikum, LK Wesermarsch FTZ Brake, FF Nordenham OF Abbehausen, DRK BS Lemwerder, DLRG OG Ganderkesee und Friesoythe, WF ExxonMobil.
+- Quelle prüfen: BF Oldenburg FuRW 2 steht auf BOS-Fahrzeuge unter „Oldenburg (Land)“ – hier der Stadt Oldenburg zugeordnet.
+- Nachbarn: LST Friesland-Wilhelmshaven (RTW, NEF, KTW aus Fri/WHV; Friesland-Standorte wie dort, teils Ortsmitte) und LST Ostfriesland (Leer) – nur per Anfrage bzw. als Nachbar-Vorschlag. Kein RTH hinterlegt.
+- Kein KV-Dienst (116 117), weil für den GOL-Bereich kein ÄBD hinterlegt ist.
+- Streifenwagen wie bisher fiktiv (Kennung erfunden, Standort Ortsmitte). Orte für Übungsanrufe aus den Standorten der Feuerwehren und dem Ort der Wachen-Adresse. Wasser-Einsatzorte (Zwischenahner Meer, Thülsfelder Talsperre, Hunte, Weser, Küstenkanal, Hase, Strand Tossens/Burhave, Hafen Barßel) mit UNGEFÄHRER Lage.
+
 Version 6.84:
 - Fehler behoben: Optionale Fahrzeuge wurden nicht angeboten, wenn ihre AAO zwar passte, aber nicht mit der führenden AAO kombiniert wird (Kombination „nein“) – z. B. AAOs, die nur optionale Fahrzeuge haben. Jetzt stehen im Fenster „Alarmierung vorbereiten“ die optionalen Fahrzeuge aller passenden AAOs zum Anhaken. Alarmiert wird weiterhin nur, was angehakt ist. Ausgeschlossene AAOs bleiben draußen.
 
