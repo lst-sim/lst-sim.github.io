@@ -326,7 +326,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.89</span>
+  <span id="versionTag" class="tb-ver">v6.90</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3944,6 +3944,7 @@ function manageProposal(){
   <div class="row between"><div><h2>🚗 Fahrzeuge vor Alarmierung bearbeiten</h2><div class="muted">Einsatz #${esc(c.id)} · ${esc(c.location||"Ort unbekannt")} – noch nicht alarmiert.</div></div><button onclick="prepareAlarm()">Zurück</button></div>
   <label style="margin-top:10px">Aktuell vorgeschlagen</label>
   ${proposal.length?proposal.map(u=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${vehicleLabelBlock(u)}</span><button onclick="removeProposedUnit('${String(u.id)}')">🗑️ Entfernen</button></div>`).join(""):`<p class="muted">Noch keine Fahrzeuge vorgeschlagen.</p>`}
+  ${optionalOfferHTML(c,"manage")}
   <label style="margin-top:14px">Verfügbares Fahrzeug hinzufügen</label>
   ${unitPickHTML("manualAddUnit",available.map(u=>unitItem(u,"",isLNA(u)?"Privat-PKW, nicht ortbar":geographicRank(u)<999?`ca. ${estimatedEtaMinutes(u)} min`:statusName(String(u.status)))))}
   <div class="row" style="margin-top:10px"><button class="primary" onclick="addManualUnit()">➕ Hinzufügen</button></div>
@@ -4309,6 +4310,7 @@ function showResourcePicker(mode="additional"){
   ${!isNafo?`<label>Aktuell zugeordnete Rettungsmittel</label>
   ${assignedUnits.length?assignedUnits.map(u=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${vehicleLabelBlock(u)} <span style="margin-left:6px">${statusPill(u)}</span></span><button onclick="removeCallUnit('${esc(String(u.id))}')">🗑️ Entfernen</button></div>`).join(""):`<p class="muted">Noch keine Mittel zugeordnet.</p>`}
   <hr>`:""}
+  ${!isNafo?optionalOfferHTML(c,"picker"):""}
   <label style="margin-top:12px">${isNafo?"Rettungsmittel nachfordern":"Rettungsmittel hinzufügen"}</label>
   ${resourcePickerCatsHTML(mode)}
   ${isNafo?`<hr><label>Aktuell dem Einsatz zugeordnet</label><div class="suggest">${esc(c.suggestion||"Noch keine Mittel.")}</div>`:""}
@@ -6733,13 +6735,7 @@ function prepareAlarm(){
    ${stagingSectionHTML(c)}
    <label style="margin-top:12px">Vorgeschlagene Einsatzmittel</label>
    <div class="suggest">${esc(c.suggestion||"—")}</div>
-   ${(c.optionalOffer||[]).length?`<label style="margin-top:12px">➕ Optionale Fahrzeuge${c.optionalOffer.some(o=>o.qual)?` (AAO / First Responder – ${esc(frRuleText(c))})`:" (AAO)"} – bei Bedarf anhaken</label>
-   <div class="suggest" style="background:#f8fafc">${c.optionalOffer.map(o=>{
-     if(o.unitIds){const chk=o.unitIds.every(i=>(c.optionalChecked||[]).map(String).includes(String(i)));
-       return `<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" style="width:auto" ${chk?"checked":""} onchange="toggleOptionalUnit('${o.unitIds.join(",")}',this.checked)"> ${esc(o.type)} <small class="muted">(${o.unitIds.length} Fahrzeuge: ${esc(o.unitIds.map(i=>db.units.find(x=>x.id===i)?.type).filter(Boolean).join(", "))})</small> <small class="muted">· ${esc(o.aao)}</small></label>`}
-     const u=o.unitId!=null?db.units.find(x=>x.id===o.unitId):null;const km=u?geographicRank(u):null;
-     return u?`<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" style="width:auto" ${(c.optionalChecked||[]).map(String).includes(String(u.id))?"checked":""} onchange="toggleOptionalUnit('${String(u.id)}',this.checked)"> ${esc(u.opta||u.name)} – ${esc(u.type)}${km!=null&&km<999?` <small class="muted">(ca. ${estimatedEtaMinutes(u)} min)</small>`:""} <small class="muted">· ${esc(o.aao)}</small></label>`
-       :`<div class="muted" style="margin:4px 0">☐ ${esc(o.type)} – nicht verfügbar <small>· ${esc(o.aao)}</small></div>`}).join("")}</div>`:""}
+   ${optionalOfferHTML(c,"prep")}
    ${polAlarmRowHTML(c)}
    ${(c.proposedUnitIds.length+(c.neighborProposal||[]).length)?"":`<div class="suggest" style="margin-top:8px;background:#fff1f1;border-color:#f3b4b4">⚠️ Kein Einsatzmittel verfügbar. Der Einsatz wird trotzdem alarmiert und angelegt – Fahrzeuge können über „Fahrzeuge bearbeiten“ oder später per Nachforderung ergänzt werden.</div>`}
    ${xtext?`<label style="margin-top:12px">XABCDE</label><pre style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:10px">${esc(xtext)}</pre>`:""}
@@ -6756,6 +6752,30 @@ function prepareAlarm(){
    </div>
    <p class="muted">Simulation: Es wird keine reale Alarmierung ausgelöst.</p>
  </div>`;
+}
+// v6.90: Optionale AAO-Fahrzeuge (und First Responder) – an allen Stellen vor der Alarmierung zum Anhaken:
+// „Alarmierung vorbereiten“, „Vorschlag bearbeiten“, „Fahrzeuge bearbeiten“. Nach der Alarmierung im
+// Fenster „Fahrzeuge bearbeiten“ mit ＋ nachalarmierbar.
+function optionalOfferHTML(c,ctx){
+ const offer=(c&&c.optionalOffer)||[]; if(!offer.length)return "";
+ const chk=new Set((c.optionalChecked||[]).map(String)), assigned=new Set([...(c.alarmedUnits||[]),...(c.proposedUnitIds||[])].map(String));
+ const after=!!c.alarmTime&&ctx==="picker";
+ const re=ctx==="manage"?";manageProposal()":ctx==="picker"?";showResourcePicker('additional')":"";
+ const rows=offer.map(o=>{
+   if(o.unitIds){const ids=o.unitIds.filter(i=>!assigned.has(String(i)));if(!ids.length)return "";
+     if(after)return `<div class="row" style="gap:8px;align-items:center;margin:4px 0"><button style="padding:3px 9px" onclick="${ids.map(i=>`addResourceUnitId('${i}','additional')`).join(";")}">＋</button> ${esc(o.type)} <small class="muted">(${ids.length} Fahrzeuge) · ${esc(o.aao)}</small></div>`;
+     const on=ids.every(i=>chk.has(String(i)));
+     return `<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" style="width:auto" ${on?"checked":""} onchange="toggleOptionalUnit('${ids.join(",")}',this.checked)${re}"> ${esc(o.type)} <small class="muted">(${ids.length} Fahrzeuge: ${esc(ids.map(i=>db.units.find(x=>String(x.id)===String(i))?.type).filter(Boolean).join(", "))})</small> <small class="muted">· ${esc(o.aao)}</small></label>`}
+   const u=o.unitId!=null?db.units.find(x=>String(x.id)===String(o.unitId)):null;
+   if(!u)return `<div class="muted" style="margin:4px 0">☐ ${esc(o.type)} – nicht verfügbar <small>· ${esc(o.aao)}</small></div>`;
+   if(assigned.has(String(u.id)))return `<div class="muted" style="margin:4px 0">✓ ${esc(u.opta||u.name)} – ${esc(u.type)} <small>· schon im Einsatz/Vorschlag · ${esc(o.aao)}</small></div>`;
+   const km=geographicRank(u), eta=km!=null&&km<999?` <small class="muted">(ca. ${estimatedEtaMinutes(u)} min)</small>`:"";
+   if(after)return `<div class="row" style="gap:8px;align-items:center;margin:4px 0"><button style="padding:3px 9px" ${["1","2","8"].includes(String(u.status))?"":"disabled"} onclick="addResourceUnitId('${String(u.id)}','additional')">＋</button> ${esc(u.opta||u.name)} – ${esc(u.type)}${eta} <small class="muted">· ${esc(o.aao)}</small></div>`;
+   return `<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" style="width:auto" ${chk.has(String(u.id))?"checked":""} onchange="toggleOptionalUnit('${String(u.id)}',this.checked)${re}"> ${esc(u.opta||u.name)} – ${esc(u.type)}${eta} <small class="muted">· ${esc(o.aao)}</small></label>`;
+ }).join("");
+ if(!rows)return "";
+ return `<label style="margin-top:12px">➕ Optionale Fahrzeuge${offer.some(o=>o.qual)?` (AAO / First Responder – ${esc(frRuleText(c))})`:" (AAO)"} – ${after?"bei Bedarf mit ＋ nachalarmieren":"bei Bedarf anhaken, werden mit alarmiert"}</label>
+  <div class="suggest" style="background:#f8fafc">${rows}</div>`;
 }
 function toggleOptionalUnit(id,on){
  const c=db.currentCall; if(!c)return;

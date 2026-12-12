@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.90:
+- Optionale AAO-Fahrzeuge (z. B. bei R1N1_Reanimation optional NKTW, RTW, HLF) stehen jetzt auch in „🚗 Vorschlag bearbeiten“ und „✏️ Fahrzeuge bearbeiten“ zum Anhaken – bisher nur im Fenster „Alarmierung vorbereiten“. Der Haken gilt überall gleich und wird bei „Jetzt alarmieren“ mit alarmiert.
+- Nach der Alarmierung stehen die noch nicht eingesetzten optionalen Fahrzeuge unter „Fahrzeuge bearbeiten“ mit ＋ zum Nachalarmieren.
+- Fahrzeuge, die schon im Vorschlag oder im Einsatz sind, stehen dort mit ✓ statt als Haken.
+
 Version 6.89:
 - Fehler behoben (selbst eingebaut in v6.79): In LST Ostfriesland und GOL kam bei Adressen mitten in Oldenburg „Vermutlich nicht zuständig“. Grund: Die Zuständigkeit wurde über den Ortsnamen gesucht, und „Oldenburg“ passte weder zu „Oldenburg (Stadt)“ noch zu „Oldenburg (Land)“. Jetzt wird der Bereich eindeutig aus der OSM-Adresse bestimmt: Steht dort „Landkreis …“, gilt dieser Landkreis (Landkreis Oldenburg → LK Oldenburg); kreisfreie Städte (Oldenburg, Delmenhorst, Emden) haben in OSM keinen Landkreis und werden über den Stadtnamen erkannt. Nur Adressen in Niedersachsen/Bremen. Oldenburg in Holstein, Varel (Friesland), Bremen usw. bleiben „nicht zuständig“.
 - Der Einsatz wird auch dem richtigen Bereich zugeordnet (vorher konnte „Landkreis Oldenburg“ in der Adresse als Stadt Oldenburg gewertet werden).
