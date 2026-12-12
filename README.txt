@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.91:
+- Zuständigkeit jetzt in allen Szenarien klar eingegrenzt (Landkreis bzw. kreisfreie Stadt aus der OSM-Adresse):
+  • Friesland/Wilhelmshaven (auch „klassisch“): Platz Friesland = nur Landkreis Friesland, Platz Wilhelmshaven = nur Stadt Wilhelmshaven. Fehler behoben: Adressen in kreisfreien Städten (z. B. Stadt Oldenburg, Delmenhorst) galten bisher als zuständig, weil dort in OSM kein Landkreis steht. Adressen außerhalb Niedersachsens sind nie zuständig.
+  • Übung Bremen: nur Stadt Bremen (Bremerhaven nicht).
+  • Eigene Szenarien: nur der dort eingetragene Landkreis; ohne Landkreis keine Prüfung.
+  • Übung 2: fiktives Gebiet, keine Prüfung.
+  • LST Ostfriesland und GOL wie in v6.89.
+- Hinweistext „nicht zuständig“ nennt jeweils das Gebiet des Szenarios.
+- Optionale AAO-Fahrzeuge (v6.90) gelten schon in allen Szenarien.
+
 Version 6.90:
 - Optionale AAO-Fahrzeuge (z. B. bei R1N1_Reanimation optional NKTW, RTW, HLF) stehen jetzt auch in „🚗 Vorschlag bearbeiten“ und „✏️ Fahrzeuge bearbeiten“ zum Anhaken – bisher nur im Fenster „Alarmierung vorbereiten“. Der Haken gilt überall gleich und wird bei „Jetzt alarmieren“ mit alarmiert.
 - Nach der Alarmierung stehen die noch nicht eingesetzten optionalen Fahrzeuge unter „Fahrzeuge bearbeiten“ mit ＋ zum Nachalarmieren.
