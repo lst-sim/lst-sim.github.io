@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.01:
+- GOL: THW-Boote mit ausgedachtem Funkrufnamen nach dem Muster des einzigen bekannten THW-Boots (THW Wardenburg „Heros Wardenburg 86/81“): Heros Cloppenburg 86/81, Heros Hude-Bookholzberg 86/81 und 86/81-2, Heros Nordenham 86/81 und 86/81-2. Hinweis „Funkrufname ausgedacht (Übung …)“.
+- Fahrzeuge ohne Funkrufnamen heißen nur noch „Wache – Typ“ (ohne den Zusatz „Funkrufname nicht veröffentlicht“) – in allen Szenarien, auch gespeicherte. In GOL betrifft das nur noch das Boot der WF PreussenElektra.
+
 Version 7.00:
 - GOL: weitere Funkrufnamen erschlossen (25 → 6 ohne Funkrufnamen). Regel:
   • Wache hat schon Fahrzeuge mit Funkrufnamen → deren Vorsatz und Wachennummer; Endung wie dort (Feuerwehr: Ortswehr-Endung; gleiche Endung bei allen, z. B. -21 DRK BS Cloppenburg), sonst nächste freie laufende Nummer.
