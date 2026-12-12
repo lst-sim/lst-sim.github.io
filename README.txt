@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.96:
+- Handy: Untere Leiste neu – Beschriftungen einzeilig und klein (vorher Riesenschrift, Buchstaben untereinander umgebrochen), dunkle Leiste ohne Kästen, aktive Seite rot. Die Leiste lässt sich seitlich wischen und springt automatisch zur aktiven Seite.
+
 Version 6.95:
 - Fahrzeug anlegen/bearbeiten: Eine ausgewählte Wache wird übernommen statt neu angelegt. Name exakt wie die bestehende Wache (auch bei anderer Groß-/Kleinschreibung oder Leerzeichen im Suchfeld) und Landkreis der Wache. Vorher konnte dieselbe Wache ein zweites Mal entstehen – z. B. unter einem anderen Landkreis, wenn beim Fahrzeug noch ein anderer Kreis eingestellt war.
 

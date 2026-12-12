@@ -101,6 +101,14 @@ html[data-device="handy"] .outer-grid .bereiche-card nav{flex-direction:row!impo
 html[data-device="handy"] .outer-grid .bereiche-card nav button{width:auto!important;min-width:0;height:48px!important;flex:1 1 0}
 html[data-device="handy"] .outer-grid .bereiche-card nav button span{font-size:22px!important}
 html[data-device="handy"] .outer-grid .bereiche-card nav button span[style*="font-size:15px"]{font-size:13px!important}
+/* v6.96: Handy – untere Leiste als ruhige, seitlich wischbare Tab-Leiste mit einzeiligen Beschriftungen */
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card{padding:6px 6px 4px!important;overflow:hidden}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav{justify-content:flex-start!important;gap:4px!important;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 2px}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav::-webkit-scrollbar{display:none}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav button{flex:0 0 auto!important;width:auto!important;min-width:64px;height:42px!important;padding:0 12px!important;background:transparent!important;color:#cbd5e1!important;border:0!important;border-radius:10px!important;box-shadow:none!important;scroll-snap-align:start}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav button.active{background:var(--accent)!important;color:#fff!important}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav button span{font-size:12.5px!important;font-weight:700;white-space:nowrap;line-height:1.1;letter-spacing:.1px}
+html[data-device="handy"][data-ui="plain"] .outer-grid .bereiche-card nav button span[style*="position:absolute"]{top:2px!important;right:2px!important;min-width:16px!important;height:16px!important;font-size:10px!important}
 /* Kopfzeile kompakt */
 html[data-device="handy"] body>div:first-child{flex-wrap:wrap;gap:4px 10px!important;font-size:11px}
 html[data-device="handy"] #deviceSwitchLink,html[data-device="handy"] #monitorLink{margin-left:0!important}
@@ -326,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.95</span>
+  <span id="versionTag" class="tb-ver">v6.96</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1828,6 +1836,7 @@ function render0(page="leitstelle"){
  if(app){
    const inner=app.innerHTML;
    app.innerHTML=`<div class="grid outer-grid"><section>${inner}</section><aside style="position:sticky;top:41px;align-self:start"><div class="card bereiche-card" style="border-radius:14px 14px 14px 0;border-left:none">${navHTML(page)}</div></aside></div>`;
+   if(deviceMode==="handy"){const a=app.querySelector(".bereiche-card nav button.active");if(a)try{a.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}} // v6.96
  }
  if(page==="leitstelle")alignFunkBar();
  renderCallerBanner();
