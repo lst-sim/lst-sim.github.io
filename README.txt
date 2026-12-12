@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.99:
+- GOL: Funkrufnamen für Boote (Kennzahl 79) und MTW/BTW (Kennzahl 17) abgeleitet, wo die Wache andere Fahrzeuge mit bekanntem Funkrufnamen hat – Vorsatz und Wachennummer von dort; Feuerwehr mit der Ortswehr-Endung der Wache, Hilfsorganisationen mit der nächsten freien laufenden Nummer. Im Hinweis steht jeweils „Funkrufname abgeleitet (Kennzahl …)“, weil es nicht die veröffentlichte Kennung ist. 18 Fahrzeuge, z. B. Florian Oldenburg-Land 13/79-01 (RTB Ahlhorn), Rotkreuz Oldenburg-Land 42/17-02 (MTW Ganderkesee), Akkon Wesermarsch 51/17-01 (BTW Berne).
+- Nicht abgeleitet: THW (eigenes Kennungsschema), Wachen ohne ein einziges Fahrzeug mit bekanntem Funkrufnamen (z. B. WF PreussenElektra, JUH OV Oldenburg) und alle anderen Fahrzeugarten (Feldküchen, Logistik, NEF/RTW ohne Kennung). Noch 25 Fahrzeuge ohne Funkrufnamen.
+- Gespeicherte GOL-Daten werden beim Öffnen einmalig angeglichen.
+
 Version 6.98:
 - GOL – Fahrzeuge ohne Funkrufnamen bereinigt (54 → 39):
   • JUH OV Nordenham: Die Kennungen standen in eckigen Klammern im Hinweis – jetzt Akkon Wesermarsch 52/84-1 (RTW), 52/92-1 (KTW), 52/17-1 (MTW), 52/59-1 (GW-Rett), 52/74-1 (Betr.-LKW).
