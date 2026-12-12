@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.94:
+- Fahrzeug anlegen/bearbeiten: Es reicht, die Wache auszuwählen. Die Wache-Auswahl steht immer oben; Karte und Koordinaten sind unter „Anderer Standort“ eingeklappt und nur bei Bedarf.
+- Fehler behoben (selbst eingebaut in v6.88): In GOL, LST Ostfriesland und Wilhelmshaven kennt die Wachenliste den Standort nur über die Fahrzeuge. Beim Auswählen einer Wache wurde der Standort des Fahrzeugs gelöscht – das Fahrzeug stand dann ohne Standort da bzw. an einem falschen Ort, und beim Öffnen erschienen Koordinaten. Jetzt übernimmt das Fahrzeug beim Auswählen den Standort der Wache. Fahrzeuge, deren Standort genau der Wache entspricht, zeigen keine Koordinaten mehr an.
+
 Version 6.93:
 - Optionales HLF stand immer „nicht verfügbar“: Ein AAO-Eintrag findet nur Fahrzeuge mit genau dem eingetragenen Typ UND der eingetragenen Organisation. Steht dort z. B. „HLF“ mit Organisation „Rettungsdienst“ (es gibt kein RD-HLF) oder ein Typ wie „HLF 20“ (Fahrzeuge heißen „HLF“), passt kein Fahrzeug. Jetzt:
   • Gibt es kein Fahrzeug des Typs mit dieser Organisation, gilt der Eintrag für alle Organisationen.

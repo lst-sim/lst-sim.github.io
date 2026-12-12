@@ -326,7 +326,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.93</span>
+  <span id="versionTag" class="tb-ver">v6.94</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -9402,18 +9402,23 @@ function districtPickHTML(cur,setter){
  return `<div class="row" style="gap:4px;flex-wrap:wrap">${districtOptions().map(t=>`<button style="padding:4px 9px;font-size:12px" class="${cur===t?"primary":""}" onclick="${setter}(${esc(JSON.stringify(t))})">${/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(t)?"Stadt":"LK"} ${esc(t)}</button>`).join("")}</div>`;
 }
 // ─── v6.53: Wachen auswählen, auf der Karte anlegen, entfernen ──────────────────────────────
+// v6.94: fester Wachen-Standort ohne Fahrzeug-Standort (Einzeladresse, Ortsmitte) – ohne Funkrufnamen-Raten
+function stationFixedPoint(org,loc){const ov=STATION_OVERRIDE[`${org}__${loc}`];if(ov)return ov;if(AREA_CENTERS[loc])return AREA_CENTERS[loc];const l=String(loc||"").toLowerCase();for(const [a,pt] of Object.entries(AREA_CENTERS))if(l.includes(a.toLowerCase()))return pt;return null}
 function stationList(org){
  const hid=new Set(db.stationsHidden||[]), m=new Map();
  for(const u of (db.units||[]).filter(x=>x.org===org&&x.location&&!x.neighborLoan)){
    if(m.has(u.location))continue;
-   const p=unitPointBase({org:u.org,location:u.location,opta:u.opta});
-   m.set(u.location,{name:u.location,lat:p?p[0]:null,lng:p?p[1]:null,custom:false});
+   // v6.94: Wachen-Standort auch aus dem hinterlegten Standort der Fahrzeuge (LST Ostfriesland, GOL, WHV, eigene)
+   const h=(db.units||[]).find(x=>x.org===org&&x.location===u.location&&!x.neighborLoan&&numOk(x.homeLat)&&numOk(x.homeLng));
+   const fx=stationFixedPoint(org,u.location);
+   const p=STATION_OVERRIDE[`${org}__${u.location}`]||(h?[Number(h.homeLat),Number(h.homeLng)]:null)||fx;
+   m.set(u.location,{name:u.location,lat:p?p[0]:null,lng:p?p[1]:null,custom:false,fromHome:!!h&&!STATION_OVERRIDE[`${org}__${u.location}`]&&!fx});
  }
  for(const c of (db.stationsCustom||[]).filter(x=>x.org===org))m.set(c.name,{name:c.name,lat:c.lat,lng:c.lng,custom:true,id:c.id});
  return [...m.values()].filter(x=>!hid.has(`${org}__${x.name}`)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 }
 function stationUnitCount(org,name){return (db.units||[]).filter(u=>u.org===org&&u.location===name).length}
-function udPickStation(name){unitDraft.location=name;unitDraft.pos="";render("mittel")}
+function udPickStation(name){unitDraft.location=name;unitDraft.pos="";unitDraft.locMode="wache";render("mittel")}
 function udAddStationMap(){
  const d=unitDraft; if(!d||!d.org){toast("Bitte zuerst die Kategorie wählen");return}
  const st=stationList(d.org).find(x=>x.name===d.location&&x.lat!=null);
@@ -9448,21 +9453,22 @@ function udPickMapPoint(){
 }
 function udParsePos(raw){const m=String(raw||"").replace(/[()]/g,"").match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/);if(!m)return null;const la=Number(m[1].replace(",",".")),lo=Number(m[2].replace(",","."));return la>47&&la<56&&lo>5&&lo<16?[la,lo]:null}
 function stationPickHTML(d){
+ // v6.94: Standard = nur Wache auswählen. Kartenpunkt/Koordinaten nur aufgeklappt unter „Anderer Standort“.
  if(!d.org)return "";
  const L=stationList(d.org);
- const mode=d.locMode||(String(d.pos||"").trim()?"koord":"wache");
- const tab=(k,t)=>`<button style="padding:5px 10px;font-size:12.5px" class="${mode===k?"primary":""}" onclick="udLocMode('${k}')">${t}</button>`;
- const pos=udParsePos(d.pos);
- const cur=pos?`📍 Eigener Standort ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}${d.location?` · Wache/Name: ${esc(d.location)}`:""}`:d.location?`🏠 Wache: ${esc(d.location)}`:`<span style="color:#b45309">noch kein Standort</span>`;
- const body=mode==="wache"?`<input list="unitLocList" value="${esc(d.location)}" placeholder="Wache suchen oder Namen eingeben" oninput="unitDraft.location=this.value"><datalist id="unitLocList">${L.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>
-  <div class="row" style="gap:4px;flex-wrap:wrap;max-height:150px;overflow:auto;margin-top:6px">${L.map(x=>`<span style="display:inline-flex;gap:0"><button style="padding:4px 9px;font-size:12px;border-radius:8px 0 0 8px" class="${d.location===x.name?"primary":""}" onclick="udPickStation(${esc(JSON.stringify(x.name))})" title="${x.lat!=null?`${(+x.lat).toFixed(4)}, ${(+x.lng).toFixed(4)}`:"ohne Koordinaten"} · ${stationUnitCount(d.org,x.name)} Fahrzeug(e)">${x.custom?"📍 ":""}${esc(x.name)}</button><button style="padding:4px 6px;font-size:11px;border-radius:0 8px 8px 0" onclick="udRemoveStation(${esc(JSON.stringify(x.name))})" title="Wache entfernen">✕</button></span>`).join("")}</div>
-  <div class="row" style="margin-top:4px"><button style="font-size:12px" onclick="udAddStationMap()">📍 Neue Wache auf der Karte hinzufügen</button></div>`
-  :mode==="karte"?`<div class="row" style="margin-top:4px"><button onclick="udPickMapPoint()">🗺️ Punkt auf der Karte wählen</button>${pos?`<button onclick="unitDraft.pos='';render('mittel')">✕ Punkt entfernen</button>`:""}</div>`
-  :`<input value="${esc(d.pos||"")}" placeholder="Breite, Länge – z. B. 53.4463, 8.1081 (aus Google Maps kopiert)" oninput="unitDraft.pos=this.value">`;
- return `<label style="margin-top:8px">📍 Standort <span class="muted" style="font-weight:500">(eins reicht: Wache, Kartenpunkt oder Koordinaten)</span></label>
-  <div class="row" style="gap:4px">${tab("wache","🏠 Wache")}${tab("karte","🗺️ Auf der Karte")}${tab("koord","📐 Koordinaten")}</div>
-  <div style="margin-top:6px">${body}</div>
-  <div class="muted" style="font-size:12px;margin-top:4px">Aktuell: ${cur}${pos&&mode==="wache"?` <button style="padding:2px 6px;font-size:11px" onclick="unitDraft.pos='';render('mittel')">Kartenpunkt entfernen (Standort der Wache nehmen)</button>`:""}</div>`;
+ const pos=udParsePos(d.pos), st=L.find(x=>x.name===d.location);
+ const stPt=st&&st.lat!=null?[+st.lat,+st.lng]:null;
+ const ownPt=pos&&!(stPt&&Math.abs(pos[0]-stPt[0])<0.0008&&Math.abs(pos[1]-stPt[1])<0.0008); // eigener Punkt ≠ Wache
+ const more=d.locMode==="karte"||d.locMode==="koord"||(ownPt&&d.locMode!=="wache");
+ const cur=ownPt?`📍 eigener Punkt ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}${d.location?` (Wache: ${esc(d.location)})`:""}`:d.location?`🏠 ${esc(d.location)}${stPt||pos?"":` <span style="color:#b45309">– Wache ohne Standort, bitte unten auf der Karte setzen</span>`}`:`<span style="color:#b45309">bitte eine Wache auswählen</span>`;
+ return `<label style="margin-top:8px">🏠 Wache</label>
+  <input list="unitLocList" value="${esc(d.location)}" placeholder="Wache suchen …" oninput="unitDraft.location=this.value;unitDraft.pos='';unitDraft.locMode='wache'" onchange="render('mittel')"><datalist id="unitLocList">${L.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>
+  <div class="row" style="gap:4px;flex-wrap:wrap;max-height:150px;overflow:auto;margin-top:6px">${L.map(x=>`<span style="display:inline-flex;gap:0"><button style="padding:4px 9px;font-size:12px;border-radius:8px 0 0 8px" class="${d.location===x.name&&!ownPt?"primary":""}" onclick="udPickStation(${esc(JSON.stringify(x.name))})" title="${stationUnitCount(d.org,x.name)} Fahrzeug(e)">${x.custom?"📍 ":""}${esc(x.name)}</button><button style="padding:4px 6px;font-size:11px;border-radius:0 8px 8px 0" onclick="udRemoveStation(${esc(JSON.stringify(x.name))})" title="Wache entfernen">✕</button></span>`).join("")}</div>
+  <div class="muted" style="font-size:12px;margin-top:4px">Ausgewählt: ${cur}</div>
+  <details style="margin-top:6px" ${more?"open":""}><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">📍 Anderer Standort (neue Wache, Punkt auf der Karte oder Koordinaten) – nur bei Bedarf</summary>
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button style="font-size:12px" onclick="udAddStationMap()">📍 Neue Wache auf der Karte</button><button style="font-size:12px" onclick="udPickMapPoint()">🗺️ Eigenen Punkt auf der Karte</button>${ownPt?`<button style="font-size:12px" onclick="unitDraft.pos='';unitDraft.locMode='wache';render('mittel')">✕ Punkt entfernen (Wache nehmen)</button>`:""}</div>
+   <input style="margin-top:6px" value="${ownPt?esc(d.pos||""):""}" placeholder="oder Koordinaten: Breite, Länge (z. B. 53.4463, 8.1081)" oninput="unitDraft.pos=this.value;unitDraft.locMode='koord'">
+  </details>`;
 }
 // Punkt auf einer Karte wählen (eigenes Fenster, funktioniert auch über einem anderen Fenster)
 let pickMap=null;
@@ -9552,7 +9558,7 @@ function saveUnitDraft(){
  if(!d.org){toast("Bitte eine Kategorie wählen");return}
  const type=String(d.type||"").trim(); if(!type){toast("Bitte einen Fahrzeugtyp wählen");return}
  const name=String(d.name||d.opta||"").trim(); if(!name){toast("Bitte Kurzname oder Funkrufname eingeben");return}
- if(!String(d.location||"").trim()&&!String(d.pos||"").trim()){toast("Bitte einen Standort angeben – Wache, Punkt auf der Karte oder Koordinaten (eins reicht)");return}
+ if(!String(d.location||"").trim()&&!String(d.pos||"").trim()){toast("Bitte eine Wache auswählen");return}
  if(!String(d.location||"").trim())d.location="Eigener Standort"; // v6.88: nur Kartenpunkt/Koordinaten
  if(d.dutyOn){
    if(hmToMin(d.duty.from)==null||hmToMin(d.duty.to)==null){toast("Bitte Dienstzeiten von/bis angeben");return}
@@ -9574,7 +9580,12 @@ function saveUnitDraft(){
      const la=m&&Number(m[1].replace(",",".")), lo=m&&Number(m[2].replace(",","."));
      if(!m||!(la>47&&la<56&&lo>5&&lo<16)){toast("Standort bitte als „Breite, Länge“ angeben, z. B. 53.4463, 8.1081");return}
      fields.homeLat=la;fields.homeLng=lo;
-   }else{fields.homeLat=null;fields.homeLng=null}
+   }else{
+     // v6.94: nur Wache gewählt → Standort der Wache übernehmen (sonst hätte das Fahrzeug keinen Standort)
+     const loc=String(d.location||"").trim(), st=loc?stationList(d.org).find(x=>x.name===loc):null;
+     if(st&&st.lat!=null&&(st.fromHome||!stationFixedPoint(d.org,loc))){fields.homeLat=Number(st.lat);fields.homeLng=Number(st.lng)}
+     else{fields.homeLat=null;fields.homeLng=null}
+   }
  }
  fields.turnoutMin=String(d.turnoutMin??"").trim()===""?"":Math.max(0,Number(d.turnoutMin)||0);
  // v6.52: Rettungsdienst-Fahrzeug einem Nachbarkreis zugeordnet → wird Fahrzeug dieses (bestehenden) Kreises
