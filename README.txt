@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.89:
+- Fehler behoben (selbst eingebaut in v6.79): In LST Ostfriesland und GOL kam bei Adressen mitten in Oldenburg „Vermutlich nicht zuständig“. Grund: Die Zuständigkeit wurde über den Ortsnamen gesucht, und „Oldenburg“ passte weder zu „Oldenburg (Stadt)“ noch zu „Oldenburg (Land)“. Jetzt wird der Bereich eindeutig aus der OSM-Adresse bestimmt: Steht dort „Landkreis …“, gilt dieser Landkreis (Landkreis Oldenburg → LK Oldenburg); kreisfreie Städte (Oldenburg, Delmenhorst, Emden) haben in OSM keinen Landkreis und werden über den Stadtnamen erkannt. Nur Adressen in Niedersachsen/Bremen. Oldenburg in Holstein, Varel (Friesland), Bremen usw. bleiben „nicht zuständig“.
+- Der Einsatz wird auch dem richtigen Bereich zugeordnet (vorher konnte „Landkreis Oldenburg“ in der Adresse als Stadt Oldenburg gewertet werden).
+- Hinweistext „nicht zuständig“ nennt in den Regionen-Szenarien die eigenen Bereiche statt Friesland/Wilhelmshaven.
+
 Version 6.88:
 - Fahrzeug anlegen/bearbeiten: Standort an einer Stelle mit drei Wegen – „Wache“ (aus der Liste wählen, suchen oder neue Wache auf der Karte anlegen), „Auf der Karte“ (Punkt antippen) oder „Koordinaten“ (Breite, Länge). Eins reicht. Darunter steht, welcher Standort gerade gilt. Ohne Wache wird das Fahrzeug unter „Eigener Standort“ geführt. Ohne jeden Standort lässt sich nicht speichern.
 - Fahrzeug im Nachbarkreis: Hinweis ergänzt, dass Wache, Kartenpunkt oder Koordinaten reichen.

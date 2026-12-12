@@ -326,7 +326,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.88</span>
+  <span id="versionTag" class="tb-ver">v6.89</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1321,6 +1321,24 @@ const REGION_NORM=s=>String(s||"").toLowerCase().replace(/ß/g,"ss").replace(/ä
 const REGION_TOWN_IDX=REGION?REGION.towns.map(t=>[" "+REGION_NORM(t[0])+" ",t[3]]).sort((a,b)=>b[0].length-a[0].length):[];
 const REGION_DIST={};if(REGION)REGION.areas.forEach(a=>{REGION_DIST[a.district]=a.k});
 function regionAreaLabel(k){const a=REGION&&REGION.areas.find(x=>x.k===k);return a?a.label:k}
+// v6.89: Bereich (Landkreis / kreisfreie Stadt) eindeutig bestimmen – „Landkreis Oldenburg“ ≠ Stadt Oldenburg.
+// Kreisfreie Städte haben in OpenStreetMap keinen Landkreis; Landkreis-Orte haben „Landkreis …“.
+function regionDistrictName(n,land){if(!REGION||!n)return null;n=String(n).replace(/^(Landkreis|Kreis|Stadt|Kreisfreie Stadt)\s+/i,"").replace(/\s*\((Oldb|Oldenburg)\)\s*$/i,"").trim();
+ const c=land?[`${n} (Land)`,n]:[`${n} (Stadt)`,n];for(const x of c)if(REGION_DIST[x])return x;return null}
+function regionDistrictOfAddr(a){
+ if(!a)return null; const st=String(a.state||"");
+ if(st&&!/Niedersachsen|Bremen/i.test(st))return null;
+ if(a.county)return regionDistrictName(a.county,true);
+ return regionDistrictName(a.city||a.town||a.municipality,false);
+}
+function regionDistrictOfText(t){ // aus OSM-Anzeigeadresse („…, Hatten, Landkreis Oldenburg, Niedersachsen, …“)
+ if(!REGION)return null; const s=String(t||"");
+ const m=s.match(/(?:^|,)\s*(?:Landkreis|Kreis)\s+([^,]+?)\s*(?=,|$)/);
+ if(m)return regionDistrictName(m[1],true);
+ if(!/,\s*(Niedersachsen|Bremen)\s*,/.test(s))return null;
+ const parts=s.split(",").map(x=>x.trim()), i=parts.findIndex(x=>/^(Niedersachsen|Bremen)$/.test(x));
+ return i>0?regionDistrictName(parts[i-1],false):null;
+}
 function regionAreaOfText(t){const s=" "+REGION_NORM(t)+" ";for(const [n,k] of REGION_TOWN_IDX)if(s.includes(n))return k;for(const a of REGION.areas)if(s.includes(" "+REGION_NORM(a.label)+" "))return a.k;return null}
 function regionAreaOfPoint(lat,lng){if(!Number.isFinite(+lat)||!Number.isFinite(+lng))return null;let best=null,bd=1e9;for(const t of REGION.towns){const d=haversine(+lat,+lng,t[1],t[2]);if(d<bd){bd=d;best=t[3]}}return bd<15?best:null}
 function regionTownPool(){const a=dispatchArea();const f=REGION.towns.filter(t=>a==="beide"||t[3]===a);return f.length?f:REGION.towns}
@@ -5303,7 +5321,7 @@ function notruf(){
    ${dupCallBannerHTML(c)}
    ${q?`<div class="muted" style="margin-top:10px">Frage ${answeredCount+1} von ${QS.length}</div>
    <div style="height:6px;background:#eef2f6;border-radius:999px;margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round(100*answeredCount/QS.length)}%;background:#e30613"></div></div>`:""}
-   <div style="margin-top:15px">${outOfArea?`<div class="suggest" style="background:#fff8e1;border-color:#f0c419"><h2>⚠️ Vermutlich nicht zuständig</h2><p>Der Einsatzort scheint auf dem Gebiet der Stadt Wilhelmshaven oder außerhalb des Landkreises Friesland zu liegen (${esc(c.geocodedAddress||c.location)}).</p><div class="row" style="margin:10px 0"><button class="primary" onclick="weiterverbindenCall()">📞 Weiterverbinden</button><button onclick="overrideJurisdiction()">Trotzdem hier bearbeiten</button></div></div>`:(q?qsWithPrefill(q):(c.answers.callType&&c.answers.callType!=="112"&&c.answers.callType!=="116117"?`<div class="suggest"><h2>☎️ Weiterleitung</h2><p>${esc(c.suggestion)}</p><p class="muted">Kein Fall für diese Rettungsleitstelle – kein Alarmvorschlag, keine weiteren Fragen nötig.</p><button onclick="render('leitstelle')">Zur Übersicht</button></div>`:`<div class="suggest"><h2>✅ Abfrage abgeschlossen</h2><p>${c.suggestion||"Kein Alarmvorschlag verfügbar."}</p><div class="row" style="margin:10px 0">${c.alarmTime?`<button class="primary" style="background:#ea580c;border-color:#ea580c" onclick="realarmFromNotruf()">📢 Alarm ändern / erneut senden</button>`:`<button class="primary" onclick="prepareAlarm()">🚨 Vorschlag alarmieren</button>`}<button onclick="render('karte')">🗺️ Notfallort prüfen</button></div><button onclick="toggleNotrufDetails()">🔍 ${notrufDetailsVisible?"Details verbergen":"Interne Codes & Rohdaten anzeigen"}</button><div class="${notrufDetailsVisible?"":"hidden"}" style="margin-top:10px"><hr><b>Einsatzstichwort (intern)</b><div class="big">${esc(c.keyword)}</div><b>Antworten (Rohdaten)</b><pre style="white-space:pre-wrap">${esc(JSON.stringify(c.answers,null,2))}</pre></div></div>`))}</div>
+   <div style="margin-top:15px">${outOfArea?`<div class="suggest" style="background:#fff8e1;border-color:#f0c419"><h2>⚠️ Vermutlich nicht zuständig</h2><p>${REGION?`Der Einsatzort scheint außerhalb des Bereichs dieser Leitstelle (${esc(REGION.areas.map(a=>a.label).join(", "))}) zu liegen`:"Der Einsatzort scheint auf dem Gebiet der Stadt Wilhelmshaven oder außerhalb des Landkreises Friesland zu liegen"} (${esc(c.geocodedAddress||c.location)}).</p><div class="row" style="margin:10px 0"><button class="primary" onclick="weiterverbindenCall()">📞 Weiterverbinden</button><button onclick="overrideJurisdiction()">Trotzdem hier bearbeiten</button></div></div>`:(q?qsWithPrefill(q):(c.answers.callType&&c.answers.callType!=="112"&&c.answers.callType!=="116117"?`<div class="suggest"><h2>☎️ Weiterleitung</h2><p>${esc(c.suggestion)}</p><p class="muted">Kein Fall für diese Rettungsleitstelle – kein Alarmvorschlag, keine weiteren Fragen nötig.</p><button onclick="render('leitstelle')">Zur Übersicht</button></div>`:`<div class="suggest"><h2>✅ Abfrage abgeschlossen</h2><p>${c.suggestion||"Kein Alarmvorschlag verfügbar."}</p><div class="row" style="margin:10px 0">${c.alarmTime?`<button class="primary" style="background:#ea580c;border-color:#ea580c" onclick="realarmFromNotruf()">📢 Alarm ändern / erneut senden</button>`:`<button class="primary" onclick="prepareAlarm()">🚨 Vorschlag alarmieren</button>`}<button onclick="render('karte')">🗺️ Notfallort prüfen</button></div><button onclick="toggleNotrufDetails()">🔍 ${notrufDetailsVisible?"Details verbergen":"Interne Codes & Rohdaten anzeigen"}</button><div class="${notrufDetailsVisible?"":"hidden"}" style="margin-top:10px"><hr><b>Einsatzstichwort (intern)</b><div class="big">${esc(c.keyword)}</div><b>Antworten (Rohdaten)</b><pre style="white-space:pre-wrap">${esc(JSON.stringify(c.answers,null,2))}</pre></div></div>`))}</div>
   </div>
   ${leitPanelHTML(c)}
   ${doorPanelHTML(c)}
@@ -5892,7 +5910,7 @@ function isOutOfJurisdiction(r){
  if(!addr)return false;
  const city=(addr.city||addr.town||addr.municipality||"").toLowerCase();
  const area=dispatchArea(); // v5.75
- if(REGION){const k=REGION_DIST[(addr.city||"").replace(/^Stadt /,"")]||REGION_DIST[String(addr.county||"").replace(/^Landkreis /,"")]||REGION_DIST[city.charAt(0).toUpperCase()+city.slice(1)];return !k} // v6.79: nur außerhalb der Region
+ if(REGION)return !regionDistrictOfAddr(addr); // v6.89: Kreis/kreisfreie Stadt eindeutig aus der Adresse
  if(city.includes("wilhelmshaven"))return area==="fri"; // v5.47: Stadt Wilhelmshaven gehört zur LST Friesland-Wilhelmshaven
  if(area==="whv")return true;
  const county=(addr.county||"").toLowerCase();
@@ -12327,7 +12345,7 @@ function isBuiltinAao(id){const s=String(id);return LINKED_AAO_IDS.has(s)||(/^wh
 // Zu jeder Standard-AAO gibt es eine WHV-Fassung (ID „whv-<id>“), einzeln bearbeitbar. Bei einem Einsatz
 // in Wilhelmshaven gilt die WHV-Fassung, sonst die Friesland-Fassung. Wasser-AAOs: BF statt DLRG.
 let AAO_AREA_CTX=null;
-function callAreaOf(c){if(REGION&&c)return areaOfText(`${c.location||""} ${c.geocodedAddress||""}`)||regionAreaOfPoint(c.lat,c.lng)||REGION.areas[0].k;
+function callAreaOf(c){if(REGION&&c){const d=regionDistrictOfText(c.geocodedAddress);if(d&&REGION_DIST[d])return REGION_DIST[d];return areaOfText(`${c.location||""} ${c.geocodedAddress||""}`)||regionAreaOfPoint(c.lat,c.lng)||REGION.areas[0].k}
  if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY()||!c)return "fri";return /wilhelmshaven/i.test(`${c.location||""} ${c.geocodedAddress||""}`)?"whv":"fri"}
 function whvAaoVariant(base){
  const v=JSON.parse(JSON.stringify(base)), water=(base.rules&&base.rules.event==="Person im Wasser")||(base.units||[]).some(x=>x.org==="DLRG"&&/^(RTB|GW Wasserrettung)$/.test(x.type))||String(base.id)==="19";
