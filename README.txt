@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.95:
+- Fahrzeug anlegen/bearbeiten: Eine ausgewählte Wache wird übernommen statt neu angelegt. Name exakt wie die bestehende Wache (auch bei anderer Groß-/Kleinschreibung oder Leerzeichen im Suchfeld) und Landkreis der Wache. Vorher konnte dieselbe Wache ein zweites Mal entstehen – z. B. unter einem anderen Landkreis, wenn beim Fahrzeug noch ein anderer Kreis eingestellt war.
+
 Version 6.94:
 - Fahrzeug anlegen/bearbeiten: Es reicht, die Wache auszuwählen. Die Wache-Auswahl steht immer oben; Karte und Koordinaten sind unter „Anderer Standort“ eingeklappt und nur bei Bedarf.
 - Fehler behoben (selbst eingebaut in v6.88): In GOL, LST Ostfriesland und Wilhelmshaven kennt die Wachenliste den Standort nur über die Fahrzeuge. Beim Auswählen einer Wache wurde der Standort des Fahrzeugs gelöscht – das Fahrzeug stand dann ohne Standort da bzw. an einem falschen Ort, und beim Öffnen erschienen Koordinaten. Jetzt übernimmt das Fahrzeug beim Auswählen den Standort der Wache. Fahrzeuge, deren Standort genau der Wache entspricht, zeigen keine Koordinaten mehr an.
