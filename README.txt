@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 6.92:
+- Ursache „optionale Fahrzeuge fehlen“ gefunden: Die AAO war je Szenario getrennt gespeichert. Die in Friesland/Wilhelmshaven eingestellten optionalen Fahrzeuge (z. B. R1N1_Reanimation: NKTW, RTW, HLF optional) gab es in GOL, LST Ostfriesland usw. gar nicht – dort galt die Standard-AAO ohne optionale Fahrzeuge. Darum fehlte die Liste.
+- Jetzt gilt EINE gemeinsame AAO (inkl. Abfrage-Einstellungen und Zusatzalarmierung nach Fahrzeugmenge) für alle Szenarien, auch eigene. Gespeichert wird am Platz von Friesland/Wilhelmshaven (Live-Datenbank) bzw. auf dem Gerät. Eine Änderung in einem Szenario gilt beim nächsten Öffnen in allen anderen.
+- Beim ersten Öffnen eines anderen Szenarios mit dieser Version wird dessen bisherige eigene AAO durch die gemeinsame ersetzt (ohne Rückfrage), damit sie die Friesland-AAO nicht überschreibt. Eigene AAO-Änderungen, die nur in GOL/Ostfriesland/Bremen gemacht wurden, gehen dabei verloren.
+- Fahrzeuge bleiben je Szenario getrennt.
+- Die WHV-Varianten der AAOs stehen nur in Friesland/Wilhelmshaven in der AAO-Liste.
+
 Version 6.91:
 - Zuständigkeit jetzt in allen Szenarien klar eingegrenzt (Landkreis bzw. kreisfreie Stadt aus der OSM-Adresse):
   • Friesland/Wilhelmshaven (auch „klassisch“): Platz Friesland = nur Landkreis Friesland, Platz Wilhelmshaven = nur Stadt Wilhelmshaven. Fehler behoben: Adressen in kreisfreien Städten (z. B. Stadt Oldenburg, Delmenhorst) galten bisher als zuständig, weil dort in OSM kein Landkreis steht. Adressen außerhalb Niedersachsens sind nie zuständig.

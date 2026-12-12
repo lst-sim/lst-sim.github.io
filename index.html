@@ -326,7 +326,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v6.91</span>
+  <span id="versionTag" class="tb-ver">v6.92</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -12272,6 +12272,7 @@ let ghBusy=false; const ghAutoTimers={};
 // Mit eingerichtetem Token wird jede Änderung automatisch (kurz verzögert) in GitHub gespeichert.
 function ghAutoSave(kind){
  // Immer: dauerhaft in der Live-Datenbank speichern (ohne Einrichtung). Zusätzlich GitHub, falls Token da.
+ if(kind==="aao")aaoShareLocalPush(); // v6.92: gemeinsame AAO für alle Szenarien
  db["cfgDirty_"+kind]=true; localStorage.setItem(KEY,JSON.stringify(db));
  clearTimeout(ghAutoTimers["cfg"+kind]);ghAutoTimers["cfg"+kind]=setTimeout(()=>cfgPut(kind),1000);
  if(!ghToken())return;clearTimeout(ghAutoTimers[kind]);ghAutoTimers[kind]=setTimeout(()=>saveSetupToGitHub(kind),1500);
@@ -12279,7 +12280,29 @@ function ghAutoSave(kind){
 // ─── Dauerhafter Stand für AAOs/Fahrzeuge in der Live-Datenbank (geräteübergreifend) ─────────
 // Fester Speicherplatz unabhängig von der Sitzung; jedes Gerät lädt beim Start den neuesten Stand.
 const CFG_SID="LST-SIM-STANDARD";
-function cfgURL(kind){const base=cleanDatabaseURL(db.cloud?.databaseURL||"");return base?`${base}/sessions/${CFG_SID}/config/${currentScenarioId}/${kind}.json`:null}
+// v6.92: AAOs (mit Abfrage-Einstellungen) gelten für ALLE Szenarien gemeinsam – gespeichert am Platz des
+// Hauptszenarios Friesland/Wilhelmshaven. Fahrzeuge bleiben je Szenario getrennt.
+const AAO_SHARED_SC="fri-whv";
+function cfgURL(kind){const base=cleanDatabaseURL(db.cloud?.databaseURL||"");return base?`${base}/sessions/${CFG_SID}/config/${kind==="aao"?AAO_SHARED_SC:currentScenarioId}/${kind}.json`:null}
+// Ohne Live-Datenbank: AAOs auf diesem Gerät zwischen den Szenarien abgleichen (neuester Stand gewinnt)
+const AAO_SHARED_KEY=()=>SCENARIOS[AAO_SHARED_SC].storageKey;
+function aaoShareLocalPull(){
+ if(IS_MONITOR||currentScenarioId===AAO_SHARED_SC)return false;
+ try{const o=JSON.parse(localStorage.getItem(AAO_SHARED_KEY())||"null");if(!o||!Array.isArray(o.aao))return false;
+   const theirs=o.cfgStamp_aao||o.aaoLocalStamp||"", mine=db.cfgStamp_aao||db.aaoLocalStamp||"";
+   if(theirs&&mine&&theirs<=mine)return false;
+   if(!theirs&&mine)return false;
+   applySetupData("aao",{aao:o.aao,deletedAaoIds:o.deletedAaoIds||[],qsConfig:o.qsConfig,aaoQty:o.aaoQty});
+   if(theirs){db.cfgStamp_aao=theirs;db.aaoLocalStamp=theirs} delete db.cfgDirty_aao; save(); return true;
+ }catch(e){return false}
+}
+function aaoShareLocalPush(){
+ if(IS_MONITOR||currentScenarioId===AAO_SHARED_SC)return;
+ try{const k=AAO_SHARED_KEY(),o=JSON.parse(localStorage.getItem(k)||"null");if(!o)return;
+   const st=new Date().toISOString(); o.aao=JSON.parse(JSON.stringify(db.aao||[]));o.deletedAaoIds=db.deletedAaoIds||[];o.qsConfig=JSON.parse(JSON.stringify(db.qsConfig||{}));o.aaoQty=JSON.parse(JSON.stringify(db.aaoQty||[]));
+   o.aaoLocalStamp=st; db.aaoLocalStamp=st; localStorage.setItem(k,JSON.stringify(o));
+ }catch(e){}
+}
 async function cfgGet(kind){
  const u=cfgURL(kind); if(!u)return null;
  try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return null;const v=await r.json();if(!v||!v.stamp||!v.json)return null;const d=JSON.parse(v.json);return d&&d.format==="leitstelle.sim"?{stamp:v.stamp,data:d}:null}catch(e){return null}
@@ -12321,11 +12344,15 @@ async function cfgSync(kind,manual=false){
      const differs=setupListJSON(kind,remote.data)!==setupListJSON(kind,setupData(kind));
      if(!differs){db["cfgStamp_"+kind]=remote.stamp;localStorage.setItem(KEY,JSON.stringify(db));return}
      // Erstes Zusammenführen: dieses Gerät hat eigene Änderungen, aber noch nie synchronisiert
+     if(kind==="aao"&&db.aaoForceShared){delete db.aaoForceShared;apply();return}
      if(!local&&HAD_LOCAL_DATA&&hasOwnEdits(kind)){
        if(confirm(`Auf diesem Gerät gibt es eigene ${label}, und es gibt bereits einen gespeicherten Stand (${new Date(remote.stamp).toLocaleString("de-DE")}).\n\nOK = ${label} von DIESEM Gerät behalten und dauerhaft speichern\nAbbrechen = gespeicherten Stand laden`)){cfgPut(kind);return}
      }
      apply();
    }else if(local>remote.stamp)cfgPut(kind);
+   if(kind==="aao")delete db.aaoForceShared;
+ }else if(kind==="aao"&&currentScenarioId!==AAO_SHARED_SC){
+   // v6.92: gemeinsame AAO noch nie gespeichert – nicht mit dem Stand eines Nebenszenarios anlegen
  }else if(HAD_LOCAL_DATA||local){
    cfgPut(kind); // noch nichts gespeichert → Stand dieses Geräts als dauerhaften Stand ablegen
  }
@@ -12528,7 +12555,7 @@ function aaoRowHTML(a){
 }
 function aaoAreaView(){try{return localStorage.getItem("lst-aao-area")==="whv"?"whv":"fri"}catch(e){return "fri"}}
 function setAaoAreaView(v){try{localStorage.setItem("lst-aao-area",v)}catch(e){};render("aao")}
-function aaoInView(a){if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY())return true;const v=aaoAreaView();return v==="whv"?(a.area==="whv"||(!a.area&&!isBuiltinAao(a.id))):a.area!=="whv"}
+function aaoInView(a){if(SC_BASE!=="fri-whv"||CUSTOM_SC_EARLY())return !/^whv-/.test(String(a.id)); /* v6.92: WHV-Varianten nur in Fri/WHV */const v=aaoAreaView();return v==="whv"?(a.area==="whv"||(!a.area&&!isBuiltinAao(a.id))):a.area!=="whv"}
 function aaoGroupsHTML(){
  const by={}; (db.aao||[]).filter(aaoInView).forEach(a=>{const t=aaoTopic(a);(by[t]=by[t]||[]).push(a)});
  const v=aaoAreaView(), areaBar=SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY()?`<div class="seg" style="margin:8px 0">${[["fri","Friesland"],["whv","Wilhelmshaven"]].map(([k,t])=>`<button class="${v===k?"on":""}" onclick="setAaoAreaView('${k}')">${t}</button>`).join("")}</div><p class="muted" style="font-size:12px;margin:0 0 6px">${v==="whv"?"Diese AAOs gelten nur für Einsätze in Wilhelmshaven und lassen sich unabhängig von Friesland ändern. Eigene AAOs ohne Bereich gelten für beide.":"Diese AAOs gelten für Einsätze in Friesland. Eigene AAOs ohne Bereich gelten auch für Wilhelmshaven."}</p>`:"";
@@ -17838,7 +17865,10 @@ if(!initVehicleMode()){
    if(resetChanged)save();
  }
  render(IS_MONITOR?monitorStartPage:"leitstelle");
- if(!IS_MONITOR){cfgSync("aao").then(()=>cfgSync("units"))}
+ if(!IS_MONITOR){try{
+   // v6.92 einmalig: alter AAO-Stand dieses Szenarios darf die gemeinsame AAO nicht überschreiben
+   if(currentScenarioId!==AAO_SHARED_SC&&!db.aaoSharedV692){delete db.cfgStamp_aao;delete db.cfgDirty_aao;delete db.aaoLocalStamp;db.aaoSharedV692=true;db.aaoForceShared=true;save()}
+   if(aaoShareLocalPull()&&!uiLocked)render(currentPage)}catch(e){};cfgSync("aao").then(()=>cfgSync("units"))}
  if(db.cloud?.enabled && !IS_MONITOR) startCloudPolling();
  startStateSync();
 }
