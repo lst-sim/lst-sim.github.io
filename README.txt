@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.00:
+- GOL: weitere Funkrufnamen erschlossen (25 → 6 ohne Funkrufnamen). Regel:
+  • Wache hat schon Fahrzeuge mit Funkrufnamen → deren Vorsatz und Wachennummer; Endung wie dort (Feuerwehr: Ortswehr-Endung; gleiche Endung bei allen, z. B. -21 DRK BS Cloppenburg), sonst nächste freie laufende Nummer.
+  • Wache ohne bekannten Funkrufnamen → Zehnerreihe der Organisation im Kreis + Endziffer der Gemeinde laut Feuerwehr-Nummer (Beispiel von dir: MHD Altmoorhausen, FF Hude 16 → Johannes Oldenburg-Land 66/82-01). Stadt Oldenburg: Endziffer 0.
+  • Kennzahlen aus den vorhandenen Daten: MTW/BTW 17, Boote 79, KTW 92, RTW 83, NEF 82, GW-Logistik 68 (zweites Fahrzeug 64), GW-San/GW-Rett 96, LKW (Betreuung) 74, Feldküche 69.
+  Neu u. a.: Johannes Oldenburg-Land 66/82-01 (NEF Altmoorhausen), Rotkreuz Oldenburg-Land 48/17-01, 48/74-01, 48/69-01 (DRK Wildeshausen/Dötlingen), Pelikan Cloppenburg 75/17-01 und 75/79-01 (DLRG Emstek), Akkon Oldenburg 50/17-04, 50/68-01, 50/96-01, 50/92-02 (JUH OV Oldenburg), Akkon Wesermarsch 51/83-02 und 51/74-01 (JUH Berne), 49/83-02 (JUH Stollhamm), Florian Cloppenburg 21/68-10 und 21/64-10 (FF Löningen). Im Hinweis steht jeweils „Funkrufname abgeleitet (…)“.
+- Weiter ohne Funkrufnamen: 5 THW-Boote (eigenes Kennungsschema) und das Boot der WF PreussenElektra (Werkfeuerwehr ohne Vergleichsfahrzeug).
+- Gespeicherte GOL-Daten werden beim Öffnen einmalig angeglichen.
+
 Version 6.99:
 - GOL: Funkrufnamen für Boote (Kennzahl 79) und MTW/BTW (Kennzahl 17) abgeleitet, wo die Wache andere Fahrzeuge mit bekanntem Funkrufnamen hat – Vorsatz und Wachennummer von dort; Feuerwehr mit der Ortswehr-Endung der Wache, Hilfsorganisationen mit der nächsten freien laufenden Nummer. Im Hinweis steht jeweils „Funkrufname abgeleitet (Kennzahl …)“, weil es nicht die veröffentlichte Kennung ist. 18 Fahrzeuge, z. B. Florian Oldenburg-Land 13/79-01 (RTB Ahlhorn), Rotkreuz Oldenburg-Land 42/17-02 (MTW Ganderkesee), Akkon Wesermarsch 51/17-01 (BTW Berne).
 - Nicht abgeleitet: THW (eigenes Kennungsschema), Wachen ohne ein einziges Fahrzeug mit bekanntem Funkrufnamen (z. B. WF PreussenElektra, JUH OV Oldenburg) und alle anderen Fahrzeugarten (Feldküchen, Logistik, NEF/RTW ohne Kennung). Noch 25 Fahrzeuge ohne Funkrufnamen.
