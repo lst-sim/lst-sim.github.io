@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.02</span>
+  <span id="versionTag" class="tb-ver">v7.03</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1138,6 +1138,32 @@ const REGION_GOL={id:"gol",label:"GOL",
  plates:[["OL",4],["DEL",2],["WST",2],["CLP",3],["BRA",2],["FRI",0.5],["HB",0.5],["VEC",0.4],["LER",0.3],["HH",0.2],["B",0.1]]};
 function numOk0(v){return v!==null&&v!==""&&v!==undefined&&Number.isFinite(Number(v))}
 const DEFAULTS_GOL=regionDefaults(REGION_GOL);
+// v7.03: Übungsszenario „Regionalleitstelle Niedersachsen-Nord“ – fasst ALLE eingepflegten Fahrzeuge zusammen:
+// Fri/WHV (Friesland + Wilhelmshaven), LST Ostfriesland (Aurich, Leer, Wittmund, Emden) und GOL (Stadt Oldenburg,
+// LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch). Fiktive Leitstelle (gibt es so nicht).
+const REGION_NN={id:"nn",label:"RLS Niedersachsen-Nord",
+ areas:[{k:"fri",label:"Friesland",district:"Friesland",rm:3},{k:"whv",label:"Wilhelmshaven",district:"Wilhelmshaven",rm:3},
+   {k:"aur",label:"Aurich",district:"Aurich",rm:4},{k:"ler",label:"Leer",district:"Leer",rm:4},{k:"wtm",label:"Wittmund",district:"Wittmund",rm:2},{k:"emd",label:"Emden",district:"Emden",rm:2},
+   {k:"ols",label:"Oldenburg",district:"Oldenburg (Stadt)",rm:4},{k:"oll",label:"LK Oldenburg",district:"Oldenburg (Land)",rm:3},{k:"del",label:"Delmenhorst",district:"Delmenhorst",rm:2},
+   {k:"amm",label:"Ammerland",district:"Ammerland",rm:3},{k:"clp",label:"Cloppenburg",district:"Cloppenburg",rm:4},{k:"bra",label:"Wesermarsch",district:"Wesermarsch",rm:2}],
+ stations:[...REGION_OF_DATA.stations,...REGION_GOL_DATA.stations],
+ towns:[...REGION_OF_DATA.towns,...REGION_GOL_DATA.towns,
+   // Wilhelmshaven: Orte wie bei den Nachbar-Anfragen der LST Ostfriesland
+   ["Wilhelmshaven",53.526,8.108,"whv",1],["Wilhelmshaven-Voslapp",53.602,8.108,"whv",0],["Wilhelmshaven-Fedderwarden",53.582,8.056,"whv",0]],
+ water:[...REGION_OF_DATA.water,...REGION_GOL_DATA.water],
+ police:[...REGION_OF_DATA.police,...REGION_GOL_DATA.police],
+ includeFri:true, nbMap:{}, neighborUnits:()=>[], nbPlaces:[],
+ out:[["Bremen",53.0793,8.8017],["Vechta",52.7306,8.2856],["Papenburg",53.0770,7.3990]],
+ breaks:REGION_OF.breaks, corhelper:true,
+ plates:[["AUR",3],["NOR",1.5],["LER",3],["EMD",1.5],["WTM",1.5],["FRI",2],["WHV",2],["OL",4],["DEL",2],["WST",2],["CLP",3],["BRA",2],["HB",0.5],["HH",0.2],["B",0.1]]};
+function regionDefaultsNN(){
+ // Fri/WHV komplett (mit Wilhelmshaven), dann Ostfriesland + GOL aus den Wachen-Daten, dann Streifen
+ const fri=DEFAULTS_FRI_WHV.units.map(u=>({...u,district:u.district||(/wilhelmshaven/i.test(`${u.location||""} ${u.opta||""}`)&&u.type!=="ÄBD"?"Wilhelmshaven":(u.org==="Polizei"||u.org==="Luftrettung"||u.org==="DGzRS"?u.district:"Friesland"))}));
+ const seen=new Set(fri.map(u=>String(u.opta||"").replace(/\s+/g,"").toLowerCase()));
+ const reg=regionBuildUnits(REGION_NN,60000).filter(u=>{const k=String(u.opta||"").replace(/\s+/g,"").toLowerCase();if(/\d/.test(k)&&seen.has(k))return false;seen.add(k);return true});
+ return {units:[...fri,...reg,...regionPolice(REGION_NN,995000)],aao:DEFAULTS_FRI_WHV.aao,ivena:DEFAULTS_FRI_WHV.ivena,neighborUnits:[]};
+}
+const DEFAULTS_NN=regionDefaultsNN();
 const SCENARIOS={
  "fri-whv":{label:"Friesland / Wilhelmshaven",storageKey:"dlrg-jet-v3-2",defaults:DEFAULTS_FRI_WHV},
  // v6.78: wie Fri/WHV, aber „klassisch“: ohne AEF, ohne KV-Dienst (116 117), Abfrage nach X-ABCDE ohne Leitsymptome,
@@ -1145,6 +1171,8 @@ const SCENARIOS={
  "fri-whv-klassik":{label:"Friesland / Wilhelmshaven – klassisch",storageKey:"dlrg-jet-v3-2-klassik",defaults:DEFAULTS_FRI_WHV,base:"fri-whv",flags:{noAef:true,noKv:true,noLeit:true,sdsIvena:true}},
  // v6.79: LST Ostfriesland mit den Bereichen Aurich, Leer, Wittmund, Friesland und Emden – je Platz ein Bereich (oben umschaltbar)
  "ostfriesland":{label:"LST Ostfriesland (AUR · LER · WTM · FRI · EMD)",storageKey:"dlrg-jet-of",defaults:DEFAULTS_OF,region:REGION_OF,center:[53.38,7.55]},
+ // v7.03: alle eingepflegten Fahrzeuge in einer (fiktiven) Regionalleitstelle
+ "nn":{label:"RLS Niedersachsen-Nord (FRI · WHV · AUR · LER · WTM · EMD · OL · DEL · WST · CLP · BRA)",storageKey:"dlrg-jet-nn",defaults:DEFAULTS_NN,region:REGION_NN,center:[53.25,7.95]},
  // v6.85: GOL mit den Bereichen Stadt Oldenburg, LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch – ohne KV-Dienst (kein ÄBD hinterlegt)
  "gol":{label:"GOL – Großleitstelle Oldenburger Land (OL · DEL · WST · CLP · BRA)",storageKey:"dlrg-jet-gol",defaults:DEFAULTS_GOL,region:REGION_GOL,center:[53.08,8.12],flags:{noKv:true}},
  "bremen":{label:"Übung Bremen",storageKey:"dlrg-jet-v3-2-bremen",defaults:DEFAULTS_BREMEN},

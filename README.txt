@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.03:
+- Neues Szenario „RLS Niedersachsen-Nord“ (Übung, fiktive Regionalleitstelle, eigener Spielstand): alle eingepflegten Fahrzeuge zusammen – Fri/WHV komplett (Friesland und Wilhelmshaven), LST Ostfriesland (Aurich, Leer, Wittmund, Emden) und GOL (Stadt Oldenburg, LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch). 12 Bereiche oben im Auswahlfeld, rund 2.080 Fahrzeuge.
+- Zuständig für alle 12 Kreise/Städte; Bremen, Vechta, Emsland usw. sind „nicht zuständig“. Keine Nachbar-Leitstelle hinterlegt.
+- Übungsanrufe aus den Orten von Ostfriesland, GOL und Wilhelmshaven; Wasser-Einsatzorte und fiktive Streifen wie in den Einzelszenarien. Mittagspause RTW LK Leer wie in Ostfriesland. Die selbst angelegten AEF aus Fri/WHV werden (gleiches Gerät) übernommen.
+- AAO wie überall gemeinsam. Fahrzeuge selbst anlegen/ändern gilt nur in diesem Szenario.
+
 Version 7.02:
 - Auch in den anderen Szenarien Funkrufnamen für die Boote ohne Kennung abgeleitet (Kennzahl 79, gleiche Regeln wie in GOL; Hinweis „Funkrufname abgeleitet (…)“):
   • Fri/WHV (und damit auch LST Ostfriesland): DLRG Wangerooge Boot „Olli“ → Pelikan Friesland 78/79-01 (Wachennummer 78 wie der Wachturm Wangerooge); DRK Wasserwacht Wangerooge → Rotkreuz Friesland 43/79-01 (FF Wangerooge 18 ergäbe 48, die hat schon DRK Varel → nächste freie Nummer der 4x-Reihe).
