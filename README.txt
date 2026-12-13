@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.10:
+- Selten (etwa jeder 25. Übungsanruf) legt der Anrufer einfach mitten im Gespräch auf – mal mit einem Satz („Ach, wissen Sie was, wir fahren selbst ins Krankenhaus.“, „Ich muss zu ihm!“), mal ohne ein Wort. Nie während Reanimation oder Telefonanleitung. Kein zusätzlicher Protokoll-Vermerk.
+- Noch größerer Wortschatz: „issa/isser“, „jibbet“, „haste/biste/kannste“, „wie sieht's aus bei ihm“, „lebt er noch“, „kriegt keine Luft“, „blau angelaufen“, „kalkweiß“, „was gebrochen“, „verknackst“, „Beule“, „juckt“, „Quaddeln“, „Sodbrennen“, „Blähbauch“, „Halsweh“, „Ohrenweh“, „heiser“, „Tabletten geschluckt“, „zittert“, „schlapp“, „Gebiss/Brille“ u. v. m.
+- Neue Antworten zu: Zustand jetzt (besser/schlechter), Bruch/Fehlstellung, Verstauchung, Schwellung, Juckreiz, Ausschlag/Quaddeln, dicke Lippen/Zunge, Sodbrennen, harter Bauch, Hals/Ohr/Heiserkeit, Schlucken, was genau geschluckt wurde, Packung vorhanden, Zittern, Schlappheit, Brille/Gebiss, Beruf, Angehörige, letzter Krankenhausaufenthalt, Tetanus, Trinken bei Säuglingen, Verhalten bei Kindern, Biss, nachts Luftnot/im Sitzen schlafen, Gewicht, Nachtschweiß, Sprechen in ganzen Sätzen, letzte Insulin-Gabe, letzte Dialyse.
+- „Hat er gebrochen?“ heißt weiter „erbrochen“ (nicht Knochenbruch), „verschluckt“ weiter Fremdkörper (nicht Vergiftung).
+
 Version 7.09:
 - Auflegen nach zweimal „nicht verstanden“ ohne eigenen Protokoll-Vermerk – es steht nur noch das normale „Anrufer hat aufgelegt“ drin.
 
