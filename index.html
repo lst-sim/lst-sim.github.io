@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.13</span>
+  <span id="versionTag" class="tb-ver">v7.14</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -13982,14 +13982,30 @@ function funkGruppenPanel(){
 // Je Kreis: „<Kreis> Anruf“ und F/K/R mit je 3 Gruppen. Die Leitstelle schaltet ihre Gruppe(n);
 // Fahrzeuge stehen in einer Gruppe (Standard nach Organisation/Kreis) und lassen sich umsetzen.
 // Übungsanzeige ohne echte Funktechnik.
-const FUNK_DISTRICTS=(SCENARIOS[currentScenarioId]||{}).custom?[[((SCENARIOS[currentScenarioId].custom.code||"EIG").toUpperCase()),SCENARIOS[currentScenarioId].custom.district||SCENARIOS[currentScenarioId].custom.label]]:[["FRI","Friesland"],["WST","Ammerland (Westerstede)"],["OL","Oldenburg"],["BRA","Wesermarsch (Brake)"],["WTM","Wittmund"],["AUR","Aurich"],["LER","Leer"]];
-const FUNK_NEIGHBOR_CODE={Wittmund:"WTM",Leer:"LER",Ammerland:"WST",Wesermarsch:"BRA",Oldenburg:"OL","Oldenburg (Stadt)":"OL","Oldenburg (Land)":"OL",Aurich:"AUR"};
+// v7.14: jeder Landkreis / jede kreisfreie Stadt hat eigene Gruppen: „<KZ> Anruf“, F/K/R je 3 und Polizei 2
+// (z. B. „F FRI 1“ … „R WHV 3“, „P LER 2“). Fahrzeuge stehen standardmäßig in Gruppe 1 ihres eigenen Kreises.
+// Kürzel = Kfz-Kennzeichen; Stadt Oldenburg „OL“, Landkreis Oldenburg zur Unterscheidung „OLL“ (beide haben real OL).
+const FUNK_AREA_CODE={fri:"FRI",whv:"WHV",aur:"AUR",ler:"LER",wtm:"WTM",emd:"EMD",ols:"OL",oll:"OLL",del:"DEL",amm:"WST",clp:"CLP",bra:"BRA"};
+const FUNK_NEIGHBOR_CODE={Friesland:"FRI",Wilhelmshaven:"WHV",Wittmund:"WTM",Leer:"LER",Ammerland:"WST",Wesermarsch:"BRA",Oldenburg:"OL","Oldenburg (Stadt)":"OL","Oldenburg (Land)":REGION?"OLL":"OL",Aurich:"AUR",Emden:"EMD",Delmenhorst:"DEL",Cloppenburg:"CLP"};
+const FUNK_DISTRICTS=(()=>{
+ const sc=SCENARIOS[currentScenarioId]||{};
+ if(sc.custom)return [[((sc.custom.code||"EIG").toUpperCase()),sc.custom.district||sc.custom.label]];
+ if(REGION){const L=REGION.areas.map(a=>[FUNK_AREA_CODE[a.k]||a.k.toUpperCase(),a.district]);
+   Object.keys(REGION.nbMap||{}).forEach(d=>{const c=FUNK_NEIGHBOR_CODE[d];if(c&&!L.some(x=>x[0]===c))L.push([c,d])});return L}
+ return [["FRI","Friesland"],["WHV","Wilhelmshaven"],["WST","Ammerland (Westerstede)"],["OL","Oldenburg"],["BRA","Wesermarsch (Brake)"],["WTM","Wittmund"],["AUR","Aurich"],["LER","Leer"]];
+})();
 const FUNK_KINDS=[["F","Feuerwehr","#e30613","#fff"],["K","Katastrophenschutz / Hilfsorganisationen","#0d6efd","#fff"],["R","Rettungsdienst","#f4c20d","#111"],["P","Polizei","#1e3a8a","#fff"]];
-function funkGroupsOf(code){return [`${code} Anruf`,...["F","K","R"].flatMap(k=>[1,2,3].map(n=>`${k} ${code} ${n}`)),...(code===FUNK_DISTRICTS[0][0]?[1,2].map(n=>`P ${code} ${n}`):[])]} // v6.67: Polizei-Gruppen nur im eigenen Kreis
+function funkGroupsOf(code){return [`${code} Anruf`,...["F","K","R"].flatMap(k=>[1,2,3].map(n=>`${k} ${code} ${n}`)),...[1,2].map(n=>`P ${code} ${n}`)]}
 function funkAllGroups(){return FUNK_DISTRICTS.flatMap(([c])=>funkGroupsOf(c))}
+function funkDistrictCode(d){d=String(d||"");if(!d)return null;
+ if(REGION&&REGION_DIST[d])return FUNK_AREA_CODE[REGION_DIST[d]]||null;
+ if(/^wilhelmshaven/i.test(d))return "WHV";
+ const c=FUNK_NEIGHBOR_CODE[d];return c&&FUNK_DISTRICTS.some(x=>x[0]===c)?c:null}
+function funkHomeCode(){if(REGION)return FUNK_AREA_CODE[dispatchArea()]||FUNK_DISTRICTS[0][0];if(SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY()&&dispatchArea()==="whv")return "WHV";return FUNK_DISTRICTS[0][0]}
 function funkDefaultGroup(u,neighbor){
- const code=neighbor?(FUNK_NEIGHBOR_CODE[u.district]||FUNK_DISTRICTS[0][0]):FUNK_DISTRICTS[0][0];
- if(u.org==="Polizei"&&!neighbor)return `P ${FUNK_DISTRICTS[0][0]} 1`; // v6.67
+ let d=u.district; if(!d&&!neighbor){try{d=unitDistrict(u)}catch(e){}}
+ const code=funkDistrictCode(d)||FUNK_DISTRICTS[0][0];
+ if(u.org==="Polizei")return `P ${code} 1`;
  // F: Feuerwehr, DLRG, DGzRS · R: Rettungsdienst, Luftrettung · K: DRK, THW und alle übrigen
  const k=["Feuerwehr","DLRG","DGzRS"].includes(u.org)?"F":["Rettungsdienst","Luftrettung"].includes(u.org)||(neighbor&&!u.org)?"R":"K";
  return `${k} ${code} 1`;
@@ -14002,7 +14018,7 @@ function funkSetUnit(key,group){
  if(!group||group===funkDefaultGroup(x.u,x.n))delete x.u.funkGroup; else x.u.funkGroup=group;
  save(); toast(`📻 ${x.u.opta||x.u.name} → ${group}`); render('funk');
 }
-let funkOpenDistrict=FUNK_DISTRICTS[0][0];
+let funkOpenDistrict=null; // v7.14: Standard = eigener Bereich
 // v5.54: alle alarmierten Fahrzeuge eines Einsatzes in eine Funkrufgruppe setzen
 function funkCallDialog(callId){
  const c=allOpenCalls().find(x=>String(x.id)===String(callId)); if(!c)return;
@@ -14030,7 +14046,8 @@ function funkCallToGroup(callId,group){
 function funkSelect(g){db.funkActive=g;save();render('funk');toast(`📻 Leitstelle geschaltet auf ${g}`)}
 function funkToggleWatch(g){db.funkWatch=db.funkWatch||[];const i=db.funkWatch.indexOf(g);if(i>=0)db.funkWatch.splice(i,1);else db.funkWatch.push(g);save();render('funk')}
 function funkPage(){
- const active=db.funkActive||`${FUNK_DISTRICTS[0][0]} Anruf`, watch=db.funkWatch||[], all=funkAllUnits();
+ if(!funkOpenDistrict||!FUNK_DISTRICTS.some(x=>x[0]===funkOpenDistrict))funkOpenDistrict=funkHomeCode();
+ const active=db.funkActive&&funkAllGroups().includes(db.funkActive)?db.funkActive:`${funkHomeCode()} Anruf`, watch=db.funkWatch||[], all=funkAllUnits();
  const byGroup={}; all.forEach(x=>{const g=funkUnitGroup(x.u,x.n);(byGroup[g]=byGroup[g]||[]).push(x)});
  const groups=funkAllGroups();
  const opt=(sel)=>groups.map(g=>`<option ${g===sel?"selected":""}>${esc(g)}</option>`).join("");
