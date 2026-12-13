@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.17:
+- NEF aus den AAOs genommen, bei denen es seit v7.16 ohnehin nicht mehr automatisch mitkäme: Evakuierung, Polizeilage, Leitsymptom Stufe D, RD_X kritische Blutung, RD_C relevante Blutung, RD_C Schockzeichen, RD_A Atemweg gefährdet, „Feuer groß“ (jeweils auch die WHV-Varianten). Gilt auch für die gespeicherte gemeinsame AAO und wird an die Datenbank übertragen.
+- NEF bleibt in: Reanimation, RD_B Atemstillstand, RD_D Bewusstlos, Leitsymptom Stufe E, MANV 5–>50, MANI, MANB.
+- Bewusstlos / Reanimation / schwerer VU bekommen das NEF jetzt auch dann, wenn keine AAO eins enthält (z. B. VU mit Schock, Leitsymptom mit Bewusstlosigkeit) – Stichwort dann mit N1.
+- Bei diesen AAOs wurde auch das Stichwort angepasst (R1N1_… → R1_…, z. B. R1_Kreislauf Schwer). Der E-Befund (z. B. V. a. ACS) steht weiter im Stichwort, aber ohne „(NA-Indikation)“, wenn kein NEF mitkommt.
+- Wer danach in der AAO-Liste wieder ein NEF einträgt, behält es.
+
 Version 7.16:
 - Notarzt (NEF) kommt bei der Notrufabfrage nicht mehr automatisch mit – nur noch bei Bewusstlosigkeit, Reanimation / keiner normalen Atmung, schwerem Verkehrsunfall (eingeklemmt, kritische Blutung, Schock, ab 3 Betroffenen) und MANV. Das „N1“ fällt dann auch aus dem Stichwort (R1N1_… → R1_…).
 - Fällt das NEF weg, wird das nächste freie NEF unter den optionalen Fahrzeugen zum Anhaken angeboten. Die Einsatzstufe R1N1 im Alarmierungsfenster erzwingt es wie bisher.

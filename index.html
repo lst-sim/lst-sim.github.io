@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.16</span>
+  <span id="versionTag" class="tb-ver">v7.17</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1715,6 +1715,16 @@ if(!db.aaoSyncV394){
    if(!existingIds.has(a.id)&&!existingNames.has(a.name)&&!db.deletedAaoIds.includes(String(a.id)))db.aao.push(JSON.parse(JSON.stringify(a)));
  });
 }
+// v7.17: NEF aus allen AAOs nehmen, bei denen kein Notarzt mehr automatisch mitkommt (nur noch Reanimation,
+// Atemstillstand, Bewusstlos, Stufe E, MANV/MANI/MANB, VU mit Eingeklemmten). Einmal je AAO (Merker nefV717),
+// danach selbst wieder eingetragene NEF bleiben drin.
+function aaoNaKeep(x){const r=x.rules||{},n=String(x.name||"");
+ return r.event==="Reanimation"||r.b_breath==="Keine normale Atmung"||r.d_disability==="Bewusstlos"||r.prio==="E"||(/^>\s*3/.test(String(r.count||""))&&!r.firePeople)||["MANI","MANB"].includes(r.event)||/MANV|Reanimation|Bewusstlos|Atemstillstand|Stufe E/i.test(n)||(r.event==="Verkehrsunfall"&&/ja/i.test(String(r.trapped||"")))}
+function aaoNefMigrate(){let ch=false;
+ (db.aao||[]).forEach(x=>{if(x.nefV717)return;x.nefV717=true;ch=true;
+   if(!aaoNaKeep(x)&&Array.isArray(x.units)&&x.units.some(u=>u.type==="NEF"&&!u.opt)){x.units=x.units.filter(u=>!(u.type==="NEF"&&!u.opt));if(x.keyword)x.keyword=String(x.keyword).replace(/\bR(\d)N\d+/g,"R$1")}});
+ return ch}
+if(aaoNefMigrate()){db.cfgDirty_aao=true;setTimeout(()=>{try{cfgPut("aao")}catch(e){}},2500);save()}
 lnaSplitMigrate(); // v5.74: nochmals nach dem AAO-Abgleich (gespeicherte AAOs werden erst hier vollständig geladen)
 setTimeout(()=>{try{if(ensureWhvAaos()){save();if(typeof currentPage!=="undefined"&&currentPage==="aao")render("aao")}}catch(e){console.warn(e)}},0); // v5.79
 if(!Array.isArray(db.activeCalls))db.activeCalls=[];
@@ -6520,8 +6530,9 @@ function evaluate0(){
    const eNa=eNaIndication(c);
    if(eNa&&!reaAlready){
      if(!req.some(r=>r.type==="RTW"))add("RTW",1,"Rettungsdienst");
-     if(!req.some(r=>r.type==="NEF"))add("NEF",1,"Rettungsdienst");
-     xLabel=(xLabel?xLabel+" · ":"")+`RD_E – ${eNa} (NA-Indikation)`;
+     const naOk=naIndicated(c,keyword); // v7.17: NEF nur noch bei Bewusstlos/Rea/VU schwer
+     if(naOk&&!req.some(r=>r.type==="NEF"))add("NEF",1,"Rettungsdienst");
+     xLabel=(xLabel?xLabel+" · ":"")+`RD_E – ${eNa}${naOk?" (NA-Indikation)":""}`;
    }
    if(xLabel) keyword=`${keyword} · ${xLabel}`;
 
@@ -6679,6 +6690,8 @@ function evaluate0(){
  // ab und zu vor Ort nach. Manuelle Stufe R1N1 im Alarmierungsfenster gilt weiterhin.
  c.naDropped=false;
  if(!c.rOverride&&req.some(r=>r.type==="NEF")&&!naIndicated(c,keyword)){req=req.filter(r=>r.type!=="NEF");keyword=String(keyword).replace(/\bR(\d)N\d+/g,"R$1");c.naDropped=true}
+ // v7.17: umgekehrt – Bewusstlos / Reanimation / schwerer VU ohne NEF aus der AAO → NEF dazu
+ if(!c.rOverride&&!req.some(r=>r.type==="NEF")&&!isManv(c)&&!c.kt&&naIndicated(c,keyword)){add("NEF",1,"Rettungsdienst");keyword=String(keyword).replace(/\bR(\d)(?!N)(?=_)/,"R$1N1")}
  // v6.64: Türöffnung – Patient hinter verschlossener Tür → HLF + DLK automatisch dazu
  if(doorOpenNeeded(c)){
    const prev=src; src=firstKwId||src;
@@ -12438,7 +12451,7 @@ function applySetupData(kind,d){
    db.aao=d.aao; db.deletedAaoIds=Array.isArray(d.deletedAaoIds)?d.deletedAaoIds:(db.deletedAaoIds||[]);
    if(d.qsConfig&&typeof d.qsConfig==="object"){db.qsConfig=d.qsConfig;try{qsSyncRuleFields()}catch(e){}}
    if(Array.isArray(d.aaoQty))db.aaoQty=d.aaoQty;
-   if(lnaSplitMigrate()|ensureWhvAaos()){db.cfgDirty_aao=true;setTimeout(()=>{try{cfgPut("aao")}catch(e){}},1500)} // v5.74/v5.79
+   if(lnaSplitMigrate()|ensureWhvAaos()|aaoNefMigrate()){db.cfgDirty_aao=true;setTimeout(()=>{try{cfgPut("aao")}catch(e){}},1500)} // v5.74/v5.79
  }else{
    const old=new Map((db.units||[]).map(u=>[String(u.id),u]));
    const loans=(db.units||[]).filter(u=>u.neighborLoan);
