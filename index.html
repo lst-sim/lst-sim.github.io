@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.14</span>
+  <span id="versionTag" class="tb-ver">v7.15</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1492,13 +1492,46 @@ const defaults=SCENARIOS[currentScenarioId].defaults;
 // Leitstellen-Daten überschreibt.
 const KEY=SCENARIOS[currentScenarioId].storageKey+(IS_MONITOR?"-monitor":"");
 // Tiefe Kopie, damit Änderungen (z. B. an AAOs) nie die mitgelieferten Standardwerte verändern.
+// ═══ v7.15: Gespeicherte Stände komprimiert ablegen ════════════════════════════════════════════
+// Safari & Co. erlauben im Browser-Speicher (localStorage) nur ca. 5 MB – für ALLE Szenarien zusammen.
+// Große Stände (z. B. RLS Niedersachsen-Nord mit 2.000 Fahrzeugen) werden deshalb verlustfrei komprimiert
+// (LZW, ca. 8–10× kleiner). Erkennbar am Anfang „LZ1:“. Alte, unkomprimierte Stände werden weiter gelesen.
+function lzPack(str){
+ const idx=new Map(), chars=[];
+ for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);if(!idx.has(c)){idx.set(c,chars.length);chars.push(c)}}
+ const out=[];let buf=0,bl=0;
+ const put=(v,w)=>{for(let b=w-1;b>=0;b--){buf=(buf<<1)|(Math.floor(v/2**b)&1);if(++bl===15){out.push(String.fromCharCode(buf+32));buf=0;bl=0}}};
+ const codes=[];
+ if(str.length){const dict=new Map();let next=chars.length,w=idx.get(str.charCodeAt(0));
+   for(let i=1;i<str.length;i++){const c=str.charCodeAt(i),k=w*65536+c,e=dict.get(k);if(e!==undefined)w=e;else{codes.push(w);dict.set(k,next++);w=idx.get(c)}}
+   codes.push(w)}
+ put(chars.length,32); for(const c of chars)put(c,16); put(codes.length,32);
+ const n=chars.length; for(let i=0;i<codes.length;i++)put(codes[i],Math.max(1,32-Math.clz32(n+i-1)));
+ if(bl>0)out.push(String.fromCharCode((buf<<(15-bl))+32));
+ return "LZ1:"+out.join("");
+}
+function lzUnpack(s){
+ let pos=4,buf=0,bl=0;
+ const get=w=>{let v=0;for(let b=0;b<w;b++){if(bl===0){buf=s.charCodeAt(pos++)-32;bl=15}bl--;v=v*2+((buf>>bl)&1)}return v};
+ const n=get(32), dict=[]; for(let i=0;i<n;i++)dict.push(String.fromCharCode(get(16)));
+ const m=get(32); if(!m)return "";
+ let prev=dict[get(Math.max(1,32-Math.clz32(n-1)))]; const parts=[prev];
+ for(let i=1;i<m;i++){const k=get(Math.max(1,32-Math.clz32(n+i-1)));const e=k<dict.length?dict[k]:prev+prev[0];dict.push(prev+e[0]);parts.push(e);prev=e}
+ return parts.join("");
+}
+function lsGet(key){const r=localStorage.getItem(key);return r&&r.startsWith("LZ1:")?lzUnpack(r):r}
+function lsPut(key,json){let v=json;if(json.length>20000){try{const z=lzPack(json);if(z.length<json.length&&lzUnpack(z)===json)v=z}catch(e){console.warn("lz",e)}}localStorage.setItem(key,v)}
+// alle anderen großen, noch unkomprimierten Szenario-Stände einmal komprimieren (schafft sofort Platz)
+function lsCompressAll(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dlrg-jet-/.test(k))ks.push(k)}
+ for(const k of ks){const r=localStorage.getItem(k);if(r&&r.length>50000&&r[0]==="{")try{lsPut(k,r)}catch(e){}}}catch(e){}}
+setTimeout(lsCompressAll,4000);
 const HAD_LOCAL_DATA=!!localStorage.getItem(KEY);
-let db=JSON.parse(localStorage.getItem(KEY)||"null")||JSON.parse(JSON.stringify(defaults));
+let db=(()=>{try{return JSON.parse(lsGet(KEY)||"null")}catch(e){console.warn("Stand nicht lesbar",e);return null}})()||JSON.parse(JSON.stringify(defaults));
 // v6.81: LST Ostfriesland – die AEF (Gemeindenotfallsanitäter) für Friesland stehen nicht in den Standarddaten,
 // sondern wurden im Szenario Fri/WHV selbst angelegt. Sie werden von dort (gleiches Gerät) übernommen, inkl. Alarmierung.
 function regionImportFriAef(silent){
  if(!REGION||!REGION.includeFri||!Array.isArray(db.units))return 0;
- let src=null;try{src=JSON.parse(localStorage.getItem(SCENARIOS["fri-whv"].storageKey)||"null")}catch(e){}
+ let src=null;try{src=JSON.parse(lsGet(SCENARIOS["fri-whv"].storageKey)||"null")}catch(e){}
  const aefs=((src&&src.units)||[]).filter(u=>u&&u.type==="AEF");
  const have=new Set(db.units.filter(u=>u.type==="AEF").map(u=>u.opta||u.name));
  let id=Math.max(70000,...db.units.map(u=>Number(u.id)||0))+1, n=0;
@@ -1808,7 +1841,7 @@ var ARCH_KEYS=["logs","simProtocols","nbReqLog"];
 var archReady=false, archTimer=0, archDbP=null;
 function archOpen(){return archDbP=archDbP||new Promise((res,rej)=>{try{if(!window.indexedDB)return rej(new Error("keine IndexedDB"));const r=indexedDB.open("lst-sim-archiv",1);r.onupgradeneeded=()=>{try{r.result.createObjectStore("a")}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blockiert"))}catch(e){rej(e)}})}
 function lsDbString(){if(!archReady)return JSON.stringify(db);const o={...db};ARCH_KEYS.forEach(k=>delete o[k]);o._archIdb=1;return JSON.stringify(o)}
-function lsWriteDb(){localStorage.setItem(KEY,lsDbString());if(archReady){clearTimeout(archTimer);archTimer=setTimeout(archWrite,1200)}}
+function lsWriteDb(){lsPut(KEY,lsDbString());if(archReady){clearTimeout(archTimer);archTimer=setTimeout(archWrite,1200)}}
 async function archWrite(){try{const d=await archOpen();const v={};ARCH_KEYS.forEach(k=>v[k]=Array.isArray(db[k])?db[k]:[]);
  await new Promise((res,rej)=>{const tx=d.transaction("a","readwrite");tx.objectStore("a").put(JSON.parse(JSON.stringify(v)),KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
  catch(e){console.warn("Archiv speichern",e)}}
@@ -1852,15 +1885,22 @@ function compactDb(level){
  if(Array.isArray(db.ecalls))db.ecalls=db.ecalls.filter(e=>!e.closed&&!e.done).concat(db.ecalls.filter(e=>e.closed||e.done).slice(-20));
  if(Array.isArray(db.ivenaAssignments)&&db.ivenaAssignments.length>300)db.ivenaAssignments=db.ivenaAssignments.slice(-300);
 }
-function save(){
+var saveTimer=0;
+function save(){ // v7.15: Schreiben kurz gesammelt (Komprimieren kostet Zeit); beim Verlassen der Seite sofort
  try{fifoStamp()}catch(e){}
+ clearTimeout(saveTimer); saveTimer=setTimeout(saveFlush,300);
+ if(typeof scheduleStateSync==="function")try{scheduleStateSync()}catch(e){}
+}
+window.addEventListener("pagehide",()=>{if(saveTimer)saveFlush()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&saveTimer)saveFlush()});
+function saveFlush(){
+ clearTimeout(saveTimer); saveTimer=0;
  let ok=false;
  for(let level=0;level<3&&!ok;level++){
    try{if(level)compactDb(level);lsWriteDb();ok=true}
-   catch(e){console.warn("save",level,e)}
+   catch(e){console.warn("save",level,e);if(!level)lsCompressAll()}
  }
  if(!ok&&Date.now()-saveWarned>60000){saveWarned=Date.now();try{toast("⚠️ Speichern nicht möglich – Browser-Speicher voll. Bitte unter Einstellungen alte Einsätze löschen.")}catch(e){}}
- if(typeof scheduleStateSync==="function")try{scheduleStateSync()}catch(e){}
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function toast(t){const x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",1800)}
@@ -12458,7 +12498,7 @@ function cfgURL(kind){const base=cleanDatabaseURL(db.cloud?.databaseURL||"");ret
 const AAO_SHARED_KEY=()=>SCENARIOS[AAO_SHARED_SC].storageKey;
 function aaoShareLocalPull(){
  if(IS_MONITOR||currentScenarioId===AAO_SHARED_SC)return false;
- try{const o=JSON.parse(localStorage.getItem(AAO_SHARED_KEY())||"null");if(!o||!Array.isArray(o.aao))return false;
+ try{const o=JSON.parse(lsGet(AAO_SHARED_KEY())||"null");if(!o||!Array.isArray(o.aao))return false;
    const theirs=o.cfgStamp_aao||o.aaoLocalStamp||"", mine=db.cfgStamp_aao||db.aaoLocalStamp||"";
    if(theirs&&mine&&theirs<=mine)return false;
    if(!theirs&&mine)return false;
@@ -12468,9 +12508,9 @@ function aaoShareLocalPull(){
 }
 function aaoShareLocalPush(){
  if(IS_MONITOR||currentScenarioId===AAO_SHARED_SC)return;
- try{const k=AAO_SHARED_KEY(),o=JSON.parse(localStorage.getItem(k)||"null");if(!o)return;
+ try{const k=AAO_SHARED_KEY(),o=JSON.parse(lsGet(k)||"null");if(!o)return;
    const st=new Date().toISOString(); o.aao=JSON.parse(JSON.stringify(db.aao||[]));o.deletedAaoIds=db.deletedAaoIds||[];o.qsConfig=JSON.parse(JSON.stringify(db.qsConfig||{}));o.aaoQty=JSON.parse(JSON.stringify(db.aaoQty||[]));
-   o.aaoLocalStamp=st; db.aaoLocalStamp=st; localStorage.setItem(k,JSON.stringify(o));
+   o.aaoLocalStamp=st; db.aaoLocalStamp=st; lsPut(k,JSON.stringify(o));
  }catch(e){}
 }
 async function cfgGet(kind){

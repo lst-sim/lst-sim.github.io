@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.15:
+- Fehler behoben: „Browser-Speicher voll“ kam trotz v7.13 weiter. Ursache: Safari erlaubt im Browser-Speicher nur ca. 5 MB für alle Szenarien zusammen, und allein die vier großen Szenarien (v. a. RLS Niedersachsen-Nord mit 2.000 Fahrzeugen) brauchen ohne Archiv schon fast 4 MB. v7.13 hatte nur das Archiv ausgelagert und dabei die Obergrenzen für SDS/eCalls/Verlauf im Browser-Speicher sogar erhöht.
+- Jetzt werden die gespeicherten Stände verlustfrei komprimiert (ca. 8–10× kleiner). Alte Stände werden weiter gelesen und beim ersten Start automatisch komprimiert, auch die der anderen Szenarien.
+- Gespeichert wird jetzt gesammelt nach 0,3 s statt bei jedem einzelnen Klick; beim Verlassen oder Wegschalten der Seite sofort.
+
 Version 7.14:
 - Funkrufgruppen: jeder Landkreis / jede kreisfreie Stadt hat jetzt eigene Gruppen – „<Kürzel> Anruf“, je 3× F, K und R sowie 2× Polizei (z. B. F FRI 1–3, K FRI 1–3, R FRI 1–3, P FRI 1–2). Vorher hatte nur der erste Kreis Polizeigruppen.
 - Fri/WHV: Wilhelmshaven hat jetzt eigene Gruppen (WHV), WHV-Fahrzeuge stehen standardmäßig dort.
