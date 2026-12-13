@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.08:
+- Übungsanrufer sagt nicht mehr ständig „Das hab ich nicht verstanden“: Beim zweiten Mal im selben Gespräch legt er auf („Ich versteh Sie nicht! Ach, vergessen Sie's…“). Im Einsatz steht „Anrufer hat aufgelegt (Frage zweimal nicht verstanden)“; der Einsatz selbst bleibt offen.
+- „Das weiß ich nicht“ zählt nicht dazu – das ist eine echte Antwort.
+
 Version 7.07:
 - Übungsanrufer kennen „ihre“ Erkrankung jetzt viel genauer. Zu jedem medizinischen Anruf wird einmal ein stimmiges Krankheitsbild festgelegt (aus Einsatzart, Schilderung, Vorgeschichte, Alter, Geschlecht) und bleibt das ganze Gespräch gleich.
 - Neu beantwortbar u. a.: Schmerzort, -stärke (0–10), -art, Ausstrahlung, plötzlich/schleichend, Auslöser, atem-/bewegungsabhängig, schon mal gehabt, Schmerzmittel/Nitro genommen; Übelkeit, Schwitzen, Schwindel, Kopfschmerz, Sehstörung, Herzrasen, dicke Beine/Wade, Husten/Auswurf, Schüttelfrost, Durchfall, Blut im Erbrochenen/Teerstuhl, Wasserlassen, Windeln, Nackensteife, Lichtscheu, Zungenbiss/Einnässen, kurz bewusstlos, Erinnerung, Orientierung, Hauttemperatur; Infekt/Kontakte/Zecke/Arztbesuch/Appetit.

@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.07</span>
+  <span id="versionTag" class="tb-ver">v7.08</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -16839,6 +16839,7 @@ function simCallById(id){return allOpenCalls().find(x=>String(x.id)===String(id)
 function simMine(c){return !!(c&&c.sim&&(!c.sim.owner||c.sim.owner===DEVICE_ID))}
 // Antworten, mit denen der Anrufer zeigt, dass er die Frage nicht verstanden hat / nichts weiß
 const SIM_FB_RE=/^(wie bitte\?|das hab ich nicht verstanden\.?|äh… was meinen sie genau\?|das weiß ich (leider |nicht genau|nicht)|das weiß ich nicht\.?|was\?! bitte, helfen sie mir einfach!|was meinen sie\? ich versteh das nicht!|hm, das kann ich ihnen nicht sagen\.?|wie meinen sie das\?|was\?! ich… ich weiß nicht!|ich versteh die frage nicht)/i;
+function simNotUnderstood(t){return /^(wie bitte\?|das hab ich nicht verstanden|äh… was meinen sie genau|was meinen sie\? ich versteh|wie meinen sie das|ich versteh die frage nicht|was\?! bitte, helfen sie mir einfach)/i.test(String(t||"").replace(/^(Bitte schnell! |Oh Gott… |Bitte beeilen Sie sich! |Moment, ich guck… |Warten Sie… |Moment… )+/,"").trim())}
 function simIsFallback(t){return SIM_FB_RE.test(String(t||"").replace(/^(Bitte schnell! |Oh Gott… |Bitte beeilen Sie sich! |Moment, ich guck… |Warten Sie… |Moment… )+/,"").trim())}
 async function simSendFrom(callId,inputId,preset){
  const c=simCallById(callId); if(!c||!c.sim||c.phoneEnd)return;
@@ -16849,7 +16850,14 @@ async function simSendFrom(callId,inputId,preset){
  save(); simRefresh();
  const t0=Date.now(); const ans=await simReply(c,text);
  const wait=Math.max(0,rnd(500,1200)-(Date.now()-t0));
- setTimeout(()=>{c.sim.typing=false;if(c.phoneEnd){simRefresh();return}simSay(c,ans);const lm=c.sim.log[c.sim.log.length-1];if(lm&&(lm.orig||lm.text)===ans&&simIsFallback(ans))lm.fb=true;save();simRefresh()},wait);
+ setTimeout(()=>{c.sim.typing=false;if(c.phoneEnd){simRefresh();return}
+   // v7.08: Beim 2. „nicht verstanden“ im Gespräch legt der Anrufer auf (statt ständig nachzufragen)
+   if(simNotUnderstood(ans)){c.sim.nuCount=(c.sim.nuCount||0)+1;
+     if(c.sim.nuCount>=2){simSay(c,pick(["Ich versteh Sie nicht! Ach, vergessen Sie's…","Was?! Ich versteh überhaupt nichts… ich leg jetzt auf!","Hallo? Das bringt doch nichts…"]));
+       const lm=c.sim.log[c.sim.log.length-1];if(lm)lm.fb=true;save();simRefresh();
+       setTimeout(()=>{if(c.phoneEnd)return;c.history=c.history||[];c.history.push({q:"📵 Anrufer hat aufgelegt (Frage zweimal nicht verstanden)",a:new Date().toLocaleTimeString("de-DE")});hangUpCall(c.id,true);simRefresh()},2500);
+       return}}
+   simSay(c,ans);const lm=c.sim.log[c.sim.log.length-1];if(lm&&(lm.orig||lm.text)===ans&&simIsFallback(ans))lm.fb=true;save();simRefresh()},wait);
 }
 function simSend(){const c=db.currentCall;if(c)simSendFrom(c.id,"simInput")}
 // Das Gespräch läuft, bis man selbst auflegt – oder der Anrufer: wenn die Einsatzkräfte da sind
