@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.08</span>
+  <span id="versionTag" class="tb-ver">v7.09</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -16855,7 +16855,7 @@ async function simSendFrom(callId,inputId,preset){
    if(simNotUnderstood(ans)){c.sim.nuCount=(c.sim.nuCount||0)+1;
      if(c.sim.nuCount>=2){simSay(c,pick(["Ich versteh Sie nicht! Ach, vergessen Sie's…","Was?! Ich versteh überhaupt nichts… ich leg jetzt auf!","Hallo? Das bringt doch nichts…"]));
        const lm=c.sim.log[c.sim.log.length-1];if(lm)lm.fb=true;save();simRefresh();
-       setTimeout(()=>{if(c.phoneEnd)return;c.history=c.history||[];c.history.push({q:"📵 Anrufer hat aufgelegt (Frage zweimal nicht verstanden)",a:new Date().toLocaleTimeString("de-DE")});hangUpCall(c.id,true);simRefresh()},2500);
+       setTimeout(()=>{if(c.phoneEnd)return;hangUpCall(c.id,true);simRefresh()},2500);
        return}}
    simSay(c,ans);const lm=c.sim.log[c.sim.log.length-1];if(lm&&(lm.orig||lm.text)===ans&&simIsFallback(ans))lm.fb=true;save();simRefresh()},wait);
 }

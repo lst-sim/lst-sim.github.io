@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.09:
+- Auflegen nach zweimal „nicht verstanden“ ohne eigenen Protokoll-Vermerk – es steht nur noch das normale „Anrufer hat aufgelegt“ drin.
+
 Version 7.08:
 - Übungsanrufer sagt nicht mehr ständig „Das hab ich nicht verstanden“: Beim zweiten Mal im selben Gespräch legt er auf („Ich versteh Sie nicht! Ach, vergessen Sie's…“). Im Einsatz steht „Anrufer hat aufgelegt (Frage zweimal nicht verstanden)“; der Einsatz selbst bleibt offen.
 - „Das weiß ich nicht“ zählt nicht dazu – das ist eine echte Antwort.
