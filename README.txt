@@ -1611,7 +1611,7 @@ Version 7.14:
 - Funkrufgruppen: jeder Landkreis / jede kreisfreie Stadt hat jetzt eigene Gruppen – „<Kürzel> Anruf“, je 3× F, K und R sowie 2× Polizei (z. B. F FRI 1–3, K FRI 1–3, R FRI 1–3, P FRI 1–2). Vorher hatte nur der erste Kreis Polizeigruppen.
 - Fri/WHV: Wilhelmshaven hat jetzt eigene Gruppen (WHV), WHV-Fahrzeuge stehen standardmäßig dort.
 - Ostfriesland, GOL, RLS Niedersachsen-Nord: Gruppen für alle Bereiche (FRI, WHV, AUR, LER, WTM, EMD, OL, OLL, DEL, WST, CLP, BRA) plus Nachbarkreise. Fahrzeuge stehen standardmäßig in Gruppe 1 ihres eigenen Kreises (vorher alle im ersten Kreis). Stadt Oldenburg = „OL“, Landkreis Oldenburg zur Unterscheidung „OLL“ (real haben beide das Kennzeichen OL).
-- Die Funkseite öffnet im Kreis des eigenen Bereichs.
+- Die Funkseite öffnet im Kreis des eigenen Bereichs. Oben steht jetzt je Landkreis eine Zeile (gestapelt) mit allen Gruppen als Farbfeldern (Anruf, F1–3, K1–3, R1–3, P1–2): Feld antippen = Leitstelle schalten, ❗ = Sprechwunsch in der Gruppe, Kürzel antippen = Kreis unten öffnen.
 
 Version 7.13:
 - Speicher deutlich größer: Das Archiv (abgeschlossene Einsätze, Anruferprotokolle, Nachbar-Anfragen) liegt jetzt in der Datenbank des Browsers (IndexedDB, je nach Gerät mehrere hundert MB) statt im kleinen Browser-Speicher (ca. 5 MB). Der laufende Stand bleibt wie bisher im Browser-Speicher. Bestehende Daten werden beim ersten Start automatisch übernommen. Der Browser wird gebeten, die Daten dauerhaft zu behalten.

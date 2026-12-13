@@ -14067,7 +14067,12 @@ function funkPage(){
      <details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;font-weight:700">＋ Fahrzeug in diese Gruppe setzen …</summary>${unitPickHTML("funkAdd_"+g.replace(/\W/g,"_"),all.filter(x=>funkUnitGroup(x.u,x.n)!==g).map(x=>({value:funkKey(x),label:x.u.opta||x.u.name,cat:upCat(x.u),type:x.u.type||"",meta:funkUnitGroup(x.u,x.n)})),{placeholder:"Fahrzeug antippen",cb:`funkSetUnit(document.getElementById('funkAdd_${g.replace(/\W/g,"_")}').value,'${g}')`})}</details>
     </div></div>`;
  };
- const tabs=FUNK_DISTRICTS.map(([c,n])=>{const cnt=funkGroupsOf(c).reduce((a,g)=>a+(byGroup[g]||[]).length,0);return `<button onclick="funkOpenDistrict='${c}';render('funk')" title="${esc(n)}" style="${funkOpenDistrict===c?"background:#1d4ed8;color:#fff;border-color:#1d4ed8":""}">${c} <small>${cnt}</small></button>`}).join("");
+ // v7.14: oben je Landkreis ein Stapel (Zeile) mit allen Gruppen – Kürzel antippen = Kreis unten öffnen, Gruppe antippen = Leitstelle schalten
+ const chip=g=>{const k=g.split(" ")[0],kind=FUNK_KINDS.find(x=>x[0]===k),bg=kind?kind[2]:"#334155",fg=kind?kind[3]:"#fff",n=(byGroup[g]||[]).length,sw=(byGroup[g]||[]).some(x=>!x.n&&["0","5"].includes(String(x.u.status)));
+   const lbl=kind?`${k}${g.split(" ").pop()}`:"Anruf";
+   return `<button onclick="funkSelect('${esc(g)}')" title="${esc(g)} – ${n} Fahrzeug${n===1?"":"e"}${sw?" – Sprechwunsch!":""}" style="padding:2px 6px;font-size:11px;font-family:'Courier New',monospace;font-weight:800;background:${bg};color:${fg};border:2px solid ${active===g?"#111":sw?"#f59e0b":"transparent"};border-radius:5px;min-width:30px">${active===g?"🎙":""}${lbl}${sw?"❗":""}</button>`};
+ const tabs=`<div style="display:flex;flex-direction:column;gap:4px;width:100%">${FUNK_DISTRICTS.map(([c,n])=>{const cnt=funkGroupsOf(c).reduce((a,g)=>a+(byGroup[g]||[]).length,0);
+   return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 4px;border-radius:7px;${funkOpenDistrict===c?"background:#e0e7ff":""}"><button onclick="funkOpenDistrict='${c}';render('funk')" title="${esc(n)} – unten öffnen" style="min-width:92px;text-align:left;font-weight:800;${funkOpenDistrict===c?"background:#1d4ed8;color:#fff;border-color:#1d4ed8":""}">${c} <small style="font-weight:400">${cnt}</small></button>${funkGroupsOf(c).map(chip).join("")}</div>`}).join("")}</div>`;
  const code=funkOpenDistrict, gs=funkGroupsOf(code);
  const moved=all.filter(x=>x.u.funkGroup).length;
  document.getElementById("app").innerHTML=`<div class="card">
