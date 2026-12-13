@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.15</span>
+  <span id="versionTag" class="tb-ver">v7.16</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2844,6 +2844,7 @@ function autoAdvanceEnRoute(){
  // Alarmierung auf Status 3 durch die Leitstelle.
  const now=Date.now();
  let changed=false;
+ try{if(nefNafoTick(now))changed=true}catch(e){console.warn("NEF-Nachforderung",e)} // v7.16
  db.units.forEach(u=>{
    if(isLNA(u)&&String(u.status)==="3"&&u.status3Since&&lnaEtaSds(u,now))changed=true; // v5.72/v5.73
    if(unitPhoneLive(u))return;
@@ -5516,6 +5517,35 @@ function notruf(){
  </aside></div>`;
  if(q && q[0]==="location" && !c.callerGpsPending) setTimeout(initNotrufMap,0);
 }
+// v7.16: Notarzt-Indikation für die Erstalarmierung
+function naIndicated(c,kw){
+ const a=c.answers||{}, t=`${kw||c.keyword||""} ${a.e_exposure||""} ${a.d_disability||""} ${JSON.stringify(c.leitAns||{})}`.toLowerCase();
+ if(a.event==="Reanimation"||a.b_breath==="Keine normale Atmung"||/reanimation|atemstillstand|reanimationspflichtig/.test(t))return true;
+ if(dHas(a,"Bewusstlos")||/bewusstlos|reagiert nicht|keine reaktion/.test(t))return true;
+ if(a.event==="Verkehrsunfall"&&(answerYes(a.trapped)||a.x_massive==="Ja"||["Schockzeichen","Relevante Blutung","Auffällig / Schockzeichen"].includes(a.c_circ)||Number(a.count)>=3||/eingeklemmt|schwer/.test(t)))return true;
+ if(isManv(c)||/manv/.test(t))return true;
+ return false;
+}
+// v7.16: RTW-Besatzung fordert manchmal vor Ort einen Notarzt nach (häufiger, je dringlicher der Einsatz)
+function nefNafoTick(now){
+ let ch=false;
+ for(const c of allOpenCalls()){
+   if(!c.alarmTime||c.kt||c.rZero||c.nefNafoAt===0||c.nefNafoDone||isManvCall(c))continue;
+   if(c.deskId&&c.deskId!==DEVICE_ID)continue;
+   const us=callUnits(c); if(us.some(u=>/^(NEF|NAW|RTH|ITH)$/.test(String(u.type))))continue;
+   const rtw=us.find(u=>["RTW","NKTW"].includes(u.type)&&String(u.status)==="4"&&u.status4Since); if(!rtw)continue;
+   if(c.nefNafoAt==null){let lv=null;try{lv=(callPrio(c)||{}).lv}catch(e){}
+     const p=({E:0.5,D:0.4,C:0.18,B:0.07,A:0.02})[lv]??0.1;
+     c.nefNafoAt=Math.random()<p?rtw.status4Since+rnd(2,7)*60000:0; ch=true; continue}
+   if(now<c.nefNafoAt)continue;
+   c.nefNafoDone=true; ch=true;
+   const t=`${c.keyword||""} ${(c.answers||{}).e_exposure||""} ${JSON.stringify(c.leitAns||{})}`.toLowerCase();
+   const why=/brust|acs|herz|kardio/.test(t)?"V. a. ACS, 12-Kanal-EKG auffällig, Patient instabil":/atem|luft|dyspno|asthma|copd/.test(t)?"zunehmende Atemnot, Sättigung fällt":/schlag|stroke|neuro|krampf/.test(t)?"Vigilanz nimmt ab":/sturz|vu|trauma|fraktur|verletz|unfall/.test(t)?"starke Schmerzen, Analgesie nötig":pick(["Patient verschlechtert sich","Kreislauf instabil","Analgesie / Sedierung nötig"]);
+   crewSds(rtw,c,`Bitte NEF nachfordern – ${why}.`);
+   (c.history=c.history||[]).push({q:`📟 NEF-Nachforderung (${rtw.opta||rtw.name})`,a:why});
+ }
+ return ch;
+}
 function isManv(c=db.currentCall){
  return Number(c?.answers?.count)>3;
 }
@@ -6644,6 +6674,11 @@ function evaluate0(){
    if(lv==="R1N1"&&!req.some(r=>r.type==="NEF"))add("NEF",1,"Rettungsdienst");
    keyword=withRLevel(keyword,lv); sr=lv!=="R0"; c.rZero=lv==="R0";
  }
+ // v7.16: Notarzt (NEF) bei der Erstalarmierung nur noch bei Bewusstlosigkeit, Reanimation, schwerem VU
+ // (und MANV). Sonst fällt das NEF raus – es wird zum Anhaken angeboten, und die RTW-Besatzung fordert es
+ // ab und zu vor Ort nach. Manuelle Stufe R1N1 im Alarmierungsfenster gilt weiterhin.
+ c.naDropped=false;
+ if(!c.rOverride&&req.some(r=>r.type==="NEF")&&!naIndicated(c,keyword)){req=req.filter(r=>r.type!=="NEF");keyword=String(keyword).replace(/\bR(\d)N\d+/g,"R$1");c.naDropped=true}
  // v6.64: Türöffnung – Patient hinter verschlossener Tür → HLF + DLK automatisch dazu
  if(doorOpenNeeded(c)){
    const prev=src; src=firstKwId||src;
@@ -6731,6 +6766,7 @@ function evaluate0(){
  // Optionale Fahrzeuge der alarmierten AAO(s) – nächstes freies Fahrzeug je Eintrag, zum Anhaken.
  {
    const offer=[], seen=new Set();
+   if(c.naDropped){const nef=availableUnits("NEF","Rettungsdienst").find(u=>!used.has(u.id));if(nef){seen.add(nef.id);offer.push({unitId:nef.id,type:"NEF",aao:"🩺 Notarzt nur bei Bedarf (nicht bewusstlos / keine Rea / kein schwerer VU)"})}}
    // Angeboten werden die optionalen Fahrzeuge ALLER passenden AAOs (auch Standard-AAOs, deren
    // Fahrzeuge über den festen Abfragezweig kommen, und AAOs nur mit optionalen Fahrzeugen).
    const offerIds=[...new Set(optAao||activeAao)].filter(k=>k!=="base");

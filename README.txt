@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.16:
+- Notarzt (NEF) kommt bei der Notrufabfrage nicht mehr automatisch mit – nur noch bei Bewusstlosigkeit, Reanimation / keiner normalen Atmung, schwerem Verkehrsunfall (eingeklemmt, kritische Blutung, Schock, ab 3 Betroffenen) und MANV. Das „N1“ fällt dann auch aus dem Stichwort (R1N1_… → R1_…).
+- Fällt das NEF weg, wird das nächste freie NEF unter den optionalen Fahrzeugen zum Anhaken angeboten. Die Einsatzstufe R1N1 im Alarmierungsfenster erzwingt es wie bisher.
+- Neu: Die RTW-Besatzung fordert manchmal vor Ort per SDS ein NEF nach („Bitte NEF nachfordern – zunehmende Atemnot, Sättigung fällt“), 2–7 Minuten nach Status 4. Wie oft, hängt von der Dringlichkeit ab (kritisch ca. jeder 2., dringend jeder 3.–5., leicht selten). Steht auch im Einsatzverlauf. Nachfordern wie gewohnt über „📟 Nachforderung“.
+
 Version 7.15:
 - Fehler behoben: „Browser-Speicher voll“ kam trotz v7.13 weiter. Ursache: Safari erlaubt im Browser-Speicher nur ca. 5 MB für alle Szenarien zusammen, und allein die vier großen Szenarien (v. a. RLS Niedersachsen-Nord mit 2.000 Fahrzeugen) brauchen ohne Archiv schon fast 4 MB. v7.13 hatte nur das Archiv ausgelagert und dabei die Obergrenzen für SDS/eCalls/Verlauf im Browser-Speicher sogar erhöht.
 - Jetzt werden die gespeicherten Stände verlustfrei komprimiert (ca. 8–10× kleiner). Alte Stände werden weiter gelesen und beim ersten Start automatisch komprimiert, auch die der anderen Szenarien.
