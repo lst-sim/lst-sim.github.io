@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.12:
+- SDS-Eingang zeigt nur noch SDS aus dem eigenen Bereich (oben „Bereich“): zugeordnet über den Einsatz, sonst über den Landkreis des Fahrzeugs. Nur für eigene SDS gibt es die Einblendung unten. Bei „alle“ kommt weiter alles. Gilt in Fri/WHV, Ostfriesland, GOL und RLS Niedersachsen-Nord.
+- Unten im SDS-Kasten steht, wie viele aus anderen Bereichen ausgeblendet sind. „gelesen“ und „leeren“ betreffen nur die angezeigten SDS.
+- SDS, die sich keinem Bereich zuordnen lassen (z. B. Nachbar-Leitstellen ohne Einsatz), werden sicherheitshalber angezeigt.
+
 Version 7.11:
 - Große Leitstellen (LST Ostfriesland, GOL, RLS Niedersachsen-Nord): Einsätze auf der Lage-Seite nach Landkreis/Stadt gruppiert und aufklappbar, mit Anzahl und „davon … noch nicht alarmiert“.
 - Standard: der Bereich, den dieser Platz oben unter „Bereich“ disponiert, ist offen, die anderen sind zu; bei „alle“ ist alles offen. Auf- und Zuklappen wird pro Szenario auf dem Gerät gemerkt. Der gerade geöffnete Einsatz bleibt immer sichtbar.

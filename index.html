@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.11</span>
+  <span id="versionTag" class="tb-ver">v7.12</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -7060,11 +7060,25 @@ function crewPickHospital(u,call,fach,dring,needS){
  const alt=wantF==="Chirurgie"?"Chirurgie":"Innere Medizin";
  c=(db.ivena||[]).filter(h=>!h.hbo&&(h.fachrichtungen||[]).includes(alt)).sort((p,q)=>score(p)-score(q)); return c.length?{h:c[0],zwang:true}:null;
 }
+// v7.11: SDS nur aus dem eigenen Bereich (Landkreis/Stadt, oben „Bereich“). Bei „alle“ kommen alle.
+// Bereich = Bereich des Einsatzes; ohne Einsatz der Landkreis des Fahrzeugs. Unklar → wird angezeigt.
+function sdsAreaOf(m){
+ try{
+   if(m.area)return m.area;
+   const c=m.callId&&allOpenCalls().find(x=>String(x.id)===String(m.callId)); if(c)return callAreaOf(c);
+   const u=m.unitId!=null&&(db.units||[]).find(x=>String(x.id)===String(m.unitId));
+   if(u){const d=u.district||unitDistrict(u)||"";if(REGION)return REGION_DIST[d]||null;if(SC_BASE==="fri-whv"&&!CUSTOM_SC_EARLY())return /wilhelmshaven/i.test(d)?"whv":"fri"}
+ }catch(e){}
+ return null;
+}
+function sdsMine(m){const a=dispatchArea();if(!a||a==="beide")return true;const k=sdsAreaOf(m);return !k||k===a}
+function sdsMineList(){return (db.sdsIn||[]).filter(sdsMine)}
 function crewSds(u,call,text){
  db.sdsIn=db.sdsIn||[];
  const m={id:Date.now()+Math.floor(Math.random()*1000),unitId:u.id,opta:u.opta||u.name||String(u.id),type:u.type,callId:call?String(call.id):"",text,time:new Date(Date.now()).toISOString(),read:false};
+ {const a=sdsAreaOf(m);if(a)m.area=a}
  db.sdsIn.unshift(m); if(db.sdsIn.length>200)db.sdsIn.length=200;
- toast(`📨 SDS ${m.opta}: ${text.slice(0,90)}${text.length>90?"…":""}`);
+ if(sdsMine(m))toast(`📨 SDS ${m.opta}: ${text.slice(0,90)}${text.length>90?"…":""}`);
  return m;
 }
 const hhmm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
@@ -9357,11 +9371,11 @@ function sdsReplyTo(unitId){openSdsCompose();setTimeout(()=>{const b=document.qu
 function sdsCollapsed(){try{return localStorage.getItem("lst-sds-collapsed")==="1"}catch(e){return false}}
 function sdsToggle(){try{localStorage.setItem("lst-sds-collapsed",sdsCollapsed()?"0":"1")}catch(e){}render(currentPage)}
 function sdsInHTML(){
- const list=(db.sdsIn||[]).slice(0,8), unread=(db.sdsIn||[]).filter(m=>!m.read).length;
- if(sdsCollapsed())return `<div class="card" style="padding:8px 14px;cursor:pointer" onclick="sdsToggle()"><h2 style="margin:0;font-size:16px">▶ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:` <small class="muted" style="font-weight:400">(${(db.sdsIn||[]).length})</small>`}</h2></div>`;
- return `<div class="card"><div class="row between"><h2 style="margin:0;cursor:pointer" onclick="sdsToggle()" title="Einklappen">▼ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:""}</h2>${(db.sdsIn||[]).length?`<button style="font-size:12px;padding:3px 8px" onclick="(db.sdsIn||[]).forEach(m=>m.read=true);save();render('leitstelle')">✓ gelesen</button>`:""}</div>
+ const ALL=sdsMineList(), list=ALL.slice(0,8), unread=ALL.filter(m=>!m.read).length, hidden=(db.sdsIn||[]).length-ALL.length;
+ if(sdsCollapsed())return `<div class="card" style="padding:8px 14px;cursor:pointer" onclick="sdsToggle()"><h2 style="margin:0;font-size:16px">▶ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:` <small class="muted" style="font-weight:400">(${ALL.length})</small>`}</h2></div>`;
+ return `<div class="card"><div class="row between"><h2 style="margin:0;cursor:pointer" onclick="sdsToggle()" title="Einklappen">▼ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:""}</h2>${ALL.length?`<button style="font-size:12px;padding:3px 8px" onclick="sdsMineList().forEach(m=>m.read=true);save();render('leitstelle')">✓ gelesen</button>`:""}</div>
   ${list.length?list.map(m=>`<div style="border-top:1px solid var(--line);padding:6px 0;font-size:13px;${m.dir==="out"?"color:#1e3a8a;opacity:.8":m.read?"opacity:.7":"font-weight:600"}">${m.dir==="out"?"📤 an ":""}<b>${esc(m.opta)}</b> <small class="muted">${hhmm(m.time)}${m.callId?` · #${esc(m.callId)}`:""}</small>${m.dir!=="out"&&m.unitId!=null?` <button style="font-size:11px;padding:1px 6px" onclick="sdsReplyTo(${esc(JSON.stringify(String(m.unitId)))})" title="Antworten">↩️</button>`:""}<br>${m.re?`<small class="muted">↪ „${esc(m.re)}“</small><br>`:""}${esc(m.text)}</div>`).join(""):`<p class="muted" style="font-size:13px">Noch keine SDS.</p>`}
-  ${(db.sdsIn||[]).length>8?`<small class="muted">… ${(db.sdsIn||[]).length-8} ältere</small> `:""}${(db.sdsIn||[]).length?`<button style="font-size:12px;padding:3px 8px;color:#b91c1c" onclick="if(confirm('Alle SDS im Eingang löschen?')){db.sdsIn=[];save();render('leitstelle')}">🗑 leeren</button>`:""}</div>`;
+  ${ALL.length>8?`<small class="muted">… ${ALL.length-8} ältere</small> `:""}${hidden&&dispatchArea()!=="beide"?`<small class="muted">· ${hidden} aus anderen Bereichen ausgeblendet</small> `:""}${ALL.length?`<button style="font-size:12px;padding:3px 8px;color:#b91c1c" onclick="if(confirm('Alle SDS im Eingang löschen?')){const k=new Set(sdsMineList().map(m=>m.id));db.sdsIn=(db.sdsIn||[]).filter(m=>!k.has(m.id));save();render('leitstelle')}">🗑 leeren</button>`:""}</div>`;
 }
 
 
@@ -9769,7 +9783,7 @@ function unitPickSet(fid,b,cb){
 function unitItem(u,valuePrefix="",meta=""){return {value:valuePrefix+u.id,label:u.opta||u.name,cat:upCat(u),type:u.type||"",meta}}
 
 // ═══ SDS: an alle schreiben, Fahrzeuge antworten (v5.24) ═════════════════════════════════════
-function sdsLog(entry){db.sdsIn=db.sdsIn||[];db.sdsIn.unshift({id:Date.now()+Math.floor(Math.random()*1000),time:new Date(Date.now()).toISOString(),read:true,...entry});if(db.sdsIn.length>300)db.sdsIn.length=300}
+function sdsLog(entry){db.sdsIn=db.sdsIn||[];const m={id:Date.now()+Math.floor(Math.random()*1000),time:new Date(Date.now()).toISOString(),read:true,...entry};{const a=sdsAreaOf(m);if(a)m.area=a}db.sdsIn.unshift(m);if(db.sdsIn.length>300)db.sdsIn.length=300}
 function sdsUnitEta(u){
  const call=findUnitCall(u); if(!call||String(u.status)!=="3"||!u.status3Since)return null;
  const home=unitPoint(u), dest=callDestinationPoint(call,u); if(!home||!dest)return null;
