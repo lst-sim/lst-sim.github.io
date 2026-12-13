@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.13:
+- Speicher deutlich größer: Das Archiv (abgeschlossene Einsätze, Anruferprotokolle, Nachbar-Anfragen) liegt jetzt in der Datenbank des Browsers (IndexedDB, je nach Gerät mehrere hundert MB) statt im kleinen Browser-Speicher (ca. 5 MB). Der laufende Stand bleibt wie bisher im Browser-Speicher. Bestehende Daten werden beim ersten Start automatisch übernommen. Der Browser wird gebeten, die Daten dauerhaft zu behalten.
+- Neue Obergrenzen: abgeschlossene Einsätze 3.000 (vorher 300), Anruferprotokolle 3.000 (vorher 400), SDS 1.000 (vorher 200/300), eCalls 300 (vorher 60), Verlauf je Einsatz 300 Einträge (vorher 80).
+- Wird der Browser-Speicher doch einmal voll, werden nur noch laufende Listen gekürzt, nicht mehr das Archiv.
+- Ohne IndexedDB (sehr alte Browser) läuft alles wie bisher.
+
 Version 7.12:
 - SDS-Eingang zeigt nur noch SDS aus dem eigenen Bereich (oben „Bereich“): zugeordnet über den Einsatz, sonst über den Landkreis des Fahrzeugs. Nur für eigene SDS gibt es die Einblendung unten. Bei „alle“ kommt weiter alles. Gilt in Fri/WHV, Ostfriesland, GOL und RLS Niedersachsen-Nord.
 - Unten im SDS-Kasten steht, wie viele aus anderen Bereichen ausgeblendet sind. „gelesen“ und „leeren“ betreffen nur die angezeigten SDS.

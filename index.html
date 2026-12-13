@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.12</span>
+  <span id="versionTag" class="tb-ver">v7.13</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1799,6 +1799,36 @@ function fifoStamp(){
 // v6.35: Speichern darf nie die Bedienung blockieren. Ist der Browser-Speicher voll (ca. 5 MB),
 // werden alte abgeschlossene Einsätze/Protokolle gekürzt und erneut gespeichert.
 let saveWarned=0;
+// ═══ v7.13: Großer Speicher ═══════════════════════════════════════════════════════════════════
+// Der normale Browser-Speicher (localStorage) fasst nur ca. 5 MB. Das Archiv – abgeschlossene Einsätze,
+// Anruferprotokolle, Nachbar-Anfragen – liegt jetzt in der Datenbank des Browsers (IndexedDB, je nach
+// Gerät mehrere hundert MB). Der laufende Stand bleibt im localStorage. Fehlt IndexedDB, läuft alles wie bisher.
+var LOG_MAX=3000; // abgeschlossene Einsätze (vorher 300)
+var ARCH_KEYS=["logs","simProtocols","nbReqLog"];
+var archReady=false, archTimer=0, archDbP=null;
+function archOpen(){return archDbP=archDbP||new Promise((res,rej)=>{try{if(!window.indexedDB)return rej(new Error("keine IndexedDB"));const r=indexedDB.open("lst-sim-archiv",1);r.onupgradeneeded=()=>{try{r.result.createObjectStore("a")}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blockiert"))}catch(e){rej(e)}})}
+function lsDbString(){if(!archReady)return JSON.stringify(db);const o={...db};ARCH_KEYS.forEach(k=>delete o[k]);o._archIdb=1;return JSON.stringify(o)}
+function lsWriteDb(){localStorage.setItem(KEY,lsDbString());if(archReady){clearTimeout(archTimer);archTimer=setTimeout(archWrite,1200)}}
+async function archWrite(){try{const d=await archOpen();const v={};ARCH_KEYS.forEach(k=>v[k]=Array.isArray(db[k])?db[k]:[]);
+ await new Promise((res,rej)=>{const tx=d.transaction("a","readwrite");tx.objectStore("a").put(JSON.parse(JSON.stringify(v)),KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+ catch(e){console.warn("Archiv speichern",e)}}
+async function archLoad(){
+ try{
+   const d=await archOpen();
+   const v=await new Promise((res,rej)=>{const r=d.transaction("a").objectStore("a").get(KEY);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+   if(v)for(const k of ARCH_KEYS){
+     const a=Array.isArray(v[k])?v[k]:[], m=Array.isArray(db[k])?db[k]:[];
+     const kf=x=>{const id=x&&(x.id??x.at);return id!=null?String(id):JSON.stringify(x).slice(0,160)};
+     const seen=new Set(), out=[];
+     for(const L of (k==="simProtocols"?[a,m]:[m,a]))for(const x of L){const kk=kf(x);if(seen.has(kk))continue;seen.add(kk);out.push(x)}
+     db[k]=out;
+   }
+   archReady=true;
+   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+   save();
+   try{if(currentPage!=="leitstelle"&&currentPage!=="karte")render(currentPage)}catch(e){}
+ }catch(e){console.warn("Archiv laden",e)}
+}
 // v6.35: Unerwartete Programmfehler kurz anzeigen (statt dass einfach nichts passiert) – zum Melden an den Entwickler
 let lastErrToast=0;
 window.addEventListener("error",ev=>{try{if(Date.now()-lastErrToast<8000)return;lastErrToast=Date.now();const m=String(ev&&ev.message||"");if(!m||/Script error|ResizeObserver/.test(m))return;toast("⚠️ Programmfehler: "+m.slice(0,120))}catch(e){}});
@@ -1806,11 +1836,15 @@ function slimLoggedCall(c){
  if(!c||c._slim)return c;
  delete c.proposal; delete c.neighborProposal; delete c.optionalOffer; delete c.abPlans; delete c.manvTruth;
  if(c.sim){const s=c.sim;c.sim={caseId:s.caseId,num:s.num,phone:s.phone,soll:s.soll}}
- if(Array.isArray(c.history)&&c.history.length>80)c.history=c.history.slice(-80);
+ if(Array.isArray(c.history)&&c.history.length>300)c.history=c.history.slice(-300);
  c._slim=true; return c;
 }
 function compactDb(level){
  const keep=level>1?40:150;
+ if(archReady){ // v7.13: Archiv liegt in der Datenbank des Browsers – nur Laufendes kürzen
+   if(Array.isArray(db.sdsIn))db.sdsIn=db.sdsIn.slice(0,level>1?150:400);
+   if(Array.isArray(db.ecalls))db.ecalls=db.ecalls.filter(e=>!e.closed&&!e.done).concat(db.ecalls.filter(e=>e.closed||e.done).slice(-40));
+   return}
  if(Array.isArray(db.logs)){db.logs=db.logs.slice(0,keep);db.logs.forEach(slimLoggedCall)}
  if(Array.isArray(db.simProtocols))db.simProtocols=db.simProtocols.slice(-(level>1?40:150));
  if(Array.isArray(db.sdsIn))db.sdsIn=db.sdsIn.slice(0,level>1?80:200);
@@ -1822,7 +1856,7 @@ function save(){
  try{fifoStamp()}catch(e){}
  let ok=false;
  for(let level=0;level<3&&!ok;level++){
-   try{if(level)compactDb(level);localStorage.setItem(KEY,JSON.stringify(db));ok=true}
+   try{if(level)compactDb(level);lsWriteDb();ok=true}
    catch(e){console.warn("save",level,e)}
  }
  if(!ok&&Date.now()-saveWarned>60000){saveWarned=Date.now();try{toast("⚠️ Speichern nicht möglich – Browser-Speicher voll. Bitte unter Einstellungen alte Einsätze löschen.")}catch(e){}}
@@ -1864,6 +1898,7 @@ function navHTML(active){
  }).join("")}</nav>`;
 }
 let currentPage="leitstelle";
+setTimeout(()=>{try{archLoad()}catch(e){}},0); // v7.13
 var uiLocked=false; // true, solange eine Unterseite (QR, Setup) offen ist, die kein Live-Neuzeichnen verträgt
 // v5.56: Hintergrund-Aktualisierungen dürfen nichts wegreißen, was man gerade bedient
 // (Formulare wie Polizei-/GOL-Anfrage, offene Fenster, Eingaben, gerade getippt/gescrollt).
@@ -3592,7 +3627,7 @@ function rmKtTick(){
    else if(st==="8"&&c._ktFreeAt&&now>=c._ktFreeAt){
      setUnitStatus(u,"1"); c.endTime=new Date(now).toISOString();
      c.history.push({q:"✅ Krankentransport abgeschlossen",a:"Patient übergeben – Fahrzeug frei"});
-     db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>300)db.logs.length=300;
+     db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>LOG_MAX)db.logs.length=LOG_MAX;
      db.activeCalls=(db.activeCalls||[]).filter(x=>x!==c); ch=true;
    }
  }
@@ -7077,7 +7112,7 @@ function crewSds(u,call,text){
  db.sdsIn=db.sdsIn||[];
  const m={id:Date.now()+Math.floor(Math.random()*1000),unitId:u.id,opta:u.opta||u.name||String(u.id),type:u.type,callId:call?String(call.id):"",text,time:new Date(Date.now()).toISOString(),read:false};
  {const a=sdsAreaOf(m);if(a)m.area=a}
- db.sdsIn.unshift(m); if(db.sdsIn.length>200)db.sdsIn.length=200;
+ db.sdsIn.unshift(m); if(db.sdsIn.length>1000)db.sdsIn.length=1000;
  if(sdsMine(m))toast(`📨 SDS ${m.opta}: ${text.slice(0,90)}${text.length>90?"…":""}`);
  return m;
 }
@@ -9065,7 +9100,7 @@ async function ecallCreate(opts={}){
  const ec={id:"EC"+Date.now().toString().slice(-6)+rint(0,9),t,area:town?town.area:area,lat:pos.lat,lng:pos.lng,heading:Math.round(pos.heading/2)*2,
    trail:pos.trail,trusted:Math.random()>0.08,road:pos.road,ref:pos.ref,toward:pos.toward,town:town?town.n:"",townKm:town?Math.round(town.d*10)/10:null,
    auto:e.auto,test:false,veh,pax:e.pax,extra:e.extra,speed:e.speed,truth:e.truth,state:"neu",log:[],linked:opts.linked||null};
- db.ecalls=db.ecalls||[]; db.ecalls.unshift(ec); if(db.ecalls.length>60)db.ecalls.length=60;
+ db.ecalls=db.ecalls||[]; db.ecalls.unshift(ec); if(db.ecalls.length>300)db.ecalls.length=300;
  // v5.97: Bei Unfällen melden sich manchmal mehrere Fahrzeuge (Unfallgegner, Auffahrkette, Zeuge im vorbeifahrenden Auto)
  if(!isFalse&&!opts.linked){
    const k=e.truth.k, mv=(m,hd)=>{const h=hd*Math.PI/180;return [pos.lat+Math.cos(h)*m/111320,pos.lng+Math.sin(h)*m/(111320*Math.cos(pos.lat*Math.PI/180))]};
@@ -9478,7 +9513,7 @@ function finishCall(id=null){
  try{manvCoverRelease(c.id)}catch(e){}
  if(db.cloud?.enabled)setTimeout(()=>closeCallCloud(c),0);
  db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); // v6.35: abgeschlossene Einsätze schlank speichern
- if(db.logs.length>300)db.logs.length=300;
+ if(db.logs.length>LOG_MAX)db.logs.length=LOG_MAX;
 
  if(source==="current")db.currentCall=null;
  else db.activeCalls=db.activeCalls.filter(x=>String(x.id)!==targetId);
@@ -9783,7 +9818,7 @@ function unitPickSet(fid,b,cb){
 function unitItem(u,valuePrefix="",meta=""){return {value:valuePrefix+u.id,label:u.opta||u.name,cat:upCat(u),type:u.type||"",meta}}
 
 // ═══ SDS: an alle schreiben, Fahrzeuge antworten (v5.24) ═════════════════════════════════════
-function sdsLog(entry){db.sdsIn=db.sdsIn||[];const m={id:Date.now()+Math.floor(Math.random()*1000),time:new Date(Date.now()).toISOString(),read:true,...entry};{const a=sdsAreaOf(m);if(a)m.area=a}db.sdsIn.unshift(m);if(db.sdsIn.length>300)db.sdsIn.length=300}
+function sdsLog(entry){db.sdsIn=db.sdsIn||[];const m={id:Date.now()+Math.floor(Math.random()*1000),time:new Date(Date.now()).toISOString(),read:true,...entry};{const a=sdsAreaOf(m);if(a)m.area=a}db.sdsIn.unshift(m);if(db.sdsIn.length>1000)db.sdsIn.length=1000}
 function sdsUnitEta(u){
  const call=findUnitCall(u); if(!call||String(u.status)!=="3"||!u.status3Since)return null;
  const home=unitPoint(u), dest=callDestinationPoint(call,u); if(!home||!dest)return null;
@@ -10064,7 +10099,7 @@ function syncHandleEvent(type,msg){
            try{const item=JSON.parse(x.json); if(k==="units"&&item.opta&&del.has(item.opta))continue; db[k].push(item); added=true}catch(e){}
          }
        }
-       if(added){localStorage.setItem(KEY,JSON.stringify(db)); syncRequestRender()}
+       if(added){lsWriteDb(); syncRequestRender()}
      }
      syncReady=true; syncSetState("live"); syncPush();
      return;
@@ -10150,7 +10185,7 @@ function syncApplyRemote(keys,full,written){
  // Fahrzeug-Korrekturen der neuen Version auch auf den gemeinsamen Live-Stand anwenden
  // (sonst würde ein älterer gemeinsamer Stand Umzüge und neue Standardfahrzeuge zurückdrehen).
  if(!IS_MONITOR&&(full||(keys||[]).includes("units"))&&applyDefaultUnitCorrections()){db.cfgDirty_units=true;setTimeout(()=>{try{cfgPut("units")}catch(e){}},1500)}
- localStorage.setItem(KEY,JSON.stringify(db));
+ lsWriteDb();
  // Lokale Änderungen, die zwischenzeitlich entstanden sind, trotzdem hochladen.
  scheduleStateSync();
  syncRequestRender();
@@ -12408,7 +12443,7 @@ let ghBusy=false; const ghAutoTimers={};
 function ghAutoSave(kind){
  // Immer: dauerhaft in der Live-Datenbank speichern (ohne Einrichtung). Zusätzlich GitHub, falls Token da.
  if(kind==="aao")aaoShareLocalPush(); // v6.92: gemeinsame AAO für alle Szenarien
- db["cfgDirty_"+kind]=true; localStorage.setItem(KEY,JSON.stringify(db));
+ db["cfgDirty_"+kind]=true; lsWriteDb();
  clearTimeout(ghAutoTimers["cfg"+kind]);ghAutoTimers["cfg"+kind]=setTimeout(()=>cfgPut(kind),1000);
  if(!ghToken())return;clearTimeout(ghAutoTimers[kind]);ghAutoTimers[kind]=setTimeout(()=>saveSetupToGitHub(kind),1500);
 }
@@ -12449,7 +12484,7 @@ async function cfgPut(kind,manual=false){
  try{
    const r=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({stamp,json:JSON.stringify(data)})});
    if(!r.ok)throw new Error("HTTP "+r.status);
-   db["cfgStamp_"+kind]=stamp; delete db["cfgDirty_"+kind]; localStorage.setItem(KEY,JSON.stringify(db));
+   db["cfgStamp_"+kind]=stamp; delete db["cfgDirty_"+kind]; lsWriteDb();
    if(manual)toast(`✅ ${kind==="aao"?"AAOs":"Fahrzeuge"} dauerhaft gespeichert`);
    return true;
  }catch(e){if(manual)toast("Speichern fehlgeschlagen – Internetverbindung prüfen");return false}
@@ -12477,7 +12512,7 @@ async function cfgSync(kind,manual=false){
  if(remote){
    if(remote.stamp>local){
      const differs=setupListJSON(kind,remote.data)!==setupListJSON(kind,setupData(kind));
-     if(!differs){db["cfgStamp_"+kind]=remote.stamp;localStorage.setItem(KEY,JSON.stringify(db));return}
+     if(!differs){db["cfgStamp_"+kind]=remote.stamp;lsWriteDb();return}
      // Erstes Zusammenführen: dieses Gerät hat eigene Änderungen, aber noch nie synchronisiert
      if(kind==="aao"&&db.aaoForceShared){delete db.aaoForceShared;apply();return}
      if(!local&&HAD_LOCAL_DATA&&hasOwnEdits(kind)){
@@ -17087,7 +17122,7 @@ function simSpontaneous(){
 // Lernliste. Wurde direkt danach dieselbe Frage anders gestellt und dann verstanden, lernt der
 // Anrufer das selbst („gemeint wie …“). Sonst kannst du die richtige Antwort eintragen.
 // Gelerntes gilt sofort für alle Anrufe (und wird mit den anderen Plätzen geteilt).
-const SIM_PROTO_MAX=400;
+const SIM_PROTO_MAX=3000; // v7.13: vorher 400
 function simDayKey(t){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function simProtoSave(c,byCaller){
  const s=c.sim; if(!s||s.protoSaved||!(s.log||[]).length)return; s.protoSaved=true;
@@ -17856,7 +17891,7 @@ function simDeskKv(s,t0,now){
  const P=kvNearestPraxis(c);
  if(ch==="praxis")c.history[c.history.length-1].a+=` – ${P.n}, ${P.addr}`;
  c.keyword="KV – "+label.replace(/^\S+\s/,""); c.phoneDone="kv_"+ch; c.alarmedUnits=[]; c.endTime=new Date().toISOString();
- db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>300)db.logs.length=300;
+ db.logs=db.logs||[]; db.logs.unshift(slimLoggedCall(c)); if(db.logs.length>LOG_MAX)db.logs.length=LOG_MAX;
  toast(`👥 Kollegen-Platz: 116 117 – ${label.replace(/^\S+\s/,"")} (${addr}), ohne Fahrzeug abgeschlossen`);
 }
 // v6.76: Der Kollege führt weitere Anrufe zum selben Ereignis (Zeugen, Zweitanrufer) mit dem offenen Einsatz zusammen –
@@ -17875,7 +17910,7 @@ function simDeskMerge(s,tgt,t0,now){
  const id=String(now+Math.floor(Math.random()*99999)).slice(-6);
  const rec={id,location:addr,lat:s.loc?.lat,lng:s.loc?.lng,answers:{callType:s.num||"112"},history:[{q:"👥 Angenommen",a:SIM_DESK_NAME},{q:"📎 Zusammengeführt",a:`mit Einsatz #${tgt.id}`}],
    keyword:`→ zusammengeführt mit #${tgt.id}`,mergedInto:String(tgt.id),createdAt:new Date(t0).toISOString(),phoneStart:t0,phoneEnd:now-10000,endTime:new Date(now).toISOString(),callerNumber:s.num||"112",simDesk:true,deskName:SIM_DESK_NAME,alarmedUnits:[]};
- db.logs=db.logs||[]; db.logs.unshift(typeof slimLoggedCall==="function"?slimLoggedCall(rec):rec); if(db.logs.length>300)db.logs.length=300;
+ db.logs=db.logs||[]; db.logs.unshift(typeof slimLoggedCall==="function"?slimLoggedCall(rec):rec); if(db.logs.length>LOG_MAX)db.logs.length=LOG_MAX;
  toast(`👥 Kollegen-Platz: weiterer Anruf mit Einsatz #${tgt.id} zusammengeführt`);
 }
 function simDeskBuild(s,t0,now,via,r0){
