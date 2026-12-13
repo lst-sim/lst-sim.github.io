@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.06</span>
+  <span id="versionTag" class="tb-ver">v7.07</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -15929,7 +15929,28 @@ const SIM_CANON=[
  ["junge oder mädchen|männlich oder weiblich|herr oder dame|ist es ein mann|ist es eine frau","mann oder frau"],
  // Hilfe unterwegs / Beruhigen
  ["auf dem weg|losgeschickt|ist raus|sind raus|ist alarmiert|sind alarmiert|fährt los|fahren los","unterwegs"],
- ["keine panik|alles wird gut|wir kriegen das hin|wir schaffen das","beruhigen sie sich"]
+ ["keine panik|alles wird gut|wir kriegen das hin|wir schaffen das","beruhigen sie sich"],
+ // v7.07: mehr Umgangssprache / Plattdeutsch-nah / Spracherkennung
+ ["is","ist"],["isset|isses|isst es","ist es"],["ham|hamm","haben"],["hamse|hamm se|ham se","haben sie"],["hatta","hat er"],["watt|wat","was"],["dat","das"],["wech","weg"],["nä|nee|nö","nein"],
+ ["kannste|können se|könn se|könnse","können sie"],["wissen se|wissense|weißte","wissen sie"],["gucken se|guckense|kucken se","gucken sie"],["schaun se|schauen se","schauen sie"],
+ ["ist (ihm|ihr) (so |total |ganz |richtig )?(schlecht|übel|kotzübel|speiübel|blümerant)|flau im magen|mulmig im magen|brechreiz","hat er übelkeit"],
+ ["dünnpfiff|dünnschiss|flitzekacke|durchmarsch|scheißerei|flotter otto","durchfall"],
+ ["pinkeln|pullern|strullern|pieseln|pipi machen|wasser lassen|urinieren","wasserlassen"],
+ ["zugedröhnt|zugekifft|bekifft|zugeballert|was eingeworfen|was genommen","drogen"],
+ ["besoffen|stockbesoffen|sturzbesoffen|hackedicht|angetrunken|angeheitert|einen im tee|einen sitzen|einen über den durst","betrunken"],
+ ["pumpe|ticker","herz"],["zuckerkrank|zuckerkrankheit|diabetiker|hat (er|sie) zucker","diabetes"],
+ ["herz (rast|klopft|pocht|hämmert|stolpert|holpert|setzt aus)|herz schlägt (so |ganz |total )?(schnell|wild|unregelmäßig)|herzklopfen|herzstolpern","herzrasen"],
+ ["schwummrig|schwindlig|duselig|dusselig|tüdelig im kopf|dreht sich (bei ihm |bei ihr )?alles|wackelig auf den beinen","schwindel"],
+ ["pennt|döst|dämmert (weg|vor sich hin)|nickt (immer )?weg|schläft (immer wieder )?ein","bewusstseinsgetrübt"],
+ ["weggekippt|abgekippt|weggeklappt|weggetreten gewesen|kurz weg gewesen|ohnmacht","kurz bewusstlos"],
+ ["fiebrig|glüht|hat (er|sie) temperatur|erhöhte temperatur|heiß an","fieber"],
+ ["bibbert|schlottert|klappert mit den zähnen|zähneklappern","schüttelfrost"],
+ ["unters messer|operiert worden|op gehabt|operation gehabt","operation"],
+ ["kann (er|sie) (noch )?(gut |richtig )?gucken|sieht (er|sie) (noch )?richtig","sieht er normal"],
+ ["luft (kriegen|holen)|atmen fällt (ihm|ihr) schwer|pfeift beim atmen|giemt|japst","atemnot"],
+ ["spritze (gegeben|gesetzt)|pen (gesetzt|gegeben)|adrenalinspritze","adrenalin"],
+ ["wie heißt (der|die) hausärzt(in)?|zu welchem arzt geht (er|sie)|wer ist (sein|ihr) arzt","wie heißt der hausarzt"],
+ ["beipackzettel|tablettenschachtel|packung","medikamentenplan"]
 ].map(([a,b])=>[SIM_W(a),b]);
 const SIM_KEEP=new Set("weiter wieder leider bitte danke gerade wirklich schnell langsam schon immer nichts etwas vielleicht genau natürlich sicher alles einfach wohnung zimmer telefon mitte richtig schlimm besser schlechter gleich sofort warten machen gemacht sagen fragen kommen kommt gehen liegen sitzen stehen wissen glauben denken sehen schauen gucken hören legen drücken zählen halten bleiben aufhören fest tief minuten stunden sekunden heute morgen gestern abend nacht später vorher nachher bevor nachdem wieso warum weshalb welche welcher welches irgendwelche irgendwas irgendwo jemand niemand keiner leute menschen kinder kleine kleiner kleinen brummt trinkt trinken essen isst schläft schlafen weint schreit hustet niest friert zittert wetter mutter vater bruder schwester tochter schwester freund freundin nachbar kollege brille hilft helfen rufen sprich sprechen redet reden brennt erklärt können müssen sollen dürfen wollen möchte werden worden wurde hatte hätte wäre würde könnte".split(" "));
 let SIM_VSET=null;
@@ -16029,7 +16050,7 @@ function simKB(s){
   slurred:D==="Neurologisch auffällig"||/verwaschen|sprachstörung/.test(txt),
   stroke:cid==="stroke"||/schlaganfall|mundwinkel|halbseit|armschwäche/.test(txt),
   vomit:/erbroch|übergeben/.test(txt)?true:R(0.12),
-  fever:/fieber/.test(txt)?(txt.match(/fieber\s*([\d,]+)|([\d,]+)\s*fieber/)?.slice(1).find(Boolean)||"über 39"):null,
+  fever:/fieber/.test(txt)?(txt.match(/fieber\s*(\d+(?:,\d)?)|(\d+(?:,\d)?)\s*(?:grad\s*)?fieber/)?.slice(1).find(Boolean)||((txt.match(/über (\d{2}(?:,\d)?) ?grad/)||[])[1]?"über "+txt.match(/über (\d{2}(?:,\d)?) ?grad/)[1]:"über 39")):null,
   room:/küche/.test(txt)?"in der Küche auf dem Boden":/\bbad\b|badezimmer/.test(txt)?"im Bad auf dem Boden":/flur/.test(txt)?"im Flur":/wohnzimmer|sofa/.test(txt)?"im Wohnzimmer":/bett|schlafzimmer|bettkante/.test(txt)?"im Schlafzimmer":/treppenhaus/.test(txt)?"im Treppenhaus":s.loc.kind==="water"?"im Wasser bzw. am Strand":s.loc.kind==="road"?(cid&&/vu_/.test(cid)?(f.trapped&&f.trapped!=="0"?"im Auto":"auf der Straße neben dem Auto"):"auf dem Gehweg"):pick(["im Wohnzimmer auf dem Boden","in der Küche auf dem Boden","im Schlafzimmer im Bett","im Bad auf dem Boden","im Flur","im Wohnzimmer auf dem Sofa"]),
   withPt:!(d.passerby&&R(0.3)),
   door:s.loc.kind!=="home"?null:d.isSelf&&cid==="fall"?"abgeschlossen, die Nachbarin hat einen Schlüssel":pick(["zu, aber ich kann gleich aufmachen","offen","zu, ich mach gleich auf"]),
@@ -16163,8 +16184,234 @@ function simEnvAnswer(c,part){
  for(const [re,fn] of SIM_ENV_Q)if(re.test(part)){const a=fn(s,e);if(a)return s.d.isSelf||s.speaker==="patient"?a:simFix(s,a)}
  return null;
 }
+// ─── v7.07: Krankheits-Wissen des Anrufers ─────────────────────────────────────────────────────
+// Zu jedem medizinischen Anruf wird einmal ein stimmiges Krankheitsbild abgeleitet (aus Fall-ID,
+// Schilderung, Vorgeschichte, ABCDE-Werten, Alter, Geschlecht) und für das ganze Gespräch gemerkt.
+// Damit kann der Anrufer auch Detailfragen beantworten: Schmerzart/-stärke/-ausstrahlung, Begleit-
+// symptome, Medikamente mit Namen, Vorerkrankungen einzeln, OPs, Stents, Schrittmacher, Blutzucker-
+// und Blutdruckwerte, letzte Mahlzeit, Rauchen, Schwangerschaft, Pflegegrad, Patientenverfügung …
+// Bei Fragen, die ein Laie nicht wissen kann, sagt er das ehrlich. Fragen zu Lage, ABC und Bewusstsein
+// beantwortet weiter die bisherige Logik (die richtet sich nach den Fall-Werten).
+const SIM_MED_NONMED=/^(fire_|tier_|th_|evak_|pol_|polreq_(?!hilflos|psych)|whv_(gefahrstoff|schiffsbrand)|flaechenbrand|blitz_scheune|starkregen|sturm_dach|osterfeuer|advent_brand|schornstein|rauchmelder|aufzug|ph_misdial|ph_police|ph_smoke|ph_pharm|kv_rezept|kv_leichenschau|q_dlrg|manb_|manv|mani_|ve_manv|tree)/;
+function simMedCat(cid,t){
+ const c0=simMedCat0(cid,"");if(c0!=="general")return c0;return simMedCat0(cid,t);
+}
+function simMedCat0(cid,t){
+ const h=re=>re.test(cid)||re.test(t);
+ if(/^(rea|unconscious)$/.test(cid))return "rea";
+ if(h(/geb_|gyn_|schwanger|wehen/))return "obst";
+ if(/^(vu_|fall|cut|platzwunde|bg_|glatteis_|motorrad|reit|kopfsprung|hundebiss|silvester_hand|rasenmaeher|landwirt|kita_sturz|wege_|heim_sturz|ve_sturz|ve_schnitt|ph_cut|ph_burn|ph_nose|ph_back|insel_rad|grill_spiritus|whv_containerunfall|stromunfall|rueckenschmerz|kv_ruecken)/.test(cid))return "trauma";
+ if(h(/acs|redflag_brust|schnee_acs|dissektion|tachykardie|bradykardie|lungenoedem|hypertensiv|druck auf der brust|herzrasen/))return "heart";
+ if(h(/dyspnoe|heim_atemnot|asthma|lungenembolie|pneumothorax|krupp|bolus|nuss_kind|luftnot|atemnot/))return "resp";
+ if(h(/hypo|heim_bz|ketoazidose|unterzucker|exsikkose/))return "metab";
+ if(h(/stroke|redflag_schlag|schlaganfall|^sab$|seizure|status_epi|fieberkrampf|synkope|krampfanfall/))return "neuro";
+ if(h(/anaph|wespe|ph_sting|qualle|allerg/))return "allergy";
+ if(h(/bauch|gi_blutung|baa_ruptur|kolik|harnverhalt|erbrechen|gastro|noro|urosepsis|hwi|durchfall/))return "abd";
+ if(h(/fieber|meningitis|grippe|ohr_kind|zecke|childfever/))return "infect";
+ if(h(/psych|panik|suizid|demenz/))return "psych";
+ if(h(/intox|alkohol|drogen|poison|co_|knopfbatterie/))return "intox";
+ if(h(/hitzschlag|sonnenstich|unterkuehlung|eis_einbruch|sauna|swimmer|watt_flut|kite|boat/))return "env";
+ return "general";
+}
+function simMed(s){
+ if(s.med)return s.med;
+ const d=s.d,f=d.f||{},cid=String(s.caseId||""),kb=simKB(s);
+ const t=[d.event,f.e,d.hist,d.pain,d.onset,...(d.extra||[]),...(d.open||[])].filter(Boolean).join(" ").toLowerCase();
+ const hist=String(d.hist||"").toLowerCase();
+ const R=p=>Math.random()<p, age=d.age==null?45:d.age, kid=age<14, teen=age<18, old=age>=70, fem=!!(d.patient&&d.patient.g==="w");
+ const cat=simMedCat(cid,t);
+ const healthy=/kerngesund|eigentlich gesund|ist gesund|sonst gesund|keine vorerkrank|nichts bekannt|bisher nichts|nie was/.test(hist)||(kid&&!hist);
+ const heartNo=healthy||/herz.{0,25}(nichts|nie)|mit dem herzen war bisher nichts/.test(hist);
+ const shock=f.c==="Schockzeichen"||f.c==="Auffällig";
+ // ── Vorerkrankungen + Medikamente (Vorgeschichte aus dem Fall hat Vorrang) ──
+ const conds=[], meds=[];
+ const add=(c,m)=>{if(c&&!conds.includes(c))conds.push(c);if(m&&!meds.includes(m))meds.push(m)};
+ if(/bluthochdruck|blutdruck/.test(hist))add("Bluthochdruck","Ramipril für den Blutdruck");
+ if(/diabet|zucker|insulin/.test(hist)||kb.diabetes)add("Diabetes",/insulin|spritz/.test(t)||cat==="metab"?"Insulin, das spritzt er selbst":"Metformin für den Zucker");
+ if(/blutverdünn|marcumar|eliquis|xarelto|vorhofflimmern/.test(hist)||kb.thinner)add(/vorhofflimmern/.test(hist)?"Vorhofflimmern":null,pick(["Eliquis, das ist ein Blutverdünner","Marcumar"]));
+ if(/stent|infarkt/.test(hist))add("hatte schon mal einen Herzinfarkt, hat Stents","ASS 100 und Bisoprolol");
+ if(/herzschwäche|herzinsuff|wasser in der lunge|wassertablette/.test(hist))add("Herzschwäche","Wassertabletten, Torasemid");
+ if(/asthma/.test(hist+" "+cid))add("Asthma","ein Asthmaspray, Salbutamol, und ein Cortisonspray");
+ if(/copd|lunge|raucherlunge|sauerstoff/.test(hist))add("COPD, die Lunge","mehrere Sprays und zu Hause Sauerstoff");
+ if(/epilep|anfälle/.test(hist)||cid==="status_epilepticus")add("Epilepsie","Levetiracetam gegen die Anfälle");
+ if(/demenz|vergesslich/.test(hist+" "+cid))add("Demenz","was gegen die Demenz, den Namen weiß ich nicht");
+ if(/schilddrüse/.test(hist))add("Schilddrüse","L-Thyroxin");
+ if(/osteopor/.test(hist))add("Osteoporose","was für die Knochen, Calcium und Vitamin D");
+ if(/depress|psychisch|psychiatr/.test(hist)||cid==="suizid_drohung")add("Depressionen","ein Antidepressivum");
+ if(/krebs|tumor|chemo/.test(hist))add("Krebs, er ist in Behandlung","einiges von der Onkologie");
+ if(/niere|dialyse/.test(hist))add("Nierenschwäche",/dialyse/.test(hist)?"er geht dreimal die Woche zur Dialyse":null);
+ if(/schlaganfall/.test(hist))add("hatte schon mal einen Schlaganfall","ASS 100");
+ if(/allerg/.test(hist)||cat==="allergy")add("Allergie",cat==="allergy"&&R(0.5)?"er hat ein Notfallset mit Adrenalin-Pen":null);
+ if(!d.hist&&!healthy&&!kid){ // keine Vorgabe im Fall → stimmig zum Krankheitsbild ergänzen
+   if(cat==="heart"&&age>45){add("Bluthochdruck","Ramipril für den Blutdruck");if(R(0.4))add("hatte schon mal einen Herzinfarkt, hat Stents","ASS 100 und Bisoprolol")}
+   if(cat==="resp"&&age>55&&R(0.5))add("COPD, die Lunge","mehrere Sprays");
+   if(old&&R(0.6))add("Bluthochdruck","Ramipril für den Blutdruck");
+   if(old&&R(0.3))add("Vorhofflimmern","Eliquis, das ist ein Blutverdünner");
+ }
+ const pain=/^(trauma|general|env)$/.test(cat)?simBodyPart(s):null;
+ const painLoc=pain||({heart:"mitten auf der Brust",resp:/embolie|pneumo/.test(cid)?"in der Brust, auf einer Seite":null,abd:/kolik/.test(cid)?"in der Flanke, hinten an der Seite":/baa/.test(cid)?"im Bauch und im Rücken":pick(["im Oberbauch","rechts unten im Bauch","im ganzen Bauch"]),neuro:/sab/.test(cid)?"im Kopf, vor allem hinten":null,infect:/ohr/.test(cid)?"im Ohr":/meningitis/.test(cid)?"im Kopf und im Nacken":null,obst:"im Unterleib"})[cat]||null;
+ const painChar=/dissektion/.test(cid)?"reißend, wie ein Messer zwischen den Schulterblättern":cat==="heart"?pick(["drückend, wie ein Gewicht auf der Brust","wie eingeschnürt, ganz eng"]):/kolik/.test(cid)?"krampfartig, das kommt in Wellen":/embolie|pneumo/.test(cid)?"stechend, vor allem beim Einatmen":/sab/.test(cid)?"wie ein Schlag auf den Hinterkopf, der schlimmste Kopfschmerz seines Lebens":cat==="abd"?pick(["krampfartig","dumpf, aber ganz schlimm","stechend"]):cat==="trauma"?"pochend, und bei jeder Bewegung schlimmer":cat==="obst"?"wie Wehen, das zieht":"stechend";
+ const sudden=/acs|dissektion|embolie|pneumo|sab|stroke|redflag|bolus|anaph|synkope|seizure|baa|kolik/.test(cid)||cat==="trauma";
+ const hasPain=/schmerz|weh\b|tut .{0,12}weh|druck auf der brust|stech|krampfartig|bauchkrämpf|kolik|wehen/.test(t)||["heart","abd","trauma","obst"].includes(cat)||/embolie|pneumo|sab|meningitis|ohr|beinischaemie|dissektion/.test(cid);
+ const m={cat,conds,meds,healthy,heartNo,painLoc,painChar,sudden,hasPain,
+  painScore:d.panic||/dissektion|baa|sab|kolik/.test(cid)?rint(8,10):/^(kv_|ph_)/.test(cid)?rint(3,5):rint(5,8),
+  radiate:cat==="heart"?(/arm/.test(t)?"in den linken Arm":pick(["in den linken Arm und in den Kiefer","in den Rücken","in den Hals"])):/dissektion|baa/.test(cid)?"in den Rücken":/kolik/.test(cid)?"runter in die Leiste":/sab|meningitis/.test(cid)?"in den Nacken":null,
+  trigger:/schnee/.test(cid)?"beim Schneeschippen":cat==="heart"?pick(["einfach so, er saß auf dem Sofa","beim Treppensteigen","nach dem Essen"]):cat==="trauma"?"beim Sturz bzw. Unfall":"einfach so, aus heiterem Himmel",
+  before:cat==="heart"&&conds.some(c=>/infarkt/.test(c))?"So ähnlich war das beim letzten Infarkt.":/migräne/.test(hist)?"Migräne hat er öfter, aber nicht so.":"Nein, so was hatte er noch nie.",
+  worseBreath:/embolie|pneumo/.test(cid)||cat==="trauma"&&/brust|rippe/.test(t),
+  nausea:/übel|erbroch|übergeb/.test(t)||["heart","abd","metab","intox"].includes(cat)||/sab|co_|keto|meningitis|hitz/.test(cid)||R(0.15),
+  sweat:/schwitz|kaltschwei|schweiß/.test(t)||cat==="heart"||/hypo|heim_bz|synkope|anaph/.test(cid)||shock,
+  dizzy:/schwindel|schwumm/.test(t)||/synkope|brady|tachy|exsikk|hitz|sauna|hypo|gi_blutung/.test(cid)||shock,
+  headache:/kopfschmerz|kopfweh/.test(t)||/sab|hypertensiv|co_|meningitis|hitz|sonnenstich|keto/.test(cid),
+  vision:/stroke|redflag_schlag/.test(cid)?pick(["Er sagt, er sieht alles verschwommen.","Er sieht auf einem Auge irgendwie nichts richtig."]):/hypertensiv/.test(cid)?"Er sagt, es flimmert ihm vor den Augen.":/hypo/.test(cid)?"Er guckt so komisch, ganz glasig.":null,
+  palpit:/tachy/.test(cid)?"Ja, das Herz rast total, das sieht man sogar am Hals pochen.":/brady/.test(cid)?"Nein, eher ganz langsam, kommt mir vor.":/panik/.test(cid)?"Ja, Herzrasen, sagt er.":cat==="heart"&&R(0.3)?"Er sagt, das Herz stolpert manchmal.":null,
+  legs:/lungenoedem/.test(cid)?"Ja, die Beine sind dick, da sind Dellen, wenn man drückt.":/embolie/.test(cid)?"Das linke Bein ist seit ein paar Tagen dick, und die Wade tut weh.":/beinischaemie/.test(cid)?"Das Bein ist ganz kalt und weiß, und es tut höllisch weh.":null,
+  cough:/lungenoedem/.test(cid)?"Ja, und es kommt so schaumiger Schleim, ein bisschen rosa.":/krupp/.test(cid)?"Ja, so ein bellender Husten, wie ein Seehund.":/embolie/.test(cid)&&R(0.4)?"Ein bisschen, vorhin war auch etwas Blut dabei.":cat==="resp"?"Ja, er hustet, aber es kommt kaum was raus.":/grippe|fieber|ph_fever|kv_fieber/.test(cid)?"Ja, trockener Husten seit ein paar Tagen.":null,
+  fever:kb.fever||(/meningitis|urosepsis|kv_fieber_alt|grippe|ph_fever|childfever|fieberkrampf/.test(cid)?pick(["39,4","39,8","40,1"]):null),
+  chills:/urosepsis|meningitis|grippe|kv_fieber/.test(cid),
+  diarrhea:/gastro|noro|mani_noro|mani_essen|exsikk/.test(cid)?"Ja, ständig, seit heute Nacht.":null,
+  urine:/harnverhalt/.test(cid)?"Er kann seit Stunden nicht, obwohl er ganz dringend muss, der Bauch ist richtig prall.":/hwi|urosepsis/.test(cid)?"Das brennt beim Wasserlassen, und der Urin riecht ganz streng.":/katheter/.test(cid)?"Da kommt nichts mehr in den Beutel.":/exsikk/.test(cid)?"Kaum, seit gestern fast gar nicht.":/kolik/.test(cid)?"Er muss ständig, und vorhin war es rötlich.":null,
+  stool:/gi_blutung/.test(cid)?"Ja, schwarz, wie Teer, und das stinkt furchtbar.":null,
+  bloodVomit:/gi_blutung/.test(cid)?"Ja, das sah aus wie Kaffeesatz, und auch hellrotes Blut.":null,
+  lastMeal:/hypo|heim_bz/.test(cid)?"Er hat heute Morgen Insulin gespritzt, aber dann kaum was gegessen.":/bolus|nuss_kind/.test(cid)?"Gerade eben, beim Essen ist das ja passiert.":/mani_essen/.test(cid)?"Mittags in der Kantine, alle hatten das Hähnchen.":pick(["Mittags, ganz normal.","Heute Morgen ein Brot, seitdem nichts.","Vor ungefähr zwei Stunden."]),
+  smoker:kid?null:teen?(R(0.2)?"Ich glaub, heimlich schon.":"Nein."):cat==="heart"||cat==="resp"?pick(["Ja, eine Schachtel am Tag.","Er hat vor ein paar Jahren aufgehört, vorher viel.","Ja, leider, so zehn am Tag."]):pick(["Nein.","Nein, nie.","Ab und zu mal eine.","Ja, aber nicht viel."]),
+  alcoholUse:kid?"Nein, das ist doch ein Kind!":/intox_alk|ve_alkohol|polreq_hilflos/.test(cid)?"Ja, ziemlich viel heute.":pick(["Abends mal ein Bier.","Kaum, nur zu Feiern.","Nein, gar nicht."]),
+  drugs:/drogen/.test(cid)?"Ich glaub, die haben was eingeworfen, Pillen oder so.":kid?"Nein, natürlich nicht!":"Nein, davon weiß ich nichts.",
+  ops:kid?"Nein, operiert wurde er noch nie.":healthy&&!old?"Nein, operiert wurde er noch nie.":conds.some(c=>/infarkt/.test(c))?"Die Stents, und den Blinddarm hatte er mal raus.":old?pick(["Eine neue Hüfte vor ein paar Jahren.","Am Knie, und die Galle ist raus.","Grauer Star an beiden Augen."]):pick(["Nur den Blinddarm als Kind.","Nein, noch nie."]),
+  pacer:/brady/.test(cid)&&R(0.4)?"Ja, einen Herzschrittmacher hat er.":conds.some(c=>/infarkt/.test(c))&&R(0.3)?"Einen Defi, so einen eingebauten, hat er seit dem Infarkt.":"Nein, Schrittmacher hat er keinen.",
+  oxygen:conds.some(c=>/copd/i.test(c))?"Ja, ein Sauerstoffgerät steht im Schlafzimmer, zwei Liter.":"Nein, Sauerstoff hat er nicht zu Hause.",
+  inhaler:conds.some(c=>/asthma/i.test(c))||/asthma/.test(cid)?"Sein Spray hat er schon dreimal genommen, das hilft gar nicht.":conds.some(c=>/copd/i.test(c))?"Die Sprays hat er genommen, bringt aber nichts.":cat==="heart"&&conds.some(c=>/infarkt/.test(c))?"Sein Nitrospray hat er genommen, das hat nicht geholfen.":null,
+  sugar:/hypo|heim_bz/.test(cid)?String(rint(28,45)):/keto/.test(cid)?"HI – das Gerät zeigt nur HI an":conds.includes("Diabetes")?String(rint(120,240)):null,
+  bp:/hypertensiv/.test(cid)?`${rint(205,230)} zu ${rint(115,130)}`:shock&&R(0.5)?`${rint(80,95)} zu ${rint(45,60)}`:old&&R(0.5)?`${rint(140,170)} zu ${rint(80,95)}`:null,
+  doctor:`Dr. ${pick(SIM_LAST)}`,
+  care:kid?"Nein, das ist ein ganz normales, gesundes Kind.":old?pick(["Pflegegrad 2, morgens kommt der Pflegedienst.","Pflegegrad 3, der Pflegedienst kommt dreimal am Tag.","Nein, er macht noch alles allein."]):"Nein, er ist ganz selbstständig.",
+  will:kid?"Nein, er ist doch ein Kind.":old?pick(["Ja, eine Patientenverfügung gibt es, die liegt in der Schublade im Flur.","Ich glaub, es gibt eine, aber ich weiß nicht wo.","Nein, haben wir nicht."]):"Nein, so was hat er nicht.",
+  preg:!fem||age<13?null:age>52?"Nein, sie ist doch schon über fünfzig.":cat==="obst"?(d.ssw?`In der ${d.ssw}. Woche.`:/geb_/.test(cid)?"Ja, sie ist hochschwanger, Termin ist nächste Woche.":"Ja, sie ist schwanger, so 10. Woche."):"Nein, schwanger ist sie nicht – soweit ich weiß.",
+  mobility:kid?"Ja, ganz normal.":old?pick(["Mit dem Rollator, langsam.","Im Haus läuft er noch allein.","Er sitzt meistens im Rollstuhl."]):"Ganz normal, der ist fit.",
+  orient:kb.conscious==="no"?null:kb.conscious==="half"||/demenz|hypo|stroke|intox|co_|exsikk|urosepsis/.test(cid)?"Nein, er ist ganz durcheinander, weiß nicht mal, welcher Tag ist.":"Ja, der weiß, wo er ist und was los ist.",
+  tongue:/seizure|status|fieberkrampf/.test(cid)?"Ja, an der Zunge blutet er ein bisschen, und die Hose ist nass.":null,
+  prevSeiz:/epilep/.test(hist)||cid==="status_epilepticus"?"Ja, er hat Epilepsie, aber so lange hat das noch nie gedauert.":/fieberkrampf/.test(cid)?"Nein, das ist das erste Mal.":null,
+  neck:/meningitis|sab/.test(cid),
+  light:/meningitis|sab/.test(cid),
+  immob:/embolie/.test(cid)?pick(["Sie ist vorgestern aus dem Urlaub gekommen, zehn Stunden im Flieger.","Sie hatte vor zwei Wochen eine Knie-OP und lag viel.","Sie nimmt die Pille und raucht."]):null,
+  recent:cat==="infect"?pick(["Seit drei Tagen erkältet, heute ist es schlimm geworden.","Seit gestern Abend."]):/urosepsis|kv_hwi/.test(cid)?"Seit ein paar Tagen Blasenentzündung, das ist immer schlimmer geworden.":null,
+  seenDoc:cat==="infect"||/kv_|hwi|urosepsis/.test(cid)?pick(["Vorgestern beim Hausarzt, er hat ein Antibiotikum bekommen.","Nein, beim Arzt war er deswegen noch nicht."]):"Nein, deswegen war er noch nicht beim Arzt.",
+  painkiller:/kolik|rueck|bauch|ohr|kv_/.test(cid)?pick(["Eine Ibuprofen hat er genommen, hat nichts gebracht.","Paracetamol, aber das hilft nicht."]):/fieber|grippe/.test(cid)?"Ein Fieberzäpfchen hab ich gegeben, vor einer Stunde.":"Nein, nichts genommen.",
+  skinTemp:/unterkuehl|eis_einbruch/.test(cid)?"Eiskalt, er zittert am ganzen Körper.":/hitz|sonnenstich|sauna/.test(cid)?"Ganz heiß und trocken, der glüht richtig.":shock?"Kalt und feucht.":"Normal warm.",
+  faint:/synkope|sab|tachy|brady|gi_blutung/.test(cid)||kb.conscious==="no"||(kb.head&&R(0.4)),
+  memory:kb.conscious==="no"?null:kb.head||/synkope|seizure|co_|intox/.test(cid)?"Er weiß nicht mehr, was passiert ist, er fragt immer wieder dasselbe.":"Ja, er erinnert sich an alles.",
+  otherInj:cat==="trauma"?pick(["Das Handgelenk tut ihm auch weh.","Sonst nichts, glaub ich.","Am Knie ist er aufgeschürft."]):null,
+  height:kid?"Ich schätz, so 1,20.":fem?pick(["So 1,65.","Ungefähr 1,70."]):pick(["Ungefähr 1,80.","So 1,75.","Knapp 1,90."]),
+  appetite:["infect","abd"].includes(cat)?"Seit gestern isst er kaum was.":"Normal eigentlich.",
+  stress:cat==="psych"||/panik/.test(cid)?"Ja, in letzter Zeit ganz viel, auf der Arbeit und so.":"Nicht mehr als sonst.",
+  suicid:/suizid/.test(cid)?"Ja, er hat gesagt, er will nicht mehr leben.":cat==="psych"?"Nein, so was hat er nie gesagt.":null,
+  contact:cat==="infect"||/noro|gastro|mani_/.test(cid)?pick(["In der Kita gehen gerade viele Krankheiten rum.","Bei der Arbeit sind einige krank.","Nein, nicht dass ich wüsste."]):null,
+  diapers:kid&&age<3?(/exsikk|gastro|fieber|childfever/.test(cid)?"Die Windel war heute kaum nass.":"Die Windeln sind normal."):null,
+  tick:/zecke/.test(cid)?"Ja, die Zecke saß in der Kniekehle, rundherum ist es rot geworden.":null
+ };
+ if(meds.some(x=>/eliquis|marcumar/i.test(x)))kb.thinner=true;
+ return s.med=m;
+}
+function simMedFix(s,t,me){
+ t=String(t);
+ if(me)t=t.replace(/,? sagt er(?=[.!])/g,"").replace(/\bEr sagt,? (er )?/g,m=>m.endsWith("er ")?"Ich ":"").replace(/^(\w)/,x=>x.toUpperCase());
+ if(me)return t.replace(/\bEr hat\b/g,"Ich hab").replace(/\ber hat\b/g,"ich hab").replace(/\bEr ist\b/g,"Ich bin").replace(/\ber ist\b/g,"ich bin")
+  .replace(/\b(E|e)r (nimmt|kann|muss|war|hatte|raucht|trinkt|spritzt|läuft|sieht|weiß|hustet|isst|schwitzt|sagt|geht|sitzt|macht|zittert|fragt|erinnert)\b/g,(x,E,v)=>(E==="E"?"Ich ":"ich ")+({nimmt:"nehm",kann:"kann",muss:"muss",war:"war",hatte:"hatte",raucht:"rauch",trinkt:"trink",spritzt:"spritz",läuft:"lauf",sieht:"seh",weiß:"weiß",hustet:"huste",isst:"ess",schwitzt:"schwitz",sagt:"sag",geht:"geh",sitzt:"sitz",macht:"mach",zittert:"zitter",fragt:"frag",erinnert:"erinner"})[v])
+  .replace(/\bEr\b/g,"Ich").replace(/\ber\b/g,"ich").replace(/\bihm\b/g,"mir").replace(/\bihn\b/g,"mich").replace(/\bSein(e[nmrs]?)?\b/g,"Mein$1").replace(/\bsein(e[nmrs]?)?\b/g,"mein$1")
+  .replace(/\bder ist\b/g,"ich bin").replace(/\bder weiß(?![a-zäöüß])/g,"ich weiß").replace(/\bhat ich\b/g,"hab ich").replace(/\bist ich\b/g,"bin ich").replace(/\bdie Beine sind\b/g,"meine Beine sind").replace(/\bwo ich ist\b/g,"wo ich bin").replace(/seines Lebens/g,"meines Lebens").replace(/\bsie ist\b/g,"ich bin").replace(/\bSie (ist|hat|nimmt)\b/g,(x,v)=>({ist:"Ich bin",hat:"Ich hab",nimmt:"Ich nehm"})[v]).replace(/\bsie\b/g,"ich").replace(/\bSie\b/g,"Ich");
+ if(simHe(s)[1]==="sie")t=t.replace(/\b(Diabetiker|Epileptiker)\b/g,"$1in").replace(/\bSein(e[nmrs]?)?\b/g,"Ihr$1").replace(/\bsein(e[nmrs]?)?\b/g,"ihr$1").replace(/\bder ist\b/g,"die ist").replace(/\bder weiß(?![a-zäöüß])/g,"die weiß").replace(/\bDer\b(?= (ist|weiß))/g,"Die");
+ return me?t:simFix(s,t);
+}
+const SIM_YN=(yes,txtY,txtN)=>yes?(txtY||"Ja."):(txtN||"Nein.");
+// [Regex, (m,s,kb,me)=>Antwort|null] – reihenfolge: speziell vor allgemein
+const SIM_MED_Q=[
+ // Schmerz-Details
+ [/wo (genau )?(tut|hat|sind|sitzt|ist) (es|er|sie|der schmerz|die schmerzen|das)( (denn|genau))? (weh|schmerzen|der schmerz)|wo (sind|ist) (die|der) schmerz|wo (genau )?tut('?s| es| ihm| ihr| ihnen)? weh|an welcher stelle|zeig(t|en) (er|sie) (wo|auf)|welche körperstelle|wo schmerzt/,(m)=>!m.hasPain?"Schmerzen hat er eigentlich keine.":m.painLoc?`${m.painLoc.charAt(0).toUpperCase()+m.painLoc.slice(1)}.`:"Er kann das gar nicht so genau sagen, irgendwie überall."],
+ [/wie (stark|schlimm|doll|heftig|sehr) (sind|ist|tut)|skala|von (1|eins) bis (10|zehn)|schmerzstärke|auf einer skala|wie weh/,(m)=>!m.hasPain?"Schmerzen hat er eigentlich keine.":`${m.painScore>=9?"Ganz schlimm, ":m.painScore>=6?"Schon heftig, ":"Geht so, "}so ${SIM_NUMSAY[m.painScore]||m.painScore} von zehn, sagt er.`],
+ [/strahl|zieht (es|das|der schmerz) (irgendwo|wohin|in|nach)|wandert (der schmerz|es)|geht (es|das) (in|bis) (den|die|das) (arm|kiefer|rücken|bein|schulter|hals)|(in den|in die) (arm|kiefer|rücken|schulter|leiste) (zieh|aus)/,(m)=>!m.hasPain?"Er hat ja keine Schmerzen.":m.radiate?`Ja, das zieht ${m.radiate}.`:"Nein, das bleibt an einer Stelle."],
+ [/wie fühlt sich (der schmerz|das|es) an|was für (ein|eine|einen) schmerz|art (des|der) schmerz|drückend|stechend|brennend|ziehend|dumpf|krampfartig|beschreib.{0,15}schmerz/,(m)=>!m.hasPain?"Er hat ja keine Schmerzen.":`${m.painChar.charAt(0).toUpperCase()+m.painChar.slice(1)}.`],
+ [/(plötzlich|schlagartig|auf einmal|langsam|nach und nach|schleichend)|wie (hat|ist) (es|das) (angefangen|gekommen|losgegangen)/,(m)=>m.sudden?"Ganz plötzlich, von einer Sekunde auf die andere.":"Das ist langsam immer schlimmer geworden."],
+ [/(was|wobei|womit) (hat er|hat sie|hat es|hat das|war er|war sie|haben sie) (gerade )?(gemacht|angefangen)|was hat (er|sie) gemacht, als|auslöser|bei (anstrengung|belastung)|in ruhe/,(m)=>`Das kam ${m.trigger}.`],
+ [/(beim|wenn (er|sie)) (ein)?atme|beim luft holen|atemabhängig|beim husten (schlimmer|stärker)|beim tief/,(m)=>m.worseBreath?"Ja, beim Einatmen sticht das richtig.":"Nein, das ist immer gleich."],
+ [/(bewegung|bewegen|drauf ?drücken|druck) (schlimmer|stärker|besser)|wird (es|das) (schlimmer|besser) wenn|lageabhängig/,(m)=>m.cat==="trauma"||m.cat==="abd"?"Ja, bei jeder Bewegung schlimmer.":"Nein, das ist egal, wie er liegt."],
+ [/(schmerz|tabletten?|schmerzmittel|ibu|ibuprofen|paracetamol|novalgin|aspirin|was) (gegen die schmerzen|genommen|eingenommen|bekommen|gegeben)|hat (er|sie) (schon )?(was|etwas) (dagegen )?(genommen|eingenommen)|nitro|zäpfchen/,(m)=>m.inhaler&&/nitro/.test(m.inhaler)?m.inhaler:m.painkiller],
+ // Begleitsymptome
+ [/übel(keit)?|schlecht (ist|wird)|flau|brechreiz|würg/,(m,s,kb)=>m.nausea?(kb.vomit?"Ja, ihm ist total übel, er hat auch schon gebrochen.":"Ja, ihm ist ganz übel."):"Nein, übel ist ihm nicht."],
+ [/schwitz|schweiß|nass geschwitzt|klatschnass/,(m)=>m.sweat?"Ja, der ist klatschnass geschwitzt, und das ist so kalter Schweiß.":"Nein, schwitzen tut er nicht."],
+ [/schwindel|schwumm|dreht sich|wackelig|torkel|benommen/,(m)=>m.dizzy?"Ja, ihm ist total schwindelig, alles dreht sich.":"Nein, schwindelig ist ihm nicht."],
+ [/kopfschmerz|kopfweh|brummschädel|schädel brummt/,(m,s)=>/sab/.test(s.caseId)?"Ja, der schlimmste Kopfschmerz seines Lebens, sagt er!":m.headache?"Ja, Kopfschmerzen hat er auch.":"Nein, Kopfschmerzen hat er nicht."],
+ [/sehstörung|sieht (er|sie) (doppelt|verschwommen|schlecht|nichts|alles)|doppelbilder|flimmern vor|verschwommen|augen.{0,10}(komisch|schlecht)|sieht (er|sie) (noch )?(normal|gut)/,(m)=>m.vision||"Nein, sehen tut er normal."],
+ [/herzrasen|herzklopfen|herzstolpern|herz (rast|klopft|pocht|stolpert|schlägt)|pochen am hals|unregelmäßig/,(m)=>m.palpit||"Nein, Herzrasen hat er nicht."],
+ [/(dicke|geschwollene|geschwollen|wasser in den) beine|beine (dick|geschwollen)|wade|ödem|schwellung am bein/,(m)=>m.legs||"Nein, die Beine sind normal."],
+ [/hust|auswurf|schleim|spuckt blut|blut (gehustet|abgehustet)/,(m)=>m.cough||"Nein, Husten hat er nicht."],
+ [/schüttelfrost|friert|bibbert|zähneklappern|frösteln/,(m,s)=>m.chills?"Ja, der hat Schüttelfrost, die Zähne klappern richtig.":/unterkuehl|eis_/.test(s.caseId)?"Ja, er zittert am ganzen Körper.":"Nein."],
+ [/durchfall|stuhlgang|(?<![a-zäöüß])stuhl\b|kacke|toilette (gewesen|gehen)/,(m)=>m.stool||m.diarrhea||"Nein, Durchfall hat er nicht, Stuhlgang war normal."],
+ [/blut (erbrochen|gebrochen|gespuckt)|kaffeesatz|schwarz(er)? stuhl|teerstuhl/,(m)=>m.bloodVomit||m.stool||"Nein, Blut war da nicht dabei."],
+ [/wasserlassen|urin|pinkel|pipi|blase|harn|katheter/,(m)=>m.urine||"Ja, das geht normal."],
+ [/windel/,(m)=>m.diapers||"Er braucht keine Windeln."],
+ [/nacken (steif|schmerz)|nackensteif|kinn (auf|zur) (die )?brust|kopf (nach vorne )?beugen/,(m)=>m.neck?"Den Kopf kann er gar nicht nach vorne nehmen, der Nacken ist ganz steif.":"Nein, den Kopf kann er normal bewegen."],
+ [/licht(empfindlich| stört| blendet)|lichtscheu|dunkel haben/,(m)=>m.light?"Ja, das Licht tut ihm weh, er will es dunkel haben.":"Nein, das stört ihn nicht."],
+ [/zunge|eingenässt|eingemacht|hose nass|urin abgegangen/,(m)=>m.tongue||"Nein, da ist nichts."],
+ [/(schon mal|öfter|früher) (anfälle|gekrampft|krampfanfall)|epilepsie|epileptiker/,(m)=>m.prevSeiz||(m.conds.includes("Epilepsie")?"Ja, Epilepsie hat er.":"Nein, Epilepsie hat er nicht.")],
+ [/(kurz |zwischendurch )?(bewusstlos|weg|ohnmächtig) (gewesen|geworden)|war (er|sie) (kurz )?(weg|bewusstlos|ohnmächtig)|kurz bewusstlos|bewusstlosigkeit/,(m,s,kb)=>kb.conscious==="no"?"Er ist ja immer noch weg!":m.faint?"Ja, er war kurz weg, vielleicht eine Minute.":"Nein, weg war er nicht."],
+ [/erinner|gedächtnis|weiß (er|sie) (noch|was passiert)|fragt (immer|ständig) (das gleiche|dasselbe)/,(m)=>m.memory||"Er reagiert ja gar nicht."],
+ [/orientiert|weiß (er|sie) (wo|welcher tag|wie|seinen namen|ihren namen)|verwirrt|durcheinander|tüdelig|wirr/,(m,s)=>{if(!m.orient)return "Er reagiert ja gar nicht.";const conf=/durcheinander/.test(m.orient),neg=/verwirrt|durcheinander|tüdelig|wirr/.test(s._q||"");return conf?(neg?"Ja, er ist ganz durcheinander, weiß nicht mal, welcher Tag ist.":"Nein, er ist ganz durcheinander, weiß nicht mal, welcher Tag ist."):(neg?"Nein, der ist ganz klar, der weiß, wo er ist.":"Ja, der weiß, wo er ist und was los ist.")}],
+ [/haut (ist |fühlt sich )?(kalt|warm|heiß|feucht)|fühlt sich (kalt|warm|heiß) an|körpertemperatur|unterkühlt|ausgekühlt|hände (kalt|warm)/,(m)=>m.skinTemp],
+ // Infekt
+ [/erkält|infekt|grippe|krank (gewesen|seit)|in letzter zeit krank|seit tagen krank/,(m)=>m.recent||"Nein, vorher war er eigentlich gesund."],
+ [/angesteckt|ansteckend|kontakt (mit|zu) kranken|andere (auch )?krank|in der kita|rumgehen/,(m)=>m.contact||"Nein, nicht dass ich wüsste."],
+ [/zecke/,(m)=>m.tick||"Eine Zecke? Nein, hab ich keine gesehen."],
+ [/beim arzt (gewesen|gewesen)|(arzt|hausarzt) (war|gewesen)|antibiotik|in behandlung/,(m)=>m.seenDoc],
+ [/(appetit|hunger)|isst (er|sie) (noch|normal)/,(m)=>m.appetite],
+ // Werte
+ [/blutzucker|zucker (gemessen|wert|messen)|\bbz\b|zuckerwert|messgerät/,(m,s,kb,me)=>m.sugar?(/HI/.test(m.sugar)?`Gemessen, ja – ${m.sugar}!`:`Ja, ${m.sugar} hab ich ${me?"":"bei ihm "}gemessen.`):"Wir haben kein Zuckermessgerät."],
+ [/blutdruck|\brr\b|druck gemessen|blutdruckgerät/,(m)=>m.bp?`Ja, das Gerät sagt ${m.bp}.`:"Ein Blutdruckgerät haben wir nicht."],
+ [/sauerstoff|sättigung|fingerclip|pulsoxy/,(m,s)=>/sättigung|fingerclip|pulsoxy/.test(String(s._q||""))?(m.conds.some(c=>/copd/i.test(c))?`Das Ding am Finger zeigt ${rint(78,86)}.`:"So ein Gerät haben wir nicht."):m.oxygen],
+ [/wie (groß|lang) ist (er|sie)|körpergröße/,(m)=>m.height],
+ // Vorgeschichte im Einzelnen
+ [/welche (medikamente|tabletten|pillen)|was (für|nimmt (er|sie) (für|an)) (medikamente|tabletten)|nimmt (er|sie) (regelmäßig |irgendwelche |noch |sonst )*medikamente|medikamente (nimmt|hat)|medikamentenplan|tablettenplan|was nimmt (er|sie)( ein)?/,(m,s)=>m.meds.length?`${m.meds.length>1?"Ein paar: ":""}${m.meds.join(", ")}. Der Plan liegt in der Küche.`:/tablett|medikament|nimmt|spray|insulin/i.test(s.d.hist||"")?"Was genau, weiß ich nicht. "+s.d.hist:"Nein, Tabletten nimmt er keine."],
+ [/herzinfarkt (gehabt|hatte)|schon mal (einen )?herzinfarkt|früher (einen )?infarkt|stent|bypass|herzkatheter/,(m)=>m.conds.some(c=>/infarkt/.test(c))?"Ja, vor ein paar Jahren, seitdem hat er Stents.":"Nein, einen Infarkt hatte er noch nie."],
+ [/schrittmacher|eingebauten defi|\bicd\b/,(m)=>m.pacer],
+ [/bluthochdruck|hoher blutdruck|hypertonie/,(m)=>m.conds.includes("Bluthochdruck")?"Ja, Bluthochdruck hat er, nimmt Tabletten dafür.":"Nein, der Blutdruck war immer gut."],
+ [/vorhofflimmern|herzrhythmus|rhythmusstörung/,(m)=>m.conds.includes("Vorhofflimmern")?"Ja, Vorhofflimmern, deshalb nimmt er Blutverdünner.":"Nein, davon weiß ich nichts."],
+ [/herzschwäche|herzinsuff|wassertablette/,(m)=>m.conds.includes("Herzschwäche")?"Ja, eine Herzschwäche, er nimmt Wassertabletten.":"Nein."],
+ [/asthma|copd|lungenkrank|lungenerkrank|mit der lunge|raucherlunge/,(m)=>m.conds.find(c=>/asthma|copd/i.test(c))?`Ja, ${m.conds.find(c=>/asthma|copd/i.test(c))}.`:"Nein, mit der Lunge hat er nichts."],
+ [/spray|inhalator|inhaliert|asthmaspray|notfallset|adrenalin|\bpen\b|epipen|notfallmedikament/,(m)=>m.inhaler||(m.meds.find(x=>/adrenalin/i.test(x))?"Ja, er hat einen Adrenalin-Pen im Rucksack!":"Nein, so was hat er nicht.")],
+ [/schlaganfall (gehabt|hatte)|schon mal (einen )?schlaganfall/,(m)=>m.conds.some(c=>/schlaganfall/.test(c))?"Ja, vor ein paar Jahren, aber davon war nichts mehr zurückgeblieben.":"Nein."],
+ [/krebs|tumor|chemo/,(m)=>m.conds.some(c=>/krebs/i.test(c))?"Ja, er hat Krebs, ist in Behandlung.":"Nein."],
+ [/niere|dialyse/,(m)=>m.conds.some(c=>/niere/i.test(c))?"Ja, die Nieren sind schlecht.":"Nein."],
+ [/schilddrüse/,(m)=>m.conds.includes("Schilddrüse")?"Ja, Schilddrüse, da nimmt er Tabletten.":"Nein."],
+ [/demenz|dement|alzheimer|vergesslich/,(m)=>m.conds.includes("Demenz")?"Ja, er ist dement, das wird immer schlimmer.":"Nein, der ist geistig fit."],
+ [/depress|psychisch|psychiater|psychiatrie|seelisch/,(m)=>m.conds.includes("Depressionen")?"Ja, er hat Depressionen, ist in Behandlung.":"Nein, davon weiß ich nichts."],
+ [/suizid|selbstmord|umbringen|das leben nehmen|nicht mehr leben|lebensmüde|sich (was|etwas) an(tun|zutun)/,(m)=>m.suicid||"Nein, so was nicht."],
+ [/stress|\bsorgen|belastet|aufregung/,(m)=>m.stress],
+ [/operation|operiert|\bop\b|unters messer|eingriff/,(m)=>m.ops],
+ [/geraucht|raucher|raucht|zigarett|qualm(t)? er/,(m)=>m.smoker||"Nein, natürlich nicht."],
+ [/trinkt (er|sie) (regelmäßig|viel|alkohol)|alkoholiker|alkoholproblem|säuft/,(m)=>m.alcoholUse],
+ [/drogen|kifft|gekifft|eingeworfen|koks|kokain|ecstasy|pillen (genommen|eingeworfen)|high|zugedröhnt/,(m)=>m.drugs],
+ [/schwanger|schwangerschaft|ssw|entbindungstermin|geburtstermin|periode|regelblutung/,(m,s)=>m.preg||(s.d.patient&&s.d.patient.g==="m"?((s.d.age!=null&&s.d.age<14)?"Das ist doch ein Junge!":"Das ist doch ein Mann!"):"Nein, das ist ja noch ein Kind.")],
+ [/wann (hat|hatte) (er|sie) (zuletzt )?(gegessen|was gegessen|getrunken)|letzte (mahlzeit|essen)|nüchtern|zuletzt gegessen/,(m)=>m.lastMeal],
+ [/pflegegrad|pflegestufe|pflegedienst|pflegebedürftig|betreut|versorgt sich (selbst|allein)/,(m)=>m.care],
+ [/patientenverfügung|vorsorgevollmacht|betreuer|reanimiert werden|wiederbelebt werden/,(m)=>m.will],
+ [/kann (er|sie) (normal |sonst |noch )?(laufen|gehen)|rollator|rollstuhl|gehhilfe|mobil|bettlägerig/,(m,s,kb)=>kb.conscious==="no"?"Er liegt doch nur da!":m.mobility],
+ [/wie heißt (der|sein|ihr) (haus)?arzt|welcher (haus)?arzt|name (des|vom) (haus)?arzt/,(m)=>`${m.doctor}, hier im Ort.`],
+ [/thrombose|lange (gesessen|gelegen|geflogen|gefahren)|flug|reise|urlaub|bettruhe|gips|pille (nimmt|genommen)/,(m)=>m.immob||"Nein, nichts Besonderes."],
+ [/noch (woanders|irgendwo|etwas|was) (verletzt|weh)|weitere verletzung|sonst (noch )?verletzt|andere verletzung/,(m)=>m.otherInj||"Nein, sonst nichts, glaub ich."],
+ [/blutverdünn|marcumar|eliquis|xarelto|gerinnungshemm|\bass\b|aspirin/,(m,s,kb)=>m.meds.some(x=>/eliquis|marcumar/i.test(x))?`Ja, ${m.meds.find(x=>/eliquis|marcumar/i.test(x)).replace(/, das ist ein Blutverdünner/,"")}.`:m.meds.some(x=>/ASS/.test(x))?"ASS 100 nimmt er, sonst nichts in der Richtung.":kb.thinner?"Ja, Blutverdünner nimmt er.":m.meds.length?"Nein, Blutverdünner ist nicht dabei.":"Nein, er nimmt gar keine Tabletten."],
+ [/diabet|zucker(krank)?\b|insulin/,(m)=>m.conds.includes("Diabetes")?`Ja, er ist Diabetiker, ${m.meds.some(x=>/insulin/i.test(x))?"spritzt Insulin":"nimmt Tabletten dafür"}.`:"Nein, Zucker hat er nicht."],
+ [/(kennt (er|sie) (das|so was|sowas)|hatte (er|sie) (das|so was|sowas|so etwas) (schon|auch|früher)|zum ersten mal|das erste mal|so (was|etwas) schon (mal|öfter))/,(m)=>m.before]
+];
+function simMedAnswer(c,part){
+ const s=c.sim,d=s.d;
+ if(!d||!d.patient||d.fire||SIM_MED_NONMED.test(String(s.caseId||"")))return null;
+ const me=!!d.isSelf||s.speaker==="patient", kb=simKB(s), m=simMed(s);
+ s._q=part;
+ for(const [re,fn] of SIM_MED_Q)if(re.test(part)){const a=fn(m,s,kb,me);if(a)return simMedFix(s,a,me)}
+ return null;
+}
 function simKBAnswer(c,part){
  const s=c.sim, kb=simKB(s), me=!!s.d.isSelf||s.speaker==="patient", [H,h]=simHe(s);
+ try{if(s.d.patient&&!s.d.fire&&!SIM_MED_NONMED.test(String(s.caseId||"")))simMed(s)}catch(e){}
  for(const [re,fn] of SIM_KB_Q)if(re.test(part)){const a=fn(s,kb,me,H,h);return a?(me?a:simFix(s,a)):null}
  return null;
 }
@@ -16182,9 +16429,13 @@ function simTopicFollow(c,part){
  if(/adresse|straße|strasse|notfallort|welcher ort|stockwerk|verletzte|betroffen|leute|personen|wie alt|name|heißt|heißen|nummer|medikament|vorerkrank|seit wann/.test(part))return null;
  const all=[f.e,d.pain,d.event].join(" ").toLowerCase();
  if(t==="pain"){
-   if(/wo (genau|tut|hat|sind)|welche stelle|an welcher|^wo\??$/.test(part)){const b=simBodyPart(s);return b?`Hier ${b}${/brust/.test(b)&&/arm/.test(all)?", und das zieht in den linken Arm":""}.`:"Das ist so überall irgendwie."}
+   {const mA=simMedAnswer(c,part);if(mA)return mA} // v7.07: Schmerz-Details aus dem Krankheitsbild
+   if(s.med&&/^(wie (stark|schlimm|doll|sehr|heftig)|wo( genau)?|welche stelle|strahlt|zieht|wie fühlt)/.test(part)){const me=!!d.isSelf||s.speaker==="patient";
+     if(!s.med.hasPain)return simMedFix(s,"Er hat ja keine Schmerzen.",me);
+     if(/^wie (stark|schlimm|doll|sehr|heftig)/.test(part))return simMedFix(s,`${s.med.painScore>=9?"Ganz schlimm, ":s.med.painScore>=6?"Schon heftig, ":"Geht so, "}so ${SIM_NUMSAY[s.med.painScore]||s.med.painScore} von zehn.`,me)}
+   if(/wo (genau|tut|hat|sind)|welche stelle|an welcher|^wo\??$/.test(part)){const b=simBodyPart(s);return b?`Hier ${b}${/brust/.test(b)&&/(?<![a-zäöüß])arm/.test(all)?", und das zieht in den linken Arm":""}.`:"Das ist so überall irgendwie."}
    if(/wie (stark|schlimm|doll|sehr)|skala|von (1|eins) bis (10|zehn)/.test(part))return d.panic?"Ganz schlimm, so neun von zehn!":"Schon heftig, so acht von zehn.";
-   if(/ausstrahl|zieht (es|das)|wandert|strahlt/.test(part))return /arm/.test(all)?"Ja, das zieht in den linken Arm.":"Nein, das bleibt an einer Stelle.";
+   if(/ausstrahl|zieht (es|das)|wandert|strahlt/.test(part))return /(?<![a-zäöüß])arm/.test(all)?"Ja, das zieht in den linken Arm.":"Nein, das bleibt an einer Stelle.";
    if(/drückend|stechend|brennend|wie fühlt sich|was für (ein|eine) schmerz/.test(part))return /druck/.test(all)?"Wie ein Druck, als ob einer draufsitzt.":"Eher stechend.";
  }
  if(t==="breath"){
@@ -16287,7 +16538,7 @@ function simEndgame(c,text){
  const hits=new Set(), rest=[]; let eta=null, who=null;
  for(const se of sents){
    const t=se.toLowerCase(); let used=false;
-   for(const [k,re] of SIM_EG)if(re.test(t)){hits.add(k);used=true}
+   for(const [k,re] of SIM_EG)if(re.test(t)){if(k==="meds"&&/\?|^(welche|was|nimmt|nehmen|hat|haben|wie|gibt|braucht)\b/.test(t)&&!/bereit|zusammen|raus|such|leg|mitgeb|hol/.test(t))continue;hits.add(k);used=true} // v7.07: Frage nach Medikamenten ist kein Hinweis „bereitlegen“
    // Minuten nur als Ankunftszeit, wenn es um die Anfahrt geht (nicht „10 Minuten kühlen“)
    const mn=simParseMinutes(t); if(mn!=null&&(SIM_EG[0][1].test(t)||/(da|bei ihnen|dauert|braucht|brauchen|eintreffen|vor ort)\b/.test(t))){eta=mn;used=true;hits.add("eta")}
    if(/notarzt|\bnef\b/.test(t))who="na"; else if(!who&&/feuerwehr/.test(t))who="fw"; else if(!who&&/hubschrauber|christoph/.test(t))who="rth";
@@ -16374,7 +16625,7 @@ function simAnswerSmart(c,text){
    // Erst den Satz so nehmen, wie er gesagt wurde; nur wenn nichts passt, mit Tippfehler-/Klang-Korrektur
    const tryPart=pp=>{const ii=simIntents(pp);
      // Von dir beigebrachte Antworten gehen vor (auch wenn der Anrufer sonst etwas Unpassendes sagen würde)
-     let a=simLearnedAnswer(c,pp,"user")||simAnimalAnswer(c,pp)||simAdviceAnswer(c,pp)||simCtxAnswer(c,pp)||simKBAnswer(c,pp)||simEnvAnswer(c,pp);
+     let a=simLearnedAnswer(c,pp,"user")||simAnimalAnswer(c,pp)||simAdviceAnswer(c,pp)||simCtxAnswer(c,pp)||simMedAnswer(c,pp)||simKBAnswer(c,pp)||simEnvAnswer(c,pp);
      if(!a&&ii.length){a=simAnswerFor(c,pp).replace(/^(Bitte schnell! |Oh Gott… )/,"");
        if(/^(Wie bitte\?|Das hab ich nicht verstanden\.|Äh… was meinen Sie genau\?|Das weiß ich nicht\.)$/.test(a))a=null}
      return [a,ii]};

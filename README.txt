@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.07:
+- Übungsanrufer kennen „ihre“ Erkrankung jetzt viel genauer. Zu jedem medizinischen Anruf wird einmal ein stimmiges Krankheitsbild festgelegt (aus Einsatzart, Schilderung, Vorgeschichte, Alter, Geschlecht) und bleibt das ganze Gespräch gleich.
+- Neu beantwortbar u. a.: Schmerzort, -stärke (0–10), -art, Ausstrahlung, plötzlich/schleichend, Auslöser, atem-/bewegungsabhängig, schon mal gehabt, Schmerzmittel/Nitro genommen; Übelkeit, Schwitzen, Schwindel, Kopfschmerz, Sehstörung, Herzrasen, dicke Beine/Wade, Husten/Auswurf, Schüttelfrost, Durchfall, Blut im Erbrochenen/Teerstuhl, Wasserlassen, Windeln, Nackensteife, Lichtscheu, Zungenbiss/Einnässen, kurz bewusstlos, Erinnerung, Orientierung, Hauttemperatur; Infekt/Kontakte/Zecke/Arztbesuch/Appetit.
+- Vorgeschichte einzeln: Medikamente mit Namen, Blutverdünner, Diabetes (Insulin/Tabletten), Infarkt/Stents, Schrittmacher, Bluthochdruck, Vorhofflimmern, Herzschwäche, Asthma/COPD, Sprays/Adrenalin-Pen, Schlaganfall, Epilepsie, Krebs, Niere, Schilddrüse, Demenz, Depression, Suizidgedanken, Operationen, Rauchen, Alkohol, Drogen, Schwangerschaft, letzte Mahlzeit, Größe, Pflegegrad, Patientenverfügung, Gehfähigkeit, Name des Hausarztes, Thrombose-Risiko (Flug, OP), weitere Verletzungen; gemessene Werte (Blutzucker, Blutdruck, Sättigung), wenn ein Gerät da ist.
+- Viel mehr Umgangssprache wird verstanden, z. B. „is ihm schlecht“, „ham se …“, „watt/dat“, „Dünnpfiff“, „pinkeln“, „besoffen/hackedicht“, „zugedröhnt“, „Pumpe/Ticker“, „zuckerkrank“, „schwummrig“, „pennt/döst“, „weggekippt“, „bibbert“.
+- Was im Fall vorgegeben ist (Vorgeschichte, ABCDE, Bewusstsein, Lage) hat Vorrang; das Krankheitsbild ergänzt nur. Wer keine Schmerzen hat, sagt das jetzt auch, statt eine Schmerzstärke zu erfinden.
+- Fehler behoben: Frage „Welche Medikamente nimmt er?“ wurde als Hinweis „Medikamente bereitlegen“ verstanden; „Darm“/„warm“ ließ Schmerzen „in den linken Arm“ ausstrahlen; Fieberwert wurde manchmal als „, Grad“ angesagt.
+- Fragen zu Brand-, Tier-, Polizei- und technischen Einsätzen laufen unverändert.
+
 Version 7.06:
 - Gespräch auf SPRACHE: beim Übungsanruf kein Eingabefeld und kein „Senden“ mehr – nur Mikrofon-Schalter und die Zeile „hört zu …“. Ein kleines ⌨️ blendet das Feld bei Bedarf doch ein (bis zum nächsten Umschalten Text/Sprache).
 - Kann der Browser keine Spracherkennung oder ist das Mikrofon gesperrt, bleibt das Eingabefeld wie bisher sichtbar, damit man weiter antworten kann.
