@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.04:
+- Emden (LST Ostfriesland und RLS Niedersachsen-Nord): Übungsanrufe jetzt auch aus Borssum, Larrelt, Wybelsum, Uphusen und Petkum (vorher nur Emden, Jarßum, Twixlum). Ortspunkt = Standort der jeweiligen Ortsfeuerwehr laut BOS-Fahrzeuge.info, nicht die Ortsmitte.
+- Fehler behoben: Twixlum lag auf den Koordinaten von Larrelt.
+
 Version 7.03:
 - Neues Szenario „RLS Niedersachsen-Nord“ (Übung, fiktive Regionalleitstelle, eigener Spielstand): alle eingepflegten Fahrzeuge zusammen – Fri/WHV komplett (Friesland und Wilhelmshaven), LST Ostfriesland (Aurich, Leer, Wittmund, Emden) und GOL (Stadt Oldenburg, LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch). 12 Bereiche oben im Auswahlfeld, rund 2.080 Fahrzeuge.
 - Zuständig für alle 12 Kreise/Städte; Bremen, Vechta, Emsland usw. sind „nicht zuständig“. Keine Nachbar-Leitstelle hinterlegt.
