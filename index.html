@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.04</span>
+  <span id="versionTag" class="tb-ver">v7.05</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -17251,8 +17251,10 @@ function simToggleOn(){
  simOn=!simOn; try{localStorage.setItem(SIM_KEY_ON+LS_SUFFIX,simOn?"1":"0")}catch(e){}
  simNextAt=0; simQueue=[];
  if(simOn)simSchedule(true); else simFollowQueue=[];
+ // v7.05: eCalls laufen mit den Übungsnotrufen mit (an/aus); auf der eCall-Seite weiter einzeln schaltbar
+ try{if(!!db.ecallAuto!==simOn){db.ecallAuto=simOn;db.ecallNextAt=0;save()}}catch(e){}
  renderSimCtl();
- toast(simOn?"🎲 Übungsnotrufe AN – kommen ab jetzt zufällig":"🎲 Übungsnotrufe AUS");
+ toast(simOn?"🎲 Übungsnotrufe + eCalls AN – kommen ab jetzt zufällig":"🎲 Übungsnotrufe + eCalls AUS");
 }
 
 // ─── Eigene Notrufe vorbereiten (v5.01) ──────────────────────────────────────────────────────

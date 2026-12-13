@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.05:
+- Übungsnotrufe an/aus schaltet jetzt die automatischen eCalls mit an/aus (alle Szenarien). Auf der eCall-Seite lassen sie sich weiterhin einzeln abschalten; Takt unverändert (im Mittel alle 2 Stunden, dort einstellbar).
+
 Version 7.04:
 - Emden (LST Ostfriesland und RLS Niedersachsen-Nord): Übungsanrufe jetzt auch aus Borssum, Larrelt, Wybelsum, Uphusen und Petkum (vorher nur Emden, Jarßum, Twixlum). Ortspunkt = Standort der jeweiligen Ortsfeuerwehr laut BOS-Fahrzeuge.info, nicht die Ortsmitte.
 - Fehler behoben: Twixlum lag auf den Koordinaten von Larrelt.
