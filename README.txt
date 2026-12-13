@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.11:
+- Große Leitstellen (LST Ostfriesland, GOL, RLS Niedersachsen-Nord): Einsätze auf der Lage-Seite nach Landkreis/Stadt gruppiert und aufklappbar, mit Anzahl und „davon … noch nicht alarmiert“.
+- Standard: der Bereich, den dieser Platz oben unter „Bereich“ disponiert, ist offen, die anderen sind zu; bei „alle“ ist alles offen. Auf- und Zuklappen wird pro Szenario auf dem Gerät gemerkt. Der gerade geöffnete Einsatz bleibt immer sichtbar.
+- Fri/WHV unverändert (Wilhelmshaven wie bisher einklappbar).
+
 Version 7.10:
 - Selten (etwa jeder 25. Übungsanruf) legt der Anrufer einfach mitten im Gespräch auf – mal mit einem Satz („Ach, wissen Sie was, wir fahren selbst ins Krankenhaus.“, „Ich muss zu ihm!“), mal ohne ein Wort. Nie während Reanimation oder Telefonanleitung. Kein zusätzlicher Protokoll-Vermerk.
 - Noch größerer Wortschatz: „issa/isser“, „jibbet“, „haste/biste/kannste“, „wie sieht's aus bei ihm“, „lebt er noch“, „kriegt keine Luft“, „blau angelaufen“, „kalkweiß“, „was gebrochen“, „verknackst“, „Beule“, „juckt“, „Quaddeln“, „Sodbrennen“, „Blähbauch“, „Halsweh“, „Ohrenweh“, „heiser“, „Tabletten geschluckt“, „zittert“, „schlapp“, „Gebiss/Brille“ u. v. m.
