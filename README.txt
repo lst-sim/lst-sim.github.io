@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.06:
+- Gespräch auf SPRACHE: beim Übungsanruf kein Eingabefeld und kein „Senden“ mehr – nur Mikrofon-Schalter und die Zeile „hört zu …“. Ein kleines ⌨️ blendet das Feld bei Bedarf doch ein (bis zum nächsten Umschalten Text/Sprache).
+- Kann der Browser keine Spracherkennung oder ist das Mikrofon gesperrt, bleibt das Eingabefeld wie bisher sichtbar, damit man weiter antworten kann.
+- Auf TEXT unverändert.
+
 Version 7.05:
 - Übungsnotrufe an/aus schaltet jetzt die automatischen eCalls mit an/aus (alle Szenarien). Auf der eCall-Seite lassen sie sich weiterhin einzeln abschalten; Takt unverändert (im Mittel alle 2 Stunden, dort einstellbar).
 

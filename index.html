@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.05</span>
+  <span id="versionTag" class="tb-ver">v7.06</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -17116,11 +17116,21 @@ function simLogHTML(c,max){
  return list.map(m=>`<div style="margin:4px 0;display:flex;${m.who==="lst"?"justify-content:flex-end":""}"><div style="max-width:85%;padding:6px 10px;border-radius:12px;${m.who==="lst"?"background:#dbeafe;color:#1e3a8a":"background:#fee2e2;color:#7f1d1d"}"><small style="opacity:.7;font-weight:700">${m.who==="lst"?"Sie":m.who==="patient"?"Patient":"Anrufer"}</small><br>${esc(m.text)}</div></div>`).join("")
   +(s.typing?`<div class="muted" style="margin:4px 0;font-style:italic">Anrufer spricht …</div>`:"");
 }
+// v7.06: Im Sprachmodus kein sichtbares Eingabefeld mehr – nur Mikrofon + Live-Zeile. Eintippen nur noch über
+// ein kleines „⌨️“ (oder automatisch, wenn der Browser keine Spracherkennung hat bzw. das Mikrofon gesperrt ist).
+let simTypeOpen=false;
+function simTypeShow(id){simTypeOpen=true;simRefresh();try{floatSig="";renderFloat()}catch(e){}setTimeout(()=>{const el=document.getElementById(id);if(el)el.focus()},30)}
 function simInputRowHTML(c,inputId){
  const id=esc(String(c.id));
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const voiceOnly=simVoice&&!simTypeOpen&&!!SR&&!simMicBlocked&&!isTerminalLink;
+ const mic=simVoice?`<button onclick="simMicSet(!simMicOn)" title="Mikrofon dauerhaft an/aus" style="white-space:nowrap;${simMicOn&&!simMicBlocked?"background:#dc2626;color:#fff;border-color:#dc2626":""}">${simMicOn&&!simMicBlocked?"🎙️ an":"🎙️ aus"}</button>`:"";
+ if(voiceOnly)return `<div class="row" style="margin-top:6px;flex-wrap:nowrap;align-items:center;gap:8px">${mic}
+   <div class="simMicLive muted" style="flex:1;min-width:0;font-size:13px;min-height:16px;font-style:italic"></div>
+   <button onclick="simTypeShow('${inputId}')" title="Eintippen" style="padding:3px 7px;font-size:12px;opacity:.55">⌨️</button></div>`;
  return `<div class="row" style="margin-top:6px;flex-wrap:nowrap">
    <input id="${inputId}" placeholder="${simVoice?"Einfach sprechen – oder eintippen …":"Was sagen Sie dem Anrufer?"}" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();simSendFrom('${id}','${inputId}')}">
-   ${simVoice?`<button onclick="simMicSet(!simMicOn)" title="Mikrofon dauerhaft an/aus" style="white-space:nowrap;${simMicOn&&!simMicBlocked?"background:#dc2626;color:#fff;border-color:#dc2626":""}">${simMicOn&&!simMicBlocked?"🎙️ an":"🎙️ aus"}</button>`:""}
+   ${mic}
    <button class="primary" onclick="simSendFrom('${id}','${inputId}')">Senden</button></div>
    ${simVoice?`<div class="simMicLive muted" style="font-size:13px;min-height:16px;margin-top:4px;font-style:italic"></div>`:""}`;
 }
@@ -17240,7 +17250,7 @@ function renderSimCtl(){
  if(!document.getElementById("floatDock")){const d=document.createElement("div");d.id="floatDock";document.body.appendChild(d)}
 }
 function simToggleVoice(){
- simVoice=!simVoice; try{localStorage.setItem(SIM_KEY_VOICE,simVoice?"1":"0")}catch(e){}
+ simVoice=!simVoice; try{localStorage.setItem(SIM_KEY_VOICE,simVoice?"1":"0")}catch(e){} simTypeOpen=false;
  if(!simVoice){try{speechSynthesis.cancel()}catch(e){}simMicStop()}
  else try{speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance("");speechSynthesis.speak(u)}catch(e){} // Ton auf iOS freischalten
  renderSimCtl(); simRefresh();
@@ -17917,7 +17927,7 @@ function renderFloat(){
  const calls=allOpenCalls();
  const reas=calls.filter(c=>c.rea&&c.rea.open);
  const docks=calls.filter(c=>c.sim&&!c.phoneEnd&&simMine(c)&&String(c.id)!==shown&&!(c.rea&&c.rea.open));
- const sig=JSON.stringify([shown,reaMetroCall,simMicOn,simMicBlocked,simVoice,floatCollapsed,reas.map(c=>[c.id,c.rea.steps,c.location,c.keyword,(c.alarmedUnits||[]).map(i=>{const u=db.units.find(x=>String(x.id)===String(i));return u?u.status:""}),c.sim?[c.sim.log.length,c.sim.typing,c.phoneEnd]:0]),docks.map(c=>[c.id,c.keyword,c.sim.log.length,c.sim.typing])]);
+ const sig=JSON.stringify([shown,reaMetroCall,simTypeOpen,simMicOn,simMicBlocked,simVoice,floatCollapsed,reas.map(c=>[c.id,c.rea.steps,c.location,c.keyword,(c.alarmedUnits||[]).map(i=>{const u=db.units.find(x=>String(x.id)===String(i));return u?u.status:""}),c.sim?[c.sim.log.length,c.sim.typing,c.phoneEnd]:0]),docks.map(c=>[c.id,c.keyword,c.sim.log.length,c.sim.typing])]);
  if(sig===floatSig){el.querySelectorAll(".liveTimer").forEach(t=>{t.textContent=fmtDur(Date.now()-Number(t.dataset.start))});return}
  floatSig=sig;
  const ae=document.activeElement, aeId=ae&&el.contains(ae)?ae.id:null;
