@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.29:
+- 10 weitere Kliniken in Niedersachsen (IVENA, Klinikauswahl, Navi): Ludmillenstift Meppen, Marien Hospital Papenburg Aschendorf, Bonifatius Hospital Lingen, Hümmling Hospital Sögel, St. Marienhospital Vechta, Klinikum Osnabrück, MHH Hannover, Universitätsmedizin Göttingen, Städtisches Klinikum Braunschweig, Diakonieklinikum Rotenburg. Kommen bei bestehenden Spielständen automatisch dazu.
+- Fachrichtungen nur, soweit belegt (Wikipedia, Deutsches Krankenhausverzeichnis, Klinikseiten); Fehlendes steht in der Notiz und kann über 🏷️ ergänzt werden.
+- Lage: Meppen, Osnabrück und MHH mit Koordinaten laut Wikipedia; die übrigen sieben vorerst nur mit ungefährer Ortsmitte (in der Notiz vermerkt) – exakte Lage noch offen.
+
 Version 7.28:
 - Fehler behoben (Fahrzeugterminal, App-Ansicht aus v7.26/v7.27): Status-Tasten kamen oft nicht an, weil die Ansicht alle 2 Sekunden komplett neu gezeichnet wurde und dabei Fingertipps verloren gingen. Jetzt wird nur neu gezeichnet, wenn sich wirklich etwas geändert hat (gilt auch für die Funkgeräte-Tasten).
 - Status senden mit Rückmeldung: Taste pulsiert beim Senden, danach „✅ Status x gesendet“ – oder „❌ NICHT gesendet – keine Verbindung“ (mit zweitem Versuch). Vorher kam „gesendet“ auch, wenn nichts ankam. Sendezeit wird für „seit …“ mitgeschickt.

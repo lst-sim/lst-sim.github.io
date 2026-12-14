@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.28</span>
+  <span id="versionTag" class="tb-ver">v7.29</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1028,6 +1028,18 @@ const DEFAULTS_FRI_WHV={
   {id:55,name:"Asklepios Klinik Wandsbek",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Regionales Traumazentrum; Kardiologie und Intensivstation nicht geprüft",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Schockraum", "Urologie"]},
   {id:56,name:"Asklepios Westklinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – CPU-Zertifikat (Stelle nicht genannt); Intensivstation nicht geprüft",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Kardiologie / Chest Pain Unit", "Psychiatrie", "Urologie"]},
   {id:57,name:"Albertinen Krankenhaus",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Herzzentrum; Traumazentrum-Stufe nicht gefunden",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Schockraum", "Psychiatrie", "Urologie"]},
+  // ── v7.29: weitere Kliniken in Niedersachsen (Emsland, Vechta, Osnabrück, Hannover, Göttingen,
+  // Braunschweig, Rotenburg). Fachrichtungen nur, wenn belegt; Unbelegtes steht in note.
+  {id:110,name:"Krankenhaus Ludmillenstift Meppen",place:"Meppen",area:"LK Emsland",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Überregionales Traumazentrum; Stroke Unit; Perinatalzentrum; Neurochirurgie; Herzkatheter nicht belegt",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Intensivmedizin", "Schockraum"]},
+  {id:111,name:"Marien Hospital Papenburg Aschendorf",place:"Papenburg",area:"LK Emsland",status:"grün",note:"Recherche 12/2026 (Wikipedia, Dt. Krankenhausverzeichnis) – Herzkatheterlabor; Kinder- und Jugendpsychiatrie; kein Traumazentrum belegt; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Kardiologie / Chest Pain Unit", "Pädiatrie", "Gynäkologie/Geburtshilfe", "HNO", "Urologie", "Intensivmedizin"]},
+  {id:112,name:"Bonifatius Hospital Lingen",place:"Lingen (Ems)",area:"LK Emsland",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Traumazentrum (Stufe nicht genannt); Stroke Unit; Herzkatheter nicht belegt; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Intensivmedizin", "Urologie", "HNO", "Schockraum"]},
+  {id:113,name:"Hümmling Hospital Sögel",place:"Sögel",area:"LK Emsland",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis, klinikradar) – Grund- und Regelversorgung; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Urologie", "Intensivmedizin"]},
+  {id:114,name:"St. Marienhospital Vechta",place:"Vechta",area:"LK Vechta",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis) – Perinatalzentrum/Neonatologie; Kardiologie-Abteilung (Herzkatheter nicht belegt); Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Pädiatrie", "Gynäkologie/Geburtshilfe", "HNO", "Intensivmedizin"]},
+  {id:115,name:"Klinikum Osnabrück (Finkenhügel)",place:"Osnabrück",area:"Stadt Osnabrück",status:"grün",note:"Recherche 12/2026 – Überregionales Traumazentrum, überregionale Stroke Unit, Cardiac Arrest Center, CPU, Herzkatheter 24 h; Neurochirurgie; Pädiatrie/Geburtshilfe nicht belegt",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Kardiologie / Chest Pain Unit", "Neurologie / Stroke Unit", "Intensivmedizin", "Schockraum", "Urologie"]},
+  {id:116,name:"Medizinische Hochschule Hannover (MHH)",place:"Hannover",area:"Region Hannover",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Universitätsklinikum, 1.520 Betten; einzelne Fachabteilungen nur teilweise belegt (Kinderklinik, Frauenklinik) – bitte über 🏷️ ergänzen",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Intensivmedizin"]},
+  {id:117,name:"Universitätsmedizin Göttingen (UMG)",place:"Göttingen",area:"LK Göttingen",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Zentrale Notaufnahme; Traumazentrum-Stufe, Herzkatheter, Stroke Unit nicht belegt; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Intensivmedizin", "Urologie", "HNO", "Psychiatrie"]},
+  {id:118,name:"Städtisches Klinikum Braunschweig",place:"Braunschweig",area:"Stadt Braunschweig",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Zentrale Notaufnahme (Hauptstandort Celler Straße); Traumazentrum-Stufe, Herzkatheter, Stroke Unit nicht belegt; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Urologie", "HNO", "Psychiatrie"]},
+  {id:119,name:"AGAPLESION Diakonieklinikum Rotenburg",place:"Rotenburg (Wümme)",area:"LK Rotenburg (Wümme)",status:"grün",note:"Recherche 12/2026 (Wikipedia) – Zentrum für Notfallmedizin; Traumazentrum (Stufe nicht genannt); Herzkatheter nicht belegt; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Intensivmedizin", "Urologie", "HNO", "Psychiatrie", "Schockraum"]},
   {id:58,name:"AGAPLESION Diakonieklinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum (Stand 2020); Intensivstation nicht geprüft",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Schockraum"]},
   {id:59,name:"Kath. Marienkrankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum; DGK-CPU; Stroke Unit",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Schockraum", "HNO", "Urologie"]},
   {id:60,name:"Israelitisches Krankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Kleines Haus, nur 3 Fachabteilungen",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Intensivmedizin"]},
@@ -3324,6 +3336,10 @@ const HOSPITAL_OVERRIDE={
  "Rotes Kreuz Krankenhaus Bremen":[53.068665,8.804528],
  // v4.74 – weitere Lagen aus den OpenStreetMap-Kartenlinks der Klinikseiten auf klinikbewertungen.de
  "Klinikum Bremen-Ost":[53.06651,8.94344],
+ // v7.29 – Lage laut Wikipedia-Koordinaten
+ "Krankenhaus Ludmillenstift Meppen":[52.688805,7.293012],
+ "Klinikum Osnabrück (Finkenhügel)":[52.278056,8.002778],
+ "Medizinische Hochschule Hannover (MHH)":[52.383889,9.804722],
  "Klinikum Links der Weser":[53.03648,8.82021],
  "St. Joseph-Stift Bremen":[53.08263,8.83733],
  "DIAKO Ev. Diakonie-Krankenhaus Bremen":[53.13205,8.73983],
@@ -3366,6 +3382,8 @@ const HOSPITAL_OVERRIDE={
 // Ortsmitten, nicht geprüft). Getrennt von AREA_CENTERS, damit Ortsnamen wie "Leer" nicht in
 // Einsatzort-Texten gesucht werden.
 const HOSPITAL_TOWN_CENTERS={
+ // v7.29 (ungefähre Ortsmitten, nicht geprüft)
+ "Papenburg":[53.0770,7.3990],"Lingen (Ems)":[52.5233,7.3169],"Sögel":[52.8436,7.5260],"Vechta":[52.7306,8.2856],"Göttingen":[51.5413,9.9158],"Braunschweig":[52.2689,10.5268],"Rotenburg (Wümme)":[53.1107,9.4074],"Meppen":[52.6906,7.2910],"Osnabrück":[52.2799,8.0472],"Hannover":[52.3759,9.7320],
  "Bremen":[53.0758,8.8072],"Bremerhaven":[53.5396,8.5809],"Hamburg":[53.5503,9.9930],
  "Wildeshausen":[52.8936,8.4329],"Cloppenburg":[52.8470,8.0455],"Friesoythe":[53.0207,7.8586],
  "Nordenham":[53.4870,8.4810],"Aurich":[53.4710,7.4836],"Emden":[53.3669,7.2061],"Leer":[53.2309,7.4605],"Delmenhorst":[53.0511,8.6310]
