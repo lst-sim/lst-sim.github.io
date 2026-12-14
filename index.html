@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.18</span>
+  <span id="versionTag" class="tb-ver">v7.19</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3555,7 +3555,7 @@ function aefApply(c,selected,used,keyword){
  c.aefNote=null;
  const free=()=>availableUnits("AEF","Rettungsdienst").filter(x=>!used.has(x.id));
  if(!free().length)return;
- const m=String(keyword||"").match(R_LEVEL_RE), lv=c.rOverride||(m?m[2]:(c.rZero?"R0":null));
+ const m=String(keyword||"").match(R_LEVEL_RE), lv=c.rLevelInt||c.rOverride||(m?m[2]:(c.rZero?"R0":null));
  const hasNef=selected.some(x=>x.type==="NEF");
  // v6.37: Reanimation – AEF (corpuls cpr, erweitertes Ampullarium) zusätzlich, wenn das NEF mind. 5 min länger braucht
  if((c.answers&&c.answers.event==="Reanimation")||/reanimation/i.test(String(keyword||""))){
@@ -5623,7 +5623,44 @@ function answerCount(v){const s=String(v??"").trim().toLowerCase();if(s==="ja")r
 function answerYes(v){return answerCount(v)>0}
 // Einsatzstufe im Stichwort (R0, R1, R1N1 …) erkennen / ersetzen.
 const R_LEVEL_RE=/(^|[^A-Za-z0-9])(R\d(?:N\d)?)(?![A-Za-z0-9])/;
-function rLevelOf(c){if(!c)return null;if(c.rOverride)return c.rOverride;const m=String(c.keyword||"").match(R_LEVEL_RE);return m?m[2]:(c.rZero?"R0":null)}
+// ═══ v7.19: Rettungsdienst-Stichworte je Leitstellenbereich ═════════════════════════════════════
+// Jeder Bereich hat eigene Einsatzstufen (Nutzervorgabe). u = Fahrzeug-Plätze, je Platz die erlaubten Typen
+// („NKTW oder RTW“ → das schnellere freie), sr = Sonderrechte, r = interne Entsprechung (R0/R1/R1N1 …) für die
+// übrige Logik (Sonderrechte, R0-Kennzeichen, AEF, Nachforderung …).
+const RD_STAGES={
+ fri:{label:"Friesland / Wilhelmshaven",st:[
+   {id:"KT",u:[["KTW"]],sr:false,r:"R0",d:"KTW"},
+   {id:"R0",u:[["NKTW","RTW"]],sr:false,r:"R0",d:"NKTW oder RTW ohne Sosi"},
+   {id:"R1",u:[["NKTW","RTW"]],sr:true,r:"R1",d:"NKTW oder RTW mit Sosi"},
+   {id:"R1N1",u:[["RTW"],["NEF"]],sr:true,r:"R1N1",d:"RTW + NEF mit Sosi"},
+   {id:"R2",u:[["RTW"],["RTW"]],sr:true,r:"R2",d:"2× RTW mit Sosi"},
+   {id:"R3N2",u:[["RTW"],["RTW"],["RTW"],["NEF"],["NEF"]],sr:true,r:"R3N2",d:"3× RTW + 2× NEF mit Sosi"}]},
+ of:{label:"Ostfriesland",st:[
+   {id:"KT",u:[["KTW"]],sr:false,r:"R0",d:"KTW"},
+   {id:"NKT",u:[["NKTW"]],sr:false,r:"R0",d:"NKTW ohne Sosi"},
+   {id:"RTT",u:[["NKTW","RTW"]],sr:false,r:"R0",d:"NKTW oder RTW ohne Sosi"},
+   {id:"RTE",u:[["RTW","NKTW"]],sr:true,r:"R1",d:"RTW oder NKTW mit Sosi"},
+   {id:"NAE",u:[["RTW"],["NEF"]],sr:true,r:"R1N1",d:"RTW + NEF mit Sosi"}]},
+ gol:{label:"GOL",st:[
+   {id:"BLS grün",u:[["KTW"]],sr:false,r:"R0",d:"KTW"},
+   {id:"BLS gelb",u:[["NKTW"]],sr:false,r:"R0",d:"NKTW"},
+   {id:"BLS orange",u:[["NKTW"]],sr:true,r:"R1",d:"NKTW mit Sosi"},
+   {id:"ALS grün",u:[["NKTW"]],sr:true,r:"R1",d:"NKTW mit Sosi"},
+   {id:"ALS gelb",u:[["RTW"]],sr:false,r:"R0",d:"RTW ohne Sosi"},
+   {id:"ALS orange",u:[["RTW"]],sr:true,r:"R1",d:"RTW mit Sosi"},
+   {id:"ALS rot",u:[["RTW"],["NEF"]],sr:true,r:"R1N1",d:"RTW + NEF mit Sosi"},
+   {id:"ALS blau",u:[["RTW"],["NEF"],["RTH"]],sr:true,r:"R1N1",d:"RTW + NEF + RTH mit Sosi"}]}
+};
+const RD_SYS_AREA={ols:"gol",oll:"gol",del:"gol",amm:"gol",clp:"gol",bra:"gol",aur:"of",ler:"of",wtm:"of",emd:"of",fri:"fri",whv:"fri"};
+function rdSysOf(c){let k=null;try{k=c&&(c._rdArea||callAreaOf(c))}catch(e){}if(RD_SYS_AREA[k])return RD_SYS_AREA[k];
+ if(REGION&&REGION.id==="gol")return "gol";if(REGION&&REGION.id==="of")return "of";return "fri"}
+function rdStage(c,id){const S=RD_STAGES[rdSysOf(c)];return S&&S.st.find(x=>x.id===id)||null}
+// automatische Stufe → Stichwort des Bereichs (R-Kürzel im Stichwort wird ersetzt)
+function rdAutoStage(c,rl,req){const sys=rdSysOf(c),hasRth=(req||[]).some(r=>/^(RTH|ITH)$/.test(r.type)),nef=/N\d/.test(rl||"");
+ if(sys==="gol")return hasRth&&nef?"ALS blau":nef?"ALS rot":rl==="R0"?((req||[]).some(r=>r.type==="RTW")?"ALS gelb":"BLS gelb"):"ALS orange";
+ if(sys==="of")return nef?"NAE":rl==="R0"?"RTT":"RTE";
+ return null}
+function rLevelOf(c){if(!c)return null;if(c.rLevelInt)return c.rLevelInt;if(c.rOverride){const st=rdStage(c,c.rOverride);return st?st.r:c.rOverride}const m=String(c.keyword||"").match(R_LEVEL_RE);return m?m[2]:(c.rZero?"R0":null)}
 function withRLevel(k,lv){k=String(k||"");if(R_LEVEL_RE.test(k))return k.replace(R_LEVEL_RE,(_,p)=>p+lv);return k?`${k} (${lv})`:lv}
 function setRLevel(lv){const c=db.currentCall;if(!c)return;
  if(c.alarmTime){const oldKw=c.realarmPending?.oldKw??c.keyword??"";c.rOverride=lv||null;realarmReevaluate(c,[`Einsatzstufe → ${lv||"automatisch"}`],oldKw);showResourcePicker("additional");toast(`Einsatzstufe ${lv||"automatisch"} – bisherige Fahrzeuge behalten ihren Status`);return}
@@ -6343,6 +6380,7 @@ function evaluate(){
 }
 function evaluate0(){
  const c=db.currentCall, a=c.answers, e=a.event||"";
+ c.rLevelInt=null; c.rdStageLabel=null; // v7.19
 
  if(c.kvd&&!leitPath(c)){kvEvaluate(c);return} // v5.97: KV-Dienst (alte Übergabe ohne Leitsymptom)
  if(a.callType && a.callType!=="112" && a.callType!=="116117"){ // v6.16: 116 117 wird wie 112 bewertet
@@ -6680,7 +6718,17 @@ function evaluate0(){
  // ein näheres freies Fahrzeug gleichen Typs aus dem Nachbar-LK vorgeschlagen.
  // Manuell gewählte Einsatzstufe (R0 / R1 / R1N1) im Alarmierungsfenster überschreibt die
  // automatische: R0 = ohne Sonderrechte, R1 = mit Sonderrechten ohne NEF, R1N1 = mit NEF.
- if(c.rOverride){
+ c.rLevelInt=null; c.rdStageLabel=null;
+ const _stg=c.rOverride?rdStage(c,c.rOverride):null;
+ if(_stg){ // v7.19: Stufe des Bereichs → genau diese Rettungsmittel (andere Fahrzeuge der AAO bleiben)
+   req=req.filter(r=>!["KTW","NKTW","RTW","NEF","RTH","ITH"].includes(r.type));
+   for(const alt of _stg.u){
+     let t=alt[0];
+     if(alt.length>1){let best=Infinity;for(const a of alt){const u=availableUnits(a,a==="RTH"?null:"Rettungsdienst")[0];const eta=u?estimatedEtaMinutes(u):Infinity;if(eta<best){best=eta;t=a}}}
+     add(t,1,t==="RTH"?null:"Rettungsdienst");
+   }
+   keyword=withRLevel(keyword,_stg.r); sr=_stg.sr; c.rZero=!_stg.sr; c.rLevelInt=_stg.r; c.rdStageLabel=_stg.id;
+ }else if(c.rOverride){
    const lv=c.rOverride;
    if(lv==="R0"||lv==="R1")req=req.filter(r=>r.type!=="NEF");
    if(lv==="R1N1"&&!req.some(r=>r.type==="NEF"))add("NEF",1,"Rettungsdienst");
@@ -6690,7 +6738,7 @@ function evaluate0(){
  // (und MANV). Sonst fällt das NEF raus – es wird zum Anhaken angeboten, und die RTW-Besatzung fordert es
  // ab und zu vor Ort nach. Manuelle Stufe R1N1 im Alarmierungsfenster gilt weiterhin.
  c.naDropped=false;
- if(!c.rOverride&&req.some(r=>r.type==="NEF")&&!naIndicated(c,keyword)){req=req.filter(r=>r.type!=="NEF");keyword=String(keyword).replace(/\bR(\d)N\d+/g,"R$1");c.naDropped=true}
+ if(!_stg&&!c.rOverride&&req.some(r=>r.type==="NEF")&&!naIndicated(c,keyword)){req=req.filter(r=>r.type!=="NEF");keyword=String(keyword).replace(/\bR(\d)N\d+/g,"R$1");c.naDropped=true}
  // v7.17: umgekehrt – Bewusstlos / Reanimation / schwerer VU ohne NEF aus der AAO → NEF dazu
  if(!c.rOverride&&!req.some(r=>r.type==="NEF")&&!isManv(c)&&!c.kt&&naIndicated(c,keyword)){add("NEF",1,"Rettungsdienst");keyword=String(keyword).replace(/\bR(\d)(?!N)(?=_)/,"R$1N1")}
  // v6.64: Türöffnung – Patient hinter verschlossener Tür → HLF + DLK automatisch dazu
@@ -6837,6 +6885,11 @@ function evaluate0(){
    c.optionalChecked=(c.optionalChecked||[]).filter(id=>ok.has(String(id)));
  }
  if(e==="Polizeilage"&&!/\bPOL\b/.test(keyword))keyword=`POL · ${keyword}`; // v5.66: Polizeilage immer im Stichwort erkennbar
+ // v7.19: R-Kürzel → Stichwort des Leitstellenbereichs (GOL: BLS/ALS …, Ostfriesland: RTT/RTE/NAE …)
+ {const m=String(keyword).match(R_LEVEL_RE);
+  if(m){const rl=m[2];if(!c.rLevelInt)c.rLevelInt=rl;
+    const lab=c.rdStageLabel||(rdSysOf(c)!=="fri"?rdAutoStage(c,rl,req):null);
+    if(lab&&lab!==rl){keyword=String(keyword).replace(new RegExp(R_LEVEL_RE.source,"g"),(_,p)=>p+lab);c.rdStageLabel=lab}}}
  c.keyword=keyword;
  c.proposedUnitIds=selected.filter(x=>!x.missing&&!x.neighbor).map(x=>x.id);
  c.neighborProposal=selected.filter(x=>x.neighbor).map(x=>x.id);
@@ -6967,8 +7020,8 @@ function prepareAlarm(){
    <label>Einsatzstichwort</label><div class="big">${esc(c.keyword||"—")}</div>
    ${c.aefNote?`<div style="font-size:12px;margin-top:4px;color:#0f766e;font-weight:700">🩺 ${esc(c.aefNote)}</div>`:""}
    ${c.aaoWinner?`<div class="muted" style="font-size:12px;margin-top:4px">AAO: ${esc(c.aaoWinner)}${(c.aaoCombined||[]).length?` · zusätzlich: ${esc(c.aaoCombined.join(", "))}`:""}${(c.aaoExcluded||[]).length?` · <span style="color:#b91c1c">⛔ ausgeschlossen: ${esc(c.aaoExcluded.join(", "))}</span>`:""}</div>`:""}
-   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="muted">Einsatzstufe:</span>${["R0","R1","R1N1"].map(l=>`<button class="${rLevelOf(c)===l?"primary":""}" onclick="setRLevel('${l}')">${l}</button>`).join("")}<button class="${c.rOverride?"":"primary"}" onclick="setRLevel(null)">Automatisch</button></div>
-   <small class="muted">R0 = ohne Sonderrechte (kein Nachbar-LK) · R1 = mit Sonderrechten, ohne NEF · R1N1 = mit Notarzt (NEF). Wechsel setzt den Fahrzeugvorschlag neu.</small>
+   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="muted">Einsatzstufe (${esc(RD_STAGES[rdSysOf(c)].label)}):</span>${RD_STAGES[rdSysOf(c)].st.map(l=>`<button class="${c.rOverride===l.id||(!c.rOverride&&c.rdStageLabel===l.id)?"primary":""}" title="${esc(l.d)}" onclick="setRLevel('${esc(l.id)}')">${esc(l.id)}</button>`).join("")}<button class="${c.rOverride?"":"primary"}" onclick="setRLevel(null)">Automatisch</button></div>
+   <small class="muted">${RD_STAGES[rdSysOf(c)].st.map(l=>`${esc(l.id)} = ${esc(l.d)}`).join(" · ")}. Wechsel setzt den Rettungsdienst-Vorschlag neu.</small>
    ${stagingSectionHTML(c)}
    <label style="margin-top:12px">Vorgeschlagene Einsatzmittel</label>
    <div class="suggest">${esc(c.suggestion||"—")}</div>

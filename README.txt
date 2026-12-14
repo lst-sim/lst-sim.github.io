@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.19:
+- Rettungsdienst-Stichworte je Leitstellenbereich (alle Szenarien; maßgeblich ist, wo der Einsatz liegt):
+  · GOL (Stadt/LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch): BLS grün (KTW), BLS gelb (NKTW), BLS orange (NKTW mit Sosi), ALS grün (NKTW mit Sosi), ALS gelb (RTW ohne Sosi), ALS orange (RTW mit Sosi), ALS rot (RTW + NEF mit Sosi), ALS blau (RTW + NEF + RTH mit Sosi).
+  · Friesland/Wilhelmshaven: KT (KTW), R0 (NKTW oder RTW ohne Sosi), R1 (NKTW oder RTW mit Sosi), R1N1 (RTW + NEF mit Sosi), R2 (2× RTW mit Sosi), R3N2 (3× RTW + 2× NEF mit Sosi).
+  · Ostfriesland (Aurich, Leer, Wittmund, Emden): KT (KTW), NKT (NKTW ohne Sosi), RTT (NKTW oder RTW ohne Sosi), RTE (RTW oder NKTW mit Sosi), NAE (RTW + NEF mit Sosi).
+- Im Alarmierungsfenster stehen unter „Einsatzstufe“ die Stufen des jeweiligen Bereichs (mit Erklärung). Eine gewählte Stufe setzt genau diese Rettungsmittel; andere Fahrzeuge (Feuerwehr usw.) bleiben. „NKTW oder RTW“ → das schneller freie.
+- Automatisch: In GOL und Ostfriesland wird das bisherige R-Kürzel im Stichwort durch das Stichwort des Bereichs ersetzt (z. B. R1_Kreislauf Schwer → ALS orange_Kreislauf Schwer bzw. RTE_Kreislauf Schwer; R0 → ALS gelb/BLS gelb bzw. RTT; mit NEF → ALS rot (mit RTH ALS blau) bzw. NAE). Fahrzeugvorschlag automatisch wie bisher nach AAO. Friesland/WHV behält R0/R1/R1N1.
+
 Version 7.18:
 - Neu auf der Lage-Seite (rechts unter dem SDS-Eingang): „🧹 Zurücksetzen“ zum Aufklappen, mit je einem Knopf für alle angelegten Einsätze (inkl. laufender Notrufe, eCalls, Nachbar-Anfragen), alle SDS, alle IVENA-Anmeldungen/-Anfragen und alle Fahrzeugstatus (alle zurück an die Wache auf Status 2, ausgeliehene Nachbarfahrzeuge zurückgegeben; der Dienstplan setzt danach z. B. Nachtschicht-Fahrzeuge wieder auf 6) – sowie „Alles vier zurücksetzen“. Jeweils mit Sicherheitsabfrage und Anzahl.
 - Archiv, Protokolle, Fahrzeugdaten, AAO und Einstellungen bleiben erhalten.
