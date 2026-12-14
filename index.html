@@ -332,6 +332,52 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 @media (max-width:860px){#topbar #simCtl{justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none}#topbar #simCtl::-webkit-scrollbar{display:none}#topbar #simCtl .tb-group{flex:0 0 auto}}
 @media (max-width:1200px){#topbar .tb-areasel .lbl{display:none}#topbar .tb-areasel select{max-width:110px}}
 @media (max-width:1100px){html[data-ui="plain"] #topbar .tb-tog .st{display:none}html[data-ui="plain"] #topbar .tb-tog{padding:4px 7px}html[data-ui="plain"] #topbar .tb-group{gap:4px}#topbar .tb-left{gap:6px}#topbar .tb-brand{padding-right:6px}}
+
+/* ═══ v7.25: Handy-Ansicht aufgeräumt ═══════════════════════════════════════════════════════════ */
+html[data-device="handy"] body{font-size:15px;-webkit-text-size-adjust:100%}
+html[data-device="handy"] main{padding:8px 8px calc(96px + env(safe-area-inset-bottom))!important}
+html[data-device="handy"] .card{padding:12px 12px!important;border-radius:14px!important;margin-bottom:10px!important;box-shadow:0 1px 3px rgba(15,23,42,.08)!important}
+html[data-device="handy"] .card h2{font-size:18px!important;margin:0 0 4px!important;line-height:1.25}
+html[data-device="handy"] .card h3{font-size:15.5px!important}
+html[data-device="handy"] main button{font-size:14px;padding:9px 12px;border-radius:10px;min-height:40px}
+html[data-device="handy"] main .radio-key,html[data-device="handy"] main .radio-key-mini{min-height:0}
+html[data-device="handy"] input,html[data-device="handy"] select,html[data-device="handy"] textarea{font-size:16px} /* verhindert Safari-Zoom */
+/* Erklärtexte: zwei Zeilen, antippen zum Aufklappen */
+html[data-device="handy"] .card>p.muted,html[data-device="handy"] .card>div>p.muted,html[data-device="handy"] .card .row>div>p.muted,html[data-device="handy"] .card>.muted:not(button){font-size:12.5px!important;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin:2px 0 8px}
+html[data-device="handy"] .card .muted.open{-webkit-line-clamp:unset;display:block}
+html[data-device="handy"] .lst-sub,html[data-device="handy"] .lst-hint{display:none!important}
+/* Startkarte: zwei große Knöpfe nebeneinander, Nachbar-Leitstellen als Wischleiste */
+html[data-device="handy"] .lst-home h2{display:none}
+html[data-device="handy"] .lst-home>.row{display:block!important}
+html[data-device="handy"] .lst-main{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:0!important}
+html[data-device="handy"] .lst-main button{width:100%;min-height:58px;font-size:15px;font-weight:800;white-space:normal;line-height:1.2;margin:0!important}
+html[data-device="handy"] .lst-nb{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+html[data-device="handy"] .lst-nb::-webkit-scrollbar{display:none}
+html[data-device="handy"] .lst-nb button{flex:0 0 auto;font-size:12.5px;min-height:34px;padding:6px 10px;white-space:nowrap}
+/* Kennzahlen kompakt */
+html[data-device="handy"] .dash-stat{padding:8px 4px!important}
+html[data-device="handy"] .dash-num{font-size:24px!important}
+html[data-device="handy"] .dash-lbl{font-size:11px!important}
+/* Kopfzeilen von Karten umbrechen statt überlaufen */
+html[data-device="handy"] .card .row.between{flex-wrap:wrap;gap:6px}
+html[data-device="handy"] .card .row.between>*{min-width:0}
+/* Knopfleisten in Karten: wischbar statt drei Zeilen hoch */
+html[data-device="handy"] .card>.row:not(.between):not(.lst-main):not(.lst-nb){gap:6px}
+/* Reihen aus vielen Knöpfen (Filter, Werkzeuge): eine wischbare Zeile statt Knopf-Wand */
+html[data-device="handy"] main .row:has(> button:nth-child(4)):not(:has(> :not(button))):not(.lst-main){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+html[data-device="handy"] main .row:has(> button:nth-child(4)):not(:has(> :not(button))) > button{flex:0 0 auto;white-space:nowrap;font-size:13px;min-height:36px;padding:7px 11px}
+html[data-device="handy"] main .row::-webkit-scrollbar{display:none}
+/* Funk: je Kreis eine saubere Zeile – Kürzel links, Gruppen als 6er-Raster */
+html[data-device="handy"] .fk-row{display:grid!important;grid-template-columns:62px 1fr;align-items:start!important;gap:6px!important;padding:5px 4px!important;border-bottom:1px solid #eef2f7}
+html[data-device="handy"] .fk-lk{min-width:0!important;width:62px;min-height:56px;padding:4px 6px!important;font-size:14px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+html[data-device="handy"] .fk-chips{display:grid!important;grid-template-columns:repeat(6,1fr);gap:3px!important}
+html[data-device="handy"] .fk-chips button{min-width:0!important;min-height:26px;padding:2px 0!important;font-size:11px!important;border-radius:6px!important}
+/* Hinweis-Einblendung über der unteren Leiste, gut lesbar */
+html[data-device="handy"] .toast{left:8px!important;right:8px!important;transform:none!important;max-width:none!important;font-size:14px!important;line-height:1.35;border-radius:12px!important;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* Tabellen auf dem Handy wischbar */
+html[data-device="handy"] table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Kopfleiste: Schalterzeile wischbar mit weichem Rand */
+html[data-device="handy"] #simCtl{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -339,7 +385,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.24</span>
+  <span id="versionTag" class="tb-ver">v7.25</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2035,6 +2081,7 @@ function karteFit(){
  try{if(leafletMap&&leafletMap.getContainer()===document.getElementById("map"))leafletMap.invalidateSize()}catch(e){}
 }
 window.addEventListener("resize",()=>{if(currentPage==="karte")karteFit()});
+document.addEventListener("click",e=>{try{if(document.documentElement.dataset.device!=="handy")return;const m=e.target.closest&&e.target.closest(".card .muted");if(m&&!e.target.closest("a,button,input,select,label"))m.classList.toggle("open")}catch(x){}}); // v7.25
 let _layMap=null;
 setInterval(()=>{try{if(leafletMap&&_layMap!==leafletMap){_layMap=leafletMap;leafletMap.on("zoomend",()=>{try{if(currentPage==="karte"&&leafletMap.getContainer()===document.getElementById("map"))renderVehiclePositionsOnMap()}catch(e){}})}}catch(e){}},1000); // v6.29: Schilder nach Zoom neu anordnen
 // v6.23: Fahrzeuge auf der Karte alle 4 s weiterbewegen (nur Marker, kein Neuladen; nicht bei offenem Popup)
@@ -4916,8 +4963,8 @@ function dashboard(){
   </div>`:""}
  <div class="grid">
  <section>
-  <div class="card"><div class="row between"><div><h2>🏠 Leitstelle</h2><div class="muted">Mehrere Übungseinsätze können parallel geführt werden.</div></div><div class="row"><button class="primary" onclick="newCall()">📞 Notruf annehmen</button><button onclick="newKtCall()" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8">🚑 Krankentransport annehmen</button></div></div>
-   ${hasAlarmed?`<div class="row" style="margin-top:10px;flex-wrap:wrap">
+  <div class="card lst-home"><div class="row between"><div><h2>🏠 Leitstelle</h2><div class="muted lst-sub">Mehrere Übungseinsätze können parallel geführt werden.</div></div><div class="row lst-main"><button class="primary" onclick="newCall()">📞 Notruf annehmen</button><button onclick="newKtCall()" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8">🚑 Krankentransport annehmen</button></div></div>
+   ${hasAlarmed?`<div class="row lst-nb" style="margin-top:10px;flex-wrap:wrap">
      <button onclick="openExternalRequest('polizei')">👮 Polizeileitstelle</button>
      ${[...new Set(Object.values(NEIGHBOR_LEITSTELLE))].map(k=>`<button onclick="openExternalRequest('${k}')">📠 ${nbLstNm(k,0)}</button>`).join("")}
    </div>`:""}
@@ -4932,8 +4979,8 @@ function dashboard(){
     const head=whv.length?`<button onclick="whvToggle()" style="width:100%;text-align:left;margin-top:${rest.length?12:0}px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 14px;font-weight:800;color:#3730a3">${coll?"▶":"▼"} Wilhelmshaven (${whv.length} ${whv.length===1?"Einsatz":"Einsätze"})${coll?" – eingeklappt, zum Aufklappen tippen":""}</button>`:"";
     return incidentListHTML(rest,sortedCalls.length)+head+incidentListHTML(shownWhv,sortedCalls.length);
   })()}</div>
-   <p class="muted" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>
-   <p class="muted" style="font-size:11px;margin:2px 0 0">Darstellung: ${uiPlain()?"sachlich":"mit Symbolen"} · <a href="#" onclick="uiToggle();return false">${uiPlain()?"Symbole anzeigen":"sachlich anzeigen"}</a></p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
+   <p class="muted lst-hint" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>
+   <p class="muted lst-hint" style="font-size:11px;margin:2px 0 0">Darstellung: ${uiPlain()?"sachlich":"mit Symbolen"} · <a href="#" onclick="uiToggle();return false">${uiPlain()?"Symbole anzeigen":"sachlich anzeigen"}</a></p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
  </section>
  <aside>
   <div class="card dash-stats">
@@ -14294,7 +14341,7 @@ function funkPage(){
    const lbl=kind?`${k}${g.split(" ").pop()}`:"Anruf";
    return `<button onclick="funkSelect('${esc(g)}')" title="${esc(g)} – ${n} Fahrzeug${n===1?"":"e"}${sw?" – Sprechwunsch!":""}" style="padding:2px 6px;font-size:11px;font-family:'Courier New',monospace;font-weight:800;background:${bg};color:${fg};border:2px solid ${active===g?"#111":sw?"#f59e0b":"transparent"};border-radius:5px;min-width:30px">${active===g?"🎙":""}${lbl}${sw?"❗":""}</button>`};
  const tabs=`<div style="display:flex;flex-direction:column;gap:4px;width:100%">${FUNK_DISTRICTS.map(([c,n])=>{const cnt=funkGroupsOf(c).reduce((a,g)=>a+(byGroup[g]||[]).length,0);
-   return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 4px;border-radius:7px;${funkOpenDistrict===c?"background:#e0e7ff":""}"><button onclick="funkOpenDistrict='${c}';render('funk')" title="${esc(n)} – unten öffnen" style="min-width:92px;text-align:left;font-weight:800;${funkOpenDistrict===c?"background:#1d4ed8;color:#fff;border-color:#1d4ed8":""}">${c} <small style="font-weight:400">${cnt}</small></button>${funkGroupsOf(c).map(chip).join("")}</div>`}).join("")}</div>`;
+   return `<div class="fk-row" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 4px;border-radius:7px;${funkOpenDistrict===c?"background:#e0e7ff":""}"><button class="fk-lk" onclick="funkOpenDistrict='${c}';render('funk')" title="${esc(n)} – unten öffnen" style="min-width:92px;text-align:left;font-weight:800;${funkOpenDistrict===c?"background:#1d4ed8;color:#fff;border-color:#1d4ed8":""}">${c} <small style="font-weight:400">${cnt}</small></button><div class="fk-chips" style="display:flex;gap:4px;flex-wrap:wrap">${funkGroupsOf(c).map(chip).join("")}</div></div>`}).join("")}</div>`;
  const code=funkOpenDistrict, gs=funkGroupsOf(code);
  const moved=all.filter(x=>x.u.funkGroup).length;
  document.getElementById("app").innerHTML=`<div class="card">

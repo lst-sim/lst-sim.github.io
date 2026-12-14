@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.25:
+- Handy-Ansicht aufgeräumt und verschönert:
+  · Lage: „Notruf annehmen“ und „Krankentransport annehmen“ als zwei große Knöpfe nebeneinander, Nachbar-Leitstellen als wischbare Leiste; überflüssige Erklärzeilen ausgeblendet; Kennzahlen kompakter.
+  · Überall: Karten mit weniger Rand, ruhigere Schriftgrößen, Überschriften brechen um statt überzulaufen. Lange Erklärtexte nur noch zweizeilig – antippen zeigt den ganzen Text.
+  · Knopfreihen mit vielen Knöpfen (z. B. Organisations-Filter bei den Fahrzeugen) sind eine wischbare Zeile statt einer Knopf-Wand.
+  · Funk: je Kreis eine saubere Zeile – Kürzel links, die 12 Gruppen als Raster 6 × 2.
+  · Einblendungen (Toasts) über der unteren Leiste, volle Breite, gut lesbar. Tabellen wischbar. Eingabefelder mit 16 px, damit Safari beim Antippen nicht mehr hineinzoomt.
+  · Kopfleiste: Schalterzeile läuft am rechten Rand weich aus (wischbar).
+
 Version 7.24:
 - PTT-Taste im Fahrzeug-Funkgerät richtig drückbar (v. a. iPhone/iPad/Safari): gedrückt halten = sprechen, loslassen = senden; oder kurz antippen = Aufnahme startet, nochmal antippen = senden. Beim Halten wird nichts mehr markiert, kein Kontextmenü, die Seite scrollt nicht weg, und ein Wischen vom Knopf bricht die Aufnahme nicht mehr ab. Taste gibt sichtbar nach, leuchtet rot bei Aufnahme, kurzes Vibrieren (wo möglich).
 - Fehler behoben: Wer beim ersten Mal losließ, während Safari noch nach der Mikrofon-Freigabe fragte, hatte danach eine Aufnahme, die nicht mehr endete.
