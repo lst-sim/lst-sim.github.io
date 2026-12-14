@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.19</span>
+  <span id="versionTag" class="tb-ver">v7.20</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -6886,7 +6886,9 @@ function evaluate0(){
  }
  if(e==="Polizeilage"&&!/\bPOL\b/.test(keyword))keyword=`POL · ${keyword}`; // v5.66: Polizeilage immer im Stichwort erkennbar
  // v7.19: R-Kürzel → Stichwort des Leitstellenbereichs (GOL: BLS/ALS …, Ostfriesland: RTT/RTE/NAE …)
- {const m=String(keyword).match(R_LEVEL_RE);
+ const _manvKw=isManv(c)||/\bMANV\b/.test(String(keyword));
+ if(_manvKw){const m=String(keyword).match(R_LEVEL_RE);if(m&&!c.rLevelInt)c.rLevelInt=m[2];keyword=String(keyword).replace(/(^|[^A-Za-z0-9])R\d(?:N\d)?_/g,"$1");c.rdStageLabel=null} // v7.20: MANV überall gleich – ohne RD-Stufe
+ else{const m=String(keyword).match(R_LEVEL_RE);
   if(m){const rl=m[2];if(!c.rLevelInt)c.rLevelInt=rl;
     const lab=c.rdStageLabel||(rdSysOf(c)!=="fri"?rdAutoStage(c,rl,req):null);
     if(lab&&lab!==rl){keyword=String(keyword).replace(new RegExp(R_LEVEL_RE.source,"g"),(_,p)=>p+lab);c.rdStageLabel=lab}}}
@@ -7020,8 +7022,8 @@ function prepareAlarm(){
    <label>Einsatzstichwort</label><div class="big">${esc(c.keyword||"—")}</div>
    ${c.aefNote?`<div style="font-size:12px;margin-top:4px;color:#0f766e;font-weight:700">🩺 ${esc(c.aefNote)}</div>`:""}
    ${c.aaoWinner?`<div class="muted" style="font-size:12px;margin-top:4px">AAO: ${esc(c.aaoWinner)}${(c.aaoCombined||[]).length?` · zusätzlich: ${esc(c.aaoCombined.join(", "))}`:""}${(c.aaoExcluded||[]).length?` · <span style="color:#b91c1c">⛔ ausgeschlossen: ${esc(c.aaoExcluded.join(", "))}</span>`:""}</div>`:""}
-   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="muted">Einsatzstufe (${esc(RD_STAGES[rdSysOf(c)].label)}):</span>${RD_STAGES[rdSysOf(c)].st.map(l=>`<button class="${c.rOverride===l.id||(!c.rOverride&&c.rdStageLabel===l.id)?"primary":""}" title="${esc(l.d)}" onclick="setRLevel('${esc(l.id)}')">${esc(l.id)}</button>`).join("")}<button class="${c.rOverride?"":"primary"}" onclick="setRLevel(null)">Automatisch</button></div>
-   <small class="muted">${RD_STAGES[rdSysOf(c)].st.map(l=>`${esc(l.id)} = ${esc(l.d)}`).join(" · ")}. Wechsel setzt den Rettungsdienst-Vorschlag neu.</small>
+   ${isManvCall(c)?`<div class="muted" style="margin-top:8px">Einsatzstufe: MANV – in allen Bereichen gleich (Stufe nach Anzahl Betroffener).</div>`:`<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="muted">Einsatzstufe (${esc(RD_STAGES[rdSysOf(c)].label)}):</span>${RD_STAGES[rdSysOf(c)].st.map(l=>`<button class="${c.rOverride===l.id||(!c.rOverride&&c.rdStageLabel===l.id)?"primary":""}" title="${esc(l.d)}" onclick="setRLevel('${esc(l.id)}')">${esc(l.id)}</button>`).join("")}<button class="${c.rOverride?"":"primary"}" onclick="setRLevel(null)">Automatisch</button></div>
+   <small class="muted">${RD_STAGES[rdSysOf(c)].st.map(l=>`${esc(l.id)} = ${esc(l.d)}`).join(" · ")}. Wechsel setzt den Rettungsdienst-Vorschlag neu.</small>`}
    ${stagingSectionHTML(c)}
    <label style="margin-top:12px">Vorgeschlagene Einsatzmittel</label>
    <div class="suggest">${esc(c.suggestion||"—")}</div>

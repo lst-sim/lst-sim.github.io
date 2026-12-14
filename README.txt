@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.20:
+- MANV hat in allen Bereichen dasselbe Stichwort: „MANV 5 – VU – 5 Verletzte“ statt „MANV 5 – ALS orange_VU …“ / „RTE_VU …“ / „R1_VU …“. Im Alarmierungsfenster steht bei MANV statt der RD-Stufen-Knöpfe nur „Einsatzstufe: MANV“.
+
 Version 7.19:
 - Rettungsdienst-Stichworte je Leitstellenbereich (alle Szenarien; maßgeblich ist, wo der Einsatz liegt):
   · GOL (Stadt/LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch): BLS grün (KTW), BLS gelb (NKTW), BLS orange (NKTW mit Sosi), ALS grün (NKTW mit Sosi), ALS gelb (RTW ohne Sosi), ALS orange (RTW mit Sosi), ALS rot (RTW + NEF mit Sosi), ALS blau (RTW + NEF + RTH mit Sosi).
