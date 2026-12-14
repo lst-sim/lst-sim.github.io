@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.20</span>
+  <span id="versionTag" class="tb-ver">v7.21</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5634,7 +5634,7 @@ const RD_STAGES={
    {id:"R1",u:[["NKTW","RTW"]],sr:true,r:"R1",d:"NKTW oder RTW mit Sosi"},
    {id:"R1N1",u:[["RTW"],["NEF"]],sr:true,r:"R1N1",d:"RTW + NEF mit Sosi"},
    {id:"R2",u:[["RTW"],["RTW"]],sr:true,r:"R2",d:"2× RTW mit Sosi"},
-   {id:"R3N2",u:[["RTW"],["RTW"],["RTW"],["NEF"],["NEF"]],sr:true,r:"R3N2",d:"3× RTW + 2× NEF mit Sosi"}]},
+   {id:"R2N1",u:[["RTW"],["RTW"],["NEF"]],sr:true,r:"R2N1",d:"2× RTW + NEF mit Sosi"}]}, // v7.21: höchste Stufe, darüber MANV
  of:{label:"Ostfriesland",st:[
    {id:"KT",u:[["KTW"]],sr:false,r:"R0",d:"KTW"},
    {id:"NKT",u:[["NKTW"]],sr:false,r:"R0",d:"NKTW ohne Sosi"},

@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.21:
+- Friesland/WHV: Stufe R3N2 gestrichen (gibt es nicht). Höchste Stufe ist jetzt R2N1 (2× RTW + NEF mit Sosi), darüber MANV.
+
 Version 7.20:
 - MANV hat in allen Bereichen dasselbe Stichwort: „MANV 5 – VU – 5 Verletzte“ statt „MANV 5 – ALS orange_VU …“ / „RTE_VU …“ / „R1_VU …“. Im Alarmierungsfenster steht bei MANV statt der RD-Stufen-Knöpfe nur „Einsatzstufe: MANV“.
 
