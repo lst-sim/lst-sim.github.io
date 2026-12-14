@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.17</span>
+  <span id="versionTag" class="tb-ver">v7.18</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4938,6 +4938,7 @@ function dashboard(){
    <button onclick="openSdsCompose()" class="dash-sds">✉️ SDS schreiben</button>
   </div>
   ${sdsInHTML()}
+  ${resetCardHTML()}
   ${db.bigEvent&&!db.bigEvent.ended?`<div class="card" style="border-left:6px solid #7c3aed;cursor:pointer;padding:10px 14px" onclick="render('veranstaltung')"><b>🎪 ${esc(beLabel(db.bigEvent))}</b><div class="muted" style="font-size:12px">läuft noch ${beLeft(db.bigEvent.endAt-Date.now())} · ${db.bigEvent.calls.length} Anforderungen</div></div>`:""}
  </aside></div>
  `; // v5.21: Funkrufgruppen-Leiste entfernt (auf Wunsch)
@@ -9494,6 +9495,41 @@ function sdsReplyTo(unitId){openSdsCompose();setTimeout(()=>{const b=document.qu
 // v6.69: SDS-Eingang einklappbar (pro Gerät gemerkt) – eingeklappt nur Überschrift mit Zahl der ungelesenen
 function sdsCollapsed(){try{return localStorage.getItem("lst-sds-collapsed")==="1"}catch(e){return false}}
 function sdsToggle(){try{localStorage.setItem("lst-sds-collapsed",sdsCollapsed()?"0":"1")}catch(e){}render(currentPage)}
+// v7.18: Übung zurücksetzen – per Knopf, je Bereich oder alles. Das Archiv (abgeschlossene Einsätze,
+// Protokolle), Fahrzeugdaten, AAO und Einstellungen bleiben unangetastet.
+function resetCardHTML(){
+ const nC=allOpenCalls().length, nS=(db.sdsIn||[]).length, nI=(db.ivenaAssignments||[]).length+(db.ivenaRequests||[]).length, nU=(db.units||[]).filter(u=>!["2","6"].includes(String(u.status))).length;
+ const b=(k,l,n)=>`<button onclick="resetData('${k}')" style="text-align:left">${l} <small class="muted">(${n})</small></button>`;
+ return `<details class="card" style="padding:8px 12px"><summary style="cursor:pointer;font-weight:700">🧹 Zurücksetzen</summary>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+   ${b("calls","🚨 Alle angelegten Einsätze löschen",nC)}
+   ${b("sds","✉️ Alle SDS löschen",nS)}
+   ${b("ivena","🏥 Alle IVENA-Anmeldungen löschen",nI)}
+   ${b("status","🚑 Alle Fahrzeuge auf Status 2 (an der Wache)",nU+" nicht auf 2")}
+   <button class="danger" onclick="resetData('all')">♻️ Alles vier zurücksetzen</button>
+   <small class="muted">Archiv, Protokolle, Fahrzeuge, AAO und Einstellungen bleiben erhalten.</small>
+  </div></details>`;
+}
+function resetData(kind){
+ const L={calls:"alle angelegten Einsätze (auch laufende Notrufe, eCalls und Nachbar-Anfragen)",sds:"alle SDS",ivena:"alle IVENA-Anmeldungen und -Anfragen",status:"alle Fahrzeugstatus (alle Fahrzeuge zurück an die Wache, Status 2; Dienstplan gilt weiter)",all:"Einsätze, SDS, IVENA-Anmeldungen UND Fahrzeugstatus"};
+ if(!confirm(`Wirklich ${L[kind]} zurücksetzen?\n\nDas lässt sich nicht rückgängig machen.`))return;
+ const all=kind==="all";
+ if(all||kind==="calls"){
+   try{(db.activeCalls||[]).forEach(c=>{if(!c.phoneEnd)c.phoneEnd=new Date().toISOString()})}catch(e){}
+   db.activeCalls=[]; db.currentCall=null; db.pendingCallerRequests=[]; db.nbRequests=[];
+   if(Array.isArray(db.ecalls))db.ecalls=[];
+   try{simFollowQueue=[]}catch(e){}
+ }
+ if(all||kind==="sds")db.sdsIn=[];
+ if(all||kind==="ivena"){db.ivenaAssignments=[];db.ivenaRequests=[]}
+ if(all||kind==="status"){
+   db.units=(db.units||[]).filter(u=>!u.neighborLoan);
+   db.units.forEach(u=>{u.status="2";UNIT_RUNTIME_KEYS.forEach(k=>{if(k!=="status")delete u[k]})});
+   (db.neighborUnits||[]).forEach(n=>{n.status="2";delete n.status3Since;delete n.status4Since});
+   try{applyDutySchedule()}catch(e){}
+ }
+ save(); toast("🧹 Zurückgesetzt"); render(currentPage);
+}
 function sdsInHTML(){
  const ALL=sdsMineList(), list=ALL.slice(0,8), unread=ALL.filter(m=>!m.read).length, hidden=(db.sdsIn||[]).length-ALL.length;
  if(sdsCollapsed())return `<div class="card" style="padding:8px 14px;cursor:pointer" onclick="sdsToggle()"><h2 style="margin:0;font-size:16px">▶ 📨 SDS-Eingang${unread?` <span class="pill" style="background:#dc2626;color:#fff">${unread}</span>`:` <small class="muted" style="font-weight:400">(${ALL.length})</small>`}</h2></div>`;

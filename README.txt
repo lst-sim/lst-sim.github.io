@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.18:
+- Neu auf der Lage-Seite (rechts unter dem SDS-Eingang): „🧹 Zurücksetzen“ zum Aufklappen, mit je einem Knopf für alle angelegten Einsätze (inkl. laufender Notrufe, eCalls, Nachbar-Anfragen), alle SDS, alle IVENA-Anmeldungen/-Anfragen und alle Fahrzeugstatus (alle zurück an die Wache auf Status 2, ausgeliehene Nachbarfahrzeuge zurückgegeben; der Dienstplan setzt danach z. B. Nachtschicht-Fahrzeuge wieder auf 6) – sowie „Alles vier zurücksetzen“. Jeweils mit Sicherheitsabfrage und Anzahl.
+- Archiv, Protokolle, Fahrzeugdaten, AAO und Einstellungen bleiben erhalten.
+
 Version 7.17:
 - NEF aus den AAOs genommen, bei denen es seit v7.16 ohnehin nicht mehr automatisch mitkäme: Evakuierung, Polizeilage, Leitsymptom Stufe D, RD_X kritische Blutung, RD_C relevante Blutung, RD_C Schockzeichen, RD_A Atemweg gefährdet, „Feuer groß“ (jeweils auch die WHV-Varianten). Gilt auch für die gespeicherte gemeinsame AAO und wird an die Datenbank übertragen.
 - NEF bleibt in: Reanimation, RD_B Atemstillstand, RD_D Bewusstlos, Leitsymptom Stufe E, MANV 5–>50, MANI, MANB.
