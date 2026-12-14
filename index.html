@@ -378,6 +378,51 @@ html[data-device="handy"] .toast{left:8px!important;right:8px!important;transfor
 html[data-device="handy"] table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* Kopfleiste: Schalterzeile wischbar mit weichem Rand */
 html[data-device="handy"] #simCtl{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+
+html.vt-dv #topbar{display:none!important}html.vt-dv main,html.vt-dv #app{padding:0!important;margin:0 auto!important;max-width:560px}html.vt-dv body{background:#f1f5f9}
+/* ═══ v7.26: Fahrzeugterminal – App-Ansicht ═══ */
+#vehicleTerminal.dv{background:#f1f5f9;padding:0 0 calc(24px + env(safe-area-inset-bottom));border:0;box-shadow:none;max-width:560px;margin:0 auto;color:#0f172a;border-radius:0}
+#vehicleTerminal.dv>.radio-topbar,#vehicleTerminal.dv>.radio-screen,#vehicleTerminal.dv>.radio-softkeys,#vehicleTerminal.dv>#vehicleKeypad{display:none!important}
+#vehicleTerminal.dv #vehicleInfo{padding:0 10px}
+.dv-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0f172a;color:#fff}
+.dv-head>div:first-child{flex:1;min-width:0}
+.dv-name{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-type{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-pill{padding:5px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap}
+.dv-led{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.dv-alarm{margin:10px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.12)}
+.dv-alarm-top{display:flex;justify-content:space-between;color:#fff;font-weight:900;letter-spacing:1px;padding:8px 14px;font-size:13px}
+.dv-alarm-body{padding:12px 14px}
+.dv-kw{font-size:22px;font-weight:900;line-height:1.2}
+.dv-sub{font-style:italic;margin-top:4px;color:#334155}
+.dv-addr{font-size:18px;font-weight:800;margin-top:8px}
+.dv-note{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f5f9;font-size:14px}
+.dv-meta{margin-top:8px;font-size:12px;color:#64748b}
+.dv-idle{margin:10px;padding:22px;border-radius:16px;background:#fff;text-align:center;font-size:18px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.dv-mapwrap{margin:0 10px;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.12)}
+#dvMap{height:230px;background:#e2e8f0}
+.dv-nav{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin:8px 10px 0}
+.dv-btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;border-radius:12px;background:#fff;border:1px solid #cbd5e1;color:#0f172a;font-weight:800;font-size:13.5px;text-decoration:none;padding:4px}
+.dv-primary{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important;font-size:15px}
+.dv-dest{margin:4px 12px 0;font-size:12px;color:#64748b}
+.dv-status{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 10px 0}
+.dv-status button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;border-radius:14px;border:2px solid var(--c);background:#fff;color:var(--c);padding:4px 2px;line-height:1.1}
+.dv-status button b{font-size:24px;font-weight:900}
+.dv-status button span{font-size:10px;font-weight:700;text-align:center}
+.dv-status button.cur{background:var(--c);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.dv-status button:active{transform:scale(.96)}
+.dv-ptt{display:block!important;width:calc(100% - 20px);margin:10px 10px 0!important;min-height:60px;border-radius:16px!important;color:#fff;font-weight:900}
+.dv-ptt .digit{font-size:15px!important;letter-spacing:1px}
+.dv-card{margin:10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.dv-h{font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.dv-sds{padding:6px 0;border-top:1px solid #f1f5f9;font-size:14px}
+.dv-sds:first-of-type{border-top:0}
+.dv-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px}
+.dv-act{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:72px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;color:#0f172a;font-size:11.5px;font-weight:700;padding:6px 2px;line-height:1.15;text-align:center}
+.dv-act span{font-size:22px}
+.dv-act small{font-size:9.5px;color:#94a3b8;font-weight:600}
+.dv-act:disabled{opacity:.45}
+#vehicleTerminal.dv details.card{margin:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -385,7 +430,7 @@ html[data-device="handy"] #simCtl{-webkit-mask-image:linear-gradient(90deg,#000 
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.25</span>
+  <span id="versionTag" class="tb-ver">v7.26</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11603,11 +11648,14 @@ async function renderVehicleTerminal(unitId,dburl,sid){
      <button onclick="toggleVehicleGeo('${unitId}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')">${vehicleGeoWatchId?"📍 GPS AUS":"📍 GPS AN"}</button>
      <button onclick="toast('🔄 Aktualisiere…')">🔄 REFRESH</button>
      <button onclick="vehicleNaviToggle()">🧭 NAVI</button>
+     <button onclick="dvSetMode(true)">📱 APP</button>
    </div>
    <div class="radio-keypad" id="vehicleKeypad"></div>
+   <div id="dvApp"></div>
    <div id="vehicleNavi"></div>
    <div id="vehicleInfo"></div>
  </div>`;
+ dvApplyMode();
  async function refresh(){
    if(!dburl||!sid){
      const led=document.getElementById("vehicleLiveLed");
@@ -11665,7 +11713,7 @@ async function renderVehicleTerminal(unitId,dburl,sid){
       ${calls.length?calls.map(c=>`<div style="margin-top:6px;font-size:11px;border-top:1px solid #2a3325;padding-top:5px">🚨 ${esc(c.keyword||"Einsatz")}<br>📍 ${esc(c.location||"Ort unbekannt")}${c.staging&&c.staging.name&&!waterCapable(local)?`<br>🅿️ BR: ${esc(c.staging.name)}`:""}</div>`).join(""):`<div style="margin-top:6px;font-size:11px;opacity:.7">Kein aktueller Einsatz</div>`}
       ${sdsList.length?`<div style="margin-top:6px;font-size:11px;border-top:1px solid #2a3325;padding-top:5px;color:#ffd966">✉️ SDS: ${esc(sdsList[0].text)} <button onclick="vehicleSdsReply('${esc(String(unitId))}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" style="font-size:11px;padding:1px 6px">↩️ Antworten</button></div>`:""}`;
      const keypad=document.getElementById("vehicleKeypad");
-     if(keypad)keypad.innerHTML=radioKeypadHTML(local,unit?.status,unitId,dburl,sid);
+     if(keypad)keypad.innerHTML=dvOn()?"":radioKeypadHTML(local,unit?.status,unitId,dburl,sid); // v7.26: App-Ansicht hat eigene Tasten
    }
    vehicleNaviData={unit:{...(local||{}),...(unit||{})},local,calls,sds:sdsList};
    vehicleStatusHook(unit?.status);
@@ -11674,7 +11722,12 @@ async function renderVehicleTerminal(unitId,dburl,sid){
      try{const all=await vehicleFetch(dburl,sid,"ivenaAssignments")||{};const L=(Array.isArray(all)?all:Object.values(all)).filter(a=>a&&!a.deleted&&(a.vehicleIds||[]).some(id=>String(id)===String(unitId))).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));NAV.asg=L[0]||null}catch(e){}}
    vehicleNaviRender();
    const info=document.getElementById("vehicleInfo"); if(!info)return;
-   info.innerHTML=`${canAssign?`<div class="row" style="margin-top:12px"><button class="primary" onclick="openVehicleIvenaAssignment('${unitId}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}','${calls[0]?esc(String(calls[0].id)):""}')">🏥 IVENA-${["OrgL/LNA","NEF"].includes(vType)?"Anmeldung":"Zuweisung"}</button></div>`:""}
+   const dv=dvOn();
+   try{dvRender({unit,local,calls,sdsList,unitId,dburl,sid,canAssign,inCallStatus4,canOrglFeedback,vType})}catch(e){console.warn("App-Ansicht",e)}
+   info.innerHTML=dv?`${calls.filter(isManvLike).map(c=>vehicleManvReportHTML(unitId,dburl,sid,c,unit)).join("")}
+    ${calls.map(c=>vehicleManvPatientsHTML(unitId,dburl,sid,c,unit)).join("")}
+    ${calls.filter(isManvLike).map(c=>["4","7"].includes(String(unit?.status))?vehicleTriageHTML(local,unit,unitId,dburl,sid,c,triageMine[String(c.id)]||{}):"").join("")}
+    ${["1","2"].includes(String(unit?.status))?vehicleQualHTML(local,unit,unitId,dburl,sid):""}`:`${canAssign?`<div class="row" style="margin-top:12px"><button class="primary" onclick="openVehicleIvenaAssignment('${unitId}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}','${calls[0]?esc(String(calls[0].id)):""}')">🏥 IVENA-${["OrgL/LNA","NEF"].includes(vType)?"Anmeldung":"Zuweisung"}</button></div>`:""}
     ${inCallStatus4?`<div class="row" style="margin-top:12px"><button onclick="openVehicleNachforderung('${unitId}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}','${esc(String(calls[0].id))}')">📟 Nachfordern</button></div>`:""}
     ${canOrglFeedback?`<div class="row" style="margin-top:12px"><button class="primary" onclick="sendOrglSituationReport('${unitId}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}','${esc(String(calls[0].id))}')">📢 Lagemeldung (Status 4) senden</button></div>`:""}
     ${calls.length?calls.map(c=>`<div class="card call" style="margin-top:12px">
@@ -11699,6 +11752,93 @@ async function renderVehicleTerminal(unitId,dburl,sid){
  // Lebenszeichen: solange dieses Handy offen ist, steuert die Besatzung den Status selbst
  const hb=()=>vehicleFetch(dburl,sid,`units/${encodeURIComponent(unitId)}`,"PATCH",{terminalSeen:Date.now()}).catch(()=>{});
  clearInterval(window._termHb); hb(); window._termHb=setInterval(hb,60000);
+}
+// ═══ v7.26: App-Ansicht des Fahrzeugterminals (ähnlich Divera) ═══════════════════════════════════
+// Oben Fahrzeug + Status, dann die Alarmmeldung, genauer Kartenausschnitt (Einsatzstelle + eigene Position),
+// Navigation (eigenes Navi oder Google Maps / Apple Karten), große Status-Tasten, IVENA anmelden/ansehen,
+// SDS schreiben, Nachfordern, Sprechfunk. Umschaltbar zur Funkgeräte-Ansicht; auf dem Handy Standard.
+let dvMap=null, dvLay=null, dvFitKey="", dvIvenaOpen=false;
+function dvOn(){try{const v=localStorage.getItem("lst-vt-view");if(v)return v==="app"}catch(e){}return window.innerWidth<760}
+function dvSetMode(on){try{localStorage.setItem("lst-vt-view",on?"app":"funk")}catch(e){}dvApplyMode();if(typeof terminalRefreshFn==="function")terminalRefreshFn()}
+function dvApplyMode(){const t=document.getElementById("vehicleTerminal");if(t)t.classList.toggle("dv",dvOn());document.documentElement.classList.toggle("vt-dv",dvOn());if(!dvOn()){const a=document.getElementById("dvApp");if(a)a.innerHTML="";if(dvMap){dvMap.remove();dvMap=null}}}
+const DV_STATUS_COLOR={"1":"#16a34a","2":"#15803d","3":"#ea580c","4":"#dc2626","5":"#ca8a04","0":"#b91c1c","6":"#6b7280","7":"#2563eb","8":"#7c3aed"};
+function dvAgo(t){const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?"gerade eben":m<60?`vor ${m} min`:`vor ${Math.floor(m/60)} h ${m%60} min`}
+function dvKwColor(kw){kw=String(kw||"");return /N\d|ALS (rot|blau)|NAE|Reanimation|MANV/i.test(kw)?"#b91c1c":/R0|RTT|NKT|BLS (grün|gelb)|ALS gelb|KT\b|KTW/i.test(kw)?"#ca8a04":"#dc2626"}
+function dvQ(x){return String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+function dvRender(D){
+ const el=document.getElementById("dvApp"); if(!el)return;
+ if(!dvOn()){el.innerHTML="";return}
+ const {unit,local,calls,sdsList,unitId,dburl,sid,canAssign,inCallStatus4,canOrglFeedback,vType}=D;
+ const st=String(unit?.status??""), name=local?.opta||local?.name||unitId, a=`'${dvQ(unitId)}','${dvQ(dburl)}','${dvQ(sid)}'`;
+ const c=calls[0], T=naviTarget(), gT=naviGroundTarget&&naviGroundTarget();
+ const dest=gT||T;
+ const allowed=statusOptionsFor(local).filter(x=>x!=="6");
+ const order=["1","2","3","4","7","8","5","0"].filter(x=>allowed.includes(x));
+ const live=!!(dburl&&sid);
+ const alarm=calls.length?calls.map(k=>`<div class="dv-alarm">
+    <div class="dv-alarm-top" style="background:${dvKwColor(k.keyword)}"><span>ALARM</span><span>${k.alarmTime?dvAgo(k.alarmTime):""}</span></div>
+    <div class="dv-alarm-body">
+     <div class="dv-kw">${esc(k.keyword||"Einsatz")}</div>
+     ${k.alarmSub?`<div class="dv-sub">„${esc(k.alarmSub)}“</div>`:""}
+     <div class="dv-addr">📍 ${esc(k.location||"Ort unbekannt")}</div>
+     ${k.rmhp&&k.rmhp.name&&rmhpUnit({...(local||{}),...(unit||{})})?`<div class="dv-note" style="background:#fee2e2">🚑 Rettungsmittelhalteplatz: <b>${esc(k.rmhp.name)}</b></div>`:k.staging&&k.staging.name&&!waterCapable(local)?`<div class="dv-note" style="background:#e0f2fe">🅿️ Bereitstellungsraum: <b>${esc(k.staging.name)}</b></div>`:""}
+     ${k.alarmFreeText?`<div class="dv-note">📝 ${esc(k.alarmFreeText)}</div>`:""}
+     ${Array.isArray(k.nafo)&&k.nafo.length?`<div class="dv-note" style="background:#fff7ed">📟 ${esc(k.nafo[k.nafo.length-1].reason||"")}</div>`:""}
+     <div class="dv-meta">Einsatz #${esc(String(k.id))}${k.alarmTime?` · alarmiert ${new Date(k.alarmTime).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:""}</div>
+    </div></div>`).join(""):`<div class="dv-idle"><div style="font-size:40px">🚑</div><b>Kein Einsatz</b><div class="muted">${esc(local?.location||"")}</div></div>`;
+ const navBtns=dest?`<div class="dv-nav">
+    <button class="dv-btn dv-primary" onclick="vehicleNaviToggle()">🧭 ${vehicleNaviOpen?"Navi schließen":"Navi starten"}</button>
+    <a class="dv-btn" href="https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>
+    <a class="dv-btn" href="https://maps.apple.com/?daddr=${dest.lat},${dest.lng}&dirflg=d" target="_blank" rel="noopener">Apple Karten</a></div>
+    <div class="dv-dest">Ziel: ${esc(dest.label||"")}${dest.kind==="klinik"?" (Klinik)":dest.kind==="wache"?"":""}</div>`:"";
+ const stBtns=`<div class="dv-status">${order.map(x=>`<button class="${st===x?"cur":""}" style="--c:${DV_STATUS_COLOR[x]||"#334155"}" onclick="vehicleSetStatus(${a.split(",")[0]},'${x}',${a.split(",").slice(1).join(",")})"><b>${x}</b><span>${esc(statusName(x))}</span></button>`).join("")}</div>`;
+ const call0=c?`'${dvQ(String(c.id))}'`:"''";
+ const actions=`<div class="dv-actions">
+   <button class="dv-act" ${canAssign?"":"disabled"} onclick="openVehicleIvenaAssignment(${a},${call0})"><span>🏥</span>IVENA ${["OrgL/LNA","NEF"].includes(vType)?"anmelden":"Zuweisung"}${canAssign?"":"<small>ab Status 4</small>"}</button>
+   <button class="dv-act" onclick="dvIvenaOpen=!dvIvenaOpen;if(typeof terminalRefreshFn==='function')terminalRefreshFn()"><span>📋</span>IVENA ansehen</button>
+   <button class="dv-act" onclick="vehicleSdsReply(${a})"><span>✉️</span>SDS schreiben</button>
+   <button class="dv-act" ${inCallStatus4?"":"disabled"} onclick="dvNafo(${a},${call0})"><span>📟</span>Nachfordern${inCallStatus4?"":"<small>ab Status 4</small>"}</button>
+   ${canOrglFeedback?`<button class="dv-act" onclick="sendOrglSituationReport(${a},${call0})"><span>📢</span>Lagemeldung</button>`:""}
+   <button class="dv-act" onclick="unlockVehicleAudio()"><span>🔔</span>Alarmton an</button>
+   <button class="dv-act" onclick="toggleVehicleGeo(${a})"><span>📍</span>GPS ${vehicleGeoWatchId?"aus":"an"}</button>
+   <button class="dv-act" onclick="dvSetMode(false)"><span>📻</span>Funkgerät</button>
+  </div>`;
+ const ptt=`<button class="dv-ptt radio-key ptt" id="pttButton" oncontextmenu="return false" onpointerdown="pttDown(event,'${dvQ(name)}','${dvQ(dburl)}','${dvQ(sid)}')" onpointerup="pttUp(event,'${dvQ(name)}','${dvQ(dburl)}','${dvQ(sid)}')" onpointercancel="pttUp(event,'${dvQ(name)}','${dvQ(dburl)}','${dvQ(sid)}')"><span class="digit">PTT – SPRECHEN</span></button>`;
+ const sds=(sdsList||[]).slice(0,3).map(x=>`<div class="dv-sds"><b>✉️ ${new Date(x.time).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</b> ${esc(x.text||"")}</div>`).join("");
+ const iv=dvIvenaOpen?(vehicleIvenaCache&&vehicleIvenaCache.length?renderIvenaMini(vehicleIvenaCache).replace("<details ","<details open "):`<div class="dv-card muted">Keine IVENA-Daten.</div>`):"";
+ const pttHold=document.getElementById("pttButton");const recording=pttHold&&pttHold.classList.contains("rec");
+ if(recording)return; // während der Aufnahme nichts neu zeichnen (sonst bricht sie ab)
+ el.innerHTML=`<div class="dv-head"><div><div class="dv-name">${esc(name)}</div><div class="dv-type">${esc(local?.type||"")} · ${esc(local?.location||"")}</div></div>
+   <div class="dv-pill" style="background:${DV_STATUS_COLOR[st]||"#334155"}">${esc(st||"?")} · ${esc(statusName(st)||"")}</div>
+   <span class="dv-led" style="background:${live?"#22c55e":"#ef4444"}" title="${live?"LIVE":"OFFLINE"}"></span></div>
+  ${alarm}
+  <div class="dv-mapwrap"><div id="dvMap"></div></div>
+  ${navBtns}
+  ${stBtns}
+  ${ptt}
+  ${sds?`<div class="dv-card"><div class="dv-h">Letzte SDS</div>${sds}</div>`:""}
+  ${actions}
+  ${iv}`;
+ // Karte
+ if(typeof L==="undefined"||!L.map)return;
+ if(dvMap){try{dvMap.remove()}catch(e){}dvMap=null}
+ const me=naviOwnGround?naviOwnGround():naviOwnPos();
+ const tgt=T?[T.lat,T.lng]:null, ziel=dest?[dest.lat,dest.lng]:null;
+ dvMap=L.map("dvMap",{zoomControl:false,attributionControl:true});
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(dvMap);
+ dvLay=L.layerGroup().addTo(dvMap);
+ if(tgt)L.marker(tgt).bindTooltip(T.label||"Einsatzstelle",{permanent:true,direction:"top"}).addTo(dvLay);
+ if(ziel&&(!tgt||ziel[0]!==tgt[0]||ziel[1]!==tgt[1]))L.circleMarker(ziel,{radius:9,color:"#7c3aed",fillColor:"#7c3aed",fillOpacity:.8}).bindTooltip(dest.label||"Ziel").addTo(dvLay);
+ if(me)L.circleMarker(me,{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).bindTooltip("eigene Position").addTo(dvLay);
+ const pts=[tgt,ziel,me].filter(Boolean);
+ if(tgt&&!me)dvMap.setView(tgt,17);
+ else if(pts.length>1)dvMap.fitBounds(pts,{padding:[30,30],maxZoom:17});
+ else if(pts.length)dvMap.setView(pts[0],15);
+ else dvMap.setView([53.4,8.0],9);
+}
+function dvNafo(unitId,dburl,sid,callId){
+ const t=(prompt("Nachforderung – was wird benötigt / Grund?")||"").trim(); if(!t)return;
+ vehicleKeyboardCtx={unitId,dburl,sid,callId}; vehicleKeyboardText=t; submitVehicleKeyboard();
 }
 // Fahrzeug-Terminal: Besatzung mit besonderer Qualifikation anmelden (z. B. DLRG-Fahrzeug mit NFS an Bord).
 // Wird mit Status 1 gesendet; die Leitstelle kann das Fahrzeug dann bei passenden Einsätzen als
@@ -12078,6 +12218,7 @@ function vehicleStatusHook(st){
  st=st==null?null:String(st); if(st===vehicleLastStatus)return;
  const prev=vehicleLastStatus; vehicleLastStatus=st; if(prev===null)return; // erster Abruf: nichts umschalten
  if(st==="4"&&vehicleNaviOpen){vehicleNaviToggle();window.scrollTo&&window.scrollTo(0,0)}
+ else if(st==="3"&&!vehicleNaviOpen&&vehicleNaviData&&(vehicleNaviData.calls||[]).length){NAV.mode="auto";NAV.route=null;NAV.key="";vehicleNaviToggle()} // v7.26: Status 3 → direkt ins Navi
  else if(st==="7"&&!vehicleNaviOpen&&vehicleNaviData){NAV.mode="auto";NAV.asg=null;NAV.asgAt=0;NAV.route=null;NAV.key="";vehicleNaviToggle();if(typeof terminalRefreshFn==="function")setTimeout(terminalRefreshFn,100)}
 }
 // v5.71: MANV/MANI/MANB – Rückmeldung aus dem Fahrzeug: erst Erste Lagemeldung, danach detaillierte Rückmeldung der Betroffenen

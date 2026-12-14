@@ -1607,6 +1607,17 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.26:
+- Fahrzeugterminal (Handy der Besatzung) mit neuer App-Ansicht, ähnlich Divera – auf dem Handy Standard, umschaltbar zur bisherigen Funkgeräte-Ansicht („📻 Funkgerät“ / „📱 APP“):
+  · Kopf mit Fahrzeug, aktuellem Status (farbig) und Live-Anzeige.
+  · Alarmmeldung als Karte: Stichwort, Meldebild, Adresse, Bereitstellungsraum/RMHP, Meldetext, Nachforderung, Alarmzeit („vor 3 min“).
+  · Genauer Kartenausschnitt: Einsatzstelle, eigene Position, bei Status 7/8 die Zielklinik.
+  · Navigation: eigenes Navi mit Ansagen oder direkt Google Maps / Apple Karten.
+  · Große Status-Tasten 1 2 3 4 / 7 8 5 0 (Status 6 setzt weiter nur die Leitstelle).
+  · Sprechfunk-Taste (halten oder antippen), letzte SDS.
+  · Knöpfe: IVENA anmelden/Zuweisung (ab Status 4), IVENA ansehen, SDS schreiben, Nachfordern (ab Status 4), Lagemeldung (OrgL/LNA), Alarmton an, GPS an/aus.
+- Status 3 öffnet jetzt automatisch das Navi zur Einsatzstelle (wie bisher Status 7 zur Klinik; Status 4 schließt es).
+
 Version 7.25:
 - Handy-Ansicht aufgeräumt und verschönert:
   · Lage: „Notruf annehmen“ und „Krankentransport annehmen“ als zwei große Knöpfe nebeneinander, Nachbar-Leitstellen als wischbare Leiste; überflüssige Erklärzeilen ausgeblendet; Kennzahlen kompakter.
