@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.23:
+- GOL „ALS grün“: NKTW oder RTW mit Sosi (das schneller freie) – für nicht kritische Patienten, bei denen leichte Analgesie sinnvoll ist (NFS, oder RS+ auf dem NKTW). Wird jetzt auch automatisch vergeben: Schmerzen/Trauma/Sturz/Kolik/Verbrennung o. Ä., ABCD unauffällig, nicht Stufe D/E, ohne NEF.
+- „BLS orange“ bleibt NKTW mit Sosi ohne Analgesie-Bedarf.
+
 Version 7.22:
 - Stichwort-Stufen jetzt auch automatisch:
   · Friesland/WHV: 2 Patienten → R2 (2× RTW), mit Notarzt-Indikation oder 3 Patienten → R2N1 (2× RTW + NEF); ab 4 MANV. Nur KTW ohne Sosi → KT.

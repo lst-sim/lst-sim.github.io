@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.22</span>
+  <span id="versionTag" class="tb-ver">v7.23</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5645,7 +5645,7 @@ const RD_STAGES={
    {id:"BLS grün",u:[["KTW"]],sr:false,r:"R0",d:"KTW"},
    {id:"BLS gelb",u:[["NKTW"]],sr:false,r:"R0",d:"NKTW"},
    {id:"BLS orange",u:[["NKTW"]],sr:true,r:"R1",d:"NKTW mit Sosi"},
-   {id:"ALS grün",u:[["NKTW"]],sr:true,r:"R1",d:"NKTW mit Sosi"},
+   {id:"ALS grün",u:[["NKTW","RTW"]],sr:true,r:"R1",d:"NKTW oder RTW mit Sosi – leichte Analgesie (NFS, oder RS+ auf dem NKTW)"},
    {id:"ALS gelb",u:[["RTW"]],sr:false,r:"R0",d:"RTW ohne Sosi"},
    {id:"ALS orange",u:[["RTW"]],sr:true,r:"R1",d:"RTW mit Sosi"},
    {id:"ALS rot",u:[["RTW"],["NEF"]],sr:true,r:"R1N1",d:"RTW + NEF mit Sosi"},
@@ -5656,9 +5656,19 @@ function rdSysOf(c){let k=null;try{k=c&&(c._rdArea||callAreaOf(c))}catch(e){}if(
  if(REGION&&REGION.id==="gol")return "gol";if(REGION&&REGION.id==="of")return "of";return "fri"}
 function rdStage(c,id){const S=RD_STAGES[rdSysOf(c)];return S&&S.st.find(x=>x.id===id)||null}
 // automatische Stufe → Stichwort des Bereichs (R-Kürzel im Stichwort wird ersetzt)
+// v7.23: GOL „ALS grün“ – nicht kritisch, aber Schmerzen, bei denen leichte Analgesie sinnvoll ist
+function rdAnalgesiaCase(c){const a=c.answers||{};
+ let lv=null;try{lv=(callPrio(c)||{}).lv}catch(e){}
+ if(["D","E"].includes(lv))return false;
+ if(a.b_breath&&!/normal|unauffällig/i.test(a.b_breath))return false;
+ if(a.a_airway&&!/frei|unauffällig/i.test(a.a_airway))return false;
+ if(a.c_circ&&!/unauffällig|normal/i.test(a.c_circ))return false;
+ if(a.d_disability&&!/wach|orientiert|unauffällig/i.test(a.d_disability))return false;
+ const t=`${c.keyword||""} ${a.e_exposure||""} ${a.event||""} ${JSON.stringify(c.leitAns||{})} ${(c.sim&&c.sim.d&&c.sim.d.event)||""}`.toLowerCase();
+ return /schmerz|fraktur|bruch|luxation|ausgerenkt|verstaucht|sturz|gestürzt|trauma|verletz|kolik|verbrenn|rücken|hüft|schulter/.test(t)}
 function rdAutoStage(c,rl,req){const sys=rdSysOf(c),T=new Set((req||[]).map(r=>r.type)),hasRth=T.has("RTH")||T.has("ITH"),nef=/N\d/.test(rl||"")||T.has("NEF");
  const rtw=T.has("RTW"),nktw=!rtw&&T.has("NKTW"),ktw=!rtw&&!nktw&&T.has("KTW");
- if(sys==="gol")return hasRth&&nef?"ALS blau":nef?"ALS rot":rl==="R0"?(rtw?"ALS gelb":ktw?"BLS grün":"BLS gelb"):(nktw?"BLS orange":"ALS orange");
+ if(sys==="gol")return hasRth&&nef?"ALS blau":nef?"ALS rot":(!ktw&&rdAnalgesiaCase(c))?"ALS grün":rl==="R0"?(rtw?"ALS gelb":ktw?"BLS grün":"BLS gelb"):(nktw?"BLS orange":"ALS orange");
  if(sys==="of")return nef?"NAE":rl==="R0"?(ktw?"KT":nktw?"NKT":"RTT"):"RTE";
  if(sys==="fri")return rl==="R0"&&ktw?"KT":null;
  return null}
