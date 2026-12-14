@@ -158,6 +158,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
  .radio-key.disabled{opacity:.3;cursor:default}
  .radio-key.ptt{grid-column:span 3;background:linear-gradient(180deg,#3d7a3f,#1f4a21);border-color:#123315}
  .radio-key.ptt .digit{font-size:13px}
+ /* v7.24: PTT auf Handy/iPad richtig drückbar – kein Markieren, kein Kontextmenü, kein Scrollen beim Halten */
+ .radio-key.ptt{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;min-height:58px;cursor:pointer;transition:transform .05s}
+ .radio-key.ptt *{pointer-events:none}
+ .radio-key.ptt.pressed{transform:translateY(2px) scale(.98);box-shadow:inset 0 3px 8px rgba(0,0,0,.5)}
+ .radio-key.ptt.rec{background:linear-gradient(180deg,#ff4d4d,#b30000)!important;border-color:#6b0208}
  .radio-key-mini{background:linear-gradient(180deg,#4a4e55,#33363b);border:1px solid #202226;border-radius:5px;color:#f1f2f4;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 1px 0 #16171a,inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;margin:1px}
  .radio-key-mini:active{transform:translateY(1px);box-shadow:0 0 0 #16171a}
  .radio-key-mini.current{background:linear-gradient(180deg,#e30613,#a80410);border-color:#6b0208}
@@ -334,7 +339,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.23</span>
+  <span id="versionTag" class="tb-ver">v7.24</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11391,28 +11396,50 @@ function blobToBase64(blob){
    reader.readAsDataURL(blob);
  });
 }
+// v7.24: PTT drückbar – Gedrückt halten = sprechen, Loslassen = senden. Kurz antippen = Aufnahme an,
+// nochmal antippen = senden (praktisch auf dem Handy). Auch wenn die Mikrofon-Freigabe erst noch kommt.
+let pttDownAt=0, pttWantStop=false, pttStarting=false, pttToggle=false;
+function pttDown(ev,label,dburl,sid){
+ try{ev.preventDefault();ev.currentTarget.setPointerCapture&&ev.currentTarget.setPointerCapture(ev.pointerId)}catch(e){}
+ const btn=document.getElementById("pttButton");if(btn)btn.classList.add("pressed");
+ if(pttToggle&&pttRecorder&&pttRecorder.state==="recording"){pttToggle=false;stopPTT(label,dburl,sid);pttDownAt=0;return}
+ pttDownAt=Date.now(); pttWantStop=false; startPTT(label,dburl,sid);
+}
+function pttUp(ev,label,dburl,sid){
+ try{ev&&ev.preventDefault()}catch(e){}
+ const btn=document.getElementById("pttButton");if(btn)btn.classList.remove("pressed");
+ if(!pttDownAt)return;
+ const held=Date.now()-pttDownAt; pttDownAt=0;
+ if(held<350){pttToggle=true;const d=btn&&btn.querySelector(".digit");if(d&&pttRecorder&&pttRecorder.state==="recording")d.textContent="🔴 AUFNAHME – ANTIPPEN ZUM SENDEN";return}
+ if(pttStarting)pttWantStop=true; else stopPTT(label,dburl,sid);
+}
 async function startPTT(label,dburl,sid){
  if(pttRecorder && pttRecorder.state==="recording")return;
+ if(pttStarting)return;
  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
    toast("🎙️ Mikrofonzugriff nicht verfügbar (Seite muss über HTTPS aufgerufen werden)");
    return;
  }
  try{
-   pttStream=await navigator.mediaDevices.getUserMedia({audio:true});
+   pttStarting=true;
+   try{pttStream=await navigator.mediaDevices.getUserMedia({audio:true})}finally{pttStarting=false}
    pttChunks=[];
    pttRecorder=new MediaRecorder(pttStream);
    pttRecorder.ondataavailable=e=>{if(e.data.size>0)pttChunks.push(e.data)};
    pttRecorder.start();
    const btn=document.getElementById("pttButton");
-   if(btn){btn.style.background="linear-gradient(180deg,#ff4d4d,#b30000)";const d=btn.querySelector(".digit");if(d)d.textContent="🔴 AUFNAHME – LOSLASSEN ZUM SENDEN"}
+   if(btn){btn.classList.add("rec");const d=btn.querySelector(".digit");if(d)d.textContent=pttToggle?"🔴 AUFNAHME – ANTIPPEN ZUM SENDEN":"🔴 AUFNAHME – LOSLASSEN ZUM SENDEN"}
+   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+   if(pttWantStop){pttWantStop=false;setTimeout(()=>stopPTT(label,dburl,sid),300)} // schon losgelassen, während die Freigabe kam
  }catch(e){
+   pttStarting=false;pttToggle=false;const b=document.getElementById("pttButton");if(b)b.classList.remove("rec","pressed");
    toast("🎙️ Mikrofonzugriff verweigert oder nicht möglich");
  }
 }
 async function stopPTT(label,dburl,sid){
  if(!pttRecorder || pttRecorder.state!=="recording")return;
  const btn=document.getElementById("pttButton");
- if(btn){btn.style.background="";const d=btn.querySelector(".digit");if(d)d.textContent="PTT – SPRECHEN"}
+ pttToggle=false;if(btn){btn.classList.remove("rec","pressed");btn.style.background="";const d=btn.querySelector(".digit");if(d)d.textContent="PTT – SPRECHEN"}
  const rec=pttRecorder;
  const stopped=new Promise(res=>{rec.onstop=res});
  rec.stop();
@@ -11459,7 +11486,7 @@ function radioKeypadHTML(local,currentStatus,unitId,dburl,sid){
    if(!/^[0-9]$/.test(d)||!allowed.includes(d)) return `<div class="radio-key disabled${isCurrent?" current":""}"><span class="digit">${esc(d)}</span></div>`;
    return `<button class="radio-key${isCurrent?" current":""}" onclick="vehicleSetStatus('${unitId}','${d}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')"><span class="digit">${esc(d)}</span><span class="label">${esc(statusName(d))}</span></button>`;
  }).join("");
- return `<div class="radio-keypad">${keys}<button class="radio-key ptt" id="pttButton" onpointerdown="startPTT('${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" onpointerup="stopPTT('${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" onpointerleave="stopPTT('${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')"><span class="digit">PTT – SPRECHEN</span></button></div>`;
+ return `<div class="radio-keypad">${keys}<button class="radio-key ptt" id="pttButton" oncontextmenu="return false" onpointerdown="pttDown(event,'${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" onpointerup="pttUp(event,'${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" onpointercancel="pttUp(event,'${esc((local?.opta||local?.name||unitId)+"").replace(/'/g,"\\'")}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')"><span class="digit">PTT – SPRECHEN</span></button></div>`;
 }
 function openVehicleNachforderung(unitId,dburl,sid,callId){
  vehicleKeyboardCtx={unitId,dburl,sid,callId};

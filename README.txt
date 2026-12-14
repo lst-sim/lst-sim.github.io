@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.24:
+- PTT-Taste im Fahrzeug-Funkgerät richtig drückbar (v. a. iPhone/iPad/Safari): gedrückt halten = sprechen, loslassen = senden; oder kurz antippen = Aufnahme startet, nochmal antippen = senden. Beim Halten wird nichts mehr markiert, kein Kontextmenü, die Seite scrollt nicht weg, und ein Wischen vom Knopf bricht die Aufnahme nicht mehr ab. Taste gibt sichtbar nach, leuchtet rot bei Aufnahme, kurzes Vibrieren (wo möglich).
+- Fehler behoben: Wer beim ersten Mal losließ, während Safari noch nach der Mikrofon-Freigabe fragte, hatte danach eine Aufnahme, die nicht mehr endete.
+
 Version 7.23:
 - GOL „ALS grün“: NKTW oder RTW mit Sosi (das schneller freie) – für nicht kritische Patienten, bei denen leichte Analgesie sinnvoll ist (NFS, oder RS+ auf dem NKTW). Wird jetzt auch automatisch vergeben: Schmerzen/Trauma/Sturz/Kolik/Verbrennung o. Ä., ABCD unauffällig, nicht Stufe D/E, ohne NEF.
 - „BLS orange“ bleibt NKTW mit Sosi ohne Analgesie-Bedarf.
