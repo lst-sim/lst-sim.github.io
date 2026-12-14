@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.22:
+- Stichwort-Stufen jetzt auch automatisch:
+  · Friesland/WHV: 2 Patienten → R2 (2× RTW), mit Notarzt-Indikation oder 3 Patienten → R2N1 (2× RTW + NEF); ab 4 MANV. Nur KTW ohne Sosi → KT.
+  · GOL: nur KTW → BLS grün, nur NKTW ohne Sosi → BLS gelb, nur NKTW mit Sosi → BLS orange; RTW ohne/mit Sosi → ALS gelb/orange; mit NEF → ALS rot, mit NEF + RTH → ALS blau.
+  · Ostfriesland: nur KTW → KT, nur NKTW ohne Sosi → NKT, sonst ohne Sosi → RTT, mit Sosi → RTE, mit NEF → NAE.
+  · Krankentransport-Abfrage: Stichwort beginnt mit KT bzw. in der GOL mit BLS grün.
+- „ALS grün“ (NKTW mit Sosi) wird nicht automatisch vergeben, weil es dieselben Fahrzeuge wie BLS orange hat – nur von Hand.
+
 Version 7.21:
 - Friesland/WHV: Stufe R3N2 gestrichen (gibt es nicht). Höchste Stufe ist jetzt R2N1 (2× RTW + NEF mit Sosi), darüber MANV.
 

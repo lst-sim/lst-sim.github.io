@@ -334,7 +334,7 @@ html[data-ui="plain"] #topbar .tb-ico.off{opacity:.55;text-decoration:line-throu
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.21</span>
+  <span id="versionTag" class="tb-ver">v7.22</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5656,9 +5656,11 @@ function rdSysOf(c){let k=null;try{k=c&&(c._rdArea||callAreaOf(c))}catch(e){}if(
  if(REGION&&REGION.id==="gol")return "gol";if(REGION&&REGION.id==="of")return "of";return "fri"}
 function rdStage(c,id){const S=RD_STAGES[rdSysOf(c)];return S&&S.st.find(x=>x.id===id)||null}
 // automatische Stufe → Stichwort des Bereichs (R-Kürzel im Stichwort wird ersetzt)
-function rdAutoStage(c,rl,req){const sys=rdSysOf(c),hasRth=(req||[]).some(r=>/^(RTH|ITH)$/.test(r.type)),nef=/N\d/.test(rl||"");
- if(sys==="gol")return hasRth&&nef?"ALS blau":nef?"ALS rot":rl==="R0"?((req||[]).some(r=>r.type==="RTW")?"ALS gelb":"BLS gelb"):"ALS orange";
- if(sys==="of")return nef?"NAE":rl==="R0"?"RTT":"RTE";
+function rdAutoStage(c,rl,req){const sys=rdSysOf(c),T=new Set((req||[]).map(r=>r.type)),hasRth=T.has("RTH")||T.has("ITH"),nef=/N\d/.test(rl||"")||T.has("NEF");
+ const rtw=T.has("RTW"),nktw=!rtw&&T.has("NKTW"),ktw=!rtw&&!nktw&&T.has("KTW");
+ if(sys==="gol")return hasRth&&nef?"ALS blau":nef?"ALS rot":rl==="R0"?(rtw?"ALS gelb":ktw?"BLS grün":"BLS gelb"):(nktw?"BLS orange":"ALS orange");
+ if(sys==="of")return nef?"NAE":rl==="R0"?(ktw?"KT":nktw?"NKT":"RTT"):"RTE";
+ if(sys==="fri")return rl==="R0"&&ktw?"KT":null;
  return null}
 function rLevelOf(c){if(!c)return null;if(c.rLevelInt)return c.rLevelInt;if(c.rOverride){const st=rdStage(c,c.rOverride);return st?st.r:c.rOverride}const m=String(c.keyword||"").match(R_LEVEL_RE);return m?m[2]:(c.rZero?"R0":null)}
 function withRLevel(k,lv){k=String(k||"");if(R_LEVEL_RE.test(k))return k.replace(R_LEVEL_RE,(_,p)=>p+lv);return k?`${k} (${lv})`:lv}
@@ -6400,7 +6402,7 @@ function evaluate0(){
    const gr=x=>{const k=geographicRank(x);return Number.isFinite(k)?k:999};
    cand.sort((p,q)=>(gr(p)+(p.type==="NKTW"?2:0))-(gr(q)+(q.type==="NKTW"?2:0)));
    const u=cand[0]||null;
-   c.keyword=t+(mode==="liegend"?" – liegend":mode==="sitzend"?" – sitzend":""); c.sr=false; c.rZero=false; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[];
+   c.keyword=`${({gol:"BLS grün",of:"KT",fri:"KT"})[rdSysOf(c)]||"KT"}_${t}`+(mode==="liegend"?" – liegend":mode==="sitzend"?" – sitzend":""); c.sr=false; // v7.22: KT-Stichwort je Bereich c.rZero=false; c.aaoWinner=null; c.aaoWinnerId=null; c.aaoMatches=[]; c.aaoCombined=[];
    c.proposal=u?[{...u}]:[{missing:true,type:"KTW",org:"Rettungsdienst"}];
    c.proposedUnitIds=u?[u.id]:[];
    c.neighborProposal=[];
@@ -6719,7 +6721,10 @@ function evaluate0(){
  // Manuell gewählte Einsatzstufe (R0 / R1 / R1N1) im Alarmierungsfenster überschreibt die
  // automatische: R0 = ohne Sonderrechte, R1 = mit Sonderrechten ohne NEF, R1N1 = mit NEF.
  c.rLevelInt=null; c.rdStageLabel=null;
- const _stg=c.rOverride?rdStage(c,c.rOverride):null;
+ let _stg=c.rOverride?rdStage(c,c.rOverride):null;
+ // v7.22: Friesland/WHV automatisch R2 / R2N1 bei 2–3 Patienten (höchste Stufe R2N1, ab 4 MANV)
+ if(!_stg&&!c.rOverride&&!c.kt&&rdSysOf(c)==="fri"&&!isManv(c)){const n=Number(a.count)||0;
+   if(n>=2&&n<=3&&req.some(r=>["RTW","NKTW","KTW","NEF"].includes(r.type)))_stg=rdStage(c,(n>=3||naIndicated(c,keyword)||req.some(r=>r.type==="NEF"))?"R2N1":"R2")}
  if(_stg){ // v7.19: Stufe des Bereichs → genau diese Rettungsmittel (andere Fahrzeuge der AAO bleiben)
    req=req.filter(r=>!["KTW","NKTW","RTW","NEF","RTH","ITH"].includes(r.type));
    for(const alt of _stg.u){
@@ -6890,7 +6895,7 @@ function evaluate0(){
  if(_manvKw){const m=String(keyword).match(R_LEVEL_RE);if(m&&!c.rLevelInt)c.rLevelInt=m[2];keyword=String(keyword).replace(/(^|[^A-Za-z0-9])R\d(?:N\d)?_/g,"$1");c.rdStageLabel=null} // v7.20: MANV überall gleich – ohne RD-Stufe
  else{const m=String(keyword).match(R_LEVEL_RE);
   if(m){const rl=m[2];if(!c.rLevelInt)c.rLevelInt=rl;
-    const lab=c.rdStageLabel||(rdSysOf(c)!=="fri"?rdAutoStage(c,rl,req):null);
+    const lab=c.rdStageLabel||rdAutoStage(c,rl,req);
     if(lab&&lab!==rl){keyword=String(keyword).replace(new RegExp(R_LEVEL_RE.source,"g"),(_,p)=>p+lab);c.rdStageLabel=lab}}}
  c.keyword=keyword;
  c.proposedUnitIds=selected.filter(x=>!x.missing&&!x.neighbor).map(x=>x.id);
