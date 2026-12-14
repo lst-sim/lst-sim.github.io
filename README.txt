@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.27:
+- App-Ansicht des Fahrzeugterminals im Divera-Stil: dunkler Hintergrund, unten schwebende Leiste mit Einsatz · Status · IVENA · SDS · Mehr (Zähler bei neuem Einsatz/SDS).
+- Status als große runde Tasten mit farbigem Ring (1 grün … 4 rot, 7 blau, 8 lila, 5 gelb, 0 dunkelrot); der aktuelle Status ist farbig gefüllt mit „seit …“.
+- Neuer Alarm springt automatisch auf „Einsatz“ (Alarmmeldung, Karte, Navigation, Sprechtaste). Status 3 öffnet weiterhin direkt das Navi.
+- IVENA-Reiter: Zuweisung/Anmeldung, Nachfordern, Klinik-Übersicht. SDS-Reiter: SDS schreiben + Eingang.
+
 Version 7.26:
 - Fahrzeugterminal (Handy der Besatzung) mit neuer App-Ansicht, ähnlich Divera – auf dem Handy Standard, umschaltbar zur bisherigen Funkgeräte-Ansicht („📻 Funkgerät“ / „📱 APP“):
   · Kopf mit Fahrzeug, aktuellem Status (farbig) und Live-Anzeige.
