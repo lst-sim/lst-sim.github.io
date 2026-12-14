@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.28:
+- Fehler behoben (Fahrzeugterminal, App-Ansicht aus v7.26/v7.27): Status-Tasten kamen oft nicht an, weil die Ansicht alle 2 Sekunden komplett neu gezeichnet wurde und dabei Fingertipps verloren gingen. Jetzt wird nur neu gezeichnet, wenn sich wirklich etwas geändert hat (gilt auch für die Funkgeräte-Tasten).
+- Status senden mit Rückmeldung: Taste pulsiert beim Senden, danach „✅ Status x gesendet“ – oder „❌ NICHT gesendet – keine Verbindung“ (mit zweitem Versuch). Vorher kam „gesendet“ auch, wenn nichts ankam. Sendezeit wird für „seit …“ mitgeschickt.
+- Alarmton: Wird jetzt beim ersten Antippen irgendwo im Terminal automatisch freigeschaltet (Browser erlauben Ton erst nach einer Berührung). Solange er aus ist, steht oben ein Hinweis „🔕 Alarmton ist aus – hier tippen“. Auf dem iPhone (iOS 17+) ist der Ton auch bei Stummschalter hörbar; der Bildschirm bleibt an, solange das Terminal offen ist (wo der Browser das kann).
+- Ohne Datenbank-Verbindung steht oben ein roter Hinweis.
+
 Version 7.27:
 - App-Ansicht des Fahrzeugterminals im Divera-Stil: dunkler Hintergrund, unten schwebende Leiste mit Einsatz · Status · IVENA · SDS · Mehr (Zähler bei neuem Einsatz/SDS).
 - Status als große runde Tasten mit farbigem Ring (1 grün … 4 rot, 7 blau, 8 lila, 5 gelb, 0 dunkelrot); der aktuelle Status ist farbig gefüllt mit „seit …“.

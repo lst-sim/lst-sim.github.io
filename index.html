@@ -451,6 +451,10 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 .dv-tabbar button .ic i{position:absolute;top:-6px;right:-12px;background:#ef4444;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:9px;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center}
 .dv-tabbar button.on{background:#374151!important;color:#f87171!important}
 #vehicleTerminal.dv #vehicleInfo{color:#111827}
+
+.dv-audio{display:block;width:calc(100% - 20px);margin:8px 10px 0;padding:12px;border-radius:12px;background:#b45309;color:#fff;font-weight:800;font-size:14px;border:0;text-align:center}
+.dv-circ.sending{animation:dvPulse .6s infinite alternate}
+@keyframes dvPulse{from{box-shadow:0 0 0 0 var(--c)}to{box-shadow:0 0 0 10px transparent}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -458,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.27</span>
+  <span id="versionTag" class="tb-ver">v7.28</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11471,7 +11475,22 @@ async function showVehicleNotification(call){
    new Notification(title,{body});
  }catch(e){console.warn("Benachrichtigung fehlgeschlagen",e)}
 }
+// v7.28: Ton ohne eigenen Knopfdruck freischalten – beim ersten Antippen irgendwo im Terminal
+function vehicleAudioReady(){return !!(vehicleAudioCtx&&vehicleAudioCtx.state==="running")}
+function vehicleAudioUnlockSilent(){
+ try{
+   if(navigator.audioSession)navigator.audioSession.type="playback"; // iPhone: auch bei Stummschalter hörbar (iOS 17+)
+   if(!vehicleAudioCtx)vehicleAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+   if(vehicleAudioCtx.state!=="running")vehicleAudioCtx.resume();
+   const b=vehicleAudioCtx.createBuffer(1,1,22050),src=vehicleAudioCtx.createBufferSource();src.buffer=b;src.connect(vehicleAudioCtx.destination);src.start(0);
+   startAudioKeepAlive();
+   if(navigator.wakeLock&&!window._vtWake)navigator.wakeLock.request("screen").then(w=>{window._vtWake=w;w.addEventListener("release",()=>{window._vtWake=null})}).catch(()=>{});
+ }catch(e){}
+}
+document.addEventListener("pointerdown",()=>{if(isTerminalLink)vehicleAudioUnlockSilent()},{capture:true});
+document.addEventListener("visibilitychange",()=>{if(isTerminalLink&&!document.hidden){try{if(vehicleAudioCtx&&vehicleAudioCtx.state!=="running")vehicleAudioCtx.resume()}catch(e){}window._vtWake=null}});
 function unlockVehicleAudio(){
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
  try{
    if(!vehicleAudioCtx)vehicleAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
    if(vehicleAudioCtx.state==="suspended")vehicleAudioCtx.resume();
@@ -11741,7 +11760,7 @@ async function renderVehicleTerminal(unitId,dburl,sid){
       ${calls.length?calls.map(c=>`<div style="margin-top:6px;font-size:11px;border-top:1px solid #2a3325;padding-top:5px">🚨 ${esc(c.keyword||"Einsatz")}<br>📍 ${esc(c.location||"Ort unbekannt")}${c.staging&&c.staging.name&&!waterCapable(local)?`<br>🅿️ BR: ${esc(c.staging.name)}`:""}</div>`).join(""):`<div style="margin-top:6px;font-size:11px;opacity:.7">Kein aktueller Einsatz</div>`}
       ${sdsList.length?`<div style="margin-top:6px;font-size:11px;border-top:1px solid #2a3325;padding-top:5px;color:#ffd966">✉️ SDS: ${esc(sdsList[0].text)} <button onclick="vehicleSdsReply('${esc(String(unitId))}','${dburl.replace(/'/g,"\\'")}','${sid.replace(/'/g,"\\'")}')" style="font-size:11px;padding:1px 6px">↩️ Antworten</button></div>`:""}`;
      const keypad=document.getElementById("vehicleKeypad");
-     if(keypad)keypad.innerHTML=dvOn()?"":radioKeypadHTML(local,unit?.status,unitId,dburl,sid); // v7.26: App-Ansicht hat eigene Tasten
+     if(keypad){const kh=dvOn()?"":radioKeypadHTML(local,unit?.status,unitId,dburl,sid);const rec=document.querySelector("#pttButton.rec");if(kh!==keypad._kh&&!rec){keypad._kh=kh;keypad.innerHTML=kh}} // v7.26/v7.28
    }
    vehicleNaviData={unit:{...(local||{}),...(unit||{})},local,calls,sds:sdsList};
    vehicleStatusHook(unit?.status);
@@ -11856,12 +11875,17 @@ function dvRender(D){
  else if(dvTab==="sds")body=`<div class="dv-actions" style="grid-template-columns:1fr"><button class="dv-act" style="flex-direction:row;justify-content:center;gap:10px;min-height:56px;font-size:15px" onclick="vehicleSdsReply(${a})"><span>✉️</span>SDS an die Leitstelle schreiben</button></div>
    <div class="dv-card"><div class="dv-h">Eingegangene SDS</div>${(sdsList||[]).slice(0,15).map(x=>`<div class="dv-sds"><b>${new Date(x.time).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</b> ${esc(x.text||"")}</div>`).join("")||`<div class="dv-sds" style="opacity:.6">Noch keine SDS.</div>`}</div>`;
  else body=actions;
- el.innerHTML=`<div class="dv-head"><div><div class="dv-name">${esc(name)}</div><div class="dv-type">${esc(local?.type||"")} · ${esc(local?.location||"")}</div></div>
+ const html=`<div class="dv-head"><div><div class="dv-name">${esc(name)}</div><div class="dv-type">${esc(local?.type||"")} · ${esc(local?.location||"")}</div></div>
    <div class="dv-pill" style="background:${DV_STATUS_COLOR[st]||"#334155"}">${esc(st||"?")} · ${esc(statusName(st)||"")}</div>
    <span class="dv-led" style="background:${live?"#22c55e":"#ef4444"}" title="${live?"LIVE":"OFFLINE"}"></span></div>
+  ${vehicleAudioReady()?"":`<button class="dv-audio" onclick="unlockVehicleAudio();if(typeof terminalRefreshFn==='function')setTimeout(terminalRefreshFn,300)">🔕 Alarmton ist aus – hier tippen zum Aktivieren</button>`}
+  ${live?"":`<div class="dv-audio" style="background:#7f1d1d">⚠️ Keine Verbindung zur Leitstelle – Status wird nicht übertragen</div>`}
   <div class="dv-body">${body}</div>
   <div class="dv-tabbar">${tabs.map(([k,ic,l,b])=>`<button class="${dvTab===k?"on":""}" onclick="dvSetTab('${k}')"><span class="ic">${ic}${b?`<i>${b}</i>`:""}</span><span>${l}</span></button>`).join("")}</div>`;
- if(!document.getElementById("dvMap"))return;
+ // v7.28: nur neu zeichnen, wenn sich etwas geändert hat – sonst gehen Fingertipps verloren (alle 2 s Abruf)
+ if(html===el._dvHtml&&(!document.getElementById("dvMap")||dvMap))return;
+ el._dvHtml=html; el.innerHTML=html;
+ if(!document.getElementById("dvMap")){if(dvMap){try{dvMap.remove()}catch(e){}dvMap=null}return}
  // Karte
  if(typeof L==="undefined"||!L.map)return;
  if(dvMap){try{dvMap.remove()}catch(e){}dvMap=null}
@@ -12250,8 +12274,15 @@ async function sendOrglSituationReport(unitId,dburl,sid,callId){
  toast("Lagemeldung gesendet");
 }
 async function vehicleSetStatus(unitId,status,dburl,sid){
- await vehicleFetch(dburl,sid,`units/${encodeURIComponent(unitId)}`,"PATCH",{status:String(status),phoneControlled:true,updatedAt:new Date().toISOString()});
- toast(`Status ${status} gesendet`);
+ vehicleAudioUnlockSilent(); // v7.28: jede Taste schaltet auch den Alarmton frei
+ if(!dburl||!sid){toast("❌ Status nicht gesendet – keine Verbindung zur Leitstelle (QR-Code ohne Datenbank)");return}
+ // sofort sichtbar machen, dann senden und prüfen
+ document.querySelectorAll(".dv-circ").forEach(b=>b.classList.toggle("sending",b.querySelector("b")&&b.querySelector("b").textContent===String(status)));
+ let ok=null;
+ for(let i=0;i<2&&!ok;i++)ok=await vehicleFetch(dburl,sid,`units/${encodeURIComponent(unitId)}`,"PATCH",{status:String(status),phoneControlled:true,updatedAt:new Date().toISOString(),[`status${status}Since`]:Date.now()});
+ if(!ok){document.querySelectorAll(".dv-circ.sending").forEach(b=>b.classList.remove("sending"));toast(`❌ Status ${status} NICHT gesendet – keine Verbindung. Bitte nochmal tippen.`);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
+ try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+ toast(`✅ Status ${status} gesendet`);
  if(vehicleNaviData&&vehicleNaviData.unit)vehicleNaviData.unit.status=String(status);
  vehicleStatusHook(status);
 }
