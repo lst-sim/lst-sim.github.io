@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.34:
+- Hubschrauber in allen Leitstellen: Die GOL sowie die Übungen Bremen und Übung 2 haben jetzt auch Christoph 26, Christoph 6, Lifeliner 4, Northern 06 und Christoph Niedersachsen (dieselben Maschinen wie in Fri/WHV). Fehlen sie in einem bestehenden Spielstand, werden sie einmalig nachgetragen.
+- Nachbarleitstelle anfragen: Als Bedarf lassen sich jetzt auch RTH und ITH auswählen. Die Nachbarleitstelle lässt die nächste freie Maschine alarmieren und meldet die Anflugzeit, oder sie sagt ab, wenn keine frei ist.
+- Fehler behoben: In der GOL stürzte das Anfrageformular für die LST Friesland-Wilhelmshaven ab.
+
 Version 7.33:
 - IVENA-Anmeldung/-Zuweisung (Leitstelle, Fahrzeug-App, Bearbeiten): Die Klinikliste zeigt nur noch Kliniken mit der Fachrichtung des PZC, sortiert nach Entfernung (Luftlinie, km angezeigt).
 - Die nächste nicht abgemeldete Klinik wird automatisch vorgeschlagen. Bezugspunkt: Transportfahrzeug, sonst Einsatzort. Eine eigene Auswahl bleibt erhalten, bis sich der PZC ändert.

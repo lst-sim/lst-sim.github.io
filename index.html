@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.33</span>
+  <span id="versionTag" class="tb-ver">v7.34</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1242,9 +1242,11 @@ function regionBuildUnits(R,startId){
 }
 // Fiktive Streifenwagen (wie in Fri/WHV): Kennung erfunden, Standort Ortsmitte
 function regionPolice(R,startId){let id=startId;return (R.police||[]).flatMap(([town,lat,lng,n,island])=>Array.from({length:n},(_,i)=>({id:id++,name:`Streife ${town} ${i+1}`,opta:`Polizei ${town} – Streife ${i+1}`,type:"FuStW",org:"Polizei",location:town,homeLat:lat,homeLng:lng,fixedLocation:true,status:"1",crew:"2",skills:"Funkstreifenwagen",verified:"Übungsfahrzeug – Kennung fiktiv, Standort Ortsmitte (ungefähr)",...(island?{island}:{})})))}
+// v7.34: Luftrettung (RTH/ITH/KTH) in allen Leitstellen nachforderbar – gleiche Maschinen wie in Fri/WHV
+function heliUnitsAll(){return DEFAULTS_FRI_WHV.units.filter(u=>u.org==="Luftrettung"&&["RTH","ITH","KTH"].includes(u.type)).map(u=>({...u}))}
 function regionDefaults(R){
  const keepFri=R.includeFri?DEFAULTS_FRI_WHV.units.filter(u=>u.type==="ÄBD"||(!/wilhelmshaven/i.test(`${u.location||""} ${u.opta||""}`)&&u.district!=="Wilhelmshaven")).map(u=>({...u,district:u.district||(u.org==="Polizei"||u.org==="Luftrettung"||u.org==="DGzRS"?u.district:"Friesland")})):[];
- const units=[...keepFri,...regionBuildUnits(R,60000),...regionPolice(R,995000)];
+ const units=[...keepFri,...(R.includeFri?[]:heliUnitsAll()),...regionBuildUnits(R,60000),...regionPolice(R,995000)];
  const nb=(R.neighborUnits||(()=>[]))();
  return {units,aao:DEFAULTS_FRI_WHV.aao,ivena:DEFAULTS_FRI_WHV.ivena,neighborUnits:nb};
 }
@@ -1288,6 +1290,7 @@ const REGION_GOL={id:"gol",label:"GOL",
  plates:[["OL",4],["DEL",2],["WST",2],["CLP",3],["BRA",2],["FRI",0.5],["HB",0.5],["VEC",0.4],["LER",0.3],["HH",0.2],["B",0.1]]};
 function numOk0(v){return v!==null&&v!==""&&v!==undefined&&Number.isFinite(Number(v))}
 const DEFAULTS_GOL=regionDefaults(REGION_GOL);
+[DEFAULTS_BREMEN,DEFAULTS_UEBUNG2].forEach(D=>{const n=new Set(D.units.map(u=>u.name));heliUnitsAll().forEach(h=>{if(!n.has(h.name))D.units.push(h)})}); // v7.34
 // v7.03: Übungsszenario „Regionalleitstelle Niedersachsen-Nord“ – fasst ALLE eingepflegten Fahrzeuge zusammen:
 // Fri/WHV (Friesland + Wilhelmshaven), LST Ostfriesland (Aurich, Leer, Wittmund, Emden) und GOL (Stadt Oldenburg,
 // LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch). Fiktive Leitstelle (gibt es so nicht).
@@ -1913,6 +1916,8 @@ db.ivena.forEach(h=>{
    if(!existingHospitalNames.has(h.name))db.ivena.push({...h});
  });
 }
+// v7.34: fehlende Hubschrauber in bestehenden Spielständen nachtragen (einmalig, nach Name)
+if(!db.heliV734){db.heliV734=true;try{const names=new Set((db.units||[]).map(u=>u.name)),ids=new Set((db.units||[]).map(u=>String(u.id)));(defaults.units||[]).filter(u=>u.org==="Luftrettung"&&["RTH","ITH","KTH"].includes(u.type)&&!names.has(u.name)).forEach(h=>{let id=h.id;while(ids.has(String(id)))id+=1000;ids.add(String(id));db.units.push({...h,id})})}catch(e){console.warn(e)}}
 // v7.32: Brandverletztenzentren in bestehenden Spielständen nachtragen (einmalig)
 if(!db.ivenaBvzV732){db.ivenaBvzV732=true;["BG Klinikum Hamburg","Kath. Kinderkrankenhaus Wilhelmstift","Martini Ziekenhuis Groningen"].forEach(n=>{const h=(db.ivena||[]).find(x=>x.name===n);if(h&&Array.isArray(h.fachrichtungen)&&!h.fachrichtungen.includes("Brandverletztenzentrum"))h.fachrichtungen.push("Brandverletztenzentrum")})}
 // Einmaliger Fachabteilungs-Abgleich (Stand 2026): bei bereits laufenden Installationen die
@@ -4197,10 +4202,28 @@ function nbOutReqTick(){
  if(ch){save();if(["leitstelle","karte"].includes(currentPage))bgRender(currentPage)}
 }
 setInterval(()=>{try{nbOutReqTick()}catch(e){}},3000);
+// v7.34: Hubschrauber über eine Nachbarleitstelle anfragen – sie lässt den nächsten freien RTH/ITH alarmieren
+function nbHeliAnswer(call,kind,type){
+ const name=nbLstNm(kind), dest=callDestinationPoint(call);
+ const inCall=new Set((call.alarmedUnits||[]).map(String));
+ const free=(db.units||[]).filter(u=>u.org==="Luftrettung"&&u.type===type&&["1","2"].includes(String(u.status))&&!inCall.has(String(u.id))&&!notAlarmable(u));
+ const rows=free.map(u=>{const p=unitPoint(u);const km=p&&dest?haversineKmSafe(p,dest):null;return {u,km,eta:km!=null?etaMinutesForDistance(u,km):null}}).sort((a,b)=>(a.eta??1e9)-(b.eta??1e9));
+ let txt;
+ if(!rows.length){txt=`Wir haben gerade keinen freien ${type} – alle Maschinen sind gebunden.`;call.history.push({q:`❌ ${name}: Absage`,a:txt})}
+ else{const {u,eta}=rows[0];
+   setUnitStatus(u,"3"); appendUnitToCall(call,u,`über ${name}`);
+   call.alarmedUnits=call.alarmedUnits||[]; if(!call.alarmedUnits.some(id=>String(id)===String(u.id)))call.alarmedUnits.push(u.id);
+   txt=`${u.opta||u.name} ist alarmiert${eta?`, ca. ${eta} min`:""}.`;
+   call.history.push({q:`🤝 ${name}: Zusage`,a:txt})}
+ sdsLog({dir:"in",opta:name,callId:String(call.id),text:`📞 ${txt}`,read:false});
+ toast(`📞 ${name}: ${txt}`); save();
+ if(["leitstelle","nachbarLks","karte"].includes(currentPage))bgRender(currentPage);
+}
 function nbOutAnswer(callId,kind,unitId,type){
  const call=allOpenCalls().find(c=>String(c.id)===String(callId)); if(!call)return;
  call.nbPending=Math.max(0,(call.nbPending||1)-1);
  const name=nbLstNm(kind);
+ if(["RTH","ITH","KTH"].includes(type)&&unitId==null&&!(db.neighborUnits||[]).some(n=>n.type===type&&NEIGHBOR_LEITSTELLE[n.district]===kind)){call.history=call.history||[];return nbHeliAnswer(call,kind,type)}
  const dists=Object.entries(NEIGHBOR_LEITSTELLE).filter(([,k])=>k===kind).map(([d])=>d);
  const dest=callDestinationPoint(call);
  const free=(db.neighborUnits||[]).filter(u=>dists.includes(u.district)&&u.type===type&&["1","2"].includes(String(u.status))&&Number.isFinite(u.lat));
@@ -4923,14 +4946,14 @@ function openExternalRequest(kind,presetCallId){
    polizei:{title:"👮 Fiktive Polizeileitstelle",unit:"Streifenwagen"},
    gol:{title:"📠 Großleitstelle Oldenburger Land (GOL)",unit:"Rettungsmittel"},
    ostfriesland:{title:"📠 Leitstelle Ostfriesland",unit:"Rettungsmittel"}
- }[kind];
+ }[kind]||{title:`📠 ${nbLstNm(kind,1)}`,unit:"Rettungsmittel"}; // v7.34: z. B. LST Friesland-Wilhelmshaven aus der GOL
  document.getElementById("app").innerHTML=`<div class="card">
   <div class="row between"><h2>${meta.title}</h2><button onclick="render('leitstelle')">Abbrechen</button></div>
   <p class="muted">${kind==="polizei"?"Fiktive externe Schnittstelle – rein zu Übungszwecken.":"Übung: Die Nachbar-Leitstelle prüft ihre freien Fahrzeuge und sagt zu oder ab (Antwort nach ca. 20–60 s)."}</p>
   <label>Einsatz auswählen</label>
   <select id="extCallId">${calls.map(c=>`<option value="${esc(String(c.id))}" ${presetCallId&&String(presetCallId)===String(c.id)?"selected":""}>#${esc(c.id)} – ${esc(c.keyword||"Einsatz")} (${esc(c.location||"Ort unbekannt")})</option>`).join("")}</select>
   ${!!NB_LST_NAMES[kind]?`<label style="margin-top:10px">Was wird gebraucht?</label>
-  <select id="extType">${["RTW","NEF","KTW","RTH","SRTW","NAW","Baby-NAW"].filter(t=>t==="RTW"||t==="NEF"||(db.neighborUnits||[]).some(n=>n.type===t&&NEIGHBOR_LEITSTELLE[n.district]===kind)).map(t=>`<option>${t}</option>`).join("")}</select>`:""}
+  <select id="extType">${["RTW","NEF","KTW","RTH","ITH","SRTW","NAW","Baby-NAW"].filter(t=>t==="RTW"||t==="NEF"||t==="RTH"||t==="ITH"||(db.neighborUnits||[]).some(n=>n.type===t&&NEIGHBOR_LEITSTELLE[n.district]===kind)).map(t=>`<option>${t}</option>`).join("")}</select>`:""}
   <label style="margin-top:10px">Anzahl ${meta.unit}</label>
   <input id="extCount" type="number" min="1" value="1">
   <label style="margin-top:10px">Hinweis (optional)</label>
@@ -4952,7 +4975,7 @@ function sendExternalRequest(kind){
    polizei:{label:"👮 Polizei",unit:"Streifenwagen"},
    gol:{label:"📠 LST GOL",unit:"Rettungsmittel"},
    ostfriesland:{label:"📠 LST Ostfriesland",unit:"Rettungsmittel"}
- }[kind];
+ }[kind]||{label:`📠 ${nbLstNm(kind,0)}`,unit:"Rettungsmittel"};
  call.externalRequests=call.externalRequests||[];
  call.externalRequests.unshift({id:Date.now(),kind,label:meta.label,unit:meta.unit,count,note,time:new Date().toISOString()});
  call.history=call.history||[];
