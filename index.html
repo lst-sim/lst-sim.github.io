@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.39</span>
+  <span id="versionTag" class="tb-ver">v7.40</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2381,8 +2381,6 @@ function renderStationMarkersOnMap(){
  Object.values(spots).forEach(s=>{
    // Verschiedene Farben exakt am selben Punkt leicht versetzen, damit beide sichtbar bleiben
    let pt=s.pt; if(orgsAt[s.ck].size>1){const j=STATION_JITTER[s.col]||[0,0];pt=[pt[0]+j[0]*0.12,pt[1]+j[1]*0.12]}
-   // v7.39: Luftrettung am Klinik-Landeplatz (z. B. Sande) lag genau unter dem Klinik-„H“ – leicht versetzen und obenauf
-   if(s.col==="Luftrettung"){const hp=(db.ivena||[]).map(h=>{try{return hospitalPointOf(h)}catch(e){return null}}).filter(Boolean);if(hp.some(q=>Math.abs(q[0]-pt[0])<0.002&&Math.abs(q[1]-pt[1])<0.003))pt=[pt[0]+0.0022,pt[1]+0.0035]}
    const air=s.col==="Luftrettung"; // v7.38: Luftrettungsstandort gelb, etwas größer mit dunklem Rand
    const icon=L.divIcon({
      html:air?`<div style="width:16px;height:16px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #1f2937;box-shadow:0 0 0 1px #fff"></div>`:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
@@ -3284,7 +3282,7 @@ const STATION_OVERRIDE={
  "DLRG__Hooksiel":[53.6395,8.0850],
  "DLRG__Wangerooge":[53.7925,7.8990],
  "Rettungsdienst__Sande":[53.508352,8.008457], // Rettungswache Sande, direkt neben TV Sanderbusch (Tennisplatz)
- "Luftrettung__Sanderbusch (Sande)":[53.50691,8.00901], // Christoph 26, stationiert am Nordwest-Krankenhaus Sanderbusch
+ "Luftrettung__Sanderbusch (Sande)":[53.505861,8.008556], // Christoph 26 – v7.40: Landeplatz/Station laut helis.com (53.505861, 8.008556), Flugsim-Szenerie 53.5059/8.009
  "Feuerwehr__Varel":[53.3984536,8.1353142], // FF Varel OF Varel, Pelzerstraße 5-7, 26316 Varel
  // FF Varel OF Obenstrohe (Wiefelsteder Straße 45, Neubau 2021) und OF Borgstede-Winkelsheide
  // (Ziegelstraße 1a) – Kartenmitte der bos-fahrzeuge.info-Wachenseiten, nicht weiter geprüft

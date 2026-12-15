@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.40:
+- Luftrettung Sande (Christoph 26) an der richtigen Stelle: Station/Landeplatz am Nordwest-Krankenhaus Sanderbusch laut helis.com (53.505861, 8.008556), ca. 120 m südlich vom Klinik-„H“. Bisher lag der Punkt auf den Klinikkoordinaten. Das Versetzen aus v7.39 ist wieder raus; Luftrettungspunkte liegen weiter obenauf.
+
 Version 7.39:
 - Fehler aus v7.38 behoben: Der gelbe Punkt Sande (Christoph 26) lag genau unter dem Klinik-„H“ von Sanderbusch und war nicht zu sehen. Luftrettungspunkte an einer Klinik werden jetzt leicht versetzt und liegen über den anderen Markern.
 
