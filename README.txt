@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.33:
+- IVENA-Anmeldung/-Zuweisung (Leitstelle, Fahrzeug-App, Bearbeiten): Die Klinikliste zeigt nur noch Kliniken mit der Fachrichtung des PZC, sortiert nach Entfernung (Luftlinie, km angezeigt).
+- Die nächste nicht abgemeldete Klinik wird automatisch vorgeschlagen. Bezugspunkt: Transportfahrzeug, sonst Einsatzort. Eine eigene Auswahl bleibt erhalten, bis sich der PZC ändert.
+- Hat keine Klinik die Fachrichtung hinterlegt, werden alle angezeigt (mit Hinweis).
+
 Version 7.32:
 - Neue IVENA-Fachrichtung „Brandverletztenzentrum“ (Kürzel BVZ) – auch in selbst angepassten Fachabteilungslisten einmal ergänzt.
 - Eingetragen bei: BG Klinikum Hamburg (Zentrum für Schwerbrandverletzte), Kath. Kinderkrankenhaus Wilhelmstift Hamburg (schwerbrandverletzte Kinder), Martini Ziekenhuis Groningen (Brandwondencentrum). Auch in bestehenden Spielständen. Weitere Zentren lassen sich über 🏷️ ergänzen.

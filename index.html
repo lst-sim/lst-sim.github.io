@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.32</span>
+  <span id="versionTag" class="tb-ver">v7.33</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -13603,6 +13603,7 @@ function ivenaPatientRow(a){
 // ─── IVENA-Zuweisung nachträglich bearbeiten ─────────────────────────────────────────────────
 function editIvenaAssignment(id,back){
  const a=(db.ivenaAssignments||[]).find(x=>String(x.id)===String(id)); if(!a)return;
+ sel_edA_id=id;
  uiLocked=true;
  const hospitals=db.ivena||[];
  document.getElementById("app").innerHTML=`<div class="card">
@@ -13761,11 +13762,35 @@ function ivenaZwangHTML(prefix,checked=false){
 // v5.84: Klinik hat die Fachrichtung überhaupt? (Schockraum/Intensiv: Intensivmedizin genügt)
 function hospitalHasFach(h,fach){if(!h||!fach)return true;if(!IVENA_FACHRICHTUNGEN.includes(fach)&&IVENA_FACH_DEFAULT.includes(fach))return true; // v5.94: gelöschte Fachabteilung wird nicht mehr verlangt
  const F=h.fachrichtungen||[];return F.includes(fach)||((fach==="Schockraum"||fach==="Intensivmedizin")&&F.includes("Intensivmedizin"))}
+// v7.33: Bezugspunkt für „nächste Klinik“: Transportfahrzeug, sonst Einsatzort
+function ivenaRefPoint(selId){try{
+ const c2p=c=>c&&numOk(c.lat)&&numOk(c.lng)?[Number(c.lat),Number(c.lng)]:null;
+ if(selId==="asgHospital"){const u=db.units.find(x=>String(x.id)===String(document.getElementById("asgTransport")?.value));return (u&&unitPoint(u))||c2p(db.currentCall)}
+ if(selId==="vAsgHospital"&&vAsgCtx){return c2p(vAsgCtx.unit)||c2p(vAsgCtx.call)}
+ if(selId==="edAHospital"){const id=sel_edA_id;const a=(db.ivenaAssignments||[]).find(x=>String(x.id)===String(id));const u=a&&db.units.find(x=>(a.vehicleIds||[]).map(String).includes(String(x.id)));return (u&&unitPoint(u))||null}
+}catch(e){}return null}
+var sel_edA_id=null;
+// v7.33: nur Kliniken mit passender Fachrichtung anzeigen, nach Entfernung sortiert, nächste freie automatisch vorgeschlagen
 function ivenaFachOptionsSync(selId,fach){
  const sel=document.getElementById(selId); if(!sel)return;
  const list=(selId==="vAsgHospital"&&typeof vehicleIvenaCache!=="undefined"&&vehicleIvenaCache&&vehicleIvenaCache.length)?vehicleIvenaCache:(db.ivena||[]);
- [...sel.options].forEach(o=>{const h=list.find(x=>String(x.id)===String(o.value));if(!h)return;const ok=hospitalHasFach(h,fach);o.disabled=!ok;o.textContent=o.textContent.replace(/ – ohne .*$/,"")+(ok?"":` – ohne ${fachLabel(fach)}`)});
- if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled){const f=[...sel.options].find(o=>!o.disabled);if(f)sel.value=f.value}
+ if(!sel._ivAll){sel._ivAll=[...sel.options].map(o=>o.value);sel._ivManual=selId==="edAHospital";const mk=()=>{sel._ivManual=true};sel.addEventListener("input",mk);sel.addEventListener("pointerdown",mk);sel.addEventListener("keydown",mk)}
+ if(sel._ivFach!==fach){if(sel._ivFach!==undefined)sel._ivManual=false;sel._ivFach=fach}
+ const all=sel._ivAll.map(v=>list.find(x=>String(x.id)===String(v))).filter(Boolean);
+ let ok=all.filter(h=>hospitalHasFach(h,fach)), none=false;
+ if(!ok.length){ok=all;none=true}
+ const ref=ivenaRefPoint(selId);
+ const km=h=>{const q=ref&&hospitalPointOf(h);return q?haversineKmSafe(ref,q):null};
+ const rows=ok.map(h=>({h,d:km(h),closed:!!ivenaClosedInfo(h,fach)}));
+ if(ref)rows.sort((x,y)=>(x.d==null?1e9:x.d)-(y.d==null?1e9:y.d));
+ const prev=sel.value;
+ sel.innerHTML=rows.map(r=>`<option value="${r.h.id}">${esc(r.h.name)}${r.h.place?` (${esc(r.h.place)})`:""}${r.d!=null?` · ${Math.round(r.d)} km`:""}${r.closed?" – abgemeldet":""}${none&&fach?` – ohne ${esc(fachLabel(fach))}`:""}</option>`).join("");
+ const keep=rows.some(r=>String(r.h.id)===String(prev));
+ if(sel._ivManual&&keep)sel.value=prev;
+ else{const best=rows.find(r=>!r.closed)||rows[0];if(best)sel.value=String(best.h.id)}
+ let hint=document.getElementById(selId+"Hint");
+ if(!hint){hint=document.createElement("small");hint.id=selId+"Hint";hint.className="muted";hint.style.display="block";sel.insertAdjacentElement("afterend",hint)}
+ hint.textContent=none&&fach?`⚠️ Keine Klinik mit ${fachLabel(fach)} hinterlegt – alle Kliniken angezeigt.`:(fach?`Nur Kliniken mit ${fachLabel(fach)}${ref?", die nächste freie ist vorgeschlagen":""}.`:(ref?"Nächste freie Klinik vorgeschlagen.":""));
 }
 function ivenaZwangUpdate(prefix,h,fach){
  const box=document.getElementById(prefix+"ZwangBox"); if(!box)return null;
