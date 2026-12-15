@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.43:
+- Northern 10 (RTH, rund um die Uhr) und Northern Hoist 4 (HOH, täglich 08–20 Uhr, Besatzung RS) fest in den Standarddaten: Norden-Norddeich, Rettungswinde, 2 Piloten (Angaben laut Nutzer, Rufnamen öffentlich nicht belegt). In allen Szenarien, auch in bestehenden Spielständen; wer sie schon selbst angelegt hat, bekommt sie nicht doppelt.
+- Fehler aus v7.34 behoben: Hubschrauber vom Typ HOH wurden in GOL, Bremen und Übung 2 nicht übernommen.
+
 Version 7.42:
 - Neu: Christoph Weser (auch Christoph 55), ITH der DRF Luftrettung am Flughafen Bremen – in allen Szenarien, auch in bestehenden Spielständen. Standort laut Wikipedia (53° 2′ 56,7″ N, 8° 47′ 15″ O), gelber Punkt auf der Karte.
 - Dienstzeit 08–21 Uhr (laut DRF 08 Uhr bis Sonnenuntergang, im Winter bis 21 Uhr – Ende hier vereinfacht). Winde und Pilotenzahl nicht belegt: ohne Winde, 1 Pilot angenommen.
