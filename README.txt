@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.38:
+- Karte: Luftrettungsstandorte als gelbe Punkte (etwas größer, dunkler Rand) – Sande (Christoph 26), Bremen (Christoph 6), Groningen-Eelde (Lifeliner 4), Norden-Norddeich (Northern 06), Hannover-Langenhagen (Christoph Niedersachsen). Antippen zeigt Station und Maschine; Legende ergänzt. In allen Leitstellen.
+
 Version 7.37:
 - Karte: Kliniken, deren Lage nur als Ortsmitte hinterlegt ist (u. a. Martini Ziekenhuis, Meppen, Cuxhaven, Stade, Osnabrück …), fehlten auf der Karte – Fehler aus v7.29–v7.31 (Karte las nur einen Teil der Ortsliste). Jetzt alle Kliniken sichtbar.
 - Neue Kliniken: UMCG Groningen (Uniklinikum, Traumazentrum mit Hubschrauber), Ommelander Ziekenhuis Groningen in Scheemda, UKSH Campus Lübeck (überregionales Traumazentrum, Zentrum für Schwerbrandverletzte → Fachrichtung Brandverletztenzentrum).
