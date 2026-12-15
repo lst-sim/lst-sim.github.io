@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.38</span>
+  <span id="versionTag" class="tb-ver">v7.39</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2381,13 +2381,15 @@ function renderStationMarkersOnMap(){
  Object.values(spots).forEach(s=>{
    // Verschiedene Farben exakt am selben Punkt leicht versetzen, damit beide sichtbar bleiben
    let pt=s.pt; if(orgsAt[s.ck].size>1){const j=STATION_JITTER[s.col]||[0,0];pt=[pt[0]+j[0]*0.12,pt[1]+j[1]*0.12]}
+   // v7.39: Luftrettung am Klinik-Landeplatz (z. B. Sande) lag genau unter dem Klinik-„H“ – leicht versetzen und obenauf
+   if(s.col==="Luftrettung"){const hp=(db.ivena||[]).map(h=>{try{return hospitalPointOf(h)}catch(e){return null}}).filter(Boolean);if(hp.some(q=>Math.abs(q[0]-pt[0])<0.002&&Math.abs(q[1]-pt[1])<0.003))pt=[pt[0]+0.0022,pt[1]+0.0035]}
    const air=s.col==="Luftrettung"; // v7.38: Luftrettungsstandort gelb, etwas größer mit dunklem Rand
    const icon=L.divIcon({
      html:air?`<div style="width:16px;height:16px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #1f2937;box-shadow:0 0 0 1px #fff"></div>`:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
      className:"", iconSize:air?[20,20]:[16,16], iconAnchor:air?[10,10]:[8,8]
    });
    const html=s.st.map(g=>`<b>${g.org==="Luftrettung"?"🚁 Luftrettungsstation":esc(g.org)+"-Wache"} ${esc(g.location||"")}</b>${g.approx?" <small>(Standort ungefähr)</small>":""}<br>${g.units.length} Fahrzeug(e)<br><small>${g.units.map(u=>esc(u.opta||u.name)).join(", ")}</small>`).join("<hr style='margin:4px 0'>");
-   L.marker(pt,{icon}).addTo(leafletMap).bindPopup(html,{maxHeight:260});
+   L.marker(pt,{icon,zIndexOffset:air?800:0}).addTo(leafletMap).bindPopup(html,{maxHeight:260});
  });
  // Legende (einmal je Karte)
  if(!leafletMap._stLegend){

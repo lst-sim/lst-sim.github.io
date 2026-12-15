@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.39:
+- Fehler aus v7.38 behoben: Der gelbe Punkt Sande (Christoph 26) lag genau unter dem Klinik-„H“ von Sanderbusch und war nicht zu sehen. Luftrettungspunkte an einer Klinik werden jetzt leicht versetzt und liegen über den anderen Markern.
+
 Version 7.38:
 - Karte: Luftrettungsstandorte als gelbe Punkte (etwas größer, dunkler Rand) – Sande (Christoph 26), Bremen (Christoph 6), Groningen-Eelde (Lifeliner 4), Norden-Norddeich (Northern 06), Hannover-Langenhagen (Christoph Niedersachsen). Antippen zeigt Station und Maschine; Legende ergänzt. In allen Leitstellen.
 
