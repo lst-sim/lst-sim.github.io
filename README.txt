@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.31:
+- Neu: Martini Ziekenhuis Groningen (NL), Van Swietenplein 1 – größte Notaufnahme Nord-Niederlande, Brandverletztenzentrum (Brandwondencentrum). Fachrichtungen nur Grundversorgung eingetragen, Brandverletztenzentrum steht in der Notiz; Lage ungefähr (nicht geprüft).
+
 Version 7.30:
 - 8 weitere Kliniken: Helios Klinik Cuxhaven, Kreiskrankenhaus Osterholz, Aller-Weser-Klinik Verden, Elbe Klinikum Stade, Kliniken LK Diepholz (Diepholz, Sulingen, Bassum), Helios Kliniken Mittelweser Nienburg. Kommen bei bestehenden Spielständen automatisch dazu.
 - Fachrichtungen nur, soweit im Deutschen Krankenhausverzeichnis belegt; Herzkatheter bei keinem belegt. Diepholz: Abteilungsliste nur teilweise gefunden.

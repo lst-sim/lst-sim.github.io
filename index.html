@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.30</span>
+  <span id="versionTag" class="tb-ver">v7.31</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1049,6 +1049,7 @@ const DEFAULTS_FRI_WHV={
   {id:125,name:"Klinik Sulingen (Kliniken LK Diepholz)",place:"Sulingen",area:"LK Diepholz",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis, QB 2024) – Schmelingstraße 47; Allgemein- und Unfallchirurgie, Orthopädie/Neurochirurgie/Wirbelsäule; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Intensivmedizin"]},
   {id:126,name:"Klinik Bassum (Kliniken LK Diepholz)",place:"Bassum",area:"LK Diepholz",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis) – Marie-Hackfeld-Straße 6; Innere/Gastroenterologie, Allgemeinchirurgie, Zentrum für seelische Gesundheit; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Psychiatrie"]},
   {id:127,name:"Helios Kliniken Mittelweser Nienburg",place:"Nienburg (Weser)",area:"LK Nienburg (Weser)",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis, QB 2023) – Ziegelkampstraße 39; Neurologie, Kardiologie-Abteilung (Herzkatheter nicht belegt), Unfallchirurgie; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Gynäkologie/Geburtshilfe", "HNO", "Urologie", "Intensivmedizin"]},
+  {id:128,name:"Martini Ziekenhuis Groningen",place:"Groningen (NL)",area:"NL – Provincie Groningen",status:"grün",note:"Recherche 12/2026 – Van Swietenplein 1, 9728 NT Groningen; größte Notaufnahme (SEH) Nord-Niederlande; Brandwondencentrum (Brandverletztenzentrum); Kardiologie (Herzkatheter nicht belegt); weitere Abteilungen nicht einzeln geprüft; Lage ungefähr (nicht geprüft); Anmeldung über die niederländische Meldestelle, nicht IVENA",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Psychiatrie"]},
   {id:58,name:"AGAPLESION Diakonieklinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum (Stand 2020); Intensivstation nicht geprüft",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Schockraum"]},
   {id:59,name:"Kath. Marienkrankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum; DGK-CPU; Stroke Unit",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Schockraum", "HNO", "Urologie"]},
   {id:60,name:"Israelitisches Krankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Kleines Haus, nur 3 Fachabteilungen",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Intensivmedizin"]},
@@ -3391,6 +3392,7 @@ const HOSPITAL_OVERRIDE={
 // Ortsmitten, nicht geprüft). Getrennt von AREA_CENTERS, damit Ortsnamen wie "Leer" nicht in
 // Einsatzort-Texten gesucht werden.
 const HOSPITAL_TOWN_CENTERS={
+ "Groningen (NL)":[53.1995,6.5610], // v7.31: ungefähre Lage Martini Ziekenhuis (Stadtteil Corpus den Hoorn), nicht geprüft
  // v7.30 (ungefähre Ortsmitten, nicht geprüft)
  "Cuxhaven":[53.8615,8.6944],"Osterholz-Scharmbeck":[53.2269,8.7951],"Verden (Aller)":[52.923,9.235],"Stade":[53.599,9.476],"Diepholz":[52.607,8.37],"Sulingen":[52.683,8.8],"Bassum":[52.852,8.727],"Nienburg (Weser)":[52.641,9.208],
  // v7.29 (ungefähre Ortsmitten, nicht geprüft)
