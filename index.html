@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.40</span>
+  <span id="versionTag" class="tb-ver">v7.41</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1921,6 +1921,32 @@ db.ivena.forEach(h=>{
 }
 // v7.34: fehlende Hubschrauber in bestehenden Spielständen nachtragen (einmalig, nach Name)
 if(!db.heliV734){db.heliV734=true;try{const names=new Set((db.units||[]).map(u=>u.name)),ids=new Set((db.units||[]).map(u=>String(u.id)));(defaults.units||[]).filter(u=>u.org==="Luftrettung"&&["RTH","ITH","KTH"].includes(u.type)&&!names.has(u.name)).forEach(h=>{let id=h.id;while(ids.has(String(id)))id+=1000;ids.add(String(id));db.units.push({...h,id})})}catch(e){console.warn(e)}}
+// v7.41: Hubschrauber, die in einem anderen Szenario auf diesem Gerät angelegt sind (z. B. Northern 10, Northern Hoist 4),
+// in dieses Szenario übernehmen – einmal je Name; danach hier gelöschte Maschinen kommen nicht wieder.
+function heliSyncFromOtherScenarios(){try{
+ if(IS_MONITOR)return 0;
+ db.heliSyncSeen=Array.isArray(db.heliSyncSeen)?db.heliSyncSeen:[];
+ const seen=new Set(db.heliSyncSeen), have=new Set((db.units||[]).map(u=>u.name)), ids=new Set((db.units||[]).map(u=>String(u.id)));
+ (db.units||[]).filter(u=>u.org==="Luftrettung").forEach(u=>seen.add(u.name));
+ const DROP=["lat","lng","crew","callId","status1Since","status2Due","statusSince","neighborLoan","cover","coverCallId","coverFor","coverFrom","alarmAt","naviTarget","volunteerDelayMin","onBreak"];
+ let n=0;
+ for(const sc of Object.values(SCENARIOS)){const k=sc&&sc.storageKey; if(!k||k===KEY)continue;
+   let o=null; try{const r=lsGet(k); o=r?JSON.parse(r):null}catch(e){continue}
+   if(!o||!Array.isArray(o.units))continue;
+   for(const u of o.units){
+     if(!u||u.org!=="Luftrettung"||!["RTH","ITH","KTH","HOH","SAR"].includes(String(u.type))&&!/hubschr|christoph|northern|heli/i.test(`${u.type} ${u.name}`))continue;
+     if(have.has(u.name)||seen.has(u.name))continue;
+     const c={...u}; DROP.forEach(x=>delete c[x]); c.status="2";
+     let id=c.id; while(ids.has(String(id)))id=(Number(id)||900)+1000; c.id=id; ids.add(String(id));
+     db.units.push(c); have.add(c.name); seen.add(c.name); n++;
+     const st=(o.stationsCustom||[]).find(x=>x.org==="Luftrettung"&&x.name===u.location);
+     if(st&&!(db.stationsCustom||[]).some(x=>x.org==="Luftrettung"&&x.name===st.name))(db.stationsCustom=db.stationsCustom||[]).push({...st});
+   }
+ }
+ db.heliSyncSeen=[...seen];
+ return n;
+}catch(e){console.warn("heliSync",e);return 0}}
+heliSyncFromOtherScenarios();
 // v7.32: Brandverletztenzentren in bestehenden Spielständen nachtragen (einmalig)
 if(!db.ivenaBvzV732){db.ivenaBvzV732=true;["BG Klinikum Hamburg","Kath. Kinderkrankenhaus Wilhelmstift","Martini Ziekenhuis Groningen"].forEach(n=>{const h=(db.ivena||[]).find(x=>x.name===n);if(h&&Array.isArray(h.fachrichtungen)&&!h.fachrichtungen.includes("Brandverletztenzentrum"))h.fachrichtungen.push("Brandverletztenzentrum")})}
 // Einmaliger Fachabteilungs-Abgleich (Stand 2026): bei bereits laufenden Installationen die

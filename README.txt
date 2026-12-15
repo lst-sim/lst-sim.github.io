@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.41:
+- Hubschrauber, die in einem Szenario selbst angelegt wurden (z. B. Northern 10, Northern Hoist 4), werden beim Öffnen eines anderen Szenarios auf demselben Gerät automatisch übernommen – mit allen Angaben (Typ, Winde, Piloten, Besatzung, Dienstzeit, Standort), Status 2.
+- Jede Maschine wird je Szenario nur einmal übernommen: Wird sie dort gelöscht, kommt sie nicht wieder.
+- Hinweis: Übernommen wird aus dem Speicher dieses Geräts, nicht aus der Cloud.
+
 Version 7.40:
 - Luftrettung Sande (Christoph 26) an der richtigen Stelle: Station/Landeplatz am Nordwest-Krankenhaus Sanderbusch laut helis.com (53.505861, 8.008556), ca. 120 m südlich vom Klinik-„H“. Bisher lag der Punkt auf den Klinikkoordinaten. Das Versetzen aus v7.39 ist wieder raus; Luftrettungspunkte liegen weiter obenauf.
 
