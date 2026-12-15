@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.32:
+- Neue IVENA-Fachrichtung „Brandverletztenzentrum“ (Kürzel BVZ) – auch in selbst angepassten Fachabteilungslisten einmal ergänzt.
+- Eingetragen bei: BG Klinikum Hamburg (Zentrum für Schwerbrandverletzte), Kath. Kinderkrankenhaus Wilhelmstift Hamburg (schwerbrandverletzte Kinder), Martini Ziekenhuis Groningen (Brandwondencentrum). Auch in bestehenden Spielständen. Weitere Zentren lassen sich über 🏷️ ergänzen.
+- Übungsbesatzungen melden schwere Verbrennungen/Verbrühungen/Stromunfälle (kritisch oder dringend) jetzt bevorzugt im Brandverletztenzentrum an; ist keins erreichbar/frei, wie bisher Chirurgie.
+
 Version 7.31:
 - Neu: Martini Ziekenhuis Groningen (NL), Van Swietenplein 1 – größte Notaufnahme Nord-Niederlande, Brandverletztenzentrum (Brandwondencentrum). Fachrichtungen nur Grundversorgung eingetragen, Brandverletztenzentrum steht in der Notiz; Lage ungefähr (nicht geprüft).
 

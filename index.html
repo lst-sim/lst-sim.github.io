@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.31</span>
+  <span id="versionTag" class="tb-ver">v7.32</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1049,18 +1049,18 @@ const DEFAULTS_FRI_WHV={
   {id:125,name:"Klinik Sulingen (Kliniken LK Diepholz)",place:"Sulingen",area:"LK Diepholz",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis, QB 2024) – Schmelingstraße 47; Allgemein- und Unfallchirurgie, Orthopädie/Neurochirurgie/Wirbelsäule; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Intensivmedizin"]},
   {id:126,name:"Klinik Bassum (Kliniken LK Diepholz)",place:"Bassum",area:"LK Diepholz",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis) – Marie-Hackfeld-Straße 6; Innere/Gastroenterologie, Allgemeinchirurgie, Zentrum für seelische Gesundheit; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Psychiatrie"]},
   {id:127,name:"Helios Kliniken Mittelweser Nienburg",place:"Nienburg (Weser)",area:"LK Nienburg (Weser)",status:"grün",note:"Recherche 12/2026 (Dt. Krankenhausverzeichnis, QB 2023) – Ziegelkampstraße 39; Neurologie, Kardiologie-Abteilung (Herzkatheter nicht belegt), Unfallchirurgie; Lage = Ortsmitte (nicht geprüft)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Gynäkologie/Geburtshilfe", "HNO", "Urologie", "Intensivmedizin"]},
-  {id:128,name:"Martini Ziekenhuis Groningen",place:"Groningen (NL)",area:"NL – Provincie Groningen",status:"grün",note:"Recherche 12/2026 – Van Swietenplein 1, 9728 NT Groningen; größte Notaufnahme (SEH) Nord-Niederlande; Brandwondencentrum (Brandverletztenzentrum); Kardiologie (Herzkatheter nicht belegt); weitere Abteilungen nicht einzeln geprüft; Lage ungefähr (nicht geprüft); Anmeldung über die niederländische Meldestelle, nicht IVENA",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Psychiatrie"]},
+  {id:128,name:"Martini Ziekenhuis Groningen",place:"Groningen (NL)",area:"NL – Provincie Groningen",status:"grün",note:"Recherche 12/2026 – Van Swietenplein 1, 9728 NT Groningen; größte Notaufnahme (SEH) Nord-Niederlande; Brandwondencentrum (Brandverletztenzentrum); Kardiologie (Herzkatheter nicht belegt); weitere Abteilungen nicht einzeln geprüft; Lage ungefähr (nicht geprüft); Anmeldung über die niederländische Meldestelle, nicht IVENA",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Psychiatrie","Brandverletztenzentrum"]},
   {id:58,name:"AGAPLESION Diakonieklinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum (Stand 2020); Intensivstation nicht geprüft",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Schockraum"]},
   {id:59,name:"Kath. Marienkrankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Lokales Traumazentrum; DGK-CPU; Stroke Unit",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Schockraum", "HNO", "Urologie"]},
   {id:60,name:"Israelitisches Krankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Kleines Haus, nur 3 Fachabteilungen",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Intensivmedizin"]},
   {id:61,name:"Bundeswehrkrankenhaus Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Regionales Traumazentrum; keine Kardiologie gefunden",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Intensivmedizin", "Schockraum", "Psychiatrie", "HNO", "Augenheilkunde", "Urologie"]},
-  {id:62,name:"BG Klinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Überregionales Traumazentrum; Schwerbrandverletzte, Querschnitt",closures:[],fachrichtungen:["Chirurgie", "Neurologie / Stroke Unit", "Intensivmedizin", "Schockraum"]},
+  {id:62,name:"BG Klinikum Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Überregionales Traumazentrum; Zentrum für Schwerbrandverletzte (Bergedorfer Str. 10), Querschnitt",closures:[],fachrichtungen:["Chirurgie", "Neurologie / Stroke Unit", "Intensivmedizin", "Schockraum", "Brandverletztenzentrum"]},
   {id:63,name:"AGAPLESION Bethesda Krankenhaus Bergedorf",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Stroke Unit; CPU; Traumazentrum-Stufe nicht gefunden",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Schockraum", "Psychiatrie"]},
   {id:64,name:"Evangelisches Amalie Sieveking Krankenhaus",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Herzkatheter; Neurologie (Stroke Unit nicht genannt)",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Gynäkologie/Geburtshilfe", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin"]},
   {id:65,name:"Schön Klinik Hamburg Eilbek",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – DGK-CPU; Herzkatheter 24 h",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Neurologie / Stroke Unit", "Kardiologie / Chest Pain Unit", "Intensivmedizin", "Psychiatrie"]},
   {id:66,name:"Helios Mariahilf Klinik Hamburg",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Kein Herzkatheter belegt",closures:[],fachrichtungen:["Chirurgie", "Innere Medizin", "Pädiatrie", "Gynäkologie/Geburtshilfe", "Intensivmedizin"]},
   {id:67,name:"Altonaer Kinderkrankenhaus",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Nur Kinder (Kinderchirurgie, Kinder-HNO, Kinderurologie)",closures:[],fachrichtungen:["Chirurgie", "Pädiatrie", "Intensivmedizin", "HNO", "Urologie"]},
-  {id:68,name:"Kath. Kinderkrankenhaus Wilhelmstift",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Nur Kinder",closures:[],fachrichtungen:["Chirurgie", "Pädiatrie", "Intensivmedizin"]},
+  {id:68,name:"Kath. Kinderkrankenhaus Wilhelmstift",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Nur Kinder; Abteilung für schwerbrandverletzte Kinder",closures:[],fachrichtungen:["Chirurgie", "Pädiatrie", "Intensivmedizin", "Brandverletztenzentrum"]},
   {id:69,name:"Asklepios Klinik Nord – Ochsenzoll",place:"Hamburg",area:"LST Hamburg",status:"grün",note:"Recherche 10/2026 – Nur Psychiatrie",closures:[],fachrichtungen:["Psychiatrie"]}
  ],
  // Rettungsmittel der Nachbarlandkreise, rein zur Übersicht/Anfrage im Reiter "Nachbar LKs".
@@ -1913,6 +1913,8 @@ db.ivena.forEach(h=>{
    if(!existingHospitalNames.has(h.name))db.ivena.push({...h});
  });
 }
+// v7.32: Brandverletztenzentren in bestehenden Spielständen nachtragen (einmalig)
+if(!db.ivenaBvzV732){db.ivenaBvzV732=true;["BG Klinikum Hamburg","Kath. Kinderkrankenhaus Wilhelmstift","Martini Ziekenhuis Groningen"].forEach(n=>{const h=(db.ivena||[]).find(x=>x.name===n);if(h&&Array.isArray(h.fachrichtungen)&&!h.fachrichtungen.includes("Brandverletztenzentrum"))h.fachrichtungen.push("Brandverletztenzentrum")})}
 // Einmaliger Fachabteilungs-Abgleich (Stand 2026): bei bereits laufenden Installationen die
 // Fachabteilungen der mitgelieferten Standardkliniken auf den recherchierten, real geprüften
 // Stand bringen (u. a. nicht real vorhandene Abteilungen entfernt/ergänzt, siehe Kommentar bei
@@ -1978,7 +1980,7 @@ if(!Array.isArray(db.neighborUnits))db.neighborUnits=defaults.neighborUnits.map(
 // Rein dekorative Funkrufgruppen-Anzeige auf dem Dashboard, wie auf echten Leitstellen-PCs.
 // Keine Funktion, nur Optik – Standard: F Fri 1, K Fri 1, R Fri 1.
 if(!db.funkChannels)db.funkChannels={F:"F Fri 1",K:"K Fri 1",R:"R Fri 1"};
-const IVENA_FACHRICHTUNGEN=["Chirurgie","Innere Medizin","Pädiatrie","Gynäkologie/Geburtshilfe","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Intensivmedizin","Schockraum","Psychiatrie","HNO","Augenheilkunde","Urologie"];
+const IVENA_FACHRICHTUNGEN=["Chirurgie","Innere Medizin","Pädiatrie","Gynäkologie/Geburtshilfe","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Intensivmedizin","Schockraum","Psychiatrie","HNO","Augenheilkunde","Urologie","Brandverletztenzentrum"]; // v7.32: + Brandverletztenzentrum
 // First in – first out je Wache: merkt sich, seit wann ein Fahrzeug frei (Status 1/2) ist.
 // Bei gleicher Entfernung (gleiche Wache) fährt das Fahrzeug zuerst, das am längsten frei ist.
 function fifoStamp(){
@@ -7765,7 +7767,10 @@ function crewPlan(u,call){
  if(nef){if(info.sev==="rea"||info.sev==="critical"){nef.crew={callId:String(call.id),nef:true,follow:u.id};u.crew.nefId=nef.id}else nef.crew={callId:String(call.id),nef:true,needed:false,releaseAt:now+rint(6,12)*60000}}
 }
 function crewRegister(u,call){
- const C=u.crew, info=C.info, dring=crewDring(info.rmi,info.sev,info.sk), fach=C.forceFach||pzcFachrichtung(info.rmi);
+ const C=u.crew, info=C.info, dring=crewDring(info.rmi,info.sev,info.sk);
+ // v7.32: schwere Verbrennung/Verbrühung/Stromunfall → Brandverletztenzentrum (Kinder bevorzugt Kinder-Zentrum über die Auswahl)
+ const burn=/verbrenn|verbrüh|brandverletz|stromunfall|flammen/.test(String(info.text||""))&&["rea","critical","urgent"].includes(info.sev);
+ const fach=C.forceFach||(burn?"Brandverletztenzentrum":pzcFachrichtung(info.rmi));
  const fh=C.forceHosp!=null?(db.ivena||[]).find(x=>String(x.id)===String(C.forceHosp)):null;
  const needS=info.sev==="rea"||(info.sev==="critical"&&info.trauma)||info.sk===1;
  const pick=fh?{h:fh}:crewPickHospital(u,call,fach,dring,needS); if(!pick){C.registered=true;return}
@@ -14245,12 +14250,14 @@ function toggleIvenaViewMode(){
 // auch wenn das Fahrzeug die Klinik längst wieder verlassen hat.
 const IVENA_KEEP_MS=24*60*60000;
 function ivenaRecent(a,now=Date.now()){const t=new Date(a.eta||a.createdAt||0).getTime();return !t||t>now-IVENA_KEEP_MS}
-const IVENA_FACH_ABBR={"Chirurgie":"CHI","Innere Medizin":"INN","Pädiatrie":"PÄD","Gynäkologie/Geburtshilfe":"GYN","Neurologie / Stroke Unit":"NEU/SU","Kardiologie / Chest Pain Unit":"KAR/CPU","Intensivmedizin":"ITS","Schockraum":"SR","Psychiatrie":"PSY","HNO":"HNO","Augenheilkunde":"AUG","Urologie":"URO"};
+const IVENA_FACH_ABBR={"Brandverletztenzentrum":"BVZ","Chirurgie":"CHI","Innere Medizin":"INN","Pädiatrie":"PÄD","Gynäkologie/Geburtshilfe":"GYN","Neurologie / Stroke Unit":"NEU/SU","Kardiologie / Chest Pain Unit":"KAR/CPU","Intensivmedizin":"ITS","Schockraum":"SR","Psychiatrie":"PSY","HNO":"HNO","Augenheilkunde":"AUG","Urologie":"URO"};
 // v5.94: Fachabteilungen selbst verwalten (umbenennen, Kürzel, Reihenfolge, löschen, neue anlegen).
 // Intern bleibt der Standardname der Schlüssel (Fälle, Klinikdaten); angezeigt wird die eigene Bezeichnung.
 const IVENA_FACH_DEFAULT=[...IVENA_FACHRICHTUNGEN], IVENA_ABBR_DEFAULT={...IVENA_FACH_ABBR}, IVENA_FACH_LABEL={};
 function fachLabel(f){return IVENA_FACH_LABEL[f]||f}
 function applyIvenaFachList(){
+ // v7.32: neue Standard-Fachrichtung auch in eine selbst angepasste Liste einmal aufnehmen
+ if(Array.isArray(db.ivenaFachList)&&db.ivenaFachList.length&&!db.fachBvzV732){db.fachBvzV732=true;if(!db.ivenaFachList.some(x=>x.key==="Brandverletztenzentrum"))db.ivenaFachList.push({key:"Brandverletztenzentrum",label:"Brandverletztenzentrum",abbr:"BVZ"})}
  const L=Array.isArray(db.ivenaFachList)&&db.ivenaFachList.length?db.ivenaFachList:IVENA_FACH_DEFAULT.map(k=>({key:k,label:k,abbr:IVENA_ABBR_DEFAULT[k]||""}));
  IVENA_FACHRICHTUNGEN.splice(0,IVENA_FACHRICHTUNGEN.length,...L.map(x=>x.key));
  Object.keys(IVENA_FACH_LABEL).forEach(k=>delete IVENA_FACH_LABEL[k]);
