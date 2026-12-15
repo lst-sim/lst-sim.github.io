@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.42:
+- Neu: Christoph Weser (auch Christoph 55), ITH der DRF Luftrettung am Flughafen Bremen – in allen Szenarien, auch in bestehenden Spielständen. Standort laut Wikipedia (53° 2′ 56,7″ N, 8° 47′ 15″ O), gelber Punkt auf der Karte.
+- Dienstzeit 08–21 Uhr (laut DRF 08 Uhr bis Sonnenuntergang, im Winter bis 21 Uhr – Ende hier vereinfacht). Winde und Pilotenzahl nicht belegt: ohne Winde, 1 Pilot angenommen.
+
 Version 7.41:
 - Hubschrauber, die in einem Szenario selbst angelegt wurden (z. B. Northern 10, Northern Hoist 4), werden beim Öffnen eines anderen Szenarios auf demselben Gerät automatisch übernommen – mit allen Angaben (Typ, Winde, Piloten, Besatzung, Dienstzeit, Standort), Status 2.
 - Jede Maschine wird je Szenario nur einmal übernommen: Wird sie dort gelöscht, kommt sie nicht wieder.

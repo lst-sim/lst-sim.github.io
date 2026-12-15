@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.41</span>
+  <span id="versionTag" class="tb-ver">v7.42</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -908,6 +908,10 @@ const DEFAULTS_FRI_WHV={
   // intensivverlegung-niedersachsen.de). DRF Luftrettung, Flughafen Hannover-Langenhagen, 24 h,
   // Alarmierung über die ITH-Koordinierungsstelle (KOST) Niedersachsen (rth.info, Stand 04/2026).
   {id:505,name:"Christoph Niedersachsen",opta:"Christoph Niedersachsen",type:"ITH",org:"Luftrettung",location:"Hannover-Langenhagen",winch:false,pilots:"1",status:"2",crew:"",skills:"Intensivtransport (Verlegung), nachts mit Notarzt und HEMS-TC, Rufname auch Christoph 86",verified:"DRF Luftrettung / rth.info",schedule:"24h"},
+  // v7.42: Christoph Weser (auch Christoph 55) – ITH der DRF Luftrettung am Flughafen Bremen, seit 2009 dort,
+  // 08 Uhr bis Sonnenuntergang, im Winter bis 21 Uhr (DRF-Pressemitteilungen 2024); auch Notarztzubringer.
+  // Koordinaten laut Wikipedia 53° 2′ 56,7″ N, 8° 47′ 15″ O. Winde/Pilotenzahl nicht belegt (Standard angenommen).
+  {id:506,name:"Christoph Weser",opta:"Christoph Weser",type:"ITH",org:"Luftrettung",location:"Bremen (Flughafen)",winch:false,pilots:"1",status:"2",crew:"",skills:"Intensivtransport (Verlegung), Notarztzubringer in der Notfallrettung, Rufname auch Christoph 55",verified:"DRF Luftrettung / Wikipedia"},
 
   // v6.67: Streifenwagen (Übung) – Kennungen FIKTIV, Standort = Ortsmitte (ungefähr), Anzahl je Ort angenommen.
   // Standard-Funkgruppe Polizei (P …) = auf der Karte nicht sichtbar; in eine Feuerwehr-Gruppe gesetzt = sichtbar.
@@ -1930,8 +1934,11 @@ function heliSyncFromOtherScenarios(){try{
  (db.units||[]).filter(u=>u.org==="Luftrettung").forEach(u=>seen.add(u.name));
  const DROP=["lat","lng","crew","callId","status1Since","status2Due","statusSince","neighborLoan","cover","coverCallId","coverFor","coverFrom","alarmAt","naviTarget","volunteerDelayMin","onBreak"];
  let n=0;
+ // v7.42: neue Standard-Hubschrauber (z. B. Christoph Weser) zuerst, dann die anderen Szenarien
+ const srcs=[{units:heliUnitsAll().filter(u=>["Christoph Weser"].includes(u.name)),stationsCustom:[]}]; // nur neu hinzugekommene Standardmaschinen
  for(const sc of Object.values(SCENARIOS)){const k=sc&&sc.storageKey; if(!k||k===KEY)continue;
-   let o=null; try{const r=lsGet(k); o=r?JSON.parse(r):null}catch(e){continue}
+   try{const r=lsGet(k); const o=r?JSON.parse(r):null; if(o)srcs.push(o)}catch(e){}}
+ for(const o of srcs){
    if(!o||!Array.isArray(o.units))continue;
    for(const u of o.units){
      if(!u||u.org!=="Luftrettung"||!["RTH","ITH","KTH","HOH","SAR"].includes(String(u.type))&&!/hubschr|christoph|northern|heli/i.test(`${u.type} ${u.name}`))continue;
@@ -2462,7 +2469,7 @@ function hospitalPoint(hospitalId){
 // Luftrettung: Rettungswinde und Pilotenzahl je Hubschrauber (im Fahrzeug-Editor änderbar).
 // Christoph 26: Winde laut ADAC seit 2003; Northern 06: Winde laut Fahrzeugdaten. Pilotenzahl je
 // Einsatz ist nirgends veröffentlicht – Standard angenommen (Winde/Offshore 2, sonst 1).
-const HELI_DEFAULTS={"Christoph 26":{winch:true,pilots:"2"},"Northern 06":{winch:true,pilots:"2"},"Lifeliner 4":{winch:false,pilots:"1"},"Christoph 6":{winch:false,pilots:"1"},"Christoph Niedersachsen":{winch:false,pilots:"1"}};
+const HELI_DEFAULTS={"Christoph 26":{winch:true,pilots:"2"},"Northern 06":{winch:true,pilots:"2"},"Lifeliner 4":{winch:false,pilots:"1"},"Christoph 6":{winch:false,pilots:"1"},"Christoph Niedersachsen":{winch:false,pilots:"1"},"Christoph Weser":{winch:false,pilots:"1"}};
 function heliHasWinch(u){if(!u||u.org!=="Luftrettung")return false;if(typeof u.winch==="boolean")return u.winch;const d=HELI_DEFAULTS[u.opta];return d?d.winch:/winde/i.test(String(u.skills||""))}
 function heliPilots(u){if(!u||u.org!=="Luftrettung")return "";return String(u.pilots??HELI_DEFAULTS[u.opta]?.pilots??"")}
 function waterCapable(u){
@@ -3124,6 +3131,7 @@ const DEFAULT_DUTY={
  "84-93-01":{from:"07:00",to:"19:00"},
  "87-83-02":{from:"07:00",to:"19:00"},
  "Northern 06":{from:"08:00",to:"20:00"}, // Tagbereitschaft 08–20 Uhr
+ "Christoph Weser":{from:"08:00",to:"21:00"}, // v7.42: 08 Uhr bis Sonnenuntergang, Winter bis 21 Uhr – Ende vereinfacht 21 Uhr
  // DRK Wasserwacht Wangerooge: 15.05.–30.09. (Ende angenommen), täglich 10–18 Uhr
  "Wasserwacht Wangerooge":{from:"10:00",to:"18:00",dateFrom:"15.05.",dateTo:"30.09."}
 };
@@ -3365,6 +3373,7 @@ const STATION_OVERRIDE={
  "Luftrettung__Norden-Norddeich":[53.63222,7.192321],
  "Luftrettung__Hannover-Langenhagen":[52.462893,9.691488], // Christoph Niedersachsen, Flughafen Hannover (rth.info) // Northern 06, Flugplatz Norden-Norddeich (rth.info)
  "Rettungsdienst__Wangerooge":[53.7888,7.9105], // RW Wangerooge, Siedlerstraße 43a – NÄHERUNG (ca. 260 m SW der DRK Villa Kunterbunt lt. mapcarta) // Lifeliner 4, Groningen Airport Eelde (ANWB Medical Air Assistance)
+ "Luftrettung__Bremen (Flughafen)":[53.049083,8.7875], // v7.42: Christoph Weser, Wikipedia 53° 2′ 56,7″ N, 8° 47′ 15″ O
  "Luftrettung__Bremen (Klinikum Links der Weser)":[53.035852,8.817424] // Christoph 6, Landeplatz am Klinikum Links der Weser
 };
 // Präzise Koordinaten für einzelne Kliniken (überschreibt die grobe Orts-Koordinate aus
