@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.30:
+- 8 weitere Kliniken: Helios Klinik Cuxhaven, Kreiskrankenhaus Osterholz, Aller-Weser-Klinik Verden, Elbe Klinikum Stade, Kliniken LK Diepholz (Diepholz, Sulingen, Bassum), Helios Kliniken Mittelweser Nienburg. Kommen bei bestehenden Spielständen automatisch dazu.
+- Fachrichtungen nur, soweit im Deutschen Krankenhausverzeichnis belegt; Herzkatheter bei keinem belegt. Diepholz: Abteilungsliste nur teilweise gefunden.
+- Lage bei allen acht vorerst ungefähre Ortsmitte (in der Notiz vermerkt), Adresse steht in der Notiz.
+
 Version 7.29:
 - 10 weitere Kliniken in Niedersachsen (IVENA, Klinikauswahl, Navi): Ludmillenstift Meppen, Marien Hospital Papenburg Aschendorf, Bonifatius Hospital Lingen, Hümmling Hospital Sögel, St. Marienhospital Vechta, Klinikum Osnabrück, MHH Hannover, Universitätsmedizin Göttingen, Städtisches Klinikum Braunschweig, Diakonieklinikum Rotenburg. Kommen bei bestehenden Spielständen automatisch dazu.
 - Fachrichtungen nur, soweit belegt (Wikipedia, Deutsches Krankenhausverzeichnis, Klinikseiten); Fehlendes steht in der Notiz und kann über 🏷️ ergänzt werden.
