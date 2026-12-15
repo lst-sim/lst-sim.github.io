@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.35</span>
+  <span id="versionTag" class="tb-ver">v7.36</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -12456,6 +12456,7 @@ async function openVehicleIvenaAssignment(unitId,dburl,sid,callId,patN){
   ${pzcFieldsHTML("vAsg")}
   ${ivenaFlagsHTML("vAsg")}
   ${ivenaAnlassHTML("vAsg")}
+  ${ivenaFachExtraHTML("vAsg")}
   <label style="margin-top:10px">Zielklinik</label>
   <select id="vAsgHospital" onchange="ivenaFormRefresh('vAsg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("vAsg")}
@@ -13638,6 +13639,7 @@ function editIvenaAssignment(id,back){
   ${pzcFieldsHTML("edA")}
   ${ivenaFlagsHTML("edA")}
   ${ivenaAnlassHTML("edA",a.anlass)}
+  ${ivenaFachExtraHTML("edA")}
   <label style="margin-top:10px">Zielklinik</label>
   <select id="edAHospital" onchange="ivenaFormRefresh('edA')">${hospitals.map(h=>`<option value="${h.id}" ${String(h.id)===String(a.hospitalId)?"selected":""}>${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("edA")}
@@ -13789,6 +13791,19 @@ function ivenaZwangHTML(prefix,checked=false){
 // v5.84: Klinik hat die Fachrichtung überhaupt? (Schockraum/Intensiv: Intensivmedizin genügt)
 function hospitalHasFach(h,fach){if(!h||!fach)return true;if(!IVENA_FACHRICHTUNGEN.includes(fach)&&IVENA_FACH_DEFAULT.includes(fach))return true; // v5.94: gelöschte Fachabteilung wird nicht mehr verlangt
  const F=h.fachrichtungen||[];return F.includes(fach)||((fach==="Schockraum"||fach==="Intensivmedizin")&&F.includes("Intensivmedizin"))}
+// v7.36: zusätzliche Fachrichtungen ohne PZC – grenzen die Klinikliste weiter ein (Klinik muss alle haben)
+window._ivFachX=window._ivFachX||{};
+function ivenaFachExtraHTML(prefix){
+ window._ivFachX[prefix]=[];
+ return `<label style="margin-top:10px">Weitere Fachrichtungen (optional)</label>
+  <div id="${prefix}FachX" style="display:flex;flex-wrap:wrap;gap:6px">${IVENA_FACHRICHTUNGEN.map(f=>`<button type="button" data-f="${esc(f)}" onclick="ivenaFachXToggle('${prefix}',this)" style="padding:6px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:#fff;color:inherit;min-height:0">${esc(fachLabel(f))}</button>`).join("")}</div>`;
+}
+function ivenaFachXToggle(prefix,btn){
+ const f=btn.dataset.f, L=window._ivFachX[prefix]=window._ivFachX[prefix]||[];
+ const i=L.indexOf(f); if(i>=0)L.splice(i,1); else L.push(f);
+ const on=L.includes(f); btn.style.background=on?"#1d4ed8":"#fff"; btn.style.color=on?"#fff":"inherit"; btn.style.borderColor=on?"#1d4ed8":"";
+ ivenaFormRefresh(prefix);
+}
 // v7.33: Bezugspunkt für „nächste Klinik“: Transportfahrzeug, sonst Einsatzort
 function ivenaRefPoint(selId){try{
  const c2p=c=>c&&numOk(c.lat)&&numOk(c.lng)?[Number(c.lat),Number(c.lng)]:null;
@@ -13802,10 +13817,12 @@ function ivenaFachOptionsSync(selId,fach){
  const sel=document.getElementById(selId); if(!sel)return;
  const list=(selId==="vAsgHospital"&&typeof vehicleIvenaCache!=="undefined"&&vehicleIvenaCache&&vehicleIvenaCache.length)?vehicleIvenaCache:(db.ivena||[]);
  if(!sel._ivAll){sel._ivAll=[...sel.options].map(o=>o.value);sel._ivManual=selId==="edAHospital";const mk=()=>{sel._ivManual=true};sel.addEventListener("input",mk);sel.addEventListener("pointerdown",mk);sel.addEventListener("keydown",mk)}
- if(sel._ivFach!==fach){if(sel._ivFach!==undefined)sel._ivManual=false;sel._ivFach=fach}
+ const extra=(window._ivFachX||{})[selId.replace(/Hospital$/,"")]||[];
+ const fkey=fach+"|"+extra.join(",");
+ if(sel._ivFach!==fkey){if(sel._ivFach!==undefined)sel._ivManual=false;sel._ivFach=fkey}
  const all=sel._ivAll.map(v=>list.find(x=>String(x.id)===String(v))).filter(Boolean);
  const ageV=document.getElementById(selId.replace(/Hospital$/,"")+"Alter")?.value, adultP=ageV!==""&&ageV!=null&&Number(ageV)>=18;
- let ok=all.filter(h=>hospitalHasFach(h,fach)&&!(adultP&&hospitalKidsOnly(h))), none=false;
+ let ok=all.filter(h=>hospitalHasFach(h,fach)&&extra.every(f=>hospitalHasFach(h,f))&&!(adultP&&hospitalKidsOnly(h))), none=false;
  if(!ok.length){ok=all;none=true}
  const ref=ivenaRefPoint(selId);
  const km=h=>{const q=ref&&hospitalPointOf(h);return q?haversineKmSafe(ref,q):null};
@@ -13818,7 +13835,8 @@ function ivenaFachOptionsSync(selId,fach){
  else{const best=rows.find(r=>!r.closed)||rows[0];if(best)sel.value=String(best.h.id)}
  let hint=document.getElementById(selId+"Hint");
  if(!hint){hint=document.createElement("small");hint.id=selId+"Hint";hint.className="muted";hint.style.display="block";sel.insertAdjacentElement("afterend",hint)}
- hint.textContent=none&&fach?`⚠️ Keine Klinik mit ${fachLabel(fach)} hinterlegt – alle Kliniken angezeigt.`:(fach?`Nur Kliniken mit ${fachLabel(fach)}${ref?", die nächste freie ist vorgeschlagen":""}.`:(ref?"Nächste freie Klinik vorgeschlagen.":""));
+ const need=[fach,...extra].filter((x,i,a)=>x&&a.indexOf(x)===i).map(fachLabel);
+ hint.textContent=none&&need.length?`⚠️ Keine Klinik mit ${need.join(" + ")} hinterlegt – alle Kliniken angezeigt.`:(need.length?`Nur Kliniken mit ${need.join(" + ")} (${rows.length})${ref?", die nächste freie ist vorgeschlagen":""}.`:(ref?"Nächste freie Klinik vorgeschlagen.":""));
 }
 function ivenaZwangUpdate(prefix,h,fach){
  const box=document.getElementById(prefix+"ZwangBox"); if(!box)return null;
@@ -13959,6 +13977,7 @@ function openIvenaAssignment(){
    <label style="margin-top:10px">Begleitendes NEF/RTH (optional, Status 4)</label>
    ${unitPickHTML("asgNef",nefUnits.map(u=>unitItem(u,"",u.location||"")),{placeholder:"– kein separates Begleitfahrzeug –",extra:[{value:"",label:"– kein separates Begleitfahrzeug –"}]})}
   </div>
+  ${ivenaFachExtraHTML("asg")}
   <label style="margin-top:10px">Zielklinik</label>
   <select id="asgHospital" onchange="ivenaFormRefresh('asg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("asg")}

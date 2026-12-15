@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.36:
+- IVENA-Formular (Leitstelle, Fahrzeug-App, Bearbeiten): Über „Weitere Fachrichtungen (optional)“ lassen sich zusätzlich zum PZC Fachrichtungen antippen. Die Klinikliste zeigt dann nur Kliniken, die alle gewählten Fachrichtungen haben (Anzahl im Hinweis); die nächste freie wird wieder vorgeschlagen.
+- Die Auswahl dient nur der Eingrenzung und wird nicht mit der Anmeldung gespeichert.
+
 Version 7.35:
 - IVENA: Verbrennung/Verbrühung (RMI 281) mit Dringlichkeit 1 (SK I) gilt als Fachrichtung Brandverletztenzentrum. Es werden nur noch Kliniken mit Brandverletztenzentrum angezeigt; bei Dringlichkeit 2/3 weiterhin Chirurgie.
 - Reine Kinderkliniken (z. B. Wilhelmstift) werden Erwachsenen (ab 18) nicht mehr vorgeschlagen – im Formular und bei den Übungsbesatzungen.
