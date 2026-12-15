@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.44:
+- Alle Hubschrauber (RTH, ITH, KTH, HOH) transportieren nur liegend (1 Patient) – in allen Szenarien, auch bei selbst angelegten Maschinen.
+- Landkreis eines Fahrzeugs ohne eigene Angabe kommt jetzt aus dem Standort statt pauschal „Friesland“: z. B. Christoph 6/Weser → Stadt Bremen, Northern 06/10/Hoist 4 → LK Aurich, Lifeliner 4 → Provinz Drenthe (NL), Christoph Niedersachsen → Region Hannover, Seenotretter Borkum → LK Leer, Polizei/KV-Dienst Wilhelmshaven → Stadt Wilhelmshaven, Polizei in Ostfriesland und GOL → jeweiliger Kreis.
+- Gespeicherte Fahrzeuge mit Landkreis „Friesland“, deren Standort woanders liegt, werden einmalig richtiggestellt. Fahrzeuge in Friesland bleiben unverändert.
+- Fahrzeugliste: Überschriften „Region Hannover“ und „Provinz Drenthe (NL)“ statt „LK …“.
+
 Version 7.43:
 - Northern 10 (RTH, rund um die Uhr) und Northern Hoist 4 (HOH, täglich 08–20 Uhr, Besatzung RS) fest in den Standarddaten: Norden-Norddeich, Rettungswinde, 2 Piloten (Angaben laut Nutzer, Rufnamen öffentlich nicht belegt). In allen Szenarien, auch in bestehenden Spielständen; wer sie schon selbst angelegt hat, bekommt sie nicht doppelt.
 - Fehler aus v7.34 behoben: Hubschrauber vom Typ HOH wurden in GOL, Bremen und Übung 2 nicht übernommen.

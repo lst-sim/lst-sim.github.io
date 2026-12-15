@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.43</span>
+  <span id="versionTag" class="tb-ver">v7.44</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1958,6 +1958,10 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.44: gespeicherter Landkreis „Friesland“, obwohl der Standort woanders liegt (z. B. Hubschrauber, Seenotretter) → richtigstellen (einmalig)
+if(!db.unitDistrictV744)setTimeout(()=>{try{let n=0;(db.units||[]).forEach(u=>{if(u.neighborLoan||u.district!=="Friesland")return;const d=districtOfLocation(u.location);if(d&&d!=="Friesland"){u.district=d;n++}});db.unitDistrictV744=true;save()}catch(e){console.warn(e)}},0); // Tabelle steht weiter unten
+// v7.44: alle Hubschrauber transportieren nur liegend (einmalig, auch selbst angelegte)
+if(!db.heliLyingV744){db.heliLyingV744=true;(db.units||[]).forEach(u=>{if(u.org==="Luftrettung"){u.patLying=1;u.patSitting=0}})}
 // v7.32: Brandverletztenzentren in bestehenden Spielständen nachtragen (einmalig)
 if(!db.ivenaBvzV732){db.ivenaBvzV732=true;["BG Klinikum Hamburg","Kath. Kinderkrankenhaus Wilhelmstift","Martini Ziekenhuis Groningen"].forEach(n=>{const h=(db.ivena||[]).find(x=>x.name===n);if(h&&Array.isArray(h.fachrichtungen)&&!h.fachrichtungen.includes("Brandverletztenzentrum"))h.fachrichtungen.push("Brandverletztenzentrum")})}
 // Einmaliger Fachabteilungs-Abgleich (Stand 2026): bei bereits laufenden Installationen die
@@ -4094,12 +4098,34 @@ function maybeAddDrkSupport(list,call){
 }
 // v5.47: Wache (Ort) eines Nachbar-Fahrzeugs aus der Adresse, Landkreis eines Fahrzeugs
 function nbWacheName(nu){const a=String(nu&&nu.address||"");const m=a.match(/\d{5}\s+([^,(]+)/);return (m?m[1]:a.split(/[,(]/)[0]).trim()||String(nu&&nu.district||"?")}
+// v7.44: Landkreis aus dem Standort (Ort/Wache) – statt pauschal „Friesland“ (Hubschrauber, Seenotretter, Polizei …)
+const LOC_DISTRICT_EXTRA={"Wilhelmshaven":"Wilhelmshaven","Bremen":"Bremen","Bremerhaven":"Bremerhaven","Cuxhaven":"Cuxhaven",
+ "Groningen (Eelde)":"Drenthe (NL)","Eelde":"Drenthe (NL)","Hannover-Langenhagen":"Region Hannover","Langenhagen":"Region Hannover",
+ "Norden-Norddeich":"Aurich","Norddeich":"Aurich","Norden":"Aurich","Juist":"Aurich","Norderney":"Aurich","Baltrum":"Aurich","Borkum":"Leer",
+ "Langeoog":"Wittmund","Spiekeroog":"Wittmund","Neuharlingersiel":"Wittmund","Wangerooge":"Friesland","Horumersiel":"Friesland","Hooksiel":"Friesland",
+ "Schillig":"Friesland","Dangast":"Friesland","Fedderwardersiel":"Wesermarsch","Sanderbusch (Sande)":"Friesland","Sanderbusch":"Friesland"};
+let _locDistMap=null;
+function locDistrictMap(){
+ if(_locDistMap)return _locDistMap; const m=new Map();
+ try{for(const [R,D] of [[REGION_OF,REGION_OF_DATA],[REGION_GOL,REGION_GOL_DATA]]){const k2d={};(R.areas||[]).forEach(a=>k2d[a.k]=a.district);
+   (D.towns||[]).forEach(t=>{if(t&&t[0]&&k2d[t[3]]&&!m.has(t[0]))m.set(t[0],k2d[t[3]])});
+   (D.stations||[]).forEach(w=>{if(w&&w[0]&&w[2]&&!m.has(w[0]))m.set(w[0],w[2])})}}catch(e){}
+ Object.entries(LOC_DISTRICT_EXTRA).forEach(([k,v])=>m.set(k,v));
+ return _locDistMap=m;
+}
+function districtOfLocation(loc){
+ const L=String(loc||"").trim(); if(!L)return null; const m=locDistrictMap();
+ const cand=[L,L.replace(/\s*\(.*\)\s*$/,""),(L.match(/\(([^)]+)\)/)||[])[1],L.split(/[ ,\/-]/)[0]].filter(Boolean);
+ for(const c of cand)if(m.has(c))return m.get(c);
+ return null;
+}
 function unitDistrict(u){
  if(u.neighborLoan)return u.homeDistrict||"Nachbarkreis";
  if(u.district)return u.district; // v6.50: im Fahrzeug selbst gewählter Landkreis
  if(CUSTOM_SC)return (SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].custom&&SCENARIOS[currentScenarioId].custom.district)||"Eigener Kreis";
  const m=String(u.opta||"").match(/^(?:Rettung|Rotkreuz|Akkon|Florian|Pelikan|Johannes|Sama)\s+([A-ZÄÖÜ][\wäöüß-]+)/);
- return m?m[1]:"Friesland";
+ if(m)return m[1];
+ return districtOfLocation(u.location)||"Friesland"; // v7.44
 }
 function loanNeighborUnit(nu){
  const loaned={
@@ -9971,7 +9997,7 @@ function editUnit(id){
 // v6.49: Träger (Leistungserbringer) im Rettungsdienst und Patiententransport (sitzend/liegend, Anzahl)
 const RD_TRAEGER=["DRK","Johanniter (JUH)","ASB","Malteser (MHD)","Berufsfeuerwehr","Kommunaler Rettungsdienst","Privater Anbieter"];
 // Standard-Kapazität je Typ – Annahme, im Fahrzeug änderbar
-const PAT_CAP_DEFAULT={RTW:[1,1],KTW:[1,2],NKTW:[1,1],ITW:[1,0],NAW:[1,1],"Baby-NAW":[1,0],"GW-SAN":[0,4],MTW:[0,7],"MTW-SEG":[0,7]};
+const PAT_CAP_DEFAULT={RTH:[1,0],ITH:[1,0],KTH:[1,0],HOH:[1,0],RTW:[1,1],KTW:[1,2],NKTW:[1,1],ITW:[1,0],NAW:[1,1],"Baby-NAW":[1,0],"GW-SAN":[0,4],MTW:[0,7],"MTW-SEG":[0,7]};
 function unitPatCap(u){
  if(u&&(u.patLying!=null&&u.patLying!==""||u.patSitting!=null&&u.patSitting!==""))return {lying:Math.max(0,Number(u.patLying)||0),sitting:Math.max(0,Number(u.patSitting)||0),def:false};
  const d=PAT_CAP_DEFAULT[u&&u.type]||[0,0]; return {lying:d[0],sitting:d[1],def:true};
@@ -12606,7 +12632,7 @@ function mittel(){
      const multiD=new Set(orgUnits.map(unitDistrict)).size>1;
      const dKey=`D__${org}__${dist}`, dOpen=mittelOpenLocs.has(dKey);
      const dU=orgUnits.filter(u=>unitDistrict(u)===dist), dFree=dU.filter(u=>["1","2"].includes(String(u.status))).length;
-     const dHead=multiD&&dist!==lastD?`${lastD!==null?"</details>":""}<details class="mittel-dist" ${dOpen?"open":""} ontoggle="mittelToggleLoc(${esc(JSON.stringify(dKey))},this.open)"><summary style="cursor:pointer;font-weight:800;font-size:16px;padding:9px 10px;margin-top:10px;border-bottom:2px solid var(--line)">🗺️ ${/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(dist)?"Stadt":"LK"} ${esc(String(dist).replace(/ \((Stadt|Land)\)$/,""))}${loanD?` <small class="muted">(Nachbarkreis – ausgeliehen)</small>`:""} <span class="muted" style="font-weight:600;font-size:12px">· ${dU.length} Fahrzeug${dU.length===1?"":"e"} · ${dFree} frei</span></summary>`:""; if(multiD)lastD=dist;
+     const dHead=multiD&&dist!==lastD?`${lastD!==null?"</details>":""}<details class="mittel-dist" ${dOpen?"open":""} ontoggle="mittelToggleLoc(${esc(JSON.stringify(dKey))},this.open)"><summary style="cursor:pointer;font-weight:800;font-size:16px;padding:9px 10px;margin-top:10px;border-bottom:2px solid var(--line)">🗺️ ${/^Region |\(NL\)$/.test(dist)?"":/^(Wilhelmshaven|Oldenburg \(Stadt\)|Emden|Delmenhorst|Bremen|Bremerhaven)$/.test(dist)?"Stadt ":"LK "}${/\(NL\)$/.test(dist)?"Provinz ":""}${esc(String(dist).replace(/ \((Stadt|Land)\)$/,""))}${loanD?` <small class="muted">(Nachbarkreis – ausgeliehen)</small>`:""} <span class="muted" style="font-weight:600;font-size:12px">· ${dU.length} Fahrzeug${dU.length===1?"":"e"} · ${dFree} frei</span></summary>`:""; if(multiD)lastD=dist;
      const rows=geoSortUnits(orgUnits.filter(u=>locKey(u)===lk));
      // Feuerwehr/Rettungsdienst: jede Wache als einklappbarer Reiter (Stand je Gerät gemerkt)
      const fold=true; // v6.86: jede Wache einklappbar (alle Organisationen)
