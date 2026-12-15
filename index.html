@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.34</span>
+  <span id="versionTag" class="tb-ver">v7.35</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3868,7 +3868,7 @@ function rmIvenaHistory(fromT,toT){
      t+=(-Math.log(1-Math.random())/rate)*3600000; if(t>=toT)break;
      const c=cand[Math.floor(Math.random()*cand.length)], km=haversine(c.p[0],c.p[1],hp[0],hp[1]);
      const rmi=pickRmi(), dr=["1","2","2","3","3"][Math.floor(Math.random()*5)], age=rint(/^(4|3)/.test(rmi)?45:18,92);
-     const fach=pzcFachrichtung(rmi)||"Innere Medizin"; if(!hospitalHasFach(h,fach))continue; // v5.84: nur passende Kliniken
+     const fach=pzcFachrichtung(rmi,dr)||"Innere Medizin"; if(!hospitalHasFach(h,fach))continue; // v5.84: nur passende Kliniken
      const flags={}; IVENA_FLAGS.forEach(([k])=>flags[k]=false); flags.s=dr==="1"&&/^(2|414)/.test(rmi); flags.n=dr==="1";
      const eta=t+Math.max(6,Math.round(km*1.3/(dr==="1"?65:50)*60)+rint(8,20))*60000;
      out.push({id:Math.floor(t)+(n++),hospitalId:h.id,hospitalName:h.name,fach:fach||"Innere Medizin",schockraum:flags.s,geschlecht:Math.random()<0.5?"M":"W",alter:String(age),na:flags.n,
@@ -7426,9 +7426,12 @@ function crewCaseInfo(call){
  return {sev,pats:Math.max(noPatient?0:1,pats),noPatient,age,gender,rmi,text,ev,trauma:/^2/.test(rmi),loc:call?.sim?.loc?.kind||(call?.locationIsWater?"water":"home")};
 }
 function crewDring(rmi,sev,sk){const want=sk?String(Math.min(3,sk)):sev==="rea"||sev==="critical"?"1":sev==="minor"?"3":"2";const al=(pzcFind(rmi)||{allowed:"123"}).allowed;if(al.includes(want))return want;return [...al].sort((p,q)=>Math.abs(+p-+want)-Math.abs(+q-+want))[0]}
+// v7.35: reine Kinderkliniken nur für Kinder (< 18) vorschlagen
+function hospitalKidsOnly(h){return /kinderkrankenhaus|kinderklinik|kinderhospital|kinder- und jugend/i.test(String(h&&h.name||""))}
 function crewPickHospital(u,call,fach,dring,needS){
  const wantF=fach||"Innere Medizin";
- const hs=(db.ivena||[]).filter(h=>String(h.status||"").toLowerCase()!=="rot"&&(!h.hbo||wantF==="Druckkammer (HBO)")&&!(needS&&shockFull(h)));
+ const adult=!(u&&u.crew&&u.crew.info&&u.crew.info.age!=null&&Number(u.crew.info.age)<18);
+ const hs=(db.ivena||[]).filter(h=>!(adult&&hospitalKidsOnly(h))&&String(h.status||"").toLowerCase()!=="rot"&&(!h.hbo||wantF==="Druckkammer (HBO)")&&!(needS&&shockFull(h)));
  const has=h=>(h.fachrichtungen||[]).includes(wantF)||((wantF==="Schockraum"||wantF==="Intensivmedizin")&&(h.fachrichtungen||[]).includes("Intensivmedizin"));
  const already=h=>(db.ivenaAssignments||[]).filter(a=>!a.deleted&&a.callId===String(call?.id)&&String(a.hospitalId)===String(h.id)).length;
  const score=h=>{const m=ivenaEtaMin(u,h,call,dring);return (m==null?999:m)+(isManvCall(call)?already(h)*12:0)}; // MANV: auf mehrere Kliniken verteilen
@@ -12447,14 +12450,14 @@ async function openVehicleIvenaAssignment(unitId,dburl,sid,callId,patN){
  document.getElementById("app").innerHTML=`<div class="card">
   <h2>🏥 IVENA-${isAnnounceType?"Anmeldung":"Zuweisung"}</h2>
   <p class="muted">${isAnnounceType?"Patient beim Zielklinikum voranmelden. Bei Auswahl eines Transportmittels wird dessen Status auf 7 gesetzt.":`${esc(local?.opta||local?.name||unitId)} → Zielklinik. Setzt diesen Wagen sofort auf Status 7.`}</p>
-  <label>Zielklinik</label>
-  <select id="vAsgHospital" onchange="ivenaFormRefresh('vAsg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   <div class="formgrid">
    ${isAnnounceType?`<div><label>Transportmittel (Status 4, optional)</label>${unitPickHTML("vAsgTransport",transportOptions.map(u=>unitItem(u,"")),{placeholder:"– noch nicht festgelegt –",cb:"ivenaFormRefresh('vAsg')",extra:[{value:"",label:"– noch nicht festgelegt –"},...(allowSelf?[{value:"self",label:`${local?.opta||local?.name||unitId} selbst (NEF)`}]:[])]})}</div>`:""}
   </div>
   ${pzcFieldsHTML("vAsg")}
   ${ivenaFlagsHTML("vAsg")}
   ${ivenaAnlassHTML("vAsg")}
+  <label style="margin-top:10px">Zielklinik</label>
+  <select id="vAsgHospital" onchange="ivenaFormRefresh('vAsg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("vAsg")}
   ${ivenaZwangHTML("vAsg")}
   <div class="row" style="margin-top:14px">
@@ -12477,7 +12480,7 @@ async function saveVehicleIvenaAssignment(unitId,dburl,sid){
  const isAnnounceType=["OrgL","LNA","OrgL/LNA","NEF"].includes(local?.type);
  const hospital=((vehicleIvenaCache&&vehicleIvenaCache.length)?vehicleIvenaCache:(db.ivena||[])).find(h=>String(h.id)===String(document.getElementById("vAsgHospital")?.value));
  if(!hospital){toast("Bitte Zielklinik wählen");return}
- const fach=pzcFachrichtung(document.getElementById("vAsgRmi")?.value||"");
+ const fach=pzcFachrichtung(document.getElementById("vAsgRmi")?.value||"",document.getElementById("vAsgDring")?.value||"");
  const zus=ivenaFlagsRead("vAsg");
  const schockraum=zus.flags.s, geschlecht=zus.geschlecht, na=zus.flags.n;
  const alter=document.getElementById("vAsgAlter")?.value??"";
@@ -13632,11 +13635,11 @@ function editIvenaAssignment(id,back){
  document.getElementById("app").innerHTML=`<div class="card">
   <h2>✏️ IVENA-Zuweisung bearbeiten</h2>
   <p class="muted">${(a.vehicleLabels||[]).map(esc).join(", ")||"ohne Fahrzeug"} · angemeldet ${a.createdAt?new Date(a.createdAt).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"–"}. Geänderte Angaben erscheinen danach <span style="color:${IVENA_EDIT_BLUE};font-weight:700">blau</span> – außer bei Wechsel der Klinik.</p>
-  <label>Zielklinik</label>
-  <select id="edAHospital" onchange="ivenaFormRefresh('edA')">${hospitals.map(h=>`<option value="${h.id}" ${String(h.id)===String(a.hospitalId)?"selected":""}>${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${pzcFieldsHTML("edA")}
   ${ivenaFlagsHTML("edA")}
   ${ivenaAnlassHTML("edA",a.anlass)}
+  <label style="margin-top:10px">Zielklinik</label>
+  <select id="edAHospital" onchange="ivenaFormRefresh('edA')">${hospitals.map(h=>`<option value="${h.id}" ${String(h.id)===String(a.hospitalId)?"selected":""}>${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("edA")}
   ${ivenaZwangHTML("edA",!!a.zwang)}
   <div class="row" style="margin-top:14px">
@@ -13660,7 +13663,7 @@ function saveEditedIvenaAssignment(id,back){
  if(!hospital){toast("Bitte Zielklinik wählen");return}
  const pz=pzcRead("edA"); if(!pz.pzc){toast("Bitte PZC vollständig angeben");return}
  const eta=etaRead("edA"); if(!eta){toast("Bitte die Uhrzeit der Eintreffzeit wählen");return}
- const zw=ivenaZwangCheck("edA",hospital,pzcFachrichtung(pz.rmi)); if(!zw)return;
+ const zw=ivenaZwangCheck("edA",hospital,pzcFachrichtung(pz.rmi,pz.dringlichkeit)); if(!zw)return;
  const oldFach=a.fach||"";
  const zus=ivenaFlagsRead("edA");
  const oldFlags=a.flags||{s:!!a.schockraum,n:!!a.na};
@@ -13676,13 +13679,13 @@ function saveEditedIvenaAssignment(id,back){
  if(oldEta===null||Math.abs(oldEta-newEta)>=60000)ed.eta=true;
  Object.assign(a,{
    hospitalId:hospital.id, hospitalName:hospital.name,
-   rmi:pz.rmi, dringlichkeit:pz.dringlichkeit, alter:pz.alter, pzc:pz.pzc, fach:pzcFachrichtung(pz.rmi),
+   rmi:pz.rmi, dringlichkeit:pz.dringlichkeit, alter:pz.alter, pzc:pz.pzc, fach:pzcFachrichtung(pz.rmi,pz.dringlichkeit),
    flags:zus.flags, schockraum:zus.flags.s, na:zus.flags.n, geschlecht:zus.geschlecht, info:zus.info, anlass,
    eta, updatedAt:new Date().toISOString()
  });
  if(zw.zwang)a.zwang=true; else delete a.zwang;
  // Farbe = Stand bei der (neuen) Anmeldung: nur neu bewerten, wenn Klinik oder Fachrichtung wechselt
- if(hospitalChanged||a.wasClosed===undefined||pzcFachrichtung(pz.rmi)!==oldFach)a.wasClosed=!!zw.zwang;
+ if(hospitalChanged||a.wasClosed===undefined||pzcFachrichtung(pz.rmi,pz.dringlichkeit)!==oldFach)a.wasClosed=!!zw.zwang;
  // Neue Klinik = neue Anmeldung dort: keine blauen Markierungen.
  if(hospitalChanged){a.edited={};a.createdAt=new Date().toISOString()}
  else a.edited=ed;
@@ -13700,8 +13703,9 @@ const PZC_RMI=[["13x Reanimation", [["131", "Reanimation, laufend / intermittier
 const PZC_DRINGLICHKEIT={"1":"1 – Notfallversorgung / sofortige Intervention","2":"2 – stationäre Aufnahme wahrscheinlich","3":"3 – ambulante Versorgung / Ausschluss"};
 function pzcFind(rmi){for(const [g,items] of PZC_RMI)for(const [c,l,d] of items)if(c===String(rmi))return {code:c,label:l,allowed:d,group:g};return null}
 // Fachrichtung ergibt sich aus der RMI-Gruppe (für Anzeige und Abmelde-Prüfung der Klinik).
-function pzcFachrichtung(rmi){
+function pzcFachrichtung(rmi,dring){
  const r=String(rmi||""); if(!r)return "";
+ if(r==="281"&&String(dring)==="1")return "Brandverletztenzentrum"; // v7.35: Verbrennung Dringlichkeit 1 (SK I) → nur Brandverletztenzentren
  if(r==="650")return "Neurologie / Stroke Unit";
  const g2=r.slice(0,2), g1=r[0];
  const map={"13":"Schockraum","14":"Intensivmedizin","33":"Kardiologie / Chest Pain Unit","34":"Kardiologie / Chest Pain Unit",
@@ -13800,7 +13804,8 @@ function ivenaFachOptionsSync(selId,fach){
  if(!sel._ivAll){sel._ivAll=[...sel.options].map(o=>o.value);sel._ivManual=selId==="edAHospital";const mk=()=>{sel._ivManual=true};sel.addEventListener("input",mk);sel.addEventListener("pointerdown",mk);sel.addEventListener("keydown",mk)}
  if(sel._ivFach!==fach){if(sel._ivFach!==undefined)sel._ivManual=false;sel._ivFach=fach}
  const all=sel._ivAll.map(v=>list.find(x=>String(x.id)===String(v))).filter(Boolean);
- let ok=all.filter(h=>hospitalHasFach(h,fach)), none=false;
+ const ageV=document.getElementById(selId.replace(/Hospital$/,"")+"Alter")?.value, adultP=ageV!==""&&ageV!=null&&Number(ageV)>=18;
+ let ok=all.filter(h=>hospitalHasFach(h,fach)&&!(adultP&&hospitalKidsOnly(h))), none=false;
  if(!ok.length){ok=all;none=true}
  const ref=ivenaRefPoint(selId);
  const km=h=>{const q=ref&&hospitalPointOf(h);return q?haversineKmSafe(ref,q):null};
@@ -13833,7 +13838,7 @@ function ivenaZwangCheck(prefix,h,fach){
 // Formular-Aktualisierung (Eintreffzeit + Zwangszuweisung) je nach Formular
 let vAsgCtx=null;
 function ivenaFormRefresh(prefix){
- const pz=pzcRead(prefix), fach=pzcFachrichtung(pz.rmi);
+ const pz=pzcRead(prefix), fach=pzcFachrichtung(pz.rmi,pz.dringlichkeit);
  try{ivenaFachOptionsSync(prefix+"Hospital",fach)}catch(e){} // v5.84: Kliniken ohne Fachrichtung nicht wählbar
  if(prefix==="asg"){
    const h=db.ivena.find(x=>String(x.id)===String(document.getElementById("asgHospital")?.value));
@@ -13921,7 +13926,7 @@ function pzcPreview(prefix){
  if(!/^\d+$/.test(compact)){ch.innerHTML=`<span class="muted">Suche … Code antippen zum Übernehmen.</span>`;return}
  if(compact.length>=3&&!f){ch.innerHTML=`<span style="color:#d71920">RMI ${esc(compact.slice(0,3))} gibt es in der Liste nicht.</span>`;return}
  if(!f){ch.innerHTML=`<span class="muted">RMI vervollständigen …</span>`;return}
- const fach=pzcFachrichtung(f.code);
+ const fach=pzcFachrichtung(f.code,r.dringlichkeit);
  let need="";
  if(compact.length<5)need=`Noch 2 Ziffern Alter eintippen (Säugling = 00).`;
  else if(compact.length<6)need=`Noch Dringlichkeit eintippen: ${f.allowed.split("").join(" / ")}.`;
@@ -13944,8 +13949,6 @@ function openIvenaAssignment(){
  document.getElementById("app").innerHTML=`${ivenaManvBannerHTML()}<div class="card">
   <div class="row between"><h2>🚑🏥 Neue IVENA-Zuweisung</h2><button onclick="openIvenaManv()">🚨 MANV: mehrere Fahrzeuge</button></div>
   <p class="muted">Nur Fahrzeuge in Status 4 (Am Einsatzort) können zugewiesen werden. Sie wechseln danach direkt auf Status 7 und nach ca. 20 Minuten automatisch auf Status 8.</p>
-  <label>Zielklinik</label>
-  <select id="asgHospital" onchange="ivenaFormRefresh('asg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   <div class="formgrid">
    <div><label>Transportmittel (Status 4)</label>${unitPickHTML("asgTransport",transportUnits.map(u=>unitItem(u,"",u.location||"")),{value:transportUnits[0]?transportUnits[0].id:"",cb:"ivenaFormRefresh('asg')"})}</div>
   </div>
@@ -13956,6 +13959,8 @@ function openIvenaAssignment(){
    <label style="margin-top:10px">Begleitendes NEF/RTH (optional, Status 4)</label>
    ${unitPickHTML("asgNef",nefUnits.map(u=>unitItem(u,"",u.location||"")),{placeholder:"– kein separates Begleitfahrzeug –",extra:[{value:"",label:"– kein separates Begleitfahrzeug –"}]})}
   </div>
+  <label style="margin-top:10px">Zielklinik</label>
+  <select id="asgHospital" onchange="ivenaFormRefresh('asg')">${hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}${h.place?` (${esc(h.place)})`:""}</option>`).join("")}</select>
   ${etaFieldsHTML("asg")}
   ${ivenaZwangHTML("asg")}
   <div class="row" style="margin-top:14px">
@@ -14007,7 +14012,7 @@ function manvHospitalFor(id){
  const hSel=document.querySelector(`.manvHosp[data-id="${id}"]`)?.value||"";
  return (hSel&&db.ivena.find(h=>String(h.id)===String(hSel)))||db.ivena.find(h=>String(h.id)===String(document.getElementById("manvHospital")?.value));
 }
-function manvRowFach(id){const raw=document.querySelector(`.manvPzc[data-id="${id}"]`)?.value||"";const f=raw.length>=3?pzcFind(raw.slice(0,3)):null;return f?pzcFachrichtung(f.code):""}
+function manvRowFach(id){const raw=document.querySelector(`.manvPzc[data-id="${id}"]`)?.value||"";const f=raw.length>=3?pzcFind(raw.slice(0,3)):null;return f?pzcFachrichtung(f.code,raw.slice(5,6)):""}
 function manvRefresh(){
  const rows=[...document.querySelectorAll(".manvChk")];
  const closed=[];
@@ -14084,10 +14089,10 @@ function saveIvenaManv(){
    const vehicles=nefU?[u,nefU]:[u];
    vehicles.forEach(v=>setUnitStatus(v,"7"));
    const a={id:Date.now()+n,hospitalId:hospital.id,hospitalName:hospital.name,
-     fach:valid?pzcFachrichtung(f.code):"",schockraum:sPlus,geschlecht:"",alter:valid?String(Number(raw.slice(3,5))):"",na:nPlus,
+     fach:valid?pzcFachrichtung(f.code,raw.slice(5,6)):"",schockraum:sPlus,geschlecht:"",alter:valid?String(Number(raw.slice(3,5))):"",na:nPlus,
      rmi:valid?f.code:"",dringlichkeit:valid?raw[5]:"",pzc:valid?raw:"",flags:{s:sPlus,n:nPlus},info:[rowInfo,info,"MANV"].filter(Boolean).join(" · "),
      vehicleIds:vehicles.map(v=>v.id),vehicleLabels:vehicles.map(v=>`${v.opta||v.name} (${v.type})`),eta,anlass,createdAt:new Date().toISOString(),source:"leitstelle-manv",
-     ...(ivenaClosedInfo(hospital,valid?pzcFachrichtung(f.code):"")?{zwang:true,wasClosed:true}:{wasClosed:false})};
+     ...(ivenaClosedInfo(hospital,valid?pzcFachrichtung(f.code,raw.slice(5,6)):"")?{zwang:true,wasClosed:true}:{wasClosed:false})};
    db.ivenaAssignments.unshift(a);
    if(db.cloud?.enabled)cloudRequest(`ivenaAssignments/${encodeURIComponent(String(a.id))}`,"PUT",a);
    n++;
@@ -14098,7 +14103,7 @@ function saveIvenaManv(){
 }
 function saveIvenaAssignment(){
  const hospital=db.ivena.find(h=>String(h.id)===String(document.getElementById("asgHospital")?.value));
- const fach=pzcFachrichtung(document.getElementById("asgRmi")?.value||"");
+ const fach=pzcFachrichtung(document.getElementById("asgRmi")?.value||"",document.getElementById("asgDring")?.value||"");
  const zus=ivenaFlagsRead("asg");
  const schockraum=zus.flags.s, geschlecht=zus.geschlecht, na=zus.flags.n;
  const alter=document.getElementById("asgAlter")?.value??"";

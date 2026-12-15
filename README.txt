@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.35:
+- IVENA: Verbrennung/Verbrühung (RMI 281) mit Dringlichkeit 1 (SK I) gilt als Fachrichtung Brandverletztenzentrum. Es werden nur noch Kliniken mit Brandverletztenzentrum angezeigt; bei Dringlichkeit 2/3 weiterhin Chirurgie.
+- Reine Kinderkliniken (z. B. Wilhelmstift) werden Erwachsenen (ab 18) nicht mehr vorgeschlagen – im Formular und bei den Übungsbesatzungen.
+- Die Zielklinik steht im Formular jetzt am Ende (nach PZC, Zusatzinfos, Anlass und Begleitfahrzeug, vor der Eintreffzeit) – in der Leitstelle, in der Fahrzeug-App und beim Bearbeiten.
+
 Version 7.34:
 - Hubschrauber in allen Leitstellen: Die GOL sowie die Übungen Bremen und Übung 2 haben jetzt auch Christoph 26, Christoph 6, Lifeliner 4, Northern 06 und Christoph Niedersachsen (dieselben Maschinen wie in Fri/WHV). Fehlen sie in einem bestehenden Spielstand, werden sie einmalig nachgetragen.
 - Nachbarleitstelle anfragen: Als Bedarf lassen sich jetzt auch RTH und ITH auswählen. Die Nachbarleitstelle lässt die nächste freie Maschine alarmieren und meldet die Anflugzeit, oder sie sagt ab, wenn keine frei ist.
