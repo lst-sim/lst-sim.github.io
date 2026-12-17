@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.44</span>
+  <span id="versionTag" class="tb-ver">v7.45</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1211,7 +1211,7 @@ const DEFAULTS_BREMEN={
    for(let i=1;i<=10;i++)list.push({id:1000+i,name:`RTW ${i}`,opta:`RTW ${i}`,type:"RTW",org:"Rettungsdienst",location:"Bremen",status:"2",crew:"2",skills:"Notfallrettung",verified:"Nutzerangabe"});
    for(let i=1;i<=3;i++)list.push({id:1100+i,name:`NEF ${i}`,opta:`NEF ${i}`,type:"NEF",org:"Rettungsdienst",location:"Bremen",status:"2",crew:"2",skills:"Notarzt",verified:"Nutzerangabe"});
    list.push({id:1201,name:"OrgL",opta:"OrgL",type:"OrgL",org:"Rettungsdienst",location:"Bremen",status:"2",crew:"1",skills:"Organisatorischer Leiter Rettungsdienst",verified:"Nutzerangabe"});
-   list.push({id:1202,name:"LNA",opta:"LNA",type:"LNA",org:"Rettungsdienst",location:"Bremen",status:"2",crew:"1",skills:"Leitender Notarzt (Privat-PKW, nicht ortbar)",verified:"Nutzerangabe"});
+   list.push({id:1202,name:"LNA",opta:"LNA",type:"LNA",org:"Rettungsdienst",location:"Bremen",status:"2",crew:"1",skills:"Leitender Notarzt (Berufsfeuerwehr, von der Wache)",verified:"Nutzerangabe"});
    return list;
  })(),
  aao:DEFAULTS_FRI_WHV.aao,
@@ -2376,7 +2376,7 @@ function vehicleMapEmoji(u){
  if(u.org==="DLRG")return"🌊";
  if(u.org==="DRK")return"✚";
  if(u.org==="Luftrettung")return"🚁";
- if(isLeadUnit(u))return"🚗";
+ if(isLeadUnit(u)&&!leadFromBf(u))return"🚗"; // v7.45: BF-LNA/OrgL mit Wachen-Symbol
  if(u.org==="THW")return"🛠️";
  return"🚑";
 }
@@ -2404,7 +2404,7 @@ function renderStationMarkersOnMap(){
  if(!leafletMap||typeof L==="undefined")return;
  const groups={};
  (db.units||[]).forEach(u=>{
-   if(!STATION_ORGS.includes(u.org)||isLNA(u))return; // LNA hat keine Wache
+   if(!STATION_ORGS.includes(u.org)||lnaPriv(u))return; // LNA hat keine Wache
    const key=`${u.org}__${u.location||"?"}`;
    (groups[key]=groups[key]||{org:u.org,location:u.location,units:[]}).units.push(u);
  });
@@ -2819,7 +2819,7 @@ function renderVehiclePositionsOnMap(){
  const relevant=(db.units||[]).filter(u=>[...STATION_ORGS,"Luftrettung"].includes(u.org)||(u.org==="Polizei"&&!/^P /.test(funkUnitGroup(u,false))));
  const placed=[];
  relevant.forEach(u=>{
-   if(isLNA(u))return; // v5.67: LNA im Privat-PKW ist nicht ortbar
+   if(lnaPriv(u))return; // v5.67: LNA im Privat-PKW ist nicht ortbar
    if(String(u.status)==="2")return; // v6.24: Status 2 (frei auf Wache) nicht einzeln auf der Karte
    const hasLiveGps=Number.isFinite(Number(u.lat))&&Number.isFinite(Number(u.lng));
    if(hasLiveGps){
@@ -3008,7 +3008,7 @@ function setUnitStatus(u,status){
  if(["1","2","6"].includes(String(status))){delete u.carriesAb; if(isAB(u))delete u.wlfId}
  if(String(status)==="6"&&u.qualNow){u.qualNow="";delete u.qualNowAt} // nicht einsatzbereit → Sonder-Anmeldung endet
  u.status=String(status);
- if(String(status)==="2"&&!wasFree&&isLNA(u))delete u.privHome; // v5.67: nächstes Mal ist der LNA woanders
+ if(String(status)==="2"&&!wasFree&&lnaPriv(u))delete u.privHome; // v5.67: nächstes Mal ist der LNA woanders
  if(["1","2"].includes(String(status))){if(!wasFree||!u.freeSince)u.freeSince=Date.now()}else delete u.freeSince;
  delete u.status1Since; delete u.status2Due;
  delete u.status3Since;
@@ -3060,7 +3060,7 @@ function autoAdvanceEnRoute(){
  let changed=false;
  try{if(nefNafoTick(now))changed=true}catch(e){console.warn("NEF-Nachforderung",e)} // v7.16
  db.units.forEach(u=>{
-   if(isLNA(u)&&String(u.status)==="3"&&u.status3Since&&lnaEtaSds(u,now))changed=true; // v5.72/v5.73
+   if(lnaPriv(u)&&String(u.status)==="3"&&u.status3Since&&lnaEtaSds(u,now))changed=true; // v5.72/v5.73
    if(unitPhoneLive(u))return;
    const status=String(u.status);
    if(isAB(u)&&u.wlfId){
@@ -3489,6 +3489,16 @@ const numOk=v=>v!==""&&v!=null&&Number.isFinite(Number(v));
 function isOrgL(u){return !!u&&(u.type==="OrgL"||u.type==="OrgL/LNA")}
 function isLNA(u){return !!u&&u.type==="LNA"}
 function isLeadUnit(u){return isOrgL(u)||isLNA(u)}
+// v7.45: Wo die Berufsfeuerwehr LNA/OrgL stellt (WHV, Stadt Oldenburg, Emden, Delmenhorst, Bremen, Bremerhaven),
+// kommen sie von der Wache: immer ortbar, kein Privat-PKW, mit Sonderrechten.
+const BF_LEAD_DISTRICTS=new Set(["Wilhelmshaven","Oldenburg (Stadt)","Emden","Delmenhorst","Bremen","Bremerhaven"]);
+function leadFromBf(u){
+ if(!isLeadUnit(u))return false;
+ if(u.leadPriv===true)return false; if(u.leadPriv===false)return true; // Schalter im Fahrzeug
+ if(/\bBF\b|Berufsfeuerwehr|Feuer- und Rettungswache|FuRW/i.test(`${u.location||""} ${u.opta||""}`))return true;
+ try{return BF_LEAD_DISTRICTS.has(unitDistrict(u))}catch(e){return false}
+}
+function lnaPriv(u){return isLNA(u)&&!leadFromBf(u)}
 const LNA_TOWNS=["Jever","Varel","Zetel","Sande","Schortens","Wangerland","Bockhorn","Wilhelmshaven"];
 function lnaPrivHome(u){
  if(Array.isArray(u.privHome)&&u.privHome.length===2)return u.privHome;
@@ -3505,9 +3515,9 @@ function lnaPrivHome(u){
 }
 // v5.73: Hat der LNA ein Handy mit aktuellem GPS (höchstens 2 min alt), zählt sein echter Standort.
 // Auf der Karte der Leitstelle bleibt er trotzdem unsichtbar (Privat-PKW, nicht ortbar).
-function lnaLiveGps(u){return isLNA(u)&&numOk(u.lat)&&numOk(u.lng)&&u.gpsUpdatedAt&&Date.now()-new Date(u.gpsUpdatedAt).getTime()<120000}
+function lnaLiveGps(u){return lnaPriv(u)&&numOk(u.lat)&&numOk(u.lng)&&u.gpsUpdatedAt&&Date.now()-new Date(u.gpsUpdatedAt).getTime()<120000}
 function unitPoint(u){
- if(isLNA(u)){if(lnaLiveGps(u))return [Number(u.lat),Number(u.lng)];const h=lnaPrivHome(u);if(h)return h}
+ if(lnaPriv(u)){if(lnaLiveGps(u))return [Number(u.lat),Number(u.lng)];const h=lnaPrivHome(u);if(h)return h}
  return unitPointBase(u);
 }
 function unitPointBase(u){
@@ -3548,7 +3558,7 @@ function unitIsHauptamtlich(u){
 }
 function unitTurnoutDefault(u){
  if(!u)return 2;
- if(isLNA(u))return 5; // v5.67: LNA muss erst zum Privat-PKW (Annahme)
+ if(lnaPriv(u))return 5; // v5.67: LNA muss erst zum Privat-PKW (Annahme)
  if(unitIsHauptamtlich(u))return 3; // v6.97: alle hauptamtlich besetzten Fahrzeuge 3 min
  const o=u.org;
  if(o==="DGzRS")return 10;
@@ -3604,7 +3614,7 @@ function travelMinutes(u,km,noSr=false){
  if(km==null||km>=999)return null;
  const isAir=u.type==="RTH"||u.type==="ITH"||u.type==="KTH"||u.org==="Luftrettung";
  const isBoat=!isAir&&typeof waterCapable==="function"&&waterCapable(u);
- const speed=isAir?200:isBoat?(u.type==="SRK"?35:30):((noSr||isLNA(u))?45:60); // v5.67: LNA-Privat-PKW ohne Sonderrechte
+ const speed=isAir?200:isBoat?(u.type==="SRK"?35:30):((noSr||lnaPriv(u))?45:60); // v5.67: LNA-Privat-PKW ohne Sonderrechte
  const factor=(isAir||isBoat)?1:1.3;
  return (km*factor/speed)*60;
 }
@@ -4377,7 +4387,7 @@ function manageProposal(){
   ${proposal.length?proposal.map(u=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${vehicleLabelBlock(u)}</span><button onclick="removeProposedUnit('${String(u.id)}')">🗑️ Entfernen</button></div>`).join(""):`<p class="muted">Noch keine Fahrzeuge vorgeschlagen.</p>`}
   ${optionalOfferHTML(c,"manage")}
   <label style="margin-top:14px">Verfügbares Fahrzeug hinzufügen</label>
-  ${unitPickHTML("manualAddUnit",available.map(u=>unitItem(u,"",isLNA(u)?"Privat-PKW, nicht ortbar":geographicRank(u)<999?`ca. ${estimatedEtaMinutes(u)} min`:statusName(String(u.status)))))}
+  ${unitPickHTML("manualAddUnit",available.map(u=>unitItem(u,"",lnaPriv(u)?"Privat-PKW, nicht ortbar":geographicRank(u)<999?`ca. ${estimatedEtaMinutes(u)} min`:statusName(String(u.status)))))}
   <div class="row" style="margin-top:10px"><button class="primary" onclick="addManualUnit()">➕ Hinzufügen</button></div>
  </div>`;
 }
@@ -4679,7 +4689,7 @@ function resourcePickerCatsHTML(mode){
  const icon=o=>(typeof ORG_ICON!=="undefined"&&ORG_ICON[o])||"🚗";
  if(pickerCat==="nb"&&!realEx())pickerCat="quick";
  const tabs=`<div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0 10px">${[["quick","⭐ Häufig"],...orgs.map(o=>[o,`${icon(o)} ${o}`]),...(realEx()?[["nb","🤝 Nachbar-LKs (direkt)"]]:[])].map(([k,t])=>`<button class="${pickerCat===k?"primary":""}" onclick="setPickerCat(${esc(JSON.stringify(k))},'${mode}')">${esc(t)}</button>`).join("")}</div>`;
- const dist=u=>u&&isLNA(u)?"Privat-PKW, nicht ortbar":u&&geographicRank(u)<999?`ca. ${estimatedEtaMinutes(u)} min`:"verfügbar";
+ const dist=u=>u&&lnaPriv(u)?"Privat-PKW, nicht ortbar":u&&geographicRank(u)<999?`ca. ${estimatedEtaMinutes(u)} min`:"verfügbar";
  const btn=(t,label,org)=>{const u=chooseAvailableByType(t,org);const typeArg=JSON.stringify(t).replace(/"/g,"'");
    return `<button ${u?"":"disabled"} onclick="addResourceType(${typeArg},'${mode}'${org?`,${esc(JSON.stringify(org))}`:""})">${esc(label||(Array.isArray(t)?t.join("/"):t))}${!label&&!Array.isArray(t)&&u&&u.org==="Feuerwehr"&&fwTypeLong(t)?`<span style="display:block;font-size:11px;font-weight:500">${esc(fwTypeLong(t))}</span>`:""}<small style="display:block">${u?`${esc(u.opta||u.name)} · ${dist(u)}<span style="display:block;margin-top:2px">${statusPill(u)}</span>`:"nicht verfügbar"}</small></button>`};
  if(pickerCat==="nb"){ // v6.06: Realübung – Nachbar-Fahrzeuge ohne Anruf direkt alarmieren
@@ -7169,7 +7179,7 @@ function evaluate0(){
  c.neighborProposal=selected.filter(x=>x.neighbor).map(x=>x.id);
  c.proposal=selected;
  c.abPlans=abPlans;
- c.suggestion=selected.map(x=>x.wlfFor?`${x.opta||x.name} – WLF (holt ${x.wlfFor} an der FTZ${x.wlfBusy?`, kommt von Einsatz #${x.wlfFrom} und setzt dort ab`:""} · ca. ${x.wlfTotal} min)`:x.abWith?`${x.opta||x.name} – ${x.type} (auf ${x.abWith})`:x.missing?`⚠️ ${x.type} (${x.org||"beliebig"}) nicht verfügbar`:x.neighbor?`🤝 ${x.opta} – ${x.type} (Nachbar-LK ${x.district}, ca. ${x.neighborEta} min)`:`${x.opta||x.name} – ${x.type}${x.firstResponder?" (First Responder)":""}${crossAreaLabel(x)}${isLNA(x)?" (Privat-PKW, nicht ortbar)":Number.isFinite(geographicRank(x))&&geographicRank(x)<999?` (ca. ${estimatedEtaMinutes(x)} min)`:``}`).join(" · ");
+ c.suggestion=selected.map(x=>x.wlfFor?`${x.opta||x.name} – WLF (holt ${x.wlfFor} an der FTZ${x.wlfBusy?`, kommt von Einsatz #${x.wlfFrom} und setzt dort ab`:""} · ca. ${x.wlfTotal} min)`:x.abWith?`${x.opta||x.name} – ${x.type} (auf ${x.abWith})`:x.missing?`⚠️ ${x.type} (${x.org||"beliebig"}) nicht verfügbar`:x.neighbor?`🤝 ${x.opta} – ${x.type} (Nachbar-LK ${x.district}, ca. ${x.neighborEta} min)`:`${x.opta||x.name} – ${x.type}${x.firstResponder?" (First Responder)":""}${crossAreaLabel(x)}${lnaPriv(x)?" (Privat-PKW, nicht ortbar)":Number.isFinite(geographicRank(x))&&geographicRank(x)<999?` (ca. ${estimatedEtaMinutes(x)} min)`:``}`).join(" · ");
  c.sr=sr;
 }
 

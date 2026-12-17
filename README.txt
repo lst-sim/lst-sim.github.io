@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.45:
+- LNA und OrgL im Gebiet einer Berufsfeuerwehr (Wilhelmshaven, Stadt Oldenburg, Emden, Delmenhorst, Bremen, Bremerhaven – oder Standort „BF …“/„FuRW“) kommen von der Wache: immer ortbar, sofort ausrückbereit, mit Sonderrechten, Wachen-Symbol statt 🚗. Kein „Privat-PKW, nicht ortbar“ mehr.
+- Überall sonst (z. B. LNA Friesland) bleibt es beim Privat-PKW.
+- Übung Bremen: LNA-Beschreibung angepasst.
+
 Version 7.44:
 - Alle Hubschrauber (RTH, ITH, KTH, HOH) transportieren nur liegend (1 Patient) – in allen Szenarien, auch bei selbst angelegten Maschinen.
 - Landkreis eines Fahrzeugs ohne eigene Angabe kommt jetzt aus dem Standort statt pauschal „Friesland“: z. B. Christoph 6/Weser → Stadt Bremen, Northern 06/10/Hoist 4 → LK Aurich, Lifeliner 4 → Provinz Drenthe (NL), Christoph Niedersachsen → Region Hannover, Seenotretter Borkum → LK Leer, Polizei/KV-Dienst Wilhelmshaven → Stadt Wilhelmshaven, Polizei in Ostfriesland und GOL → jeweiliger Kreis.
