@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.48:
+- Sperrungen: keine ausgedachten Pauschalzeiten mehr. Bei einer Vollsperrung wird eine echte Umleitung gesucht (OSRM: erst Alternativrouten, sonst Routen über Zwischenpunkte links/rechts der Sperrung, die schnellste ohne Sperrung). Die Mehrzeit ergibt sich aus Umleitung ÷ direkter Route (Fahrzeit laut Routenplaner) und wird auf die Fahrzeit des Fahrzeugs angewendet. Auf der Karte fährt das Fahrzeug die Umleitung; die Besatzung meldet die Umleitung per SDS mit der berechneten Mehrzeit. Auch im Navi der Fahrzeug-App.
+- Solange die Umleitung noch berechnet wird oder ohne Verbindung zum Routenplaner: keine Mehrzeit (statt einer geschätzten).
+- Neu: Teilsperrung (halbseitig/Fahrstreifen) getrennt von der Vollsperrung – beim Eintragen wählbar, auf der Karte orange gestrichelt. Autobahn: Vollsperrung (gesperrt bzw. „Sperrung“-Meldung), Teilsperrung (Fahrstreifen gesperrt laut Autobahn GmbH), sonst Baustelle. Simulierte halbseitige Baustellen sind Teilsperrungen.
+- Teilsperrungen, Baustellen und Gefahrenstellen bleiben befahrbar und kosten keine Zusatzzeit, weil der echte Zeitverlust dort nicht bekannt ist.
+
 Version 7.47:
 - Fehler behoben: Selbst angelegte Fahrzeuge außerhalb Frieslands (z. B. LNA/OrgL der BF Oldenburg) wurden über die Friesland-Nummernlogik bzw. ohne gefundene Wache in Friesland/Wilhelmshaven verortet. Jetzt: Wache aus den Regionsdaten (z. B. „BF Oldenburg FuRW 1 (RD)“ = Feuer- und Rettungswache 1), sonst Ortsmitte des Standorts; die Friesland-Nummernlogik gilt nur noch für Friesland. Seit v7.45 fiel das auf, weil LNA/OrgL der BF ortbar sind.
 - Wachenpunkt auf der Karte auch für solche Wachen.

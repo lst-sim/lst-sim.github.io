@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.47</span>
+  <span id="versionTag" class="tb-ver">v7.48</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2710,7 +2710,9 @@ async function roadPump(){
    const ctl=typeof AbortController!=="undefined"?new AbortController():null, t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},8000);
    const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${(+a[1]).toFixed(6)},${(+a[0]).toFixed(6)};${(+b[1]).toFixed(6)},${(+b[0]).toFixed(6)}?overview=full&geometries=geojson&annotations=duration&alternatives=true`,ctl?{signal:ctl.signal}:{});
    clearTimeout(t);
-   const j=await res.json(); const pick=rcPickRoute(j&&j.routes,[+a[0],+a[1]],[+b[0],+b[1]]); const rt=pick.rt; // v7.46: um Vollsperrungen herum
+   const j=await res.json(); let pick=rcPickRoute(j&&j.routes,[+a[0],+a[1]],[+b[0],+b[1]]); // v7.46/v7.48: um Vollsperrungen herum
+   if(pick.need){const d=await rcFindDetour([+a[0],+a[1]],[+b[0],+b[1]],pick.need,j.routes[0],false);if(d)pick=d;else pick.noDetour=pick.need.map(x=>x.title)}
+   const rt=pick.rt;
    if(!rt||!rt.geometry||!(rt.geometry.coordinates||[]).length)throw new Error("keine Route");
    let pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);
    let durs=rt.legs&&rt.legs[0]&&rt.legs[0].annotation&&rt.legs[0].annotation.duration;
@@ -2720,7 +2722,7 @@ async function roadPump(){
    durs=[dd([+a[0],+a[1]],pts[0]),...durs,dd(pts[pts.length-1],[+b[0],+b[1]])];
    pts=[[+a[0],+a[1]],...pts,[+b[0],+b[1]]];
    const cum=[0]; durs.forEach(d=>cum.push(cum[cum.length-1]+Math.max(0,+d||0)));
-   ROAD_CACHE[k]={coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance,rcDetour:pick.detour,rcAvoided:pick.avoided};
+   ROAD_CACHE[k]={coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance,rcRatio:pick.ratio||1,rcAvoided:pick.avoided||[],rcNoDetour:pick.noDetour};
    const keys=Object.keys(ROAD_CACHE); if(keys.length>600)keys.slice(0,200).forEach(x=>delete ROAD_CACHE[x]);
    if(currentPage==="karte")try{renderVehiclePositionsOnMap()}catch(e){}
  }catch(e){
@@ -3758,7 +3760,7 @@ function wxOpen(){
 // 3) von Hand auf der Einsatzkarte eingetragene Sperrungen.
 // Fahrzeuge planen die Route um Vollsperrungen herum (wenn eine Straßenroute verfügbar ist) bzw. rechnen eine Umleitung ein.
 var RC_LIVE=[], RC_LIVE_AT=0, RC_LIVE_ERR="", rcPickMode=false;
-const RC_KIND={voll:{lab:"Vollsperrung",ic:"⛔",col:"#dc2626",pen:4},baustelle:{lab:"Baustelle (Engstelle/Ampel)",ic:"🚧",col:"#f97316",pen:1},gefahr:{lab:"Gefahrenstelle",ic:"⚠️",col:"#eab308",pen:0.5}};
+const RC_KIND={voll:{lab:"Vollsperrung",ic:"⛔",col:"#dc2626"},teil:{lab:"Teilsperrung (halbseitig/Fahrstreifen)",ic:"🚧",col:"#ea580c"},baustelle:{lab:"Baustelle",ic:"🏗️",col:"#f59e0b"},gefahr:{lab:"Gefahrenstelle",ic:"⚠️",col:"#eab308"}}; // v7.48: + Teilsperrung
 function rcAutobahnen(){
  const sc=String(currentScenarioId||"");
  if(/bremen/.test(sc))return ["A1","A27","A28","A281"];
@@ -3779,8 +3781,9 @@ async function rcFetchLive(){
        const la=+(it.coordinate&&it.coordinate.lat), lo=+(it.coordinate&&it.coordinate.long); if(!numOk(la)||!numOk(lo))continue;
        if(haversine(C[0],C[1],la,lo)>75)continue;
        const blocked=String(it.isBlocked)==="true"||svc==="closure"||it.display_type==="CLOSURE";
+       const lanes=(it.impact&&Array.isArray(it.impact.symbols))?it.impact.symbols:[], laneClosed=lanes.includes("CLOSED")||/Fahrstreifen|einspurig|verengt|gesperrt/i.test((it.description||[]).join(" "));
        const line=it.geometry&&Array.isArray(it.geometry.coordinates)?it.geometry.coordinates.filter(p=>Array.isArray(p)).map(p=>[+p[1],+p[0]]):null;
-       out.push({id:"ab-"+String(it.identifier||la+","+lo).slice(0,90),kind:blocked?"voll":"baustelle",lat:la,lng:lo,r:80,line:line&&line.length>1?line:null,
+       out.push({id:"ab-"+String(it.identifier||la+","+lo).slice(0,90),kind:blocked?"voll":laneClosed?"teil":"baustelle",lat:la,lng:lo,r:80,line:line&&line.length>1?line:null,
          title:String(it.title||road).replace(/\s+\|\s+/," | "),note:[String(it.subtitle||"").trim(),...(it.description||[]).filter(Boolean).slice(0,6)].join(" · "),src:"Autobahn GmbH (live)",road,ab:true});
      }
    }catch(e){}
@@ -3821,7 +3824,7 @@ async function rcSimTick(n){
    const r=await fetch(`https://router.project-osrm.org/nearest/v1/driving/${lo.toFixed(6)},${la.toFixed(6)}?number=1`);
    const j=await r.json(); const w=j&&j.waypoints&&j.waypoints[0]; if(!w||!w.location||(w.distance||0)>400)return;
    const name=w.name||"Gemeindestraße", x=rnd();
-   const kind=x<0.68?"baustelle":"voll";
+   const kind=x<0.68?"teil":"voll";
    const what=kind==="voll"?["Kanalbauarbeiten","Fahrbahnerneuerung","Brückenarbeiten","Leitungsbau"][Math.floor(rnd()*4)]:["Leitungsbau, halbseitig mit Ampel","Fahrbahnausbesserung, Engstelle","Glasfaserausbau, halbseitig","Gehwegbau, Fahrbahn verengt"][Math.floor(rnd()*4)];
    const days=kind==="voll"?2+Math.floor(rnd()*12):3+Math.floor(rnd()*25);
    db.roadClosures.push({id,kind,lat:+w.location[1],lng:+w.location[0],r:kind==="voll"?60:50,title:`${name} (${tw[0]})`,note:what,src:"sim",created:now,until:now+days*86400000});
@@ -3853,61 +3856,82 @@ function rcRouteHits(pts,cl,from,to){
  return false;
 }
 function rcBlocking(cl){return cl.kind==="voll"}
-// Zusatzzeit (min) für eine Fahrt von a nach b
+// Zusatzzeit (min) für eine Fahrt von a nach b – nur aus einer echten Umleitungsroute (OSRM), keine Pauschalen.
+// Vollsperrungen werden umfahren; Baustellen/Gefahrenstellen sind nur Hinweise (Zeitverlust dort nicht bekannt).
+function rcBlockingNear(from,to){
+ const act=rcActive().filter(rcBlocking); if(!act.length)return [];
+ const d=rcPtDistKm(from,to);
+ return act.filter(cl=>{const pts=cl.line?cl.line.filter((p,i)=>i%Math.max(1,Math.floor(cl.line.length/10))===0):[[cl.lat,cl.lng]];return pts.some(p=>rcSegDistKm(p,from,to)<Math.max(3,d*0.35))});
+}
 function rcLegPenalty(from,to,u){
- const res={min:0,names:[]};
+ const res={min:0,names:[],pending:false};
  if(!from||!to||(u&&(isAirUnit(u)||(typeof waterCapable==="function"&&waterCapable(u)&&!["RTW","NEF","KTW"].includes(u.type)))))return res;
- const act=rcActive(); if(!act.length)return res;
+ if(rcPtDistKm(from,to)<0.2||!rcBlockingNear(from,to).length)return res;
  const rc=ROAD_CACHE[roadKey(from,to)];
- if(rc&&rc.coords){
-   if(rc.rcDetour>0){res.min+=rc.rcDetour;res.names.push(...(rc.rcAvoided||[]))}
-   for(const cl of act){if(rcRouteHits(rc.coords,cl,from,to)){const p=cl.ab?(rcBlocking(cl)?6:1.5):(RC_KIND[cl.kind]||RC_KIND.gefahr).pen;res.min+=rcBlocking(cl)&&rc.rcDetour?0:p;res.names.push(cl.title)}}
- }else{
-   const seg=[from,to], d=rcPtDistKm(from,to); if(d<0.2)return res;
-   const brg=(a,b)=>Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0]);
-   for(const cl of act){
-     if(cl.line){ // Autobahn: nur wenn die Fahrt ungefähr entlang führt (nicht nur kreuzt)
-       if(d<8)continue; const L=cl.line, step=Math.max(1,Math.floor(L.length/15)), smp=L.filter((p,i)=>i%step===0), near=smp.filter(p=>rcSegDistKm(p,from,to)<1.2).length;
-       const par=Math.abs(Math.sin(brg(from,to)-brg(L[0],L[L.length-1])))<0.45;
-       if(near>=Math.min(3,Math.ceil(smp.length/3))&&par){res.min+=rcBlocking(cl)?6:1.5;res.names.push(cl.title)}
-       continue;
-     }
-     if(rcPtDistKm(to,[cl.lat,cl.lng])<0.15||rcPtDistKm(from,[cl.lat,cl.lng])<0.15)continue;
-     if(rcSegDistKm([cl.lat,cl.lng],from,to)<=(cl.r||60)/1000+0.25){res.min+=(RC_KIND[cl.kind]||RC_KIND.gefahr).pen;res.names.push(cl.title)}
-   }
+ if(!rc||rc.pending||rc.fail){if(!rc)try{roadRoute(from,to)}catch(e){};res.pending=!(rc&&rc.fail);return res}
+ if(rc.rcRatio>1){
+   const km=rcPtDistKm(from,to), base=u?travelMinutes(u,km,unitCallIsR0(u)):(km*1.3/60)*60;
+   res.min=Math.round(Math.max(0,base*(rc.rcRatio-1))*10)/10; res.names=rc.rcAvoided||[];
  }
- res.min=Math.min(15,Math.round(res.min*10)/10);
  return res;
 }
-// gespeicherte Zusatzzeit je Fahrt (bleibt während der Fahrt gleich); bei Vollsperrung kurze SDS der Besatzung
+// Zusatzzeit je Fahrt: wird festgeschrieben, sobald die Umleitungsroute berechnet ist; dann SDS der Besatzung
 function rcPenFor(u,phase,from,to){
  try{
    const since=phase==="7"?u.status7Since:u.status3Since; if(!since||!from||!to)return 0;
    const k=phase+":"+since;
-   if(u._rcPenK!==k){
-     const r=rcLegPenalty(from,to,u); u._rcPenK=k; u._rcPenMin=r.min; u._rcPenN=r.names.slice(0,2).join(", ");
-     if(r.min>=3&&!IS_MONITOR&&typeof crewSds==="function"&&!isAirUnit(u)){const call=findUnitCall(u);setTimeout(()=>{try{crewSds(u,call,`Umleitung wegen Sperrung (${u._rcPenN}) – ca. +${Math.round(r.min)} min.`);save()}catch(e){}},(20+Math.random()*60)*1000)}
+   if(u._rcPenK!==k||u._rcPenPend){
+     const r=rcLegPenalty(from,to,u);
+     if(u._rcPenK!==k||!r.pending){u._rcPenK=k;u._rcPenMin=r.min;u._rcPenN=r.names.slice(0,2).join(", ");u._rcPenPend=r.pending&&Date.now()-since<3*60000;
+       if(!r.pending&&r.min>=1&&!IS_MONITOR&&typeof crewSds==="function"&&!isAirUnit(u)){const call=findUnitCall(u);setTimeout(()=>{try{crewSds(u,call,`Umleitung wegen Sperrung (${u._rcPenN}) – laut Route ca. +${Math.round(r.min)} min.`);save()}catch(e){}},(15+Math.random()*40)*1000)}}
    }
    return +u._rcPenMin||0;
  }catch(e){return 0}
 }
-// beste von mehreren OSRM-Routen: erste ohne Vollsperrung
+function rcRouteHitList(rt,a,b){const act=rcActive().filter(rcBlocking);const pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);return act.filter(cl=>rcRouteHits(pts,cl,a,b))}
+// erste OSRM-Alternative ohne Vollsperrung; sonst muss eine Umleitung über Zwischenpunkte gesucht werden
 function rcPickRoute(routes,a,b){
- const act=rcActive().filter(rcBlocking); if(!act.length||!routes||routes.length<2)return {rt:routes&&routes[0],detour:0,avoided:[]};
- const hitsOf=rt=>{const pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);return act.filter(cl=>rcRouteHits(pts,cl,a,b))};
- const h0=hitsOf(routes[0]); if(!h0.length)return {rt:routes[0],detour:0,avoided:[]};
- for(let i=1;i<routes.length;i++){const h=hitsOf(routes[i]);if(!h.length)return {rt:routes[i],detour:Math.max(0,Math.round((routes[i].duration-routes[0].duration)/6)/10),avoided:h0.map(x=>x.title)}}
- return {rt:routes[0],detour:0,avoided:[]};
+ if(!routes||!routes.length)return {rt:null,ratio:1,avoided:[]};
+ if(!rcActive().some(rcBlocking))return {rt:routes[0],ratio:1,avoided:[]};
+ const h0=rcRouteHitList(routes[0],a,b); if(!h0.length)return {rt:routes[0],ratio:1,avoided:[]};
+ for(let i=1;i<routes.length;i++){if(!rcRouteHitList(routes[i],a,b).length)return {rt:routes[i],ratio:Math.max(1,routes[i].duration/Math.max(1,routes[0].duration)),avoided:h0.map(x=>x.title)}}
+ return {rt:routes[0],ratio:1,avoided:[],need:h0};
+}
+// echte Umleitung: Route über Zwischenpunkte seitlich der Sperrung (0,4 / 1 / 2,5 / 5 km), schnellste ohne Sperrung
+async function rcFindDetour(a,b,hits,base,steps){
+ const cl=hits[0], cp=cl.line?cl.line[Math.floor(cl.line.length/2)]:[cl.lat,cl.lng];
+ const pts=base.geometry.coordinates.map(([x,y])=>[y,x]);
+ let bi=0,bd=1e9; pts.forEach((p,i)=>{const d=rcPtDistKm(p,cp);if(d<bd){bd=d;bi=i}});
+ const p1=pts[Math.max(0,bi-3)], p2=pts[Math.min(pts.length-1,bi+3)];
+ const kx=111*Math.cos(cp[0]*Math.PI/180); let dx=(p2[1]-p1[1])*kx, dy=(p2[0]-p1[0])*111; const n=Math.hypot(dx,dy)||1; dx/=n; dy/=n;
+ const extra=cl.line?Math.min(8,rcPtDistKm(cl.line[0],cl.line[cl.line.length-1])/2):(cl.r||60)/1000;
+ for(const dist of [0.4,1,2.5,5].map(x=>x+extra)){
+   const found=[];
+   for(const side of [1,-1]){
+     const vy=cp[0]+side*(dx*dist)/111, vx=cp[1]+side*(-dy*dist)/kx; // senkrecht zur Fahrtrichtung
+     try{
+       await new Promise(r=>setTimeout(r,400));
+       const url=`https://router.project-osrm.org/route/v1/driving/${(+a[1]).toFixed(6)},${(+a[0]).toFixed(6)};${vx.toFixed(6)},${vy.toFixed(6)};${(+b[1]).toFixed(6)},${(+b[0]).toFixed(6)}?overview=full&geometries=geojson${steps?"&steps=true":"&annotations=duration"}`;
+       const j=await (await fetch(url)).json(); const rt=j&&j.routes&&j.routes[0];
+       if(rt&&rt.geometry&&!rcRouteHitList(rt,a,b).length)found.push(rt);
+     }catch(e){}
+   }
+   if(found.length){found.sort((x,y)=>x.duration-y.duration);const rt=found[0];
+     // Annotationen der Teilstrecken zusammenführen (für die Bewegung auf der Karte)
+     if(!steps&&rt.legs&&rt.legs.length>1){const all=[];rt.legs.forEach(l=>{if(l.annotation&&l.annotation.duration)all.push(...l.annotation.duration)});rt.legs=[{annotation:{duration:all}}]}
+     return {rt,ratio:Math.max(1,rt.duration/Math.max(1,base.duration)),avoided:hits.map(x=>x.title),detour:true}}
+ }
+ return null;
 }
 // ─── Karte ───
 function rcPopupHTML(cl){
  const K=RC_KIND[cl.kind]||RC_KIND.gefahr, until=cl.until?new Date(cl.until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
- return `<b>${K.ic} ${esc(cl.ab&&cl.kind==="baustelle"?"Baustelle":K.lab)}</b><br>${esc(cl.title||"")}${cl.note?`<br><small>${esc(cl.note).slice(0,400)}</small>`:""}<br><small class="muted">${esc(cl.src==="sim"?"simuliert (Übung)":cl.src==="manuell"?"von Hand eingetragen":cl.src||"")}${until?` · bis ${until}`:""}</small>${!cl.ab?`<br><button style="margin-top:6px" onclick="rcDelete('${esc(cl.id)}')">🗑️ Aufheben</button>`:""}`;
+ return `<b>${K.ic} ${esc(K.lab)}</b><br>${esc(cl.title||"")}${cl.note?`<br><small>${esc(cl.note).slice(0,400)}</small>`:""}<br><small class="muted">${esc(cl.src==="sim"?"simuliert (Übung)":cl.src==="manuell"?"von Hand eingetragen":cl.src||"")}${until?` · bis ${until}`:""}</small>${!cl.ab?`<br><button style="margin-top:6px" onclick="rcDelete('${esc(cl.id)}')">🗑️ Aufheben</button>`:""}`;
 }
 function rcDrawInto(group){
  for(const cl of rcActive()){
    const K=RC_KIND[cl.kind]||RC_KIND.gefahr;
-   if(cl.line){L.polyline(cl.line,{color:K.col,weight:cl.kind==="voll"?7:5,opacity:.75,dashArray:cl.kind==="voll"?null:"8 6"}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260})}
+   if(cl.line){L.polyline(cl.line,{color:K.col,weight:cl.kind==="voll"?7:cl.kind==="teil"?6:5,opacity:.8,dashArray:cl.kind==="voll"?null:cl.kind==="teil"?"12 6":"4 6"}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260})}
    else L.circle([cl.lat,cl.lng],{radius:cl.r||60,color:K.col,weight:2,fillOpacity:.18}).addTo(group);
    const ic=L.divIcon({html:`<div data-keep-emoji style="font-size:18px;line-height:20px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))">${K.ic}</div>`,className:"",iconSize:[22,22],iconAnchor:[11,11]});
    L.marker([cl.lat,cl.lng],{icon:ic,zIndexOffset:500}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260});
@@ -3932,7 +3956,7 @@ async function rcFromMap(lat,lng){
  let name="";
  try{const r=await fetch(`https://router.project-osrm.org/nearest/v1/driving/${lng.toFixed(6)},${lat.toFixed(6)}?number=1`);const j=await r.json();const w=j&&j.waypoints&&j.waypoints[0];if(w&&(w.distance||0)<80){name=w.name||"";lat=+w.location[1];lng=+w.location[0]}}catch(e){}
  showModal(`<h2 style="margin:0 0 8px">🚧 Sperrung eintragen</h2>
-  <label>Art</label><select id="rcKind"><option value="voll">⛔ Vollsperrung</option><option value="baustelle">🚧 Baustelle / Engstelle</option><option value="gefahr">⚠️ Gefahrenstelle</option></select>
+  <label>Art</label><select id="rcKind"><option value="voll">⛔ Vollsperrung (keine Durchfahrt)</option><option value="teil">🚧 Teilsperrung (halbseitig/Fahrstreifen)</option><option value="baustelle">🏗️ Baustelle (befahrbar)</option><option value="gefahr">⚠️ Gefahrenstelle</option></select>
   <label>Bezeichnung</label><input id="rcTitle" value="${esc(name)}" placeholder="z. B. Hauptstraße, Ölspur, Veranstaltung">
   <label>Grund / Hinweis (optional)</label><input id="rcNote" placeholder="z. B. Unfall, Wasserrohrbruch, Umzug">
   <div class="row" style="gap:8px"><div style="flex:1"><label>Länge/Umkreis</label><select id="rcR"><option value="30">ca. 30 m</option><option value="60" selected>ca. 60 m</option><option value="150">ca. 150 m</option><option value="300">ca. 300 m</option><option value="600">ca. 600 m</option></select></div>
@@ -3947,9 +3971,9 @@ function rcSaveManual(lat,lng){
 }
 function rcListOpen(){
  const act=rcActive().sort((a,b)=>(a.src==="manuell"?0:a.src==="sim"?1:2)-(b.src==="manuell"?0:b.src==="sim"?1:2));
- const row=cl=>{const K=RC_KIND[cl.kind]||RC_KIND.gefahr;return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row between" style="gap:6px"><span><b>${K.ic} ${esc(cl.title||K.lab)}</b><br><small class="muted">${esc(cl.ab&&cl.kind==="baustelle"?"Baustelle":K.lab)} · ${esc(cl.src==="sim"?"simuliert":cl.src==="manuell"?"von Hand":"Autobahn GmbH")}${cl.until?` · bis ${new Date(cl.until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="row" style="gap:4px"><button onclick="closeModal();try{leafletMap&&leafletMap.setView([${cl.lat},${cl.lng}],15)}catch(e){}">📍</button>${!cl.ab?`<button onclick="rcDelete('${esc(cl.id)}');rcListOpen()">🗑️</button>`:""}</span></div></div>`};
+ const row=cl=>{const K=RC_KIND[cl.kind]||RC_KIND.gefahr;return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row between" style="gap:6px"><span><b>${K.ic} ${esc(cl.title||K.lab)}</b><br><small class="muted">${esc(K.lab)} · ${esc(cl.src==="sim"?"simuliert":cl.src==="manuell"?"von Hand":"Autobahn GmbH")}${cl.until?` · bis ${new Date(cl.until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="row" style="gap:4px"><button onclick="closeModal();try{leafletMap&&leafletMap.setView([${cl.lat},${cl.lng}],15)}catch(e){}">📍</button>${!cl.ab?`<button onclick="rcDelete('${esc(cl.id)}');rcListOpen()">🗑️</button>`:""}</span></div></div>`};
  showModal(`<h2 style="margin:0 0 6px">🚧 Sperrungen und Baustellen</h2>
-  <div class="muted" style="font-size:13px">Fahrzeuge fahren um Vollsperrungen herum bzw. rechnen die Umleitung ein. Autobahn: ${db.rcLiveOn===false?"aus":RC_LIVE_ERR?esc(RC_LIVE_ERR):RC_LIVE_AT?`live, Stand ${new Date(RC_LIVE_AT).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"wird geladen …"}</div>
+  <div class="muted" style="font-size:13px">Um Vollsperrungen fahren die Fahrzeuge auf einer echten Umleitungsroute herum (Zeit laut Route). Teilsperrungen, Baustellen und Gefahrenstellen bleiben befahrbar und sind Hinweise. Autobahn: ${db.rcLiveOn===false?"aus":RC_LIVE_ERR?esc(RC_LIVE_ERR):RC_LIVE_AT?`live, Stand ${new Date(RC_LIVE_AT).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"wird geladen …"}</div>
   <div style="max-height:55vh;overflow:auto;margin:6px 0">${act.length?act.map(row).join(""):`<p class="muted">Keine Sperrungen.</p>`}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">
    <button onclick="db.rcSimOn=db.rcSimOn===false;save();rcChanged(false);if(db.rcSimOn!==false)rcSimTick();rcListOpen()">${db.rcSimOn===false?"Simulierte Baustellen an":"Simulierte Baustellen aus"}</button>
@@ -12557,7 +12581,7 @@ async function naviFetchRoute(from,tgt){
    if(NAV.noRoute)throw new Error("ohne Route"); // v5.71: Navi ohne Routing – nur Richtung und Luftlinie
    const url=`https://router.project-osrm.org/route/v1/driving/${from[1].toFixed(6)},${from[0].toFixed(6)};${tgt.lng.toFixed(6)},${tgt.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true&alternatives=true`;
    const res=await fetch(url); if(!res.ok)throw new Error("HTTP "+res.status);
-   const js=await res.json(); let pk=null; try{pk=rcPickRoute(js.routes,from,[tgt.lat,tgt.lng])}catch(e){} // v7.46: um Vollsperrungen herum
+   const js=await res.json(); let pk=null; try{pk=rcPickRoute(js.routes,from,[tgt.lat,tgt.lng]);if(pk&&pk.need){const d=await rcFindDetour(from,[tgt.lat,tgt.lng],pk.need,js.routes[0],true);if(d)pk=d}}catch(e){} // v7.46/v7.48: um Vollsperrungen herum
    const R=naviBuildRoute(pk&&pk.rt?{routes:[pk.rt]}:js,tgt); if(!R)throw new Error("keine Route");
    if(pk&&pk.avoided&&pk.avoided.length)try{toast("🚧 Umleitung: "+pk.avoided.slice(0,2).join(", "))}catch(e){}
    NAV.route=R; NAV.idx=0; NAV.said={}; NAV.err="";
