@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#1b1f24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ORGL-Karte">
+<meta name="apple-mobile-web-app-title" content="Einsatzleitung">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<title>ORGL-Lagekarte</title>
+<title>Einsatzleitung</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,7 +146,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
   <button id="dDone">Fertig</button>
 </div>
 <div class="bar">
-  <h1>ORGL-Karte<small id="sub"></small></h1>
+  <h1>Einsatzleitung<small id="sub"></small></h1>
   <button id="bAdmChip" class="chip" hidden>Admin</button>
   <button id="bRefresh" class="round" title="Aktualisieren" aria-label="Aktualisieren"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <button id="bLayers" class="round" title="Ebenen" aria-label="Ebenen"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
@@ -212,6 +212,10 @@ const CAT = {
  pat:{n:"Sammelstelle / BHP",c:"#f57c00",l:"P",hatch:true,on:true},
  br:{n:"Bereit\u00ADstellungs\u00ADraum",c:"#fbc02d",l:"B",sq:true,hatch:true,on:false},
  kh:{n:"Krankenhaus",c:"#00838f",l:"K",on:true},
+ hyd:{n:"Hydrant",c:"#1565c0",l:"U",minZ:15,on:true},
+ lw:{n:"Löschwasser\u00ADentnahme",c:"#0097a7",l:"L",on:true},
+ slip:{n:"Slipanlage",c:"#00796b",l:"S",on:false},
+ rp:{n:"Rettungspunkt",c:"#37474f",l:"R",on:true},
  wka:{n:"Windrad",c:"#222",l:"✳",on:true},
  pwr:{n:"Freileitung",c:"#7b1fa2",l:"",line:true,on:true},
  own:{n:"Eigene Markierungen",c:"#ffb300",l:"✎",sq:true,on:true},
@@ -324,7 +328,10 @@ base["OSM Standard"].addTo(map);
 let curBase="OSM Standard";
 function setBase(n){map.removeLayer(base[curBase]);curBase=n;base[n].addTo(map);document.querySelectorAll("[data-base]").forEach(b=>b.classList.toggle("on",b.dataset.base===n));}
 L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
-const groups={};for(const k in CAT){groups[k]=L.layerGroup();if(CAT[k].on)groups[k].addTo(map);}
+const groups={};const LAYER_ON={};for(const k in CAT){groups[k]=L.layerGroup();LAYER_ON[k]=!!CAT[k].on;}
+function applyLayers(){const z=map.getZoom();for(const k in groups){const show=LAYER_ON[k]&&z>=(CAT[k]&&CAT[k].minZ||0);if(show&&!map.hasLayer(groups[k]))groups[k].addTo(map);else if(!show&&map.hasLayer(groups[k]))map.removeLayer(groups[k]);}try{syncPolys();}catch(e){}}
+function layerOn(k){LAYER_ON[k]=true;applyLayers();}
+applyLayers();map.on("zoomend",applyLayers);
 let DATA=null,boundaryLayer=null,me=null,meMk=null,meAcc=null,follow=false,watchId=null,estMk=null,est=null,crossMode=null;
 const $=id=>document.getElementById(id);
 let stT=null;const status=(t,keep)=>{const e=$("status");e.textContent=t;e.style.opacity=1;e.style.display="block";clearTimeout(stT);if(!keep)stT=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>{e.style.display="none";},400);},4000);};
@@ -352,7 +359,7 @@ async function loadKreis(k){if(KD.has(k.id)){KD.get(k.id)._last=Date.now();retur
  let d=null;try{const r=await fetch(`data/k/${k.id}.json?${k.t||""}`);if(r.ok)d=await r.json();else LOG.push(`${k.n}: HTTP ${r.status}`);}catch(e){LOG.push(`${k.n}: online nicht erreichbar`);}
  if(d)cacheKreis(k.id,d);else{try{d=JSON.parse(localStorage.getItem("orgl-k-"+k.id));if(d)LOG.push(`${k.n}: aus Offline-Speicher`);}catch(e){}}
  if(!d)return null;d._last=Date.now();KD.set(k.id,d);return d;}
-function rebuild(){const all=[...KD.values()];DATA={t:all.length?Math.min(...all.map(d=>d.t)):0,lz:[].concat(...all.map(d=>d.lz)),pts:[].concat(...all.map(d=>d.pts)).filter(p=>CAT[p.cat]),pwr:[].concat(...all.map(d=>d.pwr)),wka:[].concat(...all.map(d=>d.wka))};render();}
+function rebuild(){const all=[...KD.values()];DATA={t:all.length?Math.min(...all.map(d=>d.t)):0,lz:[].concat(...all.map(d=>d.lz)),pts:(()=>{const seen=new Set();return [].concat(...all.map(d=>d.pts)).filter(p=>!seen.has(p.id)&&seen.add(p.id));})().filter(p=>CAT[p.cat]),pwr:[].concat(...all.map(d=>d.pwr)),wka:[].concat(...all.map(d=>d.wka))};render();}
 function summary(){const c=map.getCenter(),k=kreisAt([c.lat,c.lng]);
  if(map.getZoom()<MIN_ZOOM&&!KD.size){status(`${KREISE.length} Kreise · reinzoomen oder Standort (◎), um Plätze zu laden`);return;}
  status(`${k?k.n+" · ":""}${DATA?DATA.lz.length:0} LP-Kandidaten · ${DATA?DATA.pts.length:0} Objekte${map.getZoom()<MIN_ZOOM?" · zum Nachladen reinzoomen":""}`);}
@@ -370,7 +377,7 @@ $("status").onclick=()=>{const ks=[...KD.values()].map(d=>d.kreis?d.kreis.n:"?")
 function icon(cat,size){const C=CAT[cat];size=size||18;return L.divIcon({className:"",iconSize:[size,size],iconAnchor:[size/2,size/2],html:`<div class="mk" style="width:${size}px;height:${size}px;background:${C.c};${C.sq?"border-radius:4px;":""}${cat==="lzD"?"color:#111;":""}">${C.l}</div>`});}
 // Schnell: Punkte als Canvas-Kreise (statt HTML), Umrisse erst ab Zoom 14
 const POLY_ZOOM=14;const polyGroups={};for(const k in CAT)polyGroups[k]=L.layerGroup();
-function syncPolys(){const z=map.getZoom();for(const k in polyGroups){const on=z>=POLY_ZOOM&&map.hasLayer(groups[k]);if(on&&!map.hasLayer(polyGroups[k]))polyGroups[k].addTo(map);else if(!on&&map.hasLayer(polyGroups[k]))map.removeLayer(polyGroups[k]);}}
+function syncPolys(){const z=map.getZoom();for(const k in polyGroups){const on=z>=POLY_ZOOM&&LAYER_ON[k];if(on&&!map.hasLayer(polyGroups[k]))polyGroups[k].addTo(map);else if(!on&&map.hasLayer(polyGroups[k]))map.removeLayer(polyGroups[k]);}}
 map.on("zoomend",syncPolys);
 // Schraffur als Canvas-Muster (diagonale Linien in der Farbe)
 const HATCH={};function hatch(col){if(HATCH[col])return HATCH[col];const c=document.createElement("canvas");c.width=c.height=10;const x=c.getContext("2d");
@@ -380,7 +387,8 @@ const HATCH_COLS=["#fbc02d","#f57c00"];const fillFor=(col,op)=>HATCH_COLS.includ
 // Kreis mit Buchstabe direkt auf dem Canvas (schnell auch bei Tausenden Punkten)
 const LetterMarker=L.CircleMarker.extend({_updatePath(){L.CircleMarker.prototype._updatePath.call(this);const r=this._renderer,ctx=r&&r._ctx,p=this._point;if(!ctx||!p||this._empty&&this._empty())return;
  ctx.save();ctx.fillStyle=this.options.textColor||"#fff";ctx.font="700 "+Math.round(this._radius*1.25)+"px 'Atkinson Hyperlegible',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(this.options.letter||"",p.x,p.y+0.5);ctx.restore();}});
-function hdot(c,col,r,stroke,txt){return new LetterMarker(c,{radius:r,color:stroke||"#fff",weight:2,fillColor:col,fillOpacity:1,letter:"H",textColor:txt||"#fff",bubblingMouseEvents:false});}
+function hdot(c,col,r,stroke,txt,letter){return new LetterMarker(c,{radius:r,color:stroke||"#fff",weight:2,fillColor:col,fillOpacity:1,letter:letter||"H",textColor:txt||"#fff",bubblingMouseEvents:false});}
+const HYD_L=p=>p.ht==="underground"?"U":p.ht==="pillar"?"Ü":p.ht==="wall"?"W":"H";
 function dot(c,col,r,stroke){return L.circleMarker(c,{radius:r,color:stroke||"#fff",weight:2,fillColor:col,fillOpacity:1,bubblingMouseEvents:false});}
 function render(){
  for(const k in groups)if(k!=="own"){groups[k].clearLayers();polyGroups[k].clearLayers();}
@@ -390,6 +398,8 @@ function render(){
  for(const p of DATA.pts){const C=CAT[p.cat];
   if(p.g)polyGroups[p.cat].addLayer(L.polygon(p.g.map(r=>[r]),Object.assign({color:C.c,weight:3,opacity:1},fillFor(C.c,.45))).on("click",()=>showPt(p)));
   if(p.cat==="heli"||p.cat==="kh")groups[p.cat].addLayer(L.marker(p.c,{icon:icon(p.cat,18)}).on("click",()=>showPt(p)));
+  else if(p.cat==="hyd")groups.hyd.addLayer(hdot(p.c,C.c,7,"#fff","#fff",HYD_L(p)).on("click",()=>showPt(p)));
+  else if(C.l&&/^(lw|slip|rp)$/.test(p.cat))groups[p.cat].addLayer(hdot(p.c,C.c,7,"#fff","#fff",C.l).on("click",()=>showPt(p)));
   else groups[p.cat].addLayer(dot(p.c,C.c,5).on("click",()=>showPt(p)));}
  for(const ln of DATA.pwr){const hv=parseInt(ln.v)>=60000;groups.pwr.addLayer(L.polyline(ln.g,{color:"#7b1fa2",weight:hv?2:1.5,opacity:.6,dashArray:ln.k==="minor_line"?"6 5":null,interactive:false}));}
  for(const w of DATA.wka){groups.wka.addLayer(dot(w.c,"#222",4).on("click",()=>showWKA(w)));}
@@ -421,10 +431,10 @@ function showLZ(z){
  ${posBlock(z.c)}
  <div class="note">Automatische Auswertung aus OSM. Hindernisse wie Bäume, Masten, Flutlichtmasten, Ballfangzäune und Gebäude sind nicht geprüft. Die Entscheidung über den Landeplatz trifft immer der Pilot.</div>`);}
 function showPt(p){const C=CAT[p.cat];
- const hint={pat:"Mögliche Patientensammelstelle / Behandlungsplatz / Betreuungsstelle. Verfügbarkeit, Schlüssel und Heizung vor Ort klären.",br:`Mögliche Fläche für Bereitstellungsraum (${(p.area||0).toLocaleString("de-DE")} m²).`,heli:p.aerodrome?"Flugplatz (OSM aeroway=aerodrome).":"In OSM als Hubschrauberlandeplatz eingetragen. Zulassung / Nachtfähigkeit nicht geprüft.",aed:"Zugänglichkeit (24/7?) vor Ort prüfen."}[p.cat]||"";
- const typ={school:"Schule",sports_hall:"Sporthalle",community_centre:"Gemeinde-/Dorfgemeinschaftshaus",hospital:"Krankenhaus",fire_station:"Feuerwehr",ambulance_station:"Rettungswache",police:"Polizei",defibrillator:"AED",helipad:"Hubschrauberlandeplatz",heliport:"Hubschrauberlandeplatz",aerodrome:"Flugplatz",parking:"Parkplatz",water_rescue:"Wasserrettung",lifeguard_base:"Wasserrettung",lifeguard_station:"Wasserrettung"}[p.typ]||p.typ;
- sheetOpen(`<h2>${C.n.split(" (")[0]}</h2><div><b>${p.n||"(ohne Namen)"}</b> · ${typ}</div>
- <div class="kv" style="margin-top:6px">${p.addr?`<b>Adresse</b><span>${p.addr}</span>`:""}${p.op?`<b>Betreiber</b><span>${p.op}</span>`:""}${p.tel?`<b>Telefon</b><span>${p.tel}</span>`:""}${p.acc?`<b>Zugang</b><span>${p.acc}</span>`:""}${p.ind?`<b>Innen</b><span>${p.ind}</span>`:""}</div>
+ const hint={pat:"Mögliche Patientensammelstelle / Behandlungsplatz / Betreuungsstelle. Verfügbarkeit, Schlüssel und Heizung vor Ort klären.",br:`Mögliche Fläche für Bereitstellungsraum (${(p.area||0).toLocaleString("de-DE")} m²).`,heli:p.aerodrome?"Flugplatz (OSM aeroway=aerodrome).":"In OSM als Hubschrauberlandeplatz eingetragen. Zulassung / Nachtfähigkeit nicht geprüft.",aed:"Zugänglichkeit (24/7?) vor Ort prüfen.",hyd:"Lage und Funktion vor Ort prüfen. Hydrantenschild beachten.",lw:"Zugänglichkeit und Wasserstand vor Ort prüfen.",slip:"Befahrbarkeit, Wasserstand und Zufahrt für Trailer vor Ort prüfen.",rp:"Rettungspunkt: Nummer an die Leitstelle melden, Zufahrt für Rettungsmittel."}[p.cat]||"";
+ const typ={school:"Schule",sports_hall:"Sporthalle",community_centre:"Gemeinde-/Dorfgemeinschaftshaus",hospital:"Krankenhaus",fire_station:"Feuerwehr",ambulance_station:"Rettungswache",police:"Polizei",defibrillator:"AED",helipad:"Hubschrauberlandeplatz",heliport:"Hubschrauberlandeplatz",aerodrome:"Flugplatz",parking:"Parkplatz",water_rescue:"Wasserrettung",lifeguard_base:"Wasserrettung",lifeguard_station:"Wasserrettung",fire_hydrant:{underground:"Unterflurhydrant",pillar:"Überflurhydrant",wall:"Wandhydrant",pipe:"Steigrohr"}[p.ht]||"Hydrant (Typ unbekannt)",suction_point:"Saugstelle",water_tank:"Löschwasserbehälter / Zisterne",fire_water_pond:"Löschteich",slipway:"Slipanlage"}[p.typ]||p.typ||"";
+ sheetOpen(`<h2>${C.n.split(" (")[0]}</h2><div><b>${p.n||typ||"(ohne Namen)"}</b>${p.n&&typ?", "+typ:""}</div>
+ <div class="kv" style="margin-top:6px">${p.addr?`<b>Adresse</b><span>${p.addr}</span>`:""}${p.op?`<b>Betreiber</b><span>${p.op}</span>`:""}${p.tel?`<b>Telefon</b><span>${p.tel}</span>`:""}${p.acc?`<b>Zugang</b><span>${p.acc}</span>`:""}${p.ind?`<b>Innen</b><span>${p.ind}</span>`:""}${p.ref?`<b>Nummer</b><span>${p.ref}</span>`:""}${p.dm?`<b>Nennweite</b><span>DN ${p.dm}</span>`:""}${p.pr?`<b>Druck</b><span>${p.pr}</span>`:""}${p.fl?`<b>Durchfluss</b><span>${p.fl}</span>`:""}${p.vol?`<b>Volumen</b><span>${p.vol}</span>`:""}</div>
  ${hint?`<div class="note" style="color:var(--fg)">${hint}</div>`:""}${posBlock(p.c)}<div class="note">Quelle: OpenStreetMap – nicht amtlich, kann veraltet oder unvollständig sein.</div>`);}
 function showWKA(w){sheetOpen(`<h2>Windenergieanlage</h2>${w.h?`<div>Höhe laut OSM: ${w.h} m</div>`:""}<div class="note">Luftfahrthindernis. Bei Anflug und Landeplatzwahl berücksichtigen.</div>${posBlock(w.c)}`);}
 window.copyTxt=async t=>{try{await navigator.clipboard.writeText(t);status("Kopiert: "+t);}catch(e){status(t);}};
@@ -466,11 +476,12 @@ function setEst(c){est=c;if(estMk)map.removeLayer(estMk);
  estMk.on("click",showNear);estMk.on("dragend",()=>{const l=estMk.getLatLng();est=[l.lat,l.lng];ensureKreise(kreiseNear(est,20000)).then(ch=>{if(ch)rebuild();showNear();});});
  $("bEst").classList.add("on");getWind(c);
  sheetOpen("<h2>Einsatzstelle</h2><div>Lade Daten im Umkreis …</div>");ensureKreise(kreiseNear(c,20000)).then(ch=>{if(ch)rebuild();showNear();});}
-function nearest(list,n){return list.map(x=>[x,dist(est,x.c)]).sort((a,b)=>a[1]-b[1]).slice(0,n);}
+function nearest(list,n){const out=[];for(const r of list.map(x=>[x,dist(est,x.c)]).sort((a,b)=>a[1]-b[1])){if(r[0].n&&out.some(o=>o[0].n===r[0].n&&dist(o[0].c,r[0].c)<300))continue;out.push(r);if(out.length>=n)break;}return out;}
 function showNear(){if(!DATA){sheetOpen("<h2>Einsatzstelle</h2><div>Daten noch nicht geladen.</div>");return;}
- const row=(x,d,fn)=>`<div class="near" onclick="${fn}"><span>${x.n||"(ohne Namen)"}${x.s?` · ${x.s}×${x.l} m`:""}${(x.dl!==undefined&&(x.dl<WARN_LINE_M||x.dw<WARN_WIND_M))?" ⚠":""}</span><span>${fmtD(d)} ${dirTxt(bearing(est,x.c))}</span></div>`;
+ const lbl=x=>x.n||({hyd:{underground:"Unterflurhydrant",pillar:"Überflurhydrant",wall:"Wandhydrant"}[x.ht]||(x.cat==="hyd"?"Hydrant":""),lw:{suction_point:"Saugstelle",water_tank:"Zisterne",fire_water_pond:"Löschteich"}[x.typ],slip:"Slipanlage",rp:"Rettungspunkt"}[x.cat])||"(ohne Namen)";
+ const row=(x,d,fn)=>`<div class="near" onclick="${fn}"><span>${lbl(x)}${x.dm?" DN "+x.dm:""}${x.s?` · ${x.s}×${x.l} m`:""}${(x.dl!==undefined&&(x.dl<WARN_LINE_M||x.dw<WARN_WIND_M))?" ⚠":""}</span><span>${fmtD(d)} ${dirTxt(bearing(est,x.c))}</span></div>`;
  const lzN=nearest(DATA.lz.filter(z=>z.cat==="lzN"),4),lzD=nearest(DATA.lz,4),heli=nearest(DATA.pts.filter(p=>p.cat==="heli"),2);
- const fx=nearest(FIX.filter(p=>p.c),5),pat=nearest(DATA.pts.filter(p=>p.cat==="pat"),4),kh=nearest(DATA.pts.filter(p=>p.cat==="kh"),3);
+ const fx=nearest(FIX.filter(p=>p.c),5),pat=nearest(DATA.pts.filter(p=>p.cat==="pat"),4),kh=nearest(DATA.pts.filter(p=>p.cat==="kh"),3),hy=nearest(DATA.pts.filter(p=>p.cat==="hyd"),5),lwN=nearest(DATA.pts.filter(p=>p.cat==="lw"),3),sl=nearest(DATA.pts.filter(p=>p.cat==="slip"),3),rpN=nearest(DATA.pts.filter(p=>p.cat==="rp"),2);
  window._near={};let i=0;const reg=(arr,f)=>arr.map(([x,d])=>{const k="n"+(i++);window._near[k]=()=>{map.setView(x.c,17);f(x);};return row(x,d,`_near.${k}()`);}).join("");
  sheetOpen(`<h2>Einsatzstelle</h2><div class="kv"><b>UTMREF</b><span>${mgrs(est[0],est[1])}</span>${(()=>{const a=DRAW.find(x=>x.c===ES_COL&&x.a);return a?`<b>Fläche</b><span>${fmtA(measure(a.p,true).a)}, ca. ${Math.round(measure(a.p,true).s)} × ${Math.round(measure(a.p,true).l)} m</span>`:""})()}${me?`<b>Von mir</b><span>${fmtD(dist(me,est))} ${dirTxt(bearing(me,est))}</span>`:""}</div>
  <div class="row"><button onclick="copyTxt('${mgrs(est[0],est[1])}')">UTMREF kopieren</button><button id="eMove">Neu setzen</button><button id="eDel">Entfernen</button></div>
@@ -480,6 +491,10 @@ function showNear(){if(!DATA){sheetOpen("<h2>Einsatzstelle</h2><div>Daten noch n
  <h3>Offizielle H-Plätze / Flugplätze</h3>${reg(heli,showPt)||"<div class='note'>keine in OSM</div>"}
  <h3>Patientensammelstelle / BHP</h3>${reg(pat,showPt)}
  ${fx.length?`<h3>Feste Punkte</h3>${reg(fx,showFix)}`:""}
+ <h3>Hydranten</h3>${reg(hy.filter(([,d])=>d<3000),showPt)||"<div class='note'>keine im Umkreis von 3 km in OSM eingetragen</div>"}
+ <h3>Löschwasserentnahme</h3>${reg(lwN.filter(([,d])=>d<5000),showPt)||"<div class='note'>keine im Umkreis von 5 km in OSM eingetragen</div>"}
+ ${sl.length?`<h3>Slipanlagen</h3>${reg(sl,showPt)}`:""}
+ ${rpN.length&&rpN[0][1]<5000?`<h3>Rettungspunkte</h3>${reg(rpN,showPt)}`:""}
  <h3>Krankenhaus (Luftlinie)</h3>${reg(kh,showPt)||"<div class='note'>keine im Kreis</div>"}
  <div class="note">Entfernungen Luftlinie. Marker „ES“ ist verschiebbar. ⚠ = Freileitung oder WEA in der Nähe.</div>`);
  $("eMove").onclick=()=>startCross("est");$("eDel").onclick=()=>{map.removeLayer(estMk);estMk=null;est=null;DRAW=DRAW.filter(x=>!(x.c===ES_COL&&x.a));saveDraw();renderDraw();$("bEst").classList.remove("on");sheetClose();};}
@@ -492,7 +507,7 @@ function renderOwn(){groups.own.clearLayers();for(const o of OWN){const m=L.mark
  m.on("dragend",()=>{const l=m.getLatLng();o.c=[l.lat,l.lng];saveOwn();});m.on("click",()=>showOwn(o));groups.own.addLayer(m);}updLegendCounts();}
 window.markHere=(lat,lon)=>{sheetOpen(`<h2>Markierung setzen</h2><select id="oT">${OWN_TYPES.map(t=>`<option value="${t[0]}">${t[0]} – ${t[1]}</option>`).join("")}</select><div style="height:8px"></div><input type="text" id="oX" placeholder="Bezeichnung / Notiz (optional)"><div class="row">${isAdmin()?'<button class="pri" id="oA">Für alle speichern</button><button id="oS">Nur auf diesem Gerät</button>':'<button class="pri" id="oS">Speichern</button>'}<button onclick="sheetClose()">Abbrechen</button></div><div class="note">${mgrs(lat,lon)} · ${isAdmin()?"„Für alle speichern“ legt einen festen Punkt an, den alle sehen.":"Wird nur auf diesem Gerät gespeichert."}</div>`);
  if($("oA"))$("oA").onclick=()=>{const t=$("oT").value,n=$("oX").value.trim();fixForm(null,[lat,lon],t,n);};
- $("oS").onclick=()=>{OWN.push({id:Date.now(),c:[lat,lon],t:$("oT").value,txt:$("oX").value.trim()});saveOwn();renderOwn();if(!map.hasLayer(groups.own))groups.own.addTo(map);sheetClose();};};
+ $("oS").onclick=()=>{OWN.push({id:Date.now(),c:[lat,lon],t:$("oT").value,txt:$("oX").value.trim()});saveOwn();renderOwn();layerOn("own");sheetClose();};};
 window.sheetClose=sheetClose;
 function showOwn(o){const T=OWN_TYPES.find(x=>x[0]===o.t);sheetOpen(`<h2>${T[1]}</h2>${o.txt?`<div>${o.txt.replace(/</g,"&lt;")}</div>`:""}${posBlock(o.c)}<div class="row"><button id="oD">Markierung löschen</button></div><div class="note">Zum Verschieben Marker gedrückt halten und ziehen.</div>`);
  $("oD").onclick=()=>{OWN=OWN.filter(x=>x!==o);saveOwn();renderOwn();sheetClose();};}
@@ -510,17 +525,22 @@ $("wind").onclick=()=>{const w=getWind.last;if(!w){getWind(me||est||[map.getCent
 /* ================= Ebenen / Legende ================= */
 function counts(k){if(k==="fix")return FIX.length;if(!DATA)return"";if(k==="lzN"||k==="lzD")return DATA.lz.filter(z=>z.cat===k).length;if(k==="pwr")return DATA.pwr.length;if(k==="wka")return DATA.wka.length;if(k==="own")return OWN.length;return DATA.pts.filter(p=>p.cat===k).length;}
 function updLegendCounts(){document.querySelectorAll("[data-cnt]").forEach(e=>e.textContent=counts(e.dataset.cnt));}
-$("bLayers").onclick=()=>{sheetOpen(`<h2>Ebenen</h2><div class="lgrid">${Object.keys(CAT).map(k=>{const C=CAT[k];return`<label class="lg"><input type="checkbox" data-k="${k}" ${map.hasLayer(groups[k])?"checked":""}>${C.line?`<span style="width:13px;height:0;border-top:3px solid ${C.c};flex:none"></span>`:`<span class="sw ${C.sq?"sq":""}" style="background:${C.hatch?`repeating-linear-gradient(135deg,${C.c} 0 3px,#fff 3px 5px)`:C.c};${C.l==="H"?"width:16px;height:16px;color:#fff;font:700 10px/13px sans-serif;text-align:center;":""}">${C.l==="H"?"H":""}</span>`}<span>${C.n}</span><span class="cnt" data-cnt="${k}">${counts(k)}</span></label>`}).join("")}</div>
+const LAGEN={fw:["Feuerwehr",["hyd","lw","rp","heli","kh","wka","pwr","own","fix"]],wr:["Wasserrettung",["slip","lw","rp","heli","lzN","lzD","kh","pat","own","fix"]],san:["Sanität / RD",["heli","lzN","lzD","pat","br","kh","rp","own","fix"]],all:["Alles",Object.keys(CAT)]};
+let curLage="";try{curLage=localStorage.getItem("orgl-lage")||"";}catch(e){}
+function setLage(id,quiet){curLage=id;const on=LAGEN[id][1];for(const k in CAT)LAYER_ON[k]=on.includes(k);applyLayers();try{localStorage.setItem("orgl-lage",id);}catch(e){}if(!quiet)status(`Lage ${LAGEN[id][0]}: passende Ebenen eingeblendet.`);}
+if(LAGEN[curLage])setLage(curLage,true);
+$("bLayers").onclick=()=>{sheetOpen(`<h2>Ebenen</h2><h3 style="margin-top:4px">Lage</h3><div class="bases">${Object.entries(LAGEN).map(([id,[n]])=>`<button data-lage="${id}" class="${id===curLage?"on":""}">${n}</button>`).join("")}</div><div class="lgrid">${Object.keys(CAT).map(k=>{const C=CAT[k];return`<label class="lg"><input type="checkbox" data-k="${k}" ${LAYER_ON[k]?"checked":""}>${C.line?`<span style="width:13px;height:0;border-top:3px solid ${C.c};flex:none"></span>`:`<span class="sw ${C.sq?"sq":""}" style="background:${C.hatch?`repeating-linear-gradient(135deg,${C.c} 0 3px,#fff 3px 5px)`:C.c};${C.l==="H"?"width:16px;height:16px;color:#fff;font:700 10px/13px sans-serif;text-align:center;":""}">${C.l==="H"?"H":""}</span>`}<span>${C.n}</span><span class="cnt" data-cnt="${k}">${counts(k)}</span></label>`}).join("")}</div>
  <div class="row"><button id="bRe">Datenstatus</button><button id="bAdm">${admin?"Admin aktiv":"Admin"}</button><button id="bOwnDel">Eigene Markierungen löschen</button></div>
  <div class="note">${DATA?`Datenstand: ${new Date(DATA.t).toLocaleString("de-DE")} (OpenStreetMap)`:""}</div>`);
- document.querySelectorAll("[data-k]").forEach(cb=>cb.onchange=()=>{const g=groups[cb.dataset.k];cb.checked?g.addTo(map):map.removeLayer(g);syncPolys();});
+ document.querySelectorAll("[data-lage]").forEach(b=>b.onclick=()=>{setLage(b.dataset.lage);$("bLayers").click();});
+ document.querySelectorAll("[data-k]").forEach(cb=>cb.onchange=()=>{const g=groups[cb.dataset.k];LAYER_ON[cb.dataset.k]=cb.checked;applyLayers();});
  $("bRe").onclick=()=>{sheetClose();$("status").click();};$("bAdm").onclick=adminSheet;
  $("bOwnDel").onclick=()=>{if($("bOwnDel").dataset.sure){OWN=[];saveOwn();renderOwn();sheetClose();}else{$("bOwnDel").dataset.sure=1;$("bOwnDel").textContent="Wirklich alle löschen?";}};};
 
 /* ================= Malen (lokal gespeichert) ================= */
 const DRAW_KEY="orgl-fri-draw";let DRAW=[];try{DRAW=JSON.parse(localStorage.getItem(DRAW_KEY)||"[]");}catch(e){}
 const drawGroup=L.layerGroup().addTo(map);
-let dColor="#2e7d32",dArea=false,dErase=false,dPan=false,cur=null,curPts=null;
+let dLine=false,dColor="#2e7d32",dArea=false,dErase=false,dPan=false,cur=null,curPts=null;
 const saveDraw=()=>{try{localStorage.setItem(DRAW_KEY,JSON.stringify(DRAW));}catch(e){status("Zeichnung konnte im Browser nicht gespeichert werden.");}};
 /* Messen: Fläche, Umfang, Länge, Abmessung */
 const fmtA=a=>a>=10000?`${(a/10000).toFixed(2).replace(".",",")} ha`:`${Math.round(a).toLocaleString("de-DE")} m²`;
@@ -556,10 +576,11 @@ function measBlock(pts,area,type){if(area&&type)return measBlock(pts,area)+capBl
  return area?`<div class="kv"><b>Fläche</b><span>${fmtA(m.a)}${m.a>=10000?` (${Math.round(m.a).toLocaleString("de-DE")} m²)`:""}</span><b>Umfang</b><span>${fmtD(m.u)}</span><b>Abmessung</b><span>ca. ${Math.round(m.s)} × ${Math.round(m.l)} m</span><b>Landeplatz</b><span>${fitTxt(m.s,m.l)}</span></div><div class="note">Abmessung = umschließendes Rechteck. Hindernisse sind nicht geprüft.</div>`
  :`<div class="kv"><b>Länge</b><span>${fmtD(m.len)}</span></div>`;}
 function showShape(d){const c=d.a?centroid(d.p):d.p[Math.floor(d.p.length/2)];
- sheetOpen(`<h2>${d.a?"Gezeichnete Fläche":"Gezeichnete Linie"}</h2>${measBlock(d.p,d.a,COL_TYPE[d.c])}${posBlock(c)}<div class="row">${isAdmin()&&d.a?'<button class="pri" id="sFix">Als festen Bereich für alle speichern</button>':""}<button id="sDel">Zeichnung löschen</button></div>`);
+ sheetOpen(`<h2>${d.a?"Gezeichnete Fläche":"Gezeichnete Linie"}</h2>${measBlock(d.p,d.a,COL_TYPE[d.c])}${posBlock(c)}<div class="row">${isAdmin()&&d.a?'<button class="pri" id="sFix">Als festen Bereich für alle speichern</button>':""}${d.p.length>=3?`<button id="sTog">${d.a?"Als Strich zeigen":"Als Fläche zeigen"}</button>`:""}<button id="sDel">Zeichnung löschen</button></div>`);
+ if($("sTog"))$("sTog").onclick=()=>{d.a=!d.a;d.line=!d.a||undefined;saveDraw();renderDraw();showShape(d);};
  $("sDel").onclick=()=>{DRAW=DRAW.filter(x=>x!==d);saveDraw();renderDraw();sheetClose();};
  if($("sFix"))$("sFix").onclick=()=>fixForm(null,c,COL_TYPE[d.c]||"BR","",d.p);}
-function drawShape(d){if(OLD_COL[d.c])d.c=OLD_COL[d.c];if(!d.a&&isLoop(d.p))d.a=true;const opt={color:d.c,weight:6,opacity:1,lineCap:"round",lineJoin:"round"};
+function drawShape(d){if(OLD_COL[d.c])d.c=OLD_COL[d.c];if(!d.a&&!d.line&&isLoop(d.p))d.a=true;const opt={color:d.c,weight:6,opacity:1,lineCap:"round",lineJoin:"round"};
  const l=d.a?L.polygon(d.p,Object.assign(opt,fillFor(d.c,.35))):L.polyline(d.p,opt);
  l.on("click",ev=>{L.DomEvent.stop(ev);if(dErase){DRAW=DRAW.filter(x=>x!==d);saveDraw();renderDraw();}else showShape(d);});
  l.bindTooltip(measShort(d),{permanent:true,direction:"center",className:"measLbl"});
@@ -568,11 +589,11 @@ function drawShape(d){if(OLD_COL[d.c])d.c=OLD_COL[d.c];if(!d.a&&isLoop(d.p))d.a=
 function renderDraw(){drawGroup.clearLayers();for(const d of DRAW)drawGroup.addLayer(drawShape(d));}
 renderDraw();
 const dl=$("drawLayer");
-function setDrawUI(){dl.style.display=(!dErase&&!dPan)?"block":"none";$("dErase").classList.toggle("on",dErase);$("dPan").classList.toggle("on",dPan);$("dMode").textContent=dArea?"Fläche":"Linie";}
+function setDrawUI(){dl.style.display=(!dErase&&!dPan)?"block":"none";$("dErase").classList.toggle("on",dErase);$("dPan").classList.toggle("on",dPan);$("dMode").textContent=dArea?"Fläche":dLine?"Nur Strich":"Automatisch";}
 $("bDraw").onclick=()=>{sheetClose();dErase=false;dPan=false;$("drawBar").style.display="flex";$("dock").style.display="none";$("bDraw").classList.add("on");if(follow){follow=false;$("bLoc").classList.remove("on");}setDrawUI();status("Malmodus: mit dem Finger zeichnen. ✋ zum Verschieben der Karte.");};
 $("dDone").onclick=()=>{adminDraw=null;esDraw=false;$("drawBar").style.display="none";$("dock").style.display="";dl.style.display="none";dErase=false;$("bDraw").classList.remove("on");status("Malmodus beendet.");};
 document.querySelectorAll("#drawBar .c").forEach(b=>b.onclick=()=>{document.querySelectorAll("#drawBar .c").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");dColor=b.dataset.c;dErase=false;dPan=false;setDrawUI();});
-$("dMode").onclick=()=>{dArea=!dArea;dErase=false;dPan=false;setDrawUI();};
+$("dMode").onclick=()=>{if(!dArea&&!dLine)dLine=true;else if(dLine){dLine=false;dArea=true;}else dArea=false;dErase=false;dPan=false;setDrawUI();status(dArea?"Fläche: wird immer als Fläche gespeichert.":dLine?"Nur Strich: bleibt immer eine Linie.":"Automatisch: geschlossene Formen werden Flächen.");};
 $("dPan").onclick=()=>{dPan=!dPan;dErase=false;setDrawUI();};
 $("dErase").onclick=()=>{dErase=!dErase;dPan=false;setDrawUI();if(dErase)status("Löschen: gezeichnete Linie/Fläche antippen.");};
 $("dUndo").onclick=()=>{DRAW.pop();saveDraw();renderDraw();};
@@ -582,10 +603,10 @@ dl.addEventListener("pointerdown",e=>{if(!e.isPrimary)return;e.preventDefault();
  cur=L.polyline(curPts,{color:dColor,weight:8,opacity:1,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);});
 dl.addEventListener("pointermove",e=>{if(!cur||!e.isPrimary)return;e.preventDefault();if(Math.hypot(e.clientX-lastPx[0],e.clientY-lastPx[1])<3)return;lastPx=[e.clientX,e.clientY];const ll=map.mouseEventToLatLng(e);curPts.push([ll.lat,ll.lng]);cur.setLatLngs(curPts);});
 let esDraw=false;
-function drawEstArea(){esDraw=true;$("bDraw").click();dArea=true;dColor=ES_COL;document.querySelectorAll("#drawBar .c").forEach(x=>x.classList.toggle("sel",x.dataset.c===dColor));setDrawUI();status("Einsatzstelle: Fläche mit dem Finger umfahren.",true);}
+function drawEstArea(){esDraw=true;$("bDraw").click();dArea=true;dLine=false;dColor=ES_COL;document.querySelectorAll("#drawBar .c").forEach(x=>x.classList.toggle("sel",x.dataset.c===dColor));setDrawUI();status("Einsatzstelle: Fläche mit dem Finger umfahren.",true);}
 function estFromDrawing(d){DRAW=DRAW.filter(x=>x===d||x.c!==ES_COL||!x.a);saveDraw();renderDraw();setEst(centroid(d.p));}
 function endStroke(){if(!cur)return;map.removeLayer(cur);cur=null;
- if(curPts&&curPts.length>=3&&(esDraw||(dColor===ES_COL&&(dArea||isLoop(curPts))))){const d={c:ES_COL,a:true,p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])};curPts=null;DRAW.push(d);const wasEs=esDraw;esDraw=false;if(wasEs)$("dDone").click();estFromDrawing(d);return;}if(adminDraw&&curPts.length>=3){const pts=curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),t=adminDraw.t;adminDraw=null;curPts=null;$("dDone").click();fixForm(null,centroid(pts),t,"",pts);return;}if(curPts.length>=2){DRAW.push({c:dColor,a:(dArea&&curPts.length>=3)||isLoop(curPts),p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});saveDraw();renderDraw();}curPts=null;}
+ if(curPts&&curPts.length>=3&&(esDraw||(dColor===ES_COL&&!dLine&&(dArea||isLoop(curPts))))){const d={c:ES_COL,a:true,p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])};curPts=null;DRAW.push(d);const wasEs=esDraw;esDraw=false;if(wasEs)$("dDone").click();estFromDrawing(d);return;}if(adminDraw&&curPts.length>=3){const pts=curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),t=adminDraw.t;adminDraw=null;curPts=null;$("dDone").click();fixForm(null,centroid(pts),t,"",pts);return;}if(curPts.length>=2){DRAW.push({c:dColor,line:dLine||undefined,a:!dLine&&((dArea&&curPts.length>=3)||isLoop(curPts)),p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});saveDraw();renderDraw();}curPts=null;}
 dl.addEventListener("pointerup",endStroke);dl.addEventListener("pointercancel",endStroke);
 
 /* ================= Hinweise ================= */
@@ -593,6 +614,8 @@ function info(){$("mbox").innerHTML=`<h2 style="margin-top:0">Hinweise zur Nutzu
 <p><b>Planungshilfe, kein amtliches Führungsmittel.</b> Alle Objekte stammen automatisiert aus OpenStreetMap (OSM) und können fehlen, veraltet oder falsch sein. Vor Ort immer verifizieren.</p>
 <p><b>Landeplatz-Kandidaten</b> sind Sportplätze, Stadien und Freizeitflächen, deren umschließendes Rechteck die Mindestmaße erreicht: <b>Tag ≥ 30 × 30 m</b>, <b>Nacht ≥ 35 × 70 m</b> (DRF Luftrettung, Checklisten für Feuerwehren). Geprüft werden nur Freileitungen (Warnung &lt; ${WARN_LINE_M} m) und Windenergieanlagen (&lt; ${WARN_WIND_M} m), soweit in OSM erfasst. <b>Nicht geprüft</b>: Bäume, Masten, Flutlicht, Zäune, Gebäude, Neigung, Untergrund, Tiere in der Nähe. <b>Den Landeplatz bestimmt immer der Pilot.</b></p>
 <p><b>Patientensammelstellen / BHP</b>: Sporthallen, Schulen, Dorfgemeinschaftshäuser. <b>Bereitstellungsräume</b>: Parkplätze ab ${PARK_MIN_M2.toLocaleString("de-DE")} m² (Ebene standardmäßig aus).</p>
+<p><b>Hydranten und Löschwasser</b>: aus OSM (U = Unterflur, Ü = Überflur, W = Wandhydrant, H = Typ unbekannt). Hydranten erscheinen erst ab Straßen-Zoom. In OSM sind längst nicht alle Hydranten eingetragen – amtliche Hydrantenpläne des Wasserversorgers haben Vorrang. Dazu Löschwasserentnahmestellen (L), Slipanlagen (S) und Rettungspunkte (R).</p>
+<p><b>Lage</b>: Unter Ebenen blendet „Feuerwehr“, „Wasserrettung“, „Sanität / RD“ oder „Alles“ die passenden Ebenen ein. <b>Malen</b>: Modus „Automatisch“, „Nur Strich“ oder „Fläche“.</p>
 <p><b>Bedienung</b>: ◎ Live-Standort (nochmal tippen = Mitführen an/aus) · ✚ Einsatzstelle setzen → nächstgelegene Landeplätze, Sammelstellen, Kliniken · 📍 eigene Markierungen (PA, BHP, BR, LP …) · 🖌 Malen: Linien oder Flächen in 5 Farben, ✋ zum Verschieben der Karte, 🧽 zum Löschen einzelner Striche · Lange auf die Karte tippen = Punktmenü · Windanzeige antippen für Details.</p>
 <p><b>Navigation</b>: Bei jedem Objekt startet „Apple Karten / Google Maps / Waze“ die Route von deinem aktuellen Standort zum Ziel direkt in der App.</p>
 <p>Markierungen und Zeichnungen werden <b>nur auf diesem Gerät</b> gespeichert und nicht geteilt.</p>
@@ -639,7 +662,7 @@ function fixForm(p,c,t0,n0,g){const isNew=!p;p=p||{t:t0||"BR",n:n0||"",txt:"",c,
  <div class="row"><button class="pri" id="xS">${isNew?"Für alle speichern":"Änderungen speichern"}</button><button onclick="sheetClose()">Abbrechen</button></div><div class="note">${mgrs(p.c[0],p.c[1])}. Sofort für alle sichtbar.</div>`);
  $("xS").onclick=()=>{const d={t:$("xT").value,n:$("xN").value.trim(),txt:$("xX").value.trim(),c:[+p.c[0].toFixed(6),+p.c[1].toFixed(6)],ts:Date.now()};
   if(p.g)d.g=simplify(p.g,1.5).map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]);
-  (isNew?dbReq("","POST",d):dbReq("/"+p.id,"PATCH",d)).then(()=>{sheetClose();status(isNew?"Für alle gespeichert.":"Änderungen gespeichert.");if(!map.hasLayer(groups.fix))groups.fix.addTo(map);}).catch(fbErr);};}
+  (isNew?dbReq("","POST",d):dbReq("/"+p.id,"PATCH",d)).then(()=>{sheetClose();status(isNew?"Für alle gespeichert.":"Änderungen gespeichert.");layerOn("fix");}).catch(fbErr);};}
 /* ---- Admin-Bereich (eigener Bildschirm) ---- */
 let adminDraw=null,admQ="";
 const TYPE_NAME=t=>(OWN_TYPES.find(x=>x[0]===t)||[t,"Sonstiges"])[1];
@@ -662,7 +685,7 @@ function renderAdmin(){const el=$("admin");if(el.hidden)return;
  $("admX").onclick=closeAdmin;
  $("admQ").oninput=e=>{admQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();const i=$("admQ");i.focus();i.setSelectionRange(pos,pos);};
  $("admPt").onclick=()=>{const t=$("admT").value;closeAdmin();adminDraw=null;startCross("fixnew");startCross.t=t;};
- $("admArea").onclick=()=>{const t=$("admT").value;closeAdmin();adminDraw={t};$("bDraw").click();dArea=true;dColor=TYPE_COL[t]||"#15243a";
+ $("admArea").onclick=()=>{const t=$("admT").value;closeAdmin();adminDraw={t};$("bDraw").click();dArea=true;dLine=false;dColor=TYPE_COL[t]||"#15243a";
   document.querySelectorAll("#drawBar .c").forEach(x=>x.classList.toggle("sel",x.dataset.c===dColor));setDrawUI();status(`${TYPE_NAME(t)}: Fläche mit dem Finger umfahren.`,true);};
  $("admOut").onclick=()=>{admin=false;$("bAdmChip").hidden=true;closeAdmin();status("Admin beendet.");};
  if($("admCopy"))$("admCopy").onclick=()=>copyTxt(FIX.map(p=>`${p.t} ${p.n||TYPE_NAME(p.t)}: ${mgrs(p.c[0],p.c[1])}${p.g?", "+fmtA(measure(p.g,true).a):""}${p.txt?" ("+p.txt+")":""}`).join("\n"));

@@ -1,6 +1,6 @@
 {
-  "name": "ORGL-Lagekarte Friesland",
-  "short_name": "ORGL Friesland",
+  "name": "Einsatzleitung",
+  "short_name": "Einsatzleitung",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
