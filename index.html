@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.45</span>
+  <span id="versionTag" class="tb-ver">v7.46</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -473,6 +473,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
   <a id="monitorLink" href="#" onclick="showMonitorQR();return false" class="tb-btn" title="Monitor hinzufügen">📺 <span>Monitor</span></a>
   <a id="deviceSwitchLink" href="#" onclick="switchViewLink();return false" class="tb-btn" title="Ansicht wechseln (Tablet/Handy)">📱 <span>Ansicht</span></a>
   <a href="#" onclick="localStorage.removeItem('dlrg-jet-scenario');location.reload();return false" class="tb-btn" title="Szenario wechseln">🔀 <span>Szenario</span></a>
+  <a id="wxChip" href="#" onclick="wxOpen();return false" class="tb-btn" title="Wetter"><b id="wxChipT">🌡️ –</b></a>
   <span id="tbClock" class="tb-clock" title="Uhrzeit"></span>
   <div id="tbMenuWrap" class="tb-menu-wrap"><button id="tbMenuBtn" class="tb-menu-btn" onclick="tbMenuToggle(event)">Menü ▾</button><div id="tbMenu" class="tb-menu" style="display:none"></div></div>
  </div>
@@ -2215,6 +2216,7 @@ function karte(){ // v6.00: Karte füllt die ganze Seite, Steuerung als Leiste a
         <input id="mapQuery" placeholder="Ort suchen (nur ansehen), z. B. Dangast Strand" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')searchMap()">
         <button class="primary" onclick="searchMap()">🔎 Suchen</button>
         <span id="karteStagingBtns" style="display:contents">${karteStagingBtnsHTML(c)}</span>
+        <span id="rcBtns" style="display:contents">${rcBtnsHTML()}</span>
       </div>
       <div id="mapResults" style="max-height:40vh;overflow:auto"></div>
     </div>
@@ -2282,10 +2284,12 @@ function initMap(){
   renderStationMarkersOnMap();
   renderHospitalMarkersOnMap();
   renderVehiclePositionsOnMap();
+  try{rcRenderOnMap()}catch(e){} // v7.46: Sperrungen/Baustellen
 
   renderStagingMarkerOnMap();
   // Notfallorte werden nur angezeigt – übernommen wird der Ort in der Notrufabfrage (v4.98).
   leafletMap.on("click", async e=>{
+    if(rcPickMode){await rcFromMap(e.latlng.lat,e.latlng.lng);return} // v7.46
     if(heliPickMode&&db.currentCall){await heliFromMap(e.latlng.lat,e.latlng.lng);return}
     if(rmhpPickMode&&db.currentCall){await rmhpFromMap(e.latlng.lat,e.latlng.lng);return}
     if(stagingPickMode&&db.currentCall){await stagingFromMap(e.latlng.lat,e.latlng.lng);return}
@@ -2703,9 +2707,9 @@ async function roadPump(){
  roadBusy=true; const [k,a,b]=job;
  try{
    const ctl=typeof AbortController!=="undefined"?new AbortController():null, t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},8000);
-   const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${(+a[1]).toFixed(6)},${(+a[0]).toFixed(6)};${(+b[1]).toFixed(6)},${(+b[0]).toFixed(6)}?overview=full&geometries=geojson&annotations=duration`,ctl?{signal:ctl.signal}:{});
+   const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${(+a[1]).toFixed(6)},${(+a[0]).toFixed(6)};${(+b[1]).toFixed(6)},${(+b[0]).toFixed(6)}?overview=full&geometries=geojson&annotations=duration&alternatives=true`,ctl?{signal:ctl.signal}:{});
    clearTimeout(t);
-   const j=await res.json(); const rt=j&&j.routes&&j.routes[0];
+   const j=await res.json(); const pick=rcPickRoute(j&&j.routes,[+a[0],+a[1]],[+b[0],+b[1]]); const rt=pick.rt; // v7.46: um Vollsperrungen herum
    if(!rt||!rt.geometry||!(rt.geometry.coordinates||[]).length)throw new Error("keine Route");
    let pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);
    let durs=rt.legs&&rt.legs[0]&&rt.legs[0].annotation&&rt.legs[0].annotation.duration;
@@ -2715,7 +2719,7 @@ async function roadPump(){
    durs=[dd([+a[0],+a[1]],pts[0]),...durs,dd(pts[pts.length-1],[+b[0],+b[1]])];
    pts=[[+a[0],+a[1]],...pts,[+b[0],+b[1]]];
    const cum=[0]; durs.forEach(d=>cum.push(cum[cum.length-1]+Math.max(0,+d||0)));
-   ROAD_CACHE[k]={coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance};
+   ROAD_CACHE[k]={coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance,rcDetour:pick.detour,rcAvoided:pick.avoided};
    const keys=Object.keys(ROAD_CACHE); if(keys.length>600)keys.slice(0,200).forEach(x=>delete ROAD_CACHE[x]);
    if(currentPage==="karte")try{renderVehiclePositionsOnMap()}catch(e){}
  }catch(e){
@@ -3080,7 +3084,7 @@ function autoAdvanceEnRoute(){
      const home=u.shuttleFrom||unitPoint(u), dest=callDestinationPoint(call,u); // v5.62: Shuttle startet an der Klinik
      if(home&&dest){
        const km=haversine(home[0],home[1],dest[0],dest[1]);
-       const etaMs=(shuttleEtaMin(u,km)??etaMinutesForDistance(u,km)??10)*60000;
+       const etaMs=((shuttleEtaMin(u,km)??etaMinutesForDistance(u,km)??10)+rcPenFor(u,"3",home,dest))*60000; // v7.46: Sperrungen
        if(now-u.status3Since>=etaMs){setUnitStatus(u,"4");changed=true;}
      }
    } else if(u.crew&&["4","7","8"].includes(status)){
@@ -3099,7 +3103,7 @@ function autoAdvanceEnRoute(){
      const dest=asg&&hospitalPoint(asg.hospitalId);
      if(start&&dest){
        const km=haversine(start[0],start[1],dest[0],dest[1]);
-       const etaMs=(etaMinutesForDistance(u,km)||10)*60000+(u.s7Hold||0);
+       const etaMs=((etaMinutesForDistance(u,km)||10)+rcPenFor(u,"7",start,dest))*60000+(u.s7Hold||0); // v7.46
        if(now-u.status7Since>=etaMs){setUnitStatus(u,"8");changed=true;}
      }
    }
@@ -3608,6 +3612,348 @@ function unitTurnoutMin(u){
  const own=Number(u?.turnoutMin);
  return Number.isFinite(own)&&String(u?.turnoutMin??"")!==""?own:unitTurnoutDefault(u);
 }
+// ═══ v7.46: WETTER (live) und STRASSENSPERRUNGEN/BAUSTELLEN ═══════════════════════════════════════════
+// Wetter: Open-Meteo (frei, ohne Schlüssel) für den Mittelpunkt des Szenarios, alle 15 min. Ohne Verbindung
+// jahreszeitlich passendes simuliertes Wetter (Klimawerte Nordwestdeutschland/Küste). Wirkt auf Fahrzeiten
+// (Glätte, Schnee, Starkregen, Nebel, Sturm) und auf die Luftrettung (kein Flugwetter bei Nebel, Gewitter, Sturm).
+var WX={cur:null,hourly:null,daily:null,src:"",at:0,err:""};
+const WX_CODES={0:["☀️","klar"],1:["🌤️","überwiegend klar"],2:["⛅","teils bewölkt"],3:["☁️","bedeckt"],45:["🌫️","Nebel"],48:["🌫️","Nebel mit Reif"],
+ 51:["🌦️","leichter Niesel"],53:["🌦️","Nieselregen"],55:["🌧️","starker Niesel"],56:["🧊","gefrierender Niesel"],57:["🧊","starker gefrierender Niesel"],
+ 61:["🌦️","leichter Regen"],63:["🌧️","Regen"],65:["🌧️","starker Regen"],66:["🧊","gefrierender Regen"],67:["🧊","starker gefrierender Regen"],
+ 71:["🌨️","leichter Schneefall"],73:["🌨️","Schneefall"],75:["❄️","starker Schneefall"],77:["🌨️","Schneegriesel"],
+ 80:["🌦️","Regenschauer"],81:["🌧️","kräftige Schauer"],82:["⛈️","heftige Schauer"],85:["🌨️","Schneeschauer"],86:["❄️","starke Schneeschauer"],
+ 95:["⛈️","Gewitter"],96:["⛈️","Gewitter mit Hagel"],99:["⛈️","schweres Gewitter mit Hagel"]};
+function wxCodeInfo(c){return WX_CODES[c]||WX_CODES[Math.floor(c/10)*10]||["🌡️","–"]}
+function wxPoint(){const sc=SCENARIOS[currentScenarioId];return (sc&&sc.center)||[53.3965,8.1364]}
+function wxBft(kmh){const t=[1,6,12,20,29,39,50,62,75,89,103,118];let b=0;while(b<t.length&&kmh>=t[b])b++;return b}
+function wxDir(deg){return ["N","NO","O","SO","S","SW","W","NW"][Math.round(((deg||0)%360)/45)%8]}
+function wxStoreKey(){return "lst-wx-"+currentScenarioId}
+function wxLoadCache(){try{const o=JSON.parse(localStorage.getItem(wxStoreKey())||"null");if(o&&o.cur&&Date.now()-o.at<3*3600000)Object.assign(WX,o)}catch(e){}}
+async function wxFetch(){
+ if(IS_MONITOR&&WX.cur&&Date.now()-WX.at<10*60000)return;
+ const [la,lo]=wxPoint();
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}`
+  +`&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,is_day`
+  +`&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,visibility`
+  +`&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,sunrise,sunset`
+  +`&timezone=Europe%2FBerlin&forecast_days=3&wind_speed_unit=kmh`;
+ try{
+   const ctl=typeof AbortController!=="undefined"?new AbortController():null, t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},9000);
+   const r=await fetch(url,ctl?{signal:ctl.signal}:{}); clearTimeout(t);
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   const j=await r.json(); if(!j||!j.current)throw new Error("keine Daten");
+   const c=j.current;
+   WX.cur={t:c.temperature_2m,feel:c.apparent_temperature,hum:c.relative_humidity_2m,pre:c.precipitation||0,snow:c.snowfall||0,code:c.weather_code,cloud:c.cloud_cover,
+     wind:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,vis:c.visibility,day:c.is_day,time:c.time};
+   const H=j.hourly||{}, now=Date.now();
+   WX.hourly=(H.time||[]).map((tm,i)=>({tm,t:H.temperature_2m[i],pp:H.precipitation_probability?H.precipitation_probability[i]:null,pre:H.precipitation[i],code:H.weather_code[i],gust:H.wind_gusts_10m[i],vis:H.visibility?H.visibility[i]:null}))
+     .filter(h=>new Date(h.tm).getTime()>=now-3600000).slice(0,13);
+   const D=j.daily||{};
+   WX.daily=(D.time||[]).map((d,i)=>({d,code:D.weather_code[i],max:D.temperature_2m_max[i],min:D.temperature_2m_min[i],pre:D.precipitation_sum[i],gust:D.wind_gusts_10m_max[i],rise:D.sunrise[i],set:D.sunset[i]}));
+   WX.src="live"; WX.at=Date.now(); WX.err="";
+   try{localStorage.setItem(wxStoreKey(),JSON.stringify(WX))}catch(e){}
+ }catch(e){
+   WX.err=String(e&&e.message||e);
+   if(!WX.cur||Date.now()-WX.at>3*3600000)wxSimulate();
+ }
+ wxChipUpdate();
+}
+// Ersatz ohne Verbindung: Klimamittel Küste NW-Deutschland (Tmax/Tmin je Monat), Tagesgang, Wetterlage je Tag zufällig, aber
+// auf allen Geräten gleich (Startwert aus Datum + Szenario).
+function wxSeedRand(seed){let x=0;for(const ch of String(seed))x=(x*31+ch.charCodeAt(0))>>>0;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function wxSimulate(){
+ const N=[[5,0],[6,0],[9,2],[13,4],[17,8],[20,11],[22,13],[22,13],[19,11],[14,7],[9,4],[6,1]];
+ const now=new Date(), mo=now.getMonth(), day=now.toISOString().slice(0,10), rnd=wxSeedRand(day+currentScenarioId);
+ const dev=(rnd()-0.5)*6, [mx,mn]=N[mo];
+ const tempAt=h=>{const k=(Math.cos((h-15)/24*2*Math.PI)+1)/2;return Math.round((mn+dev+(mx-mn)*k)*10)/10};
+ const winter=[10,11,0,1,2].includes(mo), r=rnd();
+ let code=r<0.25?1:r<0.45?2:r<0.65?3:r<0.8?61:r<0.88?(winter?71:80):r<0.94?45:(winter?73:95);
+ const t=tempAt(now.getHours()+now.getMinutes()/60);
+ if(code>=61&&code<70&&t<=0)code=winter?71:66; if(code>=71&&code<80&&t>2)code=61;
+ const wind=Math.round(10+rnd()*25+(winter?8:0)), gust=Math.round(wind*(1.4+rnd()*0.5));
+ WX.cur={t,feel:Math.round((t-wind/10)*10)/10,hum:Math.round(70+rnd()*25),pre:code>=51&&code<70?Math.round(rnd()*30)/10:0,snow:code>=71&&code<87?Math.round(rnd()*15)/10:0,code,cloud:code<=1?10:code===2?50:90,wind,dir:Math.round(180+rnd()*120),gust,vis:code===45?Math.round(150+rnd()*600):20000,day:now.getHours()>7&&now.getHours()<17?1:0};
+ WX.hourly=[...Array(13)].map((_,i)=>{const d=new Date(now.getTime()+i*3600000);return {tm:d.toISOString(),t:tempAt(d.getHours()),pp:code>=51?60:15,pre:0,code,gust,vis:WX.cur.vis}});
+ WX.daily=[0,1,2].map(i=>{const d=new Date(now.getTime()+i*86400000);return {d:d.toISOString().slice(0,10),code:i?2:code,max:mx+dev,min:mn+dev,pre:code>=51?3:0,gust,rise:"",set:""}});
+ WX.src="sim"; WX.at=Date.now();
+}
+function wxEffectsOn(){return db.wxEffectsOn!==false}
+// Auswirkungen des aktuellen Wetters
+function wxEffects(){
+ const c=WX.cur, out={speed:1,boat:1,airNoFly:false,airWhy:"",road:[],warn:[]};
+ if(!c)return out;
+ const code=+c.code, t=+c.t, gust=+c.gust||0, vis=c.vis==null?99999:+c.vis, wet=(+c.pre||0)>0||(+c.snow||0)>0||(code>=51&&code<=99);
+ if([56,57,66,67].includes(code)){out.speed=Math.min(out.speed,0.65);out.road.push("Glatteis (gefrierender Regen)");out.warn.push("⚠️ Glatteis")}
+ if([75,86].includes(code)||(+c.snow||0)>=1){out.speed=Math.min(out.speed,0.65);out.road.push("starker Schneefall");out.warn.push("⚠️ starker Schneefall")}
+ else if((code>=71&&code<=77)||code===85){out.speed=Math.min(out.speed,0.75);out.road.push("Schnee/Schneeglätte")}
+ if(t<=1&&wet&&out.speed>0.8){out.speed=Math.min(out.speed,0.78);out.road.push("Glätte (nass bei Frost)");out.warn.push("⚠️ Glätte")}
+ else if(t<=0&&(+c.hum||0)>=90&&out.speed>0.9){out.speed=Math.min(out.speed,0.92);out.road.push("Reifglätte möglich")}
+ if([65,82].includes(code)||(+c.pre||0)>=4){out.speed=Math.min(out.speed,0.88);out.road.push("Starkregen, Aquaplaning")}
+ if([45,48].includes(code)||vis<300){out.speed=Math.min(out.speed,0.85);out.road.push(`Nebel${vis<99999?` (Sicht ${Math.round(vis)} m)`:""}`)}
+ if(gust>=90){out.speed=Math.min(out.speed,0.9);out.road.push("Sturm, umgestürzte Bäume möglich");out.warn.push(`⚠️ Orkanartige Böen (${Math.round(gust)} km/h)`)}
+ else if(gust>=75)out.warn.push(`⚠️ Sturmböen (${Math.round(gust)} km/h)`);
+ if(gust>=75)out.boat=0.7; else if(gust>=60)out.boat=0.85;
+ if([45,48].includes(code)||vis<1500){out.airNoFly=true;out.airWhy=`Nebel/Sicht unter 1,5 km`}
+ else if(code>=95){out.airNoFly=true;out.airWhy="Gewitter"}
+ else if(gust>=80){out.airNoFly=true;out.airWhy=`Sturmböen ${Math.round(gust)} km/h`}
+ else if([66,67,75,86].includes(code)){out.airNoFly=true;out.airWhy="Vereisung/starker Schneefall"}
+ if(!wxEffectsOn()){out.speed=1;out.boat=1;out.airNoFly=false}
+ return out;
+}
+function wxChipUpdate(){
+ const el=document.getElementById("wxChipT"); if(!el)return;
+ const c=WX.cur; if(!c){el.textContent="🌡️ –";return}
+ const [ic]=wxCodeInfo(+c.code), e=wxEffects();
+ const warn=e.warn.length||e.airNoFly;
+ el.textContent=uiPlain()?`${Math.round(c.t)} °C ${wxCodeInfo(+c.code)[1].replace(/^(leichter|starker|überwiegend|teils) /,"")}${warn?" !":""}`:`${c.day===0&&+c.code<=1?"🌙":ic} ${Math.round(c.t)}°${warn?" ⚠️":""}`;
+ el.style.color=warn?"#b45309":"";
+ const a=document.getElementById("wxChip"); if(a)a.title=`Wetter ${WX.src==="live"?"(live)":"(simuliert)"}: ${wxCodeInfo(+c.code)[1]}, ${Math.round(c.t)} °C – antippen für den Wetterbericht`;
+}
+function wxOpen(){
+ const c=WX.cur, e=wxEffects(); if(!c){showModal(`<h2>🌦️ Wetter</h2><p>Noch keine Wetterdaten.</p><button onclick="closeModal()">Schließen</button>`);wxFetch();return}
+ const [ic,txt]=wxCodeInfo(+c.code), hh=s=>{try{return new Date(s).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}catch(x){return ""}};
+ const dname=d=>{try{return new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}catch(x){return d}};
+ const area=(SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].label)||"Einsatzgebiet";
+ showModal(`<h2 style="margin:0 0 4px">${ic} ${Math.round(c.t)} °C <small class="muted" style="font-weight:600">${esc(txt)}</small></h2>
+  <div class="muted" style="font-size:13px">${esc(area)} · gefühlt ${Math.round(c.feel)} °C · ${WX.src==="live"?`live (Open-Meteo), Stand ${hh(WX.at)} Uhr`:`<b>simuliert</b> – keine Verbindung zum Wetterdienst`}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:10px 0;font-size:14px">
+   <div>💨 Wind ${Math.round(c.wind)} km/h aus ${wxDir(c.dir)} (Bft ${wxBft(c.wind)})</div><div>🌬️ Böen ${Math.round(c.gust)} km/h (Bft ${wxBft(c.gust)})</div>
+   <div>💧 Niederschlag ${(+c.pre||0).toFixed(1)} mm/h${+c.snow?` · Schnee ${(+c.snow).toFixed(1)} cm`:""}</div><div>👁️ Sicht ${c.vis==null?"–":c.vis>=10000?"über 10 km":c.vis>=1000?(c.vis/1000).toFixed(1)+" km":Math.round(c.vis)+" m"}</div>
+   <div>🌫️ Luftfeuchte ${Math.round(c.hum)} %</div><div>☁️ Bewölkung ${Math.round(c.cloud)} %</div>
+  </div>
+  ${e.warn.length?`<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:700">${e.warn.map(esc).join("<br>")}</div>`:""}
+  <div style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px">
+   <b>Auswirkungen auf den Einsatzdienst</b><br>
+   🚑 Straße: ${e.road.length?`${e.road.map(esc).join(", ")} – Fahrzeiten ca. +${Math.round((1/e.speed-1)*100)} %`:"keine Einschränkung"}<br>
+   🚁 Luftrettung: ${e.airNoFly?`<b style="color:#b91c1c">kein Flugwetter (${esc(e.airWhy)}) – Hubschrauber nicht alarmierbar</b>`:"Flugwetter"}<br>
+   🚤 Wasser: ${e.boat<1?`Seegang – Boote langsamer (ca. +${Math.round((1/e.boat-1)*100)} %)`:"keine Einschränkung"}
+   ${wxEffectsOn()?"":`<br><i>Auswirkungen ausgeschaltet</i>`}
+  </div>
+  ${(WX.hourly||[]).length?`<b>Nächste Stunden</b><div style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px">${WX.hourly.map(h=>`<div style="min-width:52px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px"><div class="muted" style="font-size:12px">${hh(h.tm)}</div><div style="font-size:20px">${wxCodeInfo(+h.code)[0]}</div><b>${Math.round(h.t)}°</b>${h.pp!=null?`<div class="muted" style="font-size:11px">${h.pp} %</div>`:""}</div>`).join("")}</div>`:""}
+  ${(WX.daily||[]).length?`<b>Die nächsten Tage</b>${WX.daily.map(d=>`<div class="row between" style="padding:3px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${dname(d.d)}</span><span>${wxCodeInfo(+d.code)[0]} ${esc(wxCodeInfo(+d.code)[1])}</span><span><b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°</span><span class="muted">Böen ${Math.round(d.gust)}</span></div>`).join("")}`:""}
+  ${WX.daily&&WX.daily[0]&&WX.daily[0].rise?`<div class="muted" style="font-size:13px;margin-top:6px">🌅 ${hh(WX.daily[0].rise)} · 🌇 ${hh(WX.daily[0].set)} Uhr</div>`:""}
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">
+   <button onclick="db.wxEffectsOn=!wxEffectsOn();save();wxChipUpdate();wxOpen()">${wxEffectsOn()?"Auswirkungen ausschalten":"Auswirkungen einschalten"}</button>
+   <button onclick="wxFetch().then(wxOpen)">🔄 Aktualisieren</button>
+   <button class="primary" onclick="closeModal()">Schließen</button>
+  </div>`);
+}
+
+// ─── Sperrungen und Baustellen ─────────────────────────────────────────────────────────────────────────────
+// Quellen: 1) echte Baustellen/Sperrungen der Autobahn GmbH (verkehr.autobahn.de, frei zugänglich) im Umkreis,
+// 2) simulierte Baustellen/Sperrungen auf echten Straßen im eigenen Gebiet (auf allen Plätzen gleich),
+// 3) von Hand auf der Einsatzkarte eingetragene Sperrungen.
+// Fahrzeuge planen die Route um Vollsperrungen herum (wenn eine Straßenroute verfügbar ist) bzw. rechnen eine Umleitung ein.
+var RC_LIVE=[], RC_LIVE_AT=0, RC_LIVE_ERR="", rcPickMode=false;
+const RC_KIND={voll:{lab:"Vollsperrung",ic:"⛔",col:"#dc2626",pen:4},baustelle:{lab:"Baustelle (Engstelle/Ampel)",ic:"🚧",col:"#f97316",pen:1},gefahr:{lab:"Gefahrenstelle",ic:"⚠️",col:"#eab308",pen:0.5}};
+function rcAutobahnen(){
+ const sc=String(currentScenarioId||"");
+ if(/bremen/.test(sc))return ["A1","A27","A28","A281"];
+ if(REGION&&REGION.id==="gol")return ["A28","A29","A1","A293"];
+ if(REGION&&REGION.id==="of")return ["A28","A31","A29"];
+ return ["A28","A29","A31","A1","A27"];
+}
+async function rcFetchLive(){
+ if(db.rcLiveOn===false){RC_LIVE=[];return}
+ const C=wxPoint(), out=[]; let ok=0;
+ for(const road of rcAutobahnen())for(const svc of ["roadworks","closure"]){
+   try{
+     const ctl=typeof AbortController!=="undefined"?new AbortController():null, t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},9000);
+     const r=await fetch(`https://verkehr.autobahn.de/o/autobahn/${road}/services/${svc}`,ctl?{signal:ctl.signal}:{}); clearTimeout(t);
+     if(!r.ok)continue; const j=await r.json(); ok++;
+     for(const it of (j.roadworks||j.closure||[])){
+       if(it.future===true)continue;
+       const la=+(it.coordinate&&it.coordinate.lat), lo=+(it.coordinate&&it.coordinate.long); if(!numOk(la)||!numOk(lo))continue;
+       if(haversine(C[0],C[1],la,lo)>75)continue;
+       const blocked=String(it.isBlocked)==="true"||svc==="closure"||it.display_type==="CLOSURE";
+       const line=it.geometry&&Array.isArray(it.geometry.coordinates)?it.geometry.coordinates.filter(p=>Array.isArray(p)).map(p=>[+p[1],+p[0]]):null;
+       out.push({id:"ab-"+String(it.identifier||la+","+lo).slice(0,90),kind:blocked?"voll":"baustelle",lat:la,lng:lo,r:80,line:line&&line.length>1?line:null,
+         title:String(it.title||road).replace(/\s+\|\s+/," | "),note:[String(it.subtitle||"").trim(),...(it.description||[]).filter(Boolean).slice(0,6)].join(" · "),src:"Autobahn GmbH (live)",road,ab:true});
+     }
+   }catch(e){}
+ }
+ if(ok){const seen=new Set();RC_LIVE=out.filter(x=>!seen.has(x.id)&&seen.add(x.id));RC_LIVE_AT=Date.now();RC_LIVE_ERR="";try{localStorage.setItem("lst-rc-live-"+currentScenarioId,JSON.stringify({at:RC_LIVE_AT,l:RC_LIVE}))}catch(e){}}
+ else{RC_LIVE_ERR="keine Verbindung zur Autobahn GmbH";try{const o=JSON.parse(localStorage.getItem("lst-rc-live-"+currentScenarioId)||"null");if(o&&Date.now()-o.at<24*3600000)RC_LIVE=o.l||[]}catch(e){}}
+ rcChanged(false);
+}
+function rcActive(){
+ const now=Date.now();
+ const own=(db.roadClosures||[]).filter(x=>x&&(!x.until||x.until>now)&&(x.src!=="sim"||db.rcSimOn!==false));
+ return [...own,...(db.rcLiveOn===false?[]:RC_LIVE)];
+}
+// eigenes Gebiet für simulierte Baustellen: Orte des disponierten Bereichs
+function rcSimTowns(){
+ const out=[];
+ try{
+   if(REGION){const da=dispatchArea(), D=REGION.towns||[];D.forEach(t=>{if(t&&numOk(t[1])&&numOk(t[2])&&(da==="beide"||t[3]===da))out.push([t[0],+t[1],+t[2]])})}
+   else Object.entries(AREA_CENTERS).forEach(([k,v])=>{if(Array.isArray(v)&&numOk(v[0])&&haversine(v[0],v[1],53.45,8.0)<40)out.push([k,v[0],v[1]])});
+ }catch(e){}
+ return out;
+}
+async function rcSimTick(n){
+ if(IS_MONITOR||db.rcSimOn===false||typeof fetch!=="function")return;
+ if(n===undefined){for(let i=0;i<3;i++)await rcSimTick(i);return}
+ const now=Date.now();
+ db.roadClosures=(db.roadClosures||[]).filter(x=>!(x.until&&x.until<now-3600000));
+ const sims=db.roadClosures.filter(x=>x.src==="sim"&&(!x.until||x.until>now));
+ const want=REGION?6:4; if(sims.length>=want)return;
+ const towns=rcSimTowns(); if(!towns.length)return;
+ const wk=Math.floor(now/(7*86400000)), rnd=wxSeedRand(currentScenarioId+"|"+wk+"|"+sims.length+"|"+(db.rcSimN||0));
+ const tw=towns[Math.floor(rnd()*towns.length)], ang=rnd()*2*Math.PI, km=0.3+rnd()*1.8;
+ const la=tw[1]+km/111*Math.cos(ang), lo=tw[2]+km/(111*Math.cos(tw[1]*Math.PI/180))*Math.sin(ang);
+ const id="sim-"+currentScenarioId+"-"+wk+"-"+(db.rcSimN||0);
+ db.rcSimN=(db.rcSimN||0)+1;
+ if(db.roadClosures.some(x=>x.id===id))return;
+ try{
+   const r=await fetch(`https://router.project-osrm.org/nearest/v1/driving/${lo.toFixed(6)},${la.toFixed(6)}?number=1`);
+   const j=await r.json(); const w=j&&j.waypoints&&j.waypoints[0]; if(!w||!w.location||(w.distance||0)>400)return;
+   const name=w.name||"Gemeindestraße", x=rnd();
+   const kind=x<0.68?"baustelle":"voll";
+   const what=kind==="voll"?["Kanalbauarbeiten","Fahrbahnerneuerung","Brückenarbeiten","Leitungsbau"][Math.floor(rnd()*4)]:["Leitungsbau, halbseitig mit Ampel","Fahrbahnausbesserung, Engstelle","Glasfaserausbau, halbseitig","Gehwegbau, Fahrbahn verengt"][Math.floor(rnd()*4)];
+   const days=kind==="voll"?2+Math.floor(rnd()*12):3+Math.floor(rnd()*25);
+   db.roadClosures.push({id,kind,lat:+w.location[1],lng:+w.location[0],r:kind==="voll"?60:50,title:`${name} (${tw[0]})`,note:what,src:"sim",created:now,until:now+days*86400000});
+   rcChanged(true);
+ }catch(e){}
+}
+function rcChanged(saveIt){
+ for(const k of Object.keys(ROAD_CACHE))delete ROAD_CACHE[k]; // Routen neu planen
+ if(saveIt)save();
+ try{if(currentPage==="karte"&&leafletMap)rcRenderOnMap()}catch(e){}
+ try{rcPanelUpdate()}catch(e){}
+}
+// Abstand Punkt–Strecke in km (eben genähert)
+function rcSegDistKm(p,a,b){
+ const kx=111*Math.cos(p[0]*Math.PI/180), ky=111;
+ const ax=(a[1]-p[1])*kx, ay=(a[0]-p[0])*ky, bx=(b[1]-p[1])*kx, by=(b[0]-p[0])*ky, dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
+ let t=L?-(ax*dx+ay*dy)/L:0; t=Math.max(0,Math.min(1,t));
+ const x=ax+t*dx, y=ay+t*dy; return Math.sqrt(x*x+y*y);
+}
+function rcPtDistKm(a,b){return haversine(a[0],a[1],b[0],b[1])}
+// trifft eine Strecke (Liste von Punkten) eine Sperrung?
+function rcRouteHits(pts,cl,from,to){
+ if(!pts||pts.length<2)return false;
+ if(to&&rcPtDistKm(to,[cl.lat,cl.lng])<=Math.max(0.15,(cl.r||60)/1000+0.05))return false; // Einsatzstelle liegt in der Sperrung
+ if(from&&rcPtDistKm(from,[cl.lat,cl.lng])<=Math.max(0.15,(cl.r||60)/1000+0.05))return false; // startet darin
+ if(cl.line){let n=0;const L=cl.line;for(let i=0;i<pts.length;i+=1){const p=pts[i];for(let k=0;k<L.length;k+=2){if(Math.abs(p[0]-L[k][0])<0.0012&&Math.abs(p[1]-L[k][1])<0.002&&rcPtDistKm(p,L[k])<0.05){n++;break}}if(n>=3)return true}return false}
+ const rad=(cl.r||60)/1000+0.03;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(Math.abs(a[0]-cl.lat)>0.05&&Math.abs(b[0]-cl.lat)>0.05)continue;if(rcSegDistKm([cl.lat,cl.lng],a,b)<=rad)return true}
+ return false;
+}
+function rcBlocking(cl){return cl.kind==="voll"}
+// Zusatzzeit (min) für eine Fahrt von a nach b
+function rcLegPenalty(from,to,u){
+ const res={min:0,names:[]};
+ if(!from||!to||(u&&(isAirUnit(u)||(typeof waterCapable==="function"&&waterCapable(u)&&!["RTW","NEF","KTW"].includes(u.type)))))return res;
+ const act=rcActive(); if(!act.length)return res;
+ const rc=ROAD_CACHE[roadKey(from,to)];
+ if(rc&&rc.coords){
+   if(rc.rcDetour>0){res.min+=rc.rcDetour;res.names.push(...(rc.rcAvoided||[]))}
+   for(const cl of act){if(rcRouteHits(rc.coords,cl,from,to)){const p=cl.ab?(rcBlocking(cl)?6:1.5):(RC_KIND[cl.kind]||RC_KIND.gefahr).pen;res.min+=rcBlocking(cl)&&rc.rcDetour?0:p;res.names.push(cl.title)}}
+ }else{
+   const seg=[from,to], d=rcPtDistKm(from,to); if(d<0.2)return res;
+   const brg=(a,b)=>Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0]);
+   for(const cl of act){
+     if(cl.line){ // Autobahn: nur wenn die Fahrt ungefähr entlang führt (nicht nur kreuzt)
+       if(d<8)continue; const L=cl.line, step=Math.max(1,Math.floor(L.length/15)), smp=L.filter((p,i)=>i%step===0), near=smp.filter(p=>rcSegDistKm(p,from,to)<1.2).length;
+       const par=Math.abs(Math.sin(brg(from,to)-brg(L[0],L[L.length-1])))<0.45;
+       if(near>=Math.min(3,Math.ceil(smp.length/3))&&par){res.min+=rcBlocking(cl)?6:1.5;res.names.push(cl.title)}
+       continue;
+     }
+     if(rcPtDistKm(to,[cl.lat,cl.lng])<0.15||rcPtDistKm(from,[cl.lat,cl.lng])<0.15)continue;
+     if(rcSegDistKm([cl.lat,cl.lng],from,to)<=(cl.r||60)/1000+0.25){res.min+=(RC_KIND[cl.kind]||RC_KIND.gefahr).pen;res.names.push(cl.title)}
+   }
+ }
+ res.min=Math.min(15,Math.round(res.min*10)/10);
+ return res;
+}
+// gespeicherte Zusatzzeit je Fahrt (bleibt während der Fahrt gleich); bei Vollsperrung kurze SDS der Besatzung
+function rcPenFor(u,phase,from,to){
+ try{
+   const since=phase==="7"?u.status7Since:u.status3Since; if(!since||!from||!to)return 0;
+   const k=phase+":"+since;
+   if(u._rcPenK!==k){
+     const r=rcLegPenalty(from,to,u); u._rcPenK=k; u._rcPenMin=r.min; u._rcPenN=r.names.slice(0,2).join(", ");
+     if(r.min>=3&&!IS_MONITOR&&typeof crewSds==="function"&&!isAirUnit(u)){const call=findUnitCall(u);setTimeout(()=>{try{crewSds(u,call,`Umleitung wegen Sperrung (${u._rcPenN}) – ca. +${Math.round(r.min)} min.`);save()}catch(e){}},(20+Math.random()*60)*1000)}
+   }
+   return +u._rcPenMin||0;
+ }catch(e){return 0}
+}
+// beste von mehreren OSRM-Routen: erste ohne Vollsperrung
+function rcPickRoute(routes,a,b){
+ const act=rcActive().filter(rcBlocking); if(!act.length||!routes||routes.length<2)return {rt:routes&&routes[0],detour:0,avoided:[]};
+ const hitsOf=rt=>{const pts=rt.geometry.coordinates.map(([x,y])=>[y,x]);return act.filter(cl=>rcRouteHits(pts,cl,a,b))};
+ const h0=hitsOf(routes[0]); if(!h0.length)return {rt:routes[0],detour:0,avoided:[]};
+ for(let i=1;i<routes.length;i++){const h=hitsOf(routes[i]);if(!h.length)return {rt:routes[i],detour:Math.max(0,Math.round((routes[i].duration-routes[0].duration)/6)/10),avoided:h0.map(x=>x.title)}}
+ return {rt:routes[0],detour:0,avoided:[]};
+}
+// ─── Karte ───
+function rcPopupHTML(cl){
+ const K=RC_KIND[cl.kind]||RC_KIND.gefahr, until=cl.until?new Date(cl.until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+ return `<b>${K.ic} ${esc(cl.ab&&cl.kind==="baustelle"?"Baustelle":K.lab)}</b><br>${esc(cl.title||"")}${cl.note?`<br><small>${esc(cl.note).slice(0,400)}</small>`:""}<br><small class="muted">${esc(cl.src==="sim"?"simuliert (Übung)":cl.src==="manuell"?"von Hand eingetragen":cl.src||"")}${until?` · bis ${until}`:""}</small>${!cl.ab?`<br><button style="margin-top:6px" onclick="rcDelete('${esc(cl.id)}')">🗑️ Aufheben</button>`:""}`;
+}
+function rcDrawInto(group){
+ for(const cl of rcActive()){
+   const K=RC_KIND[cl.kind]||RC_KIND.gefahr;
+   if(cl.line){L.polyline(cl.line,{color:K.col,weight:cl.kind==="voll"?7:5,opacity:.75,dashArray:cl.kind==="voll"?null:"8 6"}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260})}
+   else L.circle([cl.lat,cl.lng],{radius:cl.r||60,color:K.col,weight:2,fillOpacity:.18}).addTo(group);
+   const ic=L.divIcon({html:`<div data-keep-emoji style="font-size:18px;line-height:20px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))">${K.ic}</div>`,className:"",iconSize:[22,22],iconAnchor:[11,11]});
+   L.marker([cl.lat,cl.lng],{icon:ic,zIndexOffset:500}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260});
+ }
+}
+function rcRenderOnMap(){
+ if(!leafletMap||typeof L==="undefined")return;
+ const g=mapLayer("closures"); g.clearLayers(); rcDrawInto(g);
+}
+function rcDelete(id){
+ db.roadClosures=(db.roadClosures||[]).filter(x=>String(x.id)!==String(id));
+ try{leafletMap&&leafletMap.closePopup()}catch(e){}
+ rcChanged(true); toast("🚧 Sperrung aufgehoben");
+}
+function rcBtnsHTML(){
+ const n=rcActive().length;
+ return `<button class="${rcPickMode?"primary":""}" onclick="rcPickMode=!rcPickMode;stagingPickMode=false;rmhpPickMode=false;heliPickMode=false;try{leafletMap.getContainer().style.cursor=rcPickMode?'crosshair':''}catch(e){};rcPanelUpdate()">🚧 ${rcPickMode?"Sperrung: Stelle auf der Karte antippen":"Sperrung eintragen"}</button><button onclick="rcListOpen()">📋 Sperrungen (${n})</button>`;
+}
+function rcPanelUpdate(){const b=document.getElementById("rcBtns");if(b)b.innerHTML=rcBtnsHTML()}
+async function rcFromMap(lat,lng){
+ rcPickMode=false; rcPanelUpdate(); try{leafletMap.getContainer().style.cursor=""}catch(e){}
+ let name="";
+ try{const r=await fetch(`https://router.project-osrm.org/nearest/v1/driving/${lng.toFixed(6)},${lat.toFixed(6)}?number=1`);const j=await r.json();const w=j&&j.waypoints&&j.waypoints[0];if(w&&(w.distance||0)<80){name=w.name||"";lat=+w.location[1];lng=+w.location[0]}}catch(e){}
+ showModal(`<h2 style="margin:0 0 8px">🚧 Sperrung eintragen</h2>
+  <label>Art</label><select id="rcKind"><option value="voll">⛔ Vollsperrung</option><option value="baustelle">🚧 Baustelle / Engstelle</option><option value="gefahr">⚠️ Gefahrenstelle</option></select>
+  <label>Bezeichnung</label><input id="rcTitle" value="${esc(name)}" placeholder="z. B. Hauptstraße, Ölspur, Veranstaltung">
+  <label>Grund / Hinweis (optional)</label><input id="rcNote" placeholder="z. B. Unfall, Wasserrohrbruch, Umzug">
+  <div class="row" style="gap:8px"><div style="flex:1"><label>Länge/Umkreis</label><select id="rcR"><option value="30">ca. 30 m</option><option value="60" selected>ca. 60 m</option><option value="150">ca. 150 m</option><option value="300">ca. 300 m</option><option value="600">ca. 600 m</option></select></div>
+  <div style="flex:1"><label>Dauer</label><select id="rcDur"><option value="1">1 Stunde</option><option value="3" selected>3 Stunden</option><option value="12">12 Stunden</option><option value="24">1 Tag</option><option value="168">1 Woche</option><option value="0">bis aufgehoben</option></select></div></div>
+  <div class="row" style="gap:6px;margin-top:10px"><button class="primary" onclick="rcSaveManual(${lat},${lng})">Eintragen</button><button onclick="closeModal()">Abbrechen</button></div>`);
+}
+function rcSaveManual(lat,lng){
+ const g=id=>document.getElementById(id), kind=g("rcKind").value, dur=+g("rcDur").value;
+ db.roadClosures=db.roadClosures||[];
+ db.roadClosures.push({id:"m-"+Date.now(),kind,lat,lng,r:+g("rcR").value||60,title:(g("rcTitle").value||"").trim()||RC_KIND[kind].lab,note:(g("rcNote").value||"").trim(),src:"manuell",created:Date.now(),until:dur?Date.now()+dur*3600000:null,by:deskName&&deskName()});
+ closeModal(); rcChanged(true); toast(`${RC_KIND[kind].ic} Sperrung eingetragen – Fahrzeuge planen sie ein`);
+}
+function rcListOpen(){
+ const act=rcActive().sort((a,b)=>(a.src==="manuell"?0:a.src==="sim"?1:2)-(b.src==="manuell"?0:b.src==="sim"?1:2));
+ const row=cl=>{const K=RC_KIND[cl.kind]||RC_KIND.gefahr;return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row between" style="gap:6px"><span><b>${K.ic} ${esc(cl.title||K.lab)}</b><br><small class="muted">${esc(cl.ab&&cl.kind==="baustelle"?"Baustelle":K.lab)} · ${esc(cl.src==="sim"?"simuliert":cl.src==="manuell"?"von Hand":"Autobahn GmbH")}${cl.until?` · bis ${new Date(cl.until).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="row" style="gap:4px"><button onclick="closeModal();try{leafletMap&&leafletMap.setView([${cl.lat},${cl.lng}],15)}catch(e){}">📍</button>${!cl.ab?`<button onclick="rcDelete('${esc(cl.id)}');rcListOpen()">🗑️</button>`:""}</span></div></div>`};
+ showModal(`<h2 style="margin:0 0 6px">🚧 Sperrungen und Baustellen</h2>
+  <div class="muted" style="font-size:13px">Fahrzeuge fahren um Vollsperrungen herum bzw. rechnen die Umleitung ein. Autobahn: ${db.rcLiveOn===false?"aus":RC_LIVE_ERR?esc(RC_LIVE_ERR):RC_LIVE_AT?`live, Stand ${new Date(RC_LIVE_AT).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"wird geladen …"}</div>
+  <div style="max-height:55vh;overflow:auto;margin:6px 0">${act.length?act.map(row).join(""):`<p class="muted">Keine Sperrungen.</p>`}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">
+   <button onclick="db.rcSimOn=db.rcSimOn===false;save();rcChanged(false);if(db.rcSimOn!==false)rcSimTick();rcListOpen()">${db.rcSimOn===false?"Simulierte Baustellen an":"Simulierte Baustellen aus"}</button>
+   <button onclick="db.rcLiveOn=db.rcLiveOn===false;save();rcFetchLive().then(rcListOpen)">${db.rcLiveOn===false?"Autobahn live an":"Autobahn live aus"}</button>
+   <button class="primary" onclick="closeModal()">Schließen</button></div>`);
+}
+// Start und Takt
+function wxrcStart(){
+ if(new URLSearchParams(location.search).has("unit")&&!db)return;
+ wxLoadCache(); try{const o=JSON.parse(localStorage.getItem("lst-rc-live-"+currentScenarioId)||"null");if(o&&Date.now()-o.at<24*3600000){RC_LIVE=o.l||[];RC_LIVE_AT=o.at}}catch(e){}
+ wxChipUpdate();
+ setTimeout(wxFetch,1500); setInterval(wxFetch,15*60000);
+ setTimeout(rcFetchLive,4000); setInterval(rcFetchLive,30*60000);
+ setTimeout(rcSimTick,8000); setInterval(rcSimTick,90000);
+ setInterval(()=>{try{const before=(db.roadClosures||[]).length;const now=Date.now();if((db.roadClosures||[]).some(x=>x.until&&x.until<now)){rcChanged(false)}}catch(e){}},60000);
+}
+
+setTimeout(()=>{try{wxrcStart()}catch(e){console.warn("Wetter/Sperrungen",e)}},0);
 // Reine Fahrzeit: Straße ≈ 1,3 × Luftlinie; mit Sonderrechten ~60 km/h, ohne (R0) ~45 km/h.
 // Hubschrauber ~200 km/h, Boote ~30 km/h (Seenotrettungskreuzer ~35 km/h) – jeweils Luftlinie.
 function travelMinutes(u,km,noSr=false){
@@ -3616,7 +3962,8 @@ function travelMinutes(u,km,noSr=false){
  const isBoat=!isAir&&typeof waterCapable==="function"&&waterCapable(u);
  const speed=isAir?200:isBoat?(u.type==="SRK"?35:30):((noSr||lnaPriv(u))?45:60); // v5.67: LNA-Privat-PKW ohne Sonderrechte
  const factor=(isAir||isBoat)?1:1.3;
- return (km*factor/speed)*60;
+ let wf=1; try{const e=wxEffects();wf=isAir?1:isBoat?e.boat:e.speed}catch(e){} // v7.46: Wetter
+ return (km*factor/(speed*wf))*60;
 }
 function unitCallIsR0(u){try{const c=findUnitCall(u);if(c)return !!c.rZero;return !!(db.currentCall?.rZero)}catch(e){return false}}
 // v5.72/v5.73: LNA meldet sich 1–3 min nach der Alarmierung per SDS mit voraussichtlicher Ankunftszeit.
@@ -3647,7 +3994,12 @@ function etaMinutesForDistance(u,km){
  return Math.max(1,Math.round(unitTurnoutMin(u)+travelMinutes(u,km,unitCallIsR0(u))));
 }
 function estimatedEtaMinutes(u){
- return etaMinutesForDistance(u,geographicRank(u));
+ const e=etaMinutesForDistance(u,geographicRank(u));
+ if(e==null)return e;
+ try{const target=stagingFor(db.currentCall,u)||incidentPoint(), home=unitPoint(u);
+   if(String(u.status)==="3"&&u._rcPenK&&String(u._rcPenK).startsWith("3:"))return Math.round(e+(+u._rcPenMin||0));
+   if(target&&home){const p=rcLegPenalty(home,target,u);if(p.min)return Math.round(e+p.min)}}catch(x){}
+ return e;
 }
 function nearestFirst(arr){
  return [...arr].sort((a,b)=>{
@@ -3688,7 +4040,7 @@ function unitIsland(u){if(!u)return null;if(u.island)return u.island;const m=ISL
 function unitOnIsland(u){return !!unitIsland(u)}
 // Nicht alarmierbare Einheiten (z. B. DLRG-Wachtürme): tauchen in keinem Vorschlag, keiner
 // Nachforderung und keinem Vollalarm auf – nur als First Responder, wenn besetzt und nah dran.
-function notAlarmable(u){return !!u&&(!!u.noAlarm||u.type==="Wachturm")}
+function notAlarmable(u){return !!u&&(!!u.noAlarm||u.type==="Wachturm"||(isAirUnit(u)&&["1","2"].includes(String(u.status))&&(()=>{try{return wxEffects().airNoFly}catch(e){return false}})()))} // v7.46: kein Flugwetter
 // ─── v5.75: Disponierter Bereich (nur Szenario Friesland/WHV): Friesland, Wilhelmshaven oder beide ──
 // Wirkt auf Übungsanrufe (Einsatzorte), Zuständigkeit (Weiterverbinden) und automatische Vorschläge.
 // Feuerwehr- und Rettungsdienst-Fahrzeuge des anderen Bereichs bleiben von Hand alarmierbar.
@@ -12189,9 +12541,11 @@ async function naviFetchRoute(from,tgt){
  if(NAV.fetching)return; NAV.fetching=true; NAV.lastRoute=Date.now();
  try{
    if(NAV.noRoute)throw new Error("ohne Route"); // v5.71: Navi ohne Routing – nur Richtung und Luftlinie
-   const url=`https://router.project-osrm.org/route/v1/driving/${from[1].toFixed(6)},${from[0].toFixed(6)};${tgt.lng.toFixed(6)},${tgt.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true`;
+   const url=`https://router.project-osrm.org/route/v1/driving/${from[1].toFixed(6)},${from[0].toFixed(6)};${tgt.lng.toFixed(6)},${tgt.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true&alternatives=true`;
    const res=await fetch(url); if(!res.ok)throw new Error("HTTP "+res.status);
-   const R=naviBuildRoute(await res.json(),tgt); if(!R)throw new Error("keine Route");
+   const js=await res.json(); let pk=null; try{pk=rcPickRoute(js.routes,from,[tgt.lat,tgt.lng])}catch(e){} // v7.46: um Vollsperrungen herum
+   const R=naviBuildRoute(pk&&pk.rt?{routes:[pk.rt]}:js,tgt); if(!R)throw new Error("keine Route");
+   if(pk&&pk.avoided&&pk.avoided.length)try{toast("🚧 Umleitung: "+pk.avoided.slice(0,2).join(", "))}catch(e){}
    NAV.route=R; NAV.idx=0; NAV.said={}; NAV.err="";
  }catch(e){ // Ersatz: Luftlinie
    const co=[from,[tgt.lat,tgt.lng]], d=haversine(from[0],from[1],tgt.lat,tgt.lng)*1000;
@@ -12304,6 +12658,7 @@ function naviGroundRender(){
    NAV.map=L.map("naviMap",{zoomControl:false,attributionControl:true});
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap, Route: OSRM"}).addTo(NAV.map);
    NAV.lay=L.layerGroup().addTo(NAV.map); NAV.drawn=null;
+   try{NAV.rcLay=L.layerGroup().addTo(NAV.map);rcDrawInto(NAV.rcLay)}catch(e){} // v7.46: Sperrungen im Navi
    NAV.map.on("dragstart",()=>{NAV.follow=false});
    NAV.map.setView(from||(tgt?[tgt.lat,tgt.lng]:[53.4,8.0]),16);
  }

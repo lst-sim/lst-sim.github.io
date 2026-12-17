@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.46:
+- Wetter (neu): Oben in der Leiste die aktuelle Temperatur mit Wetterlage – antippen öffnet den Wetterbericht (Wind/Böen in Beaufort, Niederschlag, Sicht, Luftfeuchte, nächste 12 Stunden, 3 Tage, Sonnenauf-/-untergang). Live-Daten von Open-Meteo für das Szenario-Gebiet, alle 15 min. Ohne Verbindung jahreszeitlich passendes simuliertes Wetter (gekennzeichnet).
+- Wetter wirkt: Glätte, Schnee, Starkregen, Nebel, Sturm verlängern die Fahrzeiten (z. B. Glätte ca. +28 %); bei Nebel/Sicht unter 1,5 km, Gewitter, Sturmböen ab 80 km/h oder Vereisung sind Hubschrauber nicht alarmierbar; bei starkem Wind sind Boote langsamer. Auswirkungen im Wetterbericht abschaltbar.
+- Sperrungen und Baustellen (neu), auf der Einsatzkarte eingezeichnet (⛔ Vollsperrung rot, 🚧 Baustelle orange, ⚠️ Gefahrenstelle gelb):
+  · echte Baustellen und Sperrungen der Autobahn GmbH (A28, A29, A31, A1, A27 je nach Szenario; live, alle 30 min),
+  · simulierte Baustellen/Vollsperrungen auf echten Straßen im eigenen Gebiet (auf allen Plätzen gleich, laufen nach einigen Tagen aus),
+  · eigene Sperrungen: auf der Karte „Sperrung eintragen“, Stelle antippen, Art, Bezeichnung, Länge und Dauer wählen. Aufheben per Antippen oder über „Sperrungen“.
+- Fahrzeuge berücksichtigen Sperrungen: Die Straßenroute wird um Vollsperrungen herum geplant (Umweg zählt zur Fahrzeit); ohne Straßenroute wird eine Umleitung eingerechnet (Vollsperrung ca. +4 min, Baustelle +1 min, Autobahn-Vollsperrung +6 min). Bei einer Umleitung meldet sich die Besatzung per SDS. Auch das Navi in der Fahrzeug-App fährt drumherum und zeigt die Sperrungen.
+- Nicht getestet: echte Abrufe bei Open-Meteo und Autobahn GmbH aus Safari (hier nur mit Testdaten).
+
 Version 7.45:
 - LNA und OrgL im Gebiet einer Berufsfeuerwehr (Wilhelmshaven, Stadt Oldenburg, Emden, Delmenhorst, Bremen, Bremerhaven – oder Standort „BF …“/„FuRW“) kommen von der Wache: immer ortbar, sofort ausrückbereit, mit Sonderrechten, Wachen-Symbol statt 🚗. Kein „Privat-PKW, nicht ortbar“ mehr.
 - Überall sonst (z. B. LNA Friesland) bleibt es beim Privat-PKW.
