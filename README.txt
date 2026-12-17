@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.49:
+- Sperrung eintragen: Wahl „Umkreis“ (um eine Stelle, wie bisher) oder „Straßenabschnitt“ (Anfang und Ende auf der Karte antippen – gesperrt wird der Straßenverlauf dazwischen laut Routenplaner, Straßennamen werden übernommen; bis 15 km).
+- Neu wählbar: „Rettungsmittel kommen durch“ oder „kommen nicht durch – Umleitung“. Standard: Vollsperrung = nicht durch, Teilsperrung/Baustelle/Gefahrenstelle = durch. Nur was Rettungsmittel nicht passieren lassen, wird umfahren. Anzeige im Kartenpunkt und in der Liste.
+- Straßen-Sperrungen (auch Autobahn) zählen nur, wenn eine Route ein Stück entlang der gesperrten Straße führt – Kreuzen allein löst keine Umleitung aus.
+
 Version 7.48:
 - Sperrungen: keine ausgedachten Pauschalzeiten mehr. Bei einer Vollsperrung wird eine echte Umleitung gesucht (OSRM: erst Alternativrouten, sonst Routen über Zwischenpunkte links/rechts der Sperrung, die schnellste ohne Sperrung). Die Mehrzeit ergibt sich aus Umleitung ÷ direkter Route (Fahrzeit laut Routenplaner) und wird auf die Fahrzeit des Fahrzeugs angewendet. Auf der Karte fährt das Fahrzeug die Umleitung; die Besatzung meldet die Umleitung per SDS mit der berechneten Mehrzeit. Auch im Navi der Fahrzeug-App.
 - Solange die Umleitung noch berechnet wird oder ohne Verbindung zum Routenplaner: keine Mehrzeit (statt einer geschätzten).
