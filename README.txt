@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.47:
+- Fehler behoben: Selbst angelegte Fahrzeuge außerhalb Frieslands (z. B. LNA/OrgL der BF Oldenburg) wurden über die Friesland-Nummernlogik bzw. ohne gefundene Wache in Friesland/Wilhelmshaven verortet. Jetzt: Wache aus den Regionsdaten (z. B. „BF Oldenburg FuRW 1 (RD)“ = Feuer- und Rettungswache 1), sonst Ortsmitte des Standorts; die Friesland-Nummernlogik gilt nur noch für Friesland. Seit v7.45 fiel das auf, weil LNA/OrgL der BF ortbar sind.
+- Wachenpunkt auf der Karte auch für solche Wachen.
+
 Version 7.46:
 - Wetter (neu): Oben in der Leiste die aktuelle Temperatur mit Wetterlage – antippen öffnet den Wetterbericht (Wind/Böen in Beaufort, Niederschlag, Sicht, Luftfeuchte, nächste 12 Stunden, 3 Tage, Sonnenauf-/-untergang). Live-Daten von Open-Meteo für das Szenario-Gebiet, alle 15 min. Ohne Verbindung jahreszeitlich passendes simuliertes Wetter (gekennzeichnet).
 - Wetter wirkt: Glätte, Schnee, Starkregen, Nebel, Sturm verlängern die Fahrzeiten (z. B. Glätte ca. +28 %); bei Nebel/Sicht unter 1,5 km, Gewitter, Sturmböen ab 80 km/h oder Vereisung sind Hubschrauber nicht alarmierbar; bei starkem Wind sind Boote langsamer. Auswirkungen im Wetterbericht abschaltbar.

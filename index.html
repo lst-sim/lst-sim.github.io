@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.46</span>
+  <span id="versionTag" class="tb-ver">v7.47</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2400,6 +2400,7 @@ function stationMapPoint(org,location,units){
  const cs=(db.stationsCustom||[]).find(x=>x.org===org&&x.name===location);
  if(cs&&numOk(cs.lat)&&numOk(cs.lng))return {pt:[Number(cs.lat),Number(cs.lng)],exact:true};
  if(AREA_CENTERS[location])return {pt:AREA_CENTERS[location],exact:false};
+ {const rp=regionPlacePoint(location);if(rp)return {pt:rp,exact:true}} // v7.47
  const h=units.find(u=>numOk(u.homeLat)&&numOk(u.homeLng));
  if(h)return {pt:[Number(h.homeLat),Number(h.homeLng)],exact:true,approx:units.some(u=>u.approxGeo)||/ungef/i.test(String(h.verified||""))};
  return null;
@@ -3495,7 +3496,7 @@ function isLNA(u){return !!u&&u.type==="LNA"}
 function isLeadUnit(u){return isOrgL(u)||isLNA(u)}
 // v7.45: Wo die Berufsfeuerwehr LNA/OrgL stellt (WHV, Stadt Oldenburg, Emden, Delmenhorst, Bremen, Bremerhaven),
 // kommen sie von der Wache: immer ortbar, kein Privat-PKW, mit Sonderrechten.
-const BF_LEAD_DISTRICTS=new Set(["Wilhelmshaven","Oldenburg (Stadt)","Emden","Delmenhorst","Bremen","Bremerhaven"]);
+const BF_LEAD_DISTRICTS=new Set(["Wilhelmshaven","Oldenburg (Stadt)","Oldenburg","Emden","Delmenhorst","Bremen","Bremerhaven"]);
 function leadFromBf(u){
  if(!isLeadUnit(u))return false;
  if(u.leadPriv===true)return false; if(u.leadPriv===false)return true; // Schalter im Fahrzeug
@@ -3524,6 +3525,17 @@ function unitPoint(u){
  if(lnaPriv(u)){if(lnaLiveGps(u))return [Number(u.lat),Number(u.lng)];const h=lnaPrivHome(u);if(h)return h}
  return unitPointBase(u);
 }
+// v7.47: Ort/Wache → Koordinate aus den Regionsdaten (Wachen genau, sonst Ortsmitte)
+let _regPlace=null;
+function regionPlacePoint(loc){
+ const L0=String(loc||"").trim(); if(!L0)return null;
+ if(!_regPlace){_regPlace=new Map();try{for(const D of [REGION_GOL_DATA,REGION_OF_DATA]){(D.stations||[]).forEach(w=>{if(w&&w[0]&&numOk(w[3])&&numOk(w[4])&&!_regPlace.has(w[0]))_regPlace.set(w[0],[+w[3],+w[4]])});(D.towns||[]).forEach(t=>{if(t&&t[0]&&numOk(t[1])&&numOk(t[2])&&!_regPlace.has(t[0]))_regPlace.set(t[0],[+t[1],+t[2]])})}}catch(e){}}
+ if(_regPlace.has(L0))return _regPlace.get(L0);
+ const m=L0.match(/^(?:BF|FF|FW|RW|FuRW|Feuerwehr|Berufsfeuerwehr|Rettungswache)\s+([A-ZÄÖÜ][\wäöüß-]+)/);
+ if(m&&_regPlace.has(m[1])&&!AREA_CENTERS[m[1]])return _regPlace.get(m[1]);
+ if(m&&AREA_CENTERS[m[1]])return AREA_CENTERS[m[1]];
+ return null;
+}
 function unitPointBase(u){
  if(numOk(u.lat)&&numOk(u.lng))return [Number(u.lat),Number(u.lng)]; // v5.71: null/"" ist keine Position (sonst 0,0)
  if(numOk(u.homeLat)&&numOk(u.homeLng))return [Number(u.homeLat),Number(u.homeLng)]; // eigener Standort (Editor)
@@ -3531,7 +3543,9 @@ function unitPointBase(u){
  if(cs)return [Number(cs.lat),Number(cs.lng)];
  const override=STATION_OVERRIDE[`${u.org}__${u.location}`];
  if(override)return override;
- const a=optaAreaName(u);
+ const rp=regionPlacePoint(u.location); if(rp)return rp; // v7.47: Wachen/Orte aus GOL/Ostfriesland (z. B. „BF Oldenburg FuRW 1 (RD)“)
+ const fri=(()=>{try{return ["Friesland",""].includes(unitDistrict(u)||"")}catch(e){return true}})();
+ const a=fri?optaAreaName(u):u.location; // Friesland-Nummernlogik nur für Friesland – sonst landeten z. B. Oldenburger Fahrzeuge in Friesland/WHV
  if(AREA_CENTERS[a])return AREA_CENTERS[a];
  const loc=String(u.location||"").toLowerCase();
  for(const [area,pt] of Object.entries(AREA_CENTERS))
