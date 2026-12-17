@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.50:
+- Fehler behoben: Fahrzeuge fuhren auf der Karte trotzdem durch Sperrungen. Gründe: Beim Eintragen einer Sperrung wurden alle Routen verworfen und bis zur Neuberechnung (Umleitungssuche dauert einige Sekunden) fuhren die Fahrzeuge Luftlinie; schon unterwegs befindliche Fahrzeuge bekamen die neue Sperrung bei der Ankunftszeit nicht mehr angerechnet; die Umleitungssuche fand auf dem Land oft keinen Weg.
+- Jetzt: Betroffene Routen werden gezielt neu geplant, die alte bleibt sichtbar, bis die Umleitung da ist. Auch Fahrzeuge, die schon unterwegs sind, fahren die Umleitung und bekommen die Mehrzeit. Umleitungssuche mit mehr Zwischenpunkten (seitlich und schräg vor/hinter der Sperrung, bis 9 km Abstand).
+- Grenze: Findet der Routenplaner keine Umleitung oder ist er nicht erreichbar, fährt das Fahrzeug weiter die alte Route.
+
 Version 7.49:
 - Sperrung eintragen: Wahl „Umkreis“ (um eine Stelle, wie bisher) oder „Straßenabschnitt“ (Anfang und Ende auf der Karte antippen – gesperrt wird der Straßenverlauf dazwischen laut Routenplaner, Straßennamen werden übernommen; bis 15 km).
 - Neu wählbar: „Rettungsmittel kommen durch“ oder „kommen nicht durch – Umleitung“. Standard: Vollsperrung = nicht durch, Teilsperrung/Baustelle/Gefahrenstelle = durch. Nur was Rettungsmittel nicht passieren lassen, wird umfahren. Anzeige im Kartenpunkt und in der Liste.

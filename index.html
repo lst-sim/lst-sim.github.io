@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.49</span>
+  <span id="versionTag" class="tb-ver">v7.50</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2722,12 +2722,12 @@ async function roadPump(){
    durs=[dd([+a[0],+a[1]],pts[0]),...durs,dd(pts[pts.length-1],[+b[0],+b[1]])];
    pts=[[+a[0],+a[1]],...pts,[+b[0],+b[1]]];
    const cum=[0]; durs.forEach(d=>cum.push(cum[cum.length-1]+Math.max(0,+d||0)));
-   ROAD_CACHE[k]={coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance,rcRatio:pick.ratio||1,rcAvoided:pick.avoided||[],rcNoDetour:pick.noDetour};
+   ROAD_CACHE[k]={a:[+a[0],+a[1]],b:[+b[0],+b[1]],coords:pts,cum,total:cum[cum.length-1]||1,dur:rt.duration,dist:rt.distance,rcRatio:pick.ratio||1,rcAvoided:pick.avoided||[],rcNoDetour:pick.noDetour};
    const keys=Object.keys(ROAD_CACHE); if(keys.length>600)keys.slice(0,200).forEach(x=>delete ROAD_CACHE[x]);
    if(currentPage==="karte")try{renderVehiclePositionsOnMap()}catch(e){}
  }catch(e){
-   ROAD_CACHE[k]={fail:true}; roadFailUntil=Date.now()+60000;
-   ROAD_Q.splice(0).forEach(([x])=>{if(ROAD_CACHE[x]&&ROAD_CACHE[x].pending)delete ROAD_CACHE[x]});
+   if(ROAD_CACHE[k]&&ROAD_CACHE[k].coords&&ROAD_CACHE[k].stale){ROAD_CACHE[k].stale=false;ROAD_CACHE[k].staleFail=true}else ROAD_CACHE[k]={fail:true}; roadFailUntil=Date.now()+60000;
+   ROAD_Q.splice(0).forEach(([x])=>{const r=ROAD_CACHE[x];if(r&&r.pending)delete ROAD_CACHE[x];else if(r&&r.stale){r.stale=false;r.staleFail=true}});
    setTimeout(()=>{if(ROAD_CACHE[k]&&ROAD_CACHE[k].fail)delete ROAD_CACHE[k]},120000);
  }finally{roadBusy=false; setTimeout(roadPump,350)}
 }
@@ -3831,8 +3831,17 @@ async function rcSimTick(n){
    rcChanged(true);
  }catch(e){}
 }
+var RC_VER=0;
 function rcChanged(saveIt){
- for(const k of Object.keys(ROAD_CACHE))delete ROAD_CACHE[k]; // Routen neu planen
+ RC_VER++;
+ // v7.50: betroffene Routen neu planen – die alte Route bleibt sichtbar, bis die neue (Umleitung) da ist
+ const blk=rcActive().filter(rcBlocking);
+ for(const [k,r] of Object.entries(ROAD_CACHE)){
+   if(!r||!r.coords||!r.a||!r.b){if(r&&!r.pending)delete ROAD_CACHE[k];continue}
+   const hit=r.rcRatio>1||r.rcNoDetour||blk.some(cl=>rcRouteHits(r.coords,cl,r.a,r.b));
+   if(hit&&!r.stale){r.stale=true;ROAD_Q.unshift([k,r.a,r.b])}
+ }
+ try{roadPump()}catch(e){}
  if(saveIt)save();
  try{if(currentPage==="karte"&&leafletMap)rcRenderOnMap()}catch(e){}
  try{rcPanelUpdate()}catch(e){}
@@ -3876,7 +3885,7 @@ function rcLegPenalty(from,to,u){
  if(!from||!to||(u&&(isAirUnit(u)||(typeof waterCapable==="function"&&waterCapable(u)&&!["RTW","NEF","KTW"].includes(u.type)))))return res;
  if(rcPtDistKm(from,to)<0.2||!rcBlockingNear(from,to).length)return res;
  const rc=ROAD_CACHE[roadKey(from,to)];
- if(!rc||rc.pending||rc.fail){if(!rc)try{roadRoute(from,to)}catch(e){};res.pending=!(rc&&rc.fail);return res}
+ if(!rc||rc.pending||rc.fail||rc.stale){if(!rc)try{roadRoute(from,to)}catch(e){};res.pending=!(rc&&rc.fail);return res}
  if(rc.rcRatio>1){
    const km=rcPtDistKm(from,to), base=u?travelMinutes(u,km,unitCallIsR0(u)):(km*1.3/60)*60;
    res.min=Math.round(Math.max(0,base*(rc.rcRatio-1))*10)/10; res.names=rc.rcAvoided||[];
@@ -3888,10 +3897,10 @@ function rcPenFor(u,phase,from,to){
  try{
    const since=phase==="7"?u.status7Since:u.status3Since; if(!since||!from||!to)return 0;
    const k=phase+":"+since;
-   if(u._rcPenK!==k||u._rcPenPend){
+   if(u._rcPenK!==k||u._rcPenPend||u._rcPenV!==RC_VER){
      const r=rcLegPenalty(from,to,u);
-     if(u._rcPenK!==k||!r.pending){u._rcPenK=k;u._rcPenMin=r.min;u._rcPenN=r.names.slice(0,2).join(", ");u._rcPenPend=r.pending&&Date.now()-since<3*60000;
-       if(!r.pending&&r.min>=1&&!IS_MONITOR&&typeof crewSds==="function"&&!isAirUnit(u)){const call=findUnitCall(u);setTimeout(()=>{try{crewSds(u,call,`Umleitung wegen Sperrung (${u._rcPenN}) – laut Route ca. +${Math.round(r.min)} min.`);save()}catch(e){}},(15+Math.random()*40)*1000)}}
+     if(u._rcPenK!==k||!r.pending){const old=u._rcPenK===k?+u._rcPenMin||0:0;u._rcPenV=RC_VER;u._rcPenK=k;u._rcPenMin=r.min;u._rcPenN=r.names.slice(0,2).join(", ");u._rcPenPend=r.pending&&Date.now()-since<3*60000;
+       if(!r.pending&&r.min>=1&&Math.abs(r.min-old)>=1&&!IS_MONITOR&&typeof crewSds==="function"&&!isAirUnit(u)){const call=findUnitCall(u);setTimeout(()=>{try{crewSds(u,call,`Umleitung wegen Sperrung (${u._rcPenN}) – laut Route ca. +${Math.round(r.min)} min.`);save()}catch(e){}},(15+Math.random()*40)*1000)}}
    }
    return +u._rcPenMin||0;
  }catch(e){return 0}
@@ -3913,16 +3922,20 @@ async function rcFindDetour(a,b,hits,base,steps){
  const p1=pts[Math.max(0,bi-3)], p2=pts[Math.min(pts.length-1,bi+3)];
  const kx=111*Math.cos(cp[0]*Math.PI/180); let dx=(p2[1]-p1[1])*kx, dy=(p2[0]-p1[0])*111; const n=Math.hypot(dx,dy)||1; dx/=n; dy/=n;
  const extra=cl.line?Math.min(8,rcPtDistKm(cl.line[0],cl.line[cl.line.length-1])/2):(cl.r||60)/1000;
- for(const dist of [0.4,1,2.5,5].map(x=>x+extra)){
+ for(const dist of [0.4,1,2.5,5,9].map(x=>x+extra)){
    const found=[];
-   for(const side of [1,-1]){
-     const vy=cp[0]+side*(dx*dist)/111, vx=cp[1]+side*(-dy*dist)/kx; // senkrecht zur Fahrtrichtung
+   for(const [side,f] of [[1,0],[-1,0],[1,0.7],[-1,0.7],[1,-0.7],[-1,-0.7]]){
+     if(f&&dist<1)continue;
+     // senkrecht zur Fahrtrichtung, zusätzlich schräg vor/hinter der Sperrung
+     const ox=side*(-dy)+f*dx, oy=side*dx+f*dy, on=Math.hypot(ox,oy)||1;
+     const vy=cp[0]+(oy/on*dist)/111, vx=cp[1]+(ox/on*dist)/kx;
      try{
-       await new Promise(r=>setTimeout(r,400));
+       await new Promise(r=>setTimeout(r,650));
        const url=`https://router.project-osrm.org/route/v1/driving/${(+a[1]).toFixed(6)},${(+a[0]).toFixed(6)};${vx.toFixed(6)},${vy.toFixed(6)};${(+b[1]).toFixed(6)},${(+b[0]).toFixed(6)}?overview=full&geometries=geojson${steps?"&steps=true":"&annotations=duration"}`;
        const j=await (await fetch(url)).json(); const rt=j&&j.routes&&j.routes[0];
        if(rt&&rt.geometry&&!rcRouteHitList(rt,a,b).length)found.push(rt);
      }catch(e){}
+     if(found.length>=2)break;
    }
    if(found.length){found.sort((x,y)=>x.duration-y.duration);const rt=found[0];
      // Annotationen der Teilstrecken zusammenführen (für die Bewegung auf der Karte)
