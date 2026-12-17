@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.51:
+- Fehler in den Feuerwehrdaten behoben (beim Einlesen der Fahrzeuglisten falsch zugeordnet):
+  · GOL: 92 Tanklöschfahrzeuge (TLF, GTLF, HTLF – z. B. BF Oldenburg 01/27-01 und 02/27-01 GTLF 10000) standen als LF drin → jetzt TLF.
+  · GOL: 8 Wechselladerfahrzeuge (z. B. BF Oldenburg 02/66-01 WLF 26) standen als LF drin → jetzt WLF.
+  · Ostfriesland: 3 StLF (Staffellöschfahrzeuge) standen als TLF drin → jetzt LF.
+- Gilt auch für Niedersachsen-Nord und wird in bestehenden Spielständen einmalig nachgezogen. Fri/WHV geprüft: keine Abweichung.
+
 Version 7.50:
 - Fehler behoben: Fahrzeuge fuhren auf der Karte trotzdem durch Sperrungen. Gründe: Beim Eintragen einer Sperrung wurden alle Routen verworfen und bis zur Neuberechnung (Umleitungssuche dauert einige Sekunden) fuhren die Fahrzeuge Luftlinie; schon unterwegs befindliche Fahrzeuge bekamen die neue Sperrung bei der Ankunftszeit nicht mehr angerechnet; die Umleitungssuche fand auf dem Land oft keinen Weg.
 - Jetzt: Betroffene Routen werden gezielt neu geplant, die alte bleibt sichtbar, bis die Umleitung da ist. Auch Fahrzeuge, die schon unterwegs sind, fahren die Umleitung und bekommen die Mehrzeit. Umleitungssuche mit mehr Zwischenpunkten (seitlich und schräg vor/hinter der Sperrung, bis 9 km Abstand).
