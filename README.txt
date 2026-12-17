@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.52:
+- Abrollbehälter für GOL und Ostfriesland ergänzt (85 Stück an 27 Wachen mit WLF) – laut BOS-Fahrzeuge.info, Abruf 18.12.2026. Vorher fehlten sie, weil beim Einlesen nur Fahrzeuge mit Funkrufnamen übernommen wurden.
+  · u. a. BF Oldenburg FuRW 2: AB TEL, AB Schaum, AB A/S, AB Ölabscheider, AB Rett (Liste auf der Seite endet dort, evtl. unvollständig); FuRW 1: AB-Umwelt, AB-TEL, AB-Pritsche, AB-Gefahrgut-Übungsanlage; BF Delmenhorst: AB-Rüst, -Gefahrgut, -Pritsche, -Atemschutz, -Löschmittel; FTZ Cloppenburg, FTZ Brake, FTZ Wittmund, NLBK Loy, THW Cloppenburg/Nordenham, FF Emden u. a.
+  · Bezeichnungen wie auf der Seite; „AB-…“-Kennung (z. B. „Florian Oldenburg 02/AB-TEL“) gebildet aus der Wachen-Nummer – kein offizieller Funkrufname.
+  · Ein AB kommt wie in Friesland/WHV mit dem nächsten freien WLF zum Einsatz.
+  · Nicht doppelt aufgenommen: FF Delmenhorst OF Stadt (gleiche AB-Liste wie die BF im selben Gebäude), AB-Wasser I der FTZ Cloppenburg (= AB-Wasser der FF Altenoythe). Keine AB gelistet: DRK BS Oldenburg-Stadt, WF ExxonMobil GasWest. FF Emden HWB: nur AB-Rüst einzeln genannt („div. Abrollbehälter“).
+- Auch in Niedersachsen-Nord; bestehende Spielstände bekommen die AB einmalig nachgetragen.
+
 Version 7.51:
 - Fehler in den Feuerwehrdaten behoben (beim Einlesen der Fahrzeuglisten falsch zugeordnet):
   · GOL: 92 Tanklöschfahrzeuge (TLF, GTLF, HTLF – z. B. BF Oldenburg 01/27-01 und 02/27-01 GTLF 10000) standen als LF drin → jetzt TLF.
