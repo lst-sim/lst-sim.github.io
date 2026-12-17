@@ -485,6 +485,7 @@ function showNear(){if(!DATA){sheetOpen("<h2>Einsatzstelle</h2><div>Daten noch n
  window._near={};let i=0;const reg=(arr,f)=>arr.map(([x,d])=>{const k="n"+(i++);window._near[k]=()=>{map.setView(x.c,17);f(x);};return row(x,d,`_near.${k}()`);}).join("");
  sheetOpen(`<h2>Einsatzstelle</h2><div class="kv"><b>UTMREF</b><span>${mgrs(est[0],est[1])}</span>${(()=>{const a=DRAW.find(x=>x.c===ES_COL&&x.a);return a?`<b>Fläche</b><span>${fmtA(measure(a.p,true).a)}, ca. ${Math.round(measure(a.p,true).s)} × ${Math.round(measure(a.p,true).l)} m</span>`:""})()}${me?`<b>Von mir</b><span>${fmtD(dist(me,est))} ${dirTxt(bearing(me,est))}</span>`:""}</div>
  <div class="row"><button onclick="copyTxt('${mgrs(est[0],est[1])}')">UTMREF kopieren</button><button id="eMove">Neu setzen</button><button id="eDel">Entfernen</button></div>
+ <div class="row"><button class="pri" id="eEnd" style="flex:1">Einsatz abschließen</button></div>
  <h3>Zur Einsatzstelle fahren</h3>${navBtns(est)}
  <h3>Landeplatz Tag + Nacht (≥35×70 m)</h3>${reg(lzN,showLZ)||"<div class='note'>keine</div>"}
  <h3>Landeplatz alle (≥30×30 m)</h3>${reg(lzD,showLZ)}
@@ -497,7 +498,7 @@ function showNear(){if(!DATA){sheetOpen("<h2>Einsatzstelle</h2><div>Daten noch n
  ${rpN.length&&rpN[0][1]<5000?`<h3>Rettungspunkte</h3>${reg(rpN,showPt)}`:""}
  <h3>Krankenhaus (Luftlinie)</h3>${reg(kh,showPt)||"<div class='note'>keine im Kreis</div>"}
  <div class="note">Entfernungen Luftlinie. Marker „ES“ ist verschiebbar. ⚠ = Freileitung oder WEA in der Nähe.</div>`);
- $("eMove").onclick=()=>startCross("est");$("eDel").onclick=()=>{map.removeLayer(estMk);estMk=null;est=null;DRAW=DRAW.filter(x=>!(x.c===ES_COL&&x.a));saveDraw();renderDraw();$("bEst").classList.remove("on");sheetClose();};}
+ $("eMove").onclick=()=>startCross("est");$("eEnd").onclick=endIncident;$("eDel").onclick=()=>{map.removeLayer(estMk);estMk=null;est=null;DRAW=DRAW.filter(x=>!(x.c===ES_COL&&x.a));saveDraw();renderDraw();$("bEst").classList.remove("on");sheetClose();};}
 
 /* ================= Eigene Markierungen (lokal gespeichert) ================= */
 const OWN_KEY="orgl-fri-own";let OWN=[];try{OWN=JSON.parse(localStorage.getItem(OWN_KEY)||"[]");}catch(e){}
@@ -530,11 +531,11 @@ let curLage="";try{curLage=localStorage.getItem("orgl-lage")||"";}catch(e){}
 function setLage(id,quiet){curLage=id;const on=LAGEN[id][1];for(const k in CAT)LAYER_ON[k]=on.includes(k);applyLayers();try{localStorage.setItem("orgl-lage",id);}catch(e){}if(!quiet)status(`Lage ${LAGEN[id][0]}: passende Ebenen eingeblendet.`);}
 if(LAGEN[curLage])setLage(curLage,true);
 $("bLayers").onclick=()=>{sheetOpen(`<h2>Ebenen</h2><h3 style="margin-top:4px">Lage</h3><div class="bases">${Object.entries(LAGEN).map(([id,[n]])=>`<button data-lage="${id}" class="${id===curLage?"on":""}">${n}</button>`).join("")}</div><div class="lgrid">${Object.keys(CAT).map(k=>{const C=CAT[k];return`<label class="lg"><input type="checkbox" data-k="${k}" ${LAYER_ON[k]?"checked":""}>${C.line?`<span style="width:13px;height:0;border-top:3px solid ${C.c};flex:none"></span>`:`<span class="sw ${C.sq?"sq":""}" style="background:${C.hatch?`repeating-linear-gradient(135deg,${C.c} 0 3px,#fff 3px 5px)`:C.c};${C.l==="H"?"width:16px;height:16px;color:#fff;font:700 10px/13px sans-serif;text-align:center;":""}">${C.l==="H"?"H":""}</span>`}<span>${C.n}</span><span class="cnt" data-cnt="${k}">${counts(k)}</span></label>`}).join("")}</div>
- <div class="row"><button id="bRe">Datenstatus</button><button id="bAdm">${admin?"Admin aktiv":"Admin"}</button><button id="bOwnDel">Eigene Markierungen löschen</button></div>
+ <div class="row"><button id="bEndAll">Einsatz abschließen</button><button id="bRe">Datenstatus</button><button id="bAdm">${admin?"Admin aktiv":"Admin"}</button><button id="bOwnDel">Eigene Markierungen löschen</button></div>
  <div class="note">${DATA?`Datenstand: ${new Date(DATA.t).toLocaleString("de-DE")} (OpenStreetMap)`:""}</div>`);
  document.querySelectorAll("[data-lage]").forEach(b=>b.onclick=()=>{setLage(b.dataset.lage);$("bLayers").click();});
  document.querySelectorAll("[data-k]").forEach(cb=>cb.onchange=()=>{const g=groups[cb.dataset.k];LAYER_ON[cb.dataset.k]=cb.checked;applyLayers();});
- $("bRe").onclick=()=>{sheetClose();$("status").click();};$("bAdm").onclick=adminSheet;
+ $("bEndAll").onclick=endIncident;$("bRe").onclick=()=>{sheetClose();$("status").click();};$("bAdm").onclick=adminSheet;
  $("bOwnDel").onclick=()=>{if($("bOwnDel").dataset.sure){OWN=[];saveOwn();renderOwn();sheetClose();}else{$("bOwnDel").dataset.sure=1;$("bOwnDel").textContent="Wirklich alle löschen?";}};};
 
 /* ================= Malen (lokal gespeichert) ================= */
@@ -608,6 +609,18 @@ function estFromDrawing(d){DRAW=DRAW.filter(x=>x===d||x.c!==ES_COL||!x.a);saveDr
 function endStroke(){if(!cur)return;map.removeLayer(cur);cur=null;
  if(curPts&&curPts.length>=3&&(esDraw||(dColor===ES_COL&&!dLine&&(dArea||isLoop(curPts))))){const d={c:ES_COL,a:true,p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])};curPts=null;DRAW.push(d);const wasEs=esDraw;esDraw=false;if(wasEs)$("dDone").click();estFromDrawing(d);return;}if(adminDraw&&curPts.length>=3){const pts=curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),t=adminDraw.t;adminDraw=null;curPts=null;$("dDone").click();fixForm(null,centroid(pts),t,"",pts);return;}if(curPts.length>=2){DRAW.push({c:dColor,line:dLine||undefined,a:!dLine&&((dArea&&curPts.length>=3)||isLoop(curPts)),p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});saveDraw();renderDraw();}curPts=null;}
 dl.addEventListener("pointerup",endStroke);dl.addEventListener("pointercancel",endStroke);
+
+/* ================= Einsatz abschließen ================= */
+// Entfernt alles Manuelle auf diesem Gerät: Einsatzstelle (inkl. Fläche), Zeichnungen, eigene Markierungen.
+// Feste Punkte aus dem Admin-Bereich bleiben erhalten.
+function endIncident(){const nD=DRAW.length,nO=OWN.length;
+ sheetOpen(`<h2>Einsatz abschließen?</h2><div>Entfernt auf diesem Gerät:</div><div class="kv" style="margin-top:6px"><b>Einsatzstelle</b><span>${est?"ja, mit Fläche":"keine gesetzt"}</span><b>Zeichnungen</b><span>${nD}</span><b>Markierungen</b><span>${nO}</span></div>
+ <div class="note">Feste Punkte aus dem Admin-Bereich bleiben erhalten. Das lässt sich nicht rückgängig machen.</div>
+ <div class="row"><button class="pri" id="endOk">Einsatz abschließen</button><button onclick="sheetClose()">Abbrechen</button></div>`);
+ $("endOk").onclick=()=>{if(estMk){map.removeLayer(estMk);estMk=null;}est=null;$("bEst").classList.remove("on");
+  DRAW=[];saveDraw();renderDraw();OWN=[];saveOwn();renderOwn();
+  if($("drawBar").style.display==="flex")$("dDone").click();crossMode=null;$("cross").style.display="none";
+  sheetClose();status("Einsatz abgeschlossen. Alle manuellen Einträge entfernt.");};}
 
 /* ================= Hinweise ================= */
 function info(){$("mbox").innerHTML=`<h2 style="margin-top:0">Hinweise zur Nutzung</h2>
