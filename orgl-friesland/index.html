@@ -192,6 +192,10 @@ area(${3600000000+id})->.a;
  way${sel}["amenity"="parking"]["parking"!~"underground|multi-storey|rooftop"];
  node${sel}["power"="generator"]["generator:source"="wind"];
  way${sel}["power"~"^(line|minor_line)$"];
+ node${sel}["emergency"~"^(fire_hydrant|suction_point|water_tank)$"];
+ nwr${sel}["emergency"="fire_water_pond"];
+ nwr${sel}["leisure"="slipway"];
+ node${sel}["highway"="emergency_access_point"];
 );
 out tags geom;`;}
 // Linie vereinfachen (Douglas-Peucker, Toleranz in Metern)
@@ -273,6 +277,10 @@ function processOSM(js){
   let cat=null,extra={};
   if(t.aeroway==="helipad"||t.aeroway==="heliport")cat="heli";
   else if(t.aeroway==="aerodrome")cat="heli",extra.aerodrome=1;
+  else if(t.emergency==="fire_hydrant"){cat="hyd";extra={ht:t["fire_hydrant:type"]||"",dm:t["fire_hydrant:diameter"]||t.diameter||"",ref:t.ref||"",pr:t["fire_hydrant:pressure"]||"",fl:t.flow_rate||""};}
+  else if(/^(suction_point|water_tank|fire_water_pond)$/.test(t.emergency||"")){cat="lw";extra={ref:t.ref||"",vol:t["water_tank:volume"]||t.volume||t.capacity||""};}
+  else if(t.leisure==="slipway")cat="slip";
+  else if(t.highway==="emergency_access_point"){cat="rp";extra={ref:t.ref||""};}
   else if(t.amenity==="hospital")cat="kh";
   else if(t.emergency==="ambulance_station")cat="rw";
   else if(t.amenity==="fire_station")cat="fw";
@@ -296,7 +304,7 @@ function processOSM(js){
   z.dl=Math.round(dl);z.lv=lv;let dw=1e9;for(const w of out.wka)dw=Math.min(dw,dist(z.c,w.c));z.dw=Math.round(dw);}
  // kompakter speichern
  for(const z of out.lz){z.g=z.g.map(r5);z.c=r5(z.c);}
- for(const p of out.pts)p.c=r5(p.c);
+ for(const p of out.pts){p.c=r5(p.c);for(const k in p)if(p[k]===""||p[k]===undefined)delete p[k];}
  for(const w of out.wka)w.c=r5(w.c);
  for(const ln of out.pwr)ln.g=simplify(ln.g,8).map(r5);
  return out;}
