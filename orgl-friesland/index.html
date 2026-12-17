@@ -154,7 +154,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 </div>
 <div id="baseSw" class="seg" role="group" aria-label="Kartenansicht"><button data-base="OSM Standard" class="on">Karte</button><button data-base="Luftbild (Esri)">Luftbild</button><button data-base="TopPlus (BKG)">Topo</button></div>
 <div id="status">Lade …</div>
-<div id="wind" title="Wind"><span class="arr" id="wArr">·</span><div id="wTxt">Wind</div></div>
+<div id="wind" title="Wetter"><span class="arr" id="wArr">·</span><div id="wTxt">Wind</div></div>
 <nav id="dock">
   <button id="bEst" title="Einsatzstelle setzen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Einsatz</span></button>
   <button id="bMark" title="Eigene Markierung setzen"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Markieren</span></button>
@@ -514,14 +514,16 @@ function showOwn(o){const T=OWN_TYPES.find(x=>x[0]===o.t);sheetOpen(`<h2>${T[1]}
  $("oD").onclick=()=>{OWN=OWN.filter(x=>x!==o);saveOwn();renderOwn();sheetClose();};}
 
 /* ================= Wind (Open-Meteo) ================= */
-async function getWind(c){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[0].toFixed(3)}&longitude=${c[1].toFixed(3)}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=Europe%2FBerlin`);const j=await r.json();const w=j.current;
- getWind.last={d:w.wind_direction_10m,v:w.wind_speed_10m,g:w.wind_gusts_10m,t:w.time};
- $("wArr").style.transform=`rotate(${w.wind_direction_10m+180}deg)`;$("wArr").textContent="↑";$("wTxt").innerHTML=`${dirTxt(w.wind_direction_10m)} ${Math.round(w.wind_speed_10m)} km/h<br>Böen ${Math.round(w.wind_gusts_10m)}`;}catch(e){$("wTxt").textContent="Wind n. v.";}}
+const fmtMm=v=>(Math.round(v*10)/10).toLocaleString("de-DE")+" mm";
+async function getWind(c){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[0].toFixed(3)}&longitude=${c[1].toFixed(3)}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,apparent_temperature,precipitation&hourly=precipitation,precipitation_probability&forecast_hours=3&wind_speed_unit=kmh&timezone=Europe%2FBerlin`);const j=await r.json();const w=j.current,h=j.hourly||{};
+ const ps=(h.precipitation||[]).reduce((a,b)=>a+(b||0),0),pp=Math.max(0,...(h.precipitation_probability||[0]).map(x=>x||0));
+ getWind.last={d:w.wind_direction_10m,v:w.wind_speed_10m,g:w.wind_gusts_10m,t:w.time,T:w.temperature_2m,Tf:w.apparent_temperature,p:w.precipitation,ps,pp};
+ $("wArr").style.transform=`rotate(${w.wind_direction_10m+180}deg)`;$("wArr").textContent="↑";$("wTxt").innerHTML=`${dirTxt(w.wind_direction_10m)} ${Math.round(w.wind_speed_10m)} km/h<br>Böen ${Math.round(w.wind_gusts_10m)}<br>${Math.round(w.temperature_2m)} °C, ${w.precipitation>0?fmtMm(w.precipitation)+" Regen":"trocken"}`;}catch(e){$("wTxt").textContent="Wind n. v.";}}
 $("wind").onclick=()=>{const w=getWind.last;if(!w){getWind(me||est||[map.getCenter().lat,map.getCenter().lng]);return;}
  const lee=dirTxt((w.d+180)%360);
- sheetOpen(`<h2>Wind</h2><div class="kv"><b>Wind aus</b><span>${dirTxt(w.d)} (${Math.round(w.d)}°)</span><b>Mittel</b><span>${Math.round(w.v)} km/h</span><b>Böen</b><span>${Math.round(w.g)} km/h</span><b>Zeit</b><span>${w.t.replace("T"," ")}</span></div>
+ sheetOpen(`<h2>Wetter</h2><div class="kv"><b>Temperatur</b><span>${w.T!=null?Math.round(w.T)+" °C (gefühlt "+Math.round(w.Tf)+" °C)":"–"}</span><b>Niederschlag</b><span>${w.p!=null?(w.p>0?fmtMm(w.p)+" aktuell":"aktuell trocken"):"–"}</span><b>Nächste 3 Std.</b><span>${w.ps!=null?fmtMm(w.ps)+", Wahrscheinlichkeit bis "+w.pp+" %":"–"}</span><b>Wind aus</b><span>${dirTxt(w.d)} (${Math.round(w.d)}°)</span><b>Mittel</b><span>${Math.round(w.v)} km/h</span><b>Böen</b><span>${Math.round(w.g)} km/h</span><b>Zeit</b><span>${w.t.replace("T"," ")}</span></div>
  <div class="note" style="color:var(--fg)">Hubschrauber landen und starten gegen den Wind: Anflug kommt von der Leeseite (${lee}). Den Sektor auf der ${lee}-Seite des Landeplatzes besonders hindernisfrei halten. Bei Gefahrstofflagen: Ausbreitung Richtung ${lee}.</div>
- <div class="row"><button onclick="getWind([map.getCenter().lat,map.getCenter().lng]);sheetClose()">Für Kartenmitte aktualisieren</button></div><div class="note">Modelldaten Open-Meteo (10 m Höhe), kein Messwert vor Ort.</div>`);};
+ <div class="row"><button onclick="getWind([map.getCenter().lat,map.getCenter().lng]);sheetClose()">Für Kartenmitte aktualisieren</button></div><div class="note">Modelldaten Open-Meteo (Wind in 10 m, Temperatur in 2 m Höhe), kein Messwert vor Ort.</div>`);};
 
 /* ================= Ebenen / Legende ================= */
 function counts(k){if(k==="fix")return FIX.length;if(!DATA)return"";if(k==="lzN"||k==="lzD")return DATA.lz.filter(z=>z.cat===k).length;if(k==="pwr")return DATA.pwr.length;if(k==="wka")return DATA.wka.length;if(k==="own")return OWN.length;return DATA.pts.filter(p=>p.cat===k).length;}
