@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.65:
+- Hohendorf: NEF und die 3 KTW am KH haben jetzt (ausgedachte) Funkrufnamen: Rettung Hohendorf 03/82-01 (NEF), 03/92-01 bis 03/92-03 (KTW). Bestehende Spielstände werden einmalig umbenannt.
+
 Version 7.64:
 - Neues Szenario „Leitstelle Hohendorf (Modellbahn)“: fiktiver Ort, auf der Karte bei Buchenbach im Dreisamtal/Höllental (Schwarzwald), damit die Fahrzeiten über echte Straßen laufen. Wachen, Straßen und Einsatzorte sind fiktiv verteilt.
 - Fahrzeuge laut Nutzerangabe, alle Funkrufnamen „Hohendorf“ statt „FR-Land“:

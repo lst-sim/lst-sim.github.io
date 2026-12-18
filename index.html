@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.64</span>
+  <span id="versionTag" class="tb-ver">v7.65</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1380,8 +1380,8 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:
     ["Rotkreuz Hohendorf 41/83-01","RTW","Notfallrettung (DRK)"],["Akkon Hohendorf 51/87-01","ITW","Intensivtransport (Johanniter)"]]],
   ["Feuer- und Rettungswache 1 Hohendorf (DLRG)","DLRG","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße 1, Hohendorf (fiktiv)",HOH_SRC,1,"",[
     ["Pelikan Hohendorf 71/78-01","MZB","Mehrzweckboot"],["Pelikan Hohendorf 71/19-01","GW Drohne","Drohne, Lageerkundung"],["Pelikan Hohendorf 71/58-01","GW Wasserrettung","Wasserrettung"]]],
-  ["KH Hohendorf (Rettungsdienst)","Rettungsdienst","Hohendorf",HOH_KH[0],HOH_KH[1],"Am Krankenhaus 1, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen nicht angegeben",1,"",[
-    ["NEF KH Hohendorf","NEF","Notarzt"],["KTW KH Hohendorf 1","KTW","Krankentransport"],["KTW KH Hohendorf 2","KTW","Krankentransport"],["KTW KH Hohendorf 3","KTW","Krankentransport"]]],
+  ["KH Hohendorf (Rettungsdienst)","Rettungsdienst","Hohendorf",HOH_KH[0],HOH_KH[1],"Am Krankenhaus 1, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen ausgedacht (v7.65)",1,"",[
+    ["Rettung Hohendorf 03/82-01","NEF","Notarzt"],["Rettung Hohendorf 03/92-01","KTW","Krankentransport"],["Rettung Hohendorf 03/92-02","KTW","Krankentransport"],["Rettung Hohendorf 03/92-03","KTW","Krankentransport"]]],
   ["Landeplatz KH Hohendorf (Feuerwehr)","Feuerwehr","Hohendorf",HOH_LP[0],HOH_LP[1],"Am Krankenhaus, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufname nicht angegeben",1,"",[
     ["MLF Landeplatz Hohendorf","LF","MLF (Brandschutz Hubschrauberlandeplatz)"]]],
   ["Feuerwache 2 Hohendorf","Feuerwehr","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC,1,"",[
@@ -2055,6 +2055,9 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.65: Hohendorf – NEF und KTW am KH bekommen Funkrufnamen (einmalig, nur dieses Szenario)
+if(REGION&&REGION.id==="hoh"&&!db.hohKhOptaV765){db.hohKhOptaV765=true;const M={"NEF KH Hohendorf":"Rettung Hohendorf 03/82-01","KTW KH Hohendorf 1":"Rettung Hohendorf 03/92-01","KTW KH Hohendorf 2":"Rettung Hohendorf 03/92-02","KTW KH Hohendorf 3":"Rettung Hohendorf 03/92-03"};
+ (db.units||[]).forEach(u=>{const n=M[u.opta];if(n){u.opta=n;if(!u.userEdited||M[u.name])u.name=regionShortName(n)}})}
 // v7.60: alle Rettungsboote (RTB) und Mehrzweckboote (MZB) sind Anhänger – außer auf Wangerooge (einmalig)
 if(!db.boatTrailerV760){db.boatTrailerV760=true;(db.units||[]).forEach(u=>{if(/^(RTB|MZB)\b/.test(String(u.type||""))&&!/wangerooge/i.test(`${u.location||""} ${u.opta||""} ${u.name||""}`))u.carry="Anh"})}
 // v7.61: Boote ohne Zugfahrzeug an der Wache (DLRG Esens, DLRG Borkum, WF KKW Unterweser) bleiben selbstständig (einmalig)
