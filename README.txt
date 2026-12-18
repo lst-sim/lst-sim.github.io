@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.89:
+- Hohendorf-Karte komplett neu, ausschließlich nach Jonathans Vorlagen: Schaltplan (Gleise), Stellpult Holzhausen und seinen Einzeichnungen. Alle von mir erfundenen Gleise, Straßen, Orte und Gebäude sind entfernt.
+- Gleise 1:1 nach Schaltplan, mit Hbf Hohendorf (3 Gleise), Verlade- und Hafengleisen, Betriebswerk mit Drehscheibe, Güterbahnhof Neuenfeld, Tunnel und Fachwerkbrücke. Holzhausen liegt oben links und hat zwei Gleisanschlüsse, zum Hbf und zum Bf Hintertupfingen-Burgstein, sowie eine Wendeschleife.
+- Straßen: nur die eingezeichneten Straßen, also Hohendorf–Neuenfeld mit Zufahrt zum Betriebswerk und Wendebrücke, die Straße am Truppenübungsplatz und die Straße in Holzhausen mit Sägewerk und Tor. Dazu kommen die eingezeichneten Wege (gestrichelt), darunter der Weg vom Truppenübungsplatz nach Neuenfeld.
+- Berge (grün), Wasser mit See, Bächen, Hohenbach und Kohlehafen (blau). Wachen, Polizei, KH mit Landeplatz, Bahnhöfe und Busbahnhof liegen dort, wo Jonathan sie markiert hat.
+- Einsätze an Orten, die es auf der Anlage nicht gibt (Containerterminal, Baustelle, Bauernhof, Aussichtsturm, Ferienpark, Steige), sind abgeschaltet. Wanderer und Kletterer sind jetzt am Berg beim Bf Hintertupfingen-Burgstein.
+- Die Straßen haben vorerst beschreibende Namen, zum Beispiel „Straße Hohendorf“.
+- Die Uniklinik Freiburg ist ohne Straße nach draußen nur noch per Luftlinie erreichbar.
+
 Version 7.88:
 - Hohendorf-Karte: Das Gleis am Bf Hohendorf Krankenhaus endete im Nichts. Es zweigt jetzt von der Hauptverbindung ab, führt am Bahnsteig vorbei und mündet in die Einfahrt des mittleren Güterbahnhofs (Pult rechts).
 - Neu ist die Zufahrt „Rathausplatz“ von der Hauptstraße zur Polizei.
