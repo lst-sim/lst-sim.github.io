@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.82</span>
+  <span id="versionTag" class="tb-ver">v7.83</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1425,6 +1425,11 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
  plates:[["FR",7],["EM",1],["VS",1],["LÖ",0.6],["WT",0.5],["OG",0.5],["S",0.3],["B",0.1]]};
 // v7.82: Rollcontainer SRHT auf Wache 1 – wird vom GW-L1 01/50-01 gebracht (Nutzerangabe)
 const HOH_RC_SRHT={id:70450,name:"01-RC-SRHT",opta:"Rollcontainer SRHT (Florian Hohendorf 01/50-01)",type:"RC-SRHT",carry:"RC",towOpta:"Florian Hohendorf 01/50-01",org:"Feuerwehr",location:"Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)",district:"Hohendorf",homeLat:HOH_W1[0],homeLng:HOH_W1[1],fixedLocation:true,status:"2",crew:"0",offroad:false,offroadSrc:"Annahme",skills:"Rollcontainer Spezielle Rettung aus Höhen und Tiefen (SRHT) – wird mit dem GW-L1 01/50-01 gebracht",verified:"Nutzerangabe (Modellbahn) – eigener Funkrufname nicht vorhanden"};
+// v7.83: AAO Höhenrettung (Berge) – zusätzlich zur normalen AAO, wenn Freitext oder Verletzung (E) auf Absturz/Höhe/Tiefe hinweisen
+const HOH_AAO_SRHT={id:"hoh-srht",name:"Feuerwehr/Rettungsdienst – Höhenrettung (Person in Höhe/Tiefe, Fels, Berg, Gerüst)",keyword:"TH_Höhenrettung",rules:{},
+ orRules:[{k:"freeText",v:"absturz, abgestürzt, abgerutscht, höhe, tiefe, fels, kletter, schlucht, gerüst, steilhang, hängt im seil, burgruine, aussichtsturm"},
+   {k:"e_exposure",v:"sturz ca, abgestürzt, fels, kletter, höhe, tiefe, gerüst"}],
+ units:[{type:"HLF",n:1,org:"Feuerwehr"},{type:"DLK",n:1,org:"Feuerwehr"},{type:"RW",n:1,org:"Feuerwehr"},{type:"RC-SRHT",n:1,org:"Feuerwehr"},{type:"RTW",n:1,org:"Rettungsdienst"},{type:"NEF",n:1,org:"Rettungsdienst"}],active:true};
 // v7.69: laut Nutzer geländegängig
 const HOH_OFFROAD=["Florian Hohendorf 01/50-01","Florian Hohendorf 02/50-01","Rettung Hohendorf 03/82-01"]; // v7.70: + NEF am KH
 const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
@@ -1440,7 +1445,7 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
  units.push({...HOH_RC_SRHT}); // v7.82
  units.forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}}); // v7.69
- return {units,aao:DEFAULTS_FRI_WHV.aao,ivena,neighborUnits:R.neighborUnits()};
+ return {units,aao:[...DEFAULTS_FRI_WHV.aao,HOH_AAO_SRHT],ivena,neighborUnits:R.neighborUnits()};
 })();
 // ═══ v7.67: Eigene, fiktive Karte für Hohendorf ══════════════════════════════════════════════
 // Statt OpenStreetMap: gezeichnete Karte (Straßen, Gleise, Fluss, Wald, Gebäude) und eigenes
@@ -2336,6 +2341,7 @@ function unitOffroadGuess(u){
  return false;
 }
 if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUnits=[...(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr"),...REGION_HOH.neighborUnits()]}catch(e){}} // v7.80: Bundeswehr NEF + RTW (Unimog) + TLF, Lage Burgstein
+if(REGION&&REGION.id==="hoh"&&!db.hohAaoV783){db.hohAaoV783=true;db.aao=db.aao||[];if(!db.aao.some(a=>String(a.id)==="hoh-srht"))db.aao.push(JSON.parse(JSON.stringify(HOH_AAO_SRHT)))} // v7.83
 if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
 if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}

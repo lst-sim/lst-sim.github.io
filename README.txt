@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.83:
+- Hohendorf: neue AAO „Höhenrettung (Person in Höhe/Tiefe, Fels, Berg, Gerüst)“, Stichwort TH_Höhenrettung, mit HLF, DLK, RW, Rollcontainer SRHT (bringt der GW-L1 01/50-01 mit), RTW und NEF.
+- Sie greift zusätzlich zur normalen AAO, wenn im Freitext oder bei der Verletzung (E) z. B. Absturz, Höhe, Tiefe, Fels, Klettern, Schlucht, Gerüst, Steilhang, Burgruine oder Aussichtsturm steht. Unter AAO ist sie änderbar. Bestehende Spielstände bekommen sie einmalig dazu.
+
 Version 7.82:
 - Neue Ausrück-Art „als Rollcontainer – braucht Trägerfahrzeug (GW-L)“ in der Fahrzeugbearbeitung. Sie funktioniert wie ein Anhänger, wird aber vom eingetragenen Trägerfahrzeug gebracht.
 - Hohendorf: „Rollcontainer SRHT“ auf Wache 1. Er wird nur mit dem GW-L1 Florian Hohendorf 01/50-01 gebracht (Nutzerangabe). Bestehende Spielstände bekommen ihn einmalig dazu.
