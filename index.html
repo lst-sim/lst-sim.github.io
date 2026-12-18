@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.53</span>
+  <span id="versionTag" class="tb-ver">v7.55</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -946,15 +946,15 @@ const DEFAULTS_FRI_WHV={
   {"id":7,"name":"Feuerwehr 2 – Feuer mit Personengefährdung","keyword":"F_2_Y","rules":{"event":"Feuer / Rauchentwicklung","firePeople":"ja","count":"1"},"units":[{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"LF","n":1,"org":"Feuerwehr"},{"type":"DLK","n":1,"org":"Feuerwehr"},{"type":"RTW","n":1,"org":"Rettungsdienst"}],"active":true,"rulesEdited":true},
   {"id":8,"name":"Feuerwehr/Rettungsdienst – Verkehrsunfall mit eingeklemmter Person","keyword":"H_Eingeklemmt_YY","rules":{"event":"Verkehrsunfall","trapped":"ja"},"units":[{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"RW","n":1,"org":"Feuerwehr"}]},
   {"id":9,"name":"MANV 5 – 4 bis 5 Betroffene (MANV automatisch ab >3 Verletzten)","rules":{"count":">3"},"units":[{"type":"RTW","n":2,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":1,"org":"Feuerwehr"}]},
-  {"id":22,"name":"MANV 10 – 6 bis 10 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":4},{"type":"NEF","n":2},{"type":"KTW","n":2},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"DRK"}]},
-  {"id":23,"name":"MANV 30 – 11 bis 30 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":8},{"type":"NEF","n":4},{"type":"KTW","n":4},{"type":"RTH","n":1},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":2,"org":"Feuerwehr"},{"type":"HLF","n":2,"org":"Feuerwehr"},{"type":"MTW","n":2,"org":"DRK"},{"type":"ELW1","n":1,"org":"DRK"}]},
-  {"id":24,"name":"MANV 50 – 31 bis 50 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":12},{"type":"NEF","n":5},{"type":"KTW","n":6},{"type":"RTH","n":2},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":2,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"DRK"},{"type":"HLF","n":3,"org":"Feuerwehr"},{"type":"MTW","n":4,"org":"DRK"}]},
-  {"id":25,"name":"MANV >50 – mehr als 50 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":16},{"type":"NEF","n":6},{"type":"KTW","n":8},{"type":"RTH","n":3},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":3,"org":"Feuerwehr"},{"type":"ELW1","n":2,"org":"DRK"},{"type":"HLF","n":4,"org":"Feuerwehr"},{"type":"MTW","n":6,"org":"DRK"}]},
-  {"id":26,"name":"Evakuierung – Gebäude/Einrichtung räumen (v5.63)","keyword":"EVAK","rules":{"event":"Evakuierung"},"units":[{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"KTW","n":2,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"GW-Betreuung","n":1,"org":"DRK"},{"type":"ELW1","n":1,"org":"DRK"},{"type":"MTW","n":2,"org":"DRK"}]},
+  {"id":22,"name":"MANV 10 – 6 bis 10 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":4},{"type":"NEF","n":2},{"type":"KTW","n":2},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"HiOrg"}]},
+  {"id":23,"name":"MANV 30 – 11 bis 30 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":8},{"type":"NEF","n":4},{"type":"KTW","n":4},{"type":"RTH","n":1},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":2,"org":"Feuerwehr"},{"type":"HLF","n":2,"org":"Feuerwehr"},{"type":"MTW","n":2,"org":"HiOrg"},{"type":"ELW1","n":1,"org":"HiOrg"},{"type":"AB-Rett","n":1,"opt":true},{"type":"GW-San","n":1,"org":"HiOrg","opt":true}]},
+  {"id":24,"name":"MANV 50 – 31 bis 50 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":12},{"type":"NEF","n":5},{"type":"KTW","n":6},{"type":"RTH","n":2},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":2,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"HiOrg"},{"type":"HLF","n":3,"org":"Feuerwehr"},{"type":"MTW","n":4,"org":"HiOrg"},{"type":"AB-Rett","n":1,"opt":true},{"type":"GW-San","n":1,"org":"HiOrg","opt":true}]},
+  {"id":25,"name":"MANV >50 – mehr als 50 Betroffene","rules":{"count":">3"},"units":[{"type":"RTW","n":16},{"type":"NEF","n":6},{"type":"KTW","n":8},{"type":"RTH","n":3},{"type":"OrgL","n":2,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":3,"org":"Feuerwehr"},{"type":"ELW1","n":2,"org":"HiOrg"},{"type":"HLF","n":4,"org":"Feuerwehr"},{"type":"MTW","n":6,"org":"HiOrg"},{"type":"AB-Rett","n":1,"opt":true},{"type":"GW-San","n":1,"org":"HiOrg","opt":true}]},
+  {"id":26,"name":"Evakuierung – Gebäude/Einrichtung räumen (v5.63)","keyword":"EVAK","rules":{"event":"Evakuierung"},"units":[{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"HLF","n":1,"org":"Feuerwehr"},{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"KTW","n":2,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"GW-Betreuung","n":1,"org":"HiOrg"},{"type":"ELW1","n":1,"org":"HiOrg"},{"type":"MTW","n":2,"org":"HiOrg"}]},
   // v5.66: Polizeilage (RD wartet im Bereitstellungsraum auf Freigabe), MANI, MANB
   {"id":27,"name":"Polizeilage – Gewalt/Amok (RD im Bereitstellungsraum, v5.66)","keyword":"POL","rules":{"event":"Polizeilage"},"units":[{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"}]},
-  {"id":28,"name":"MANI – Massenanfall von Infizierten/Erkrankten (v5.66)","keyword":"MANI","rules":{"event":"MANI"},"units":[{"type":"RTW","n":2,"org":"Rettungsdienst"},{"type":"KTW","n":2,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW1","n":1,"org":"DRK"},{"type":"MTW","n":1,"org":"DRK"}]},
-  {"id":29,"name":"MANB – Massenanfall von Betroffenen (v5.66)","keyword":"MANB","rules":{"event":"MANB"},"units":[{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"DRK"},{"type":"GW-Betreuung","n":1,"org":"DRK"},{"type":"MTW","n":2,"org":"DRK"}]},
+  {"id":28,"name":"MANI – Massenanfall von Infizierten/Erkrankten (v5.66)","keyword":"MANI","rules":{"event":"MANI"},"units":[{"type":"RTW","n":2,"org":"Rettungsdienst"},{"type":"KTW","n":2,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW1","n":1,"org":"HiOrg"},{"type":"MTW","n":1,"org":"HiOrg"}]},
+  {"id":29,"name":"MANB – Massenanfall von Betroffenen (v5.66)","keyword":"MANB","rules":{"event":"MANB"},"units":[{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"},{"type":"OrgL","n":1,"org":"Rettungsdienst"},{"type":"LNA","n":1,"org":"Rettungsdienst"},{"type":"ELW","n":1,"org":"Feuerwehr"},{"type":"ELW1","n":1,"org":"HiOrg"},{"type":"GW-Betreuung","n":1,"org":"HiOrg"},{"type":"MTW","n":2,"org":"HiOrg"}]},
   // v6.08: Abfrage über Leitsymptom (ProQA-ähnlich) – Fahrzeuge nach Dringlichkeit, Notarzt nur bei D/E
   {"id":30,"name":"R1N1 – Leitsymptom Stufe E (Atem-/Kreislaufstillstand)","keyword":"R1N1","topic":"Rettungsdienst","rules":{"prio":"E"},"units":[{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"}]},
   {"id":31,"name":"R1N1 – Leitsymptom Stufe D (lebensbedrohlich)","keyword":"R1N1","topic":"Rettungsdienst","rules":{"prio":"D"},"units":[{"type":"RTW","n":1,"org":"Rettungsdienst"},{"type":"NEF","n":1,"org":"Rettungsdienst"}]},
@@ -1871,7 +1871,7 @@ if(!db.aaoSyncV393){
 }
 // Einmalig (v3.94): bei "Feuer groß" die Bedingung "Verkehrsunfall" entfernen (griff so nie).
 if(!db.aaoSyncV565){ // v5.65: DRK-ELW (Führungsassistenz) auch bei MANV 10 und MANV 30
- ["22","23"].forEach(id=>{const a=db.aao.find(x=>String(x.id)===id);if(a&&Array.isArray(a.units)&&!a.units.some(u=>u.type==="ELW1"&&u.org==="DRK"))a.units.push({type:"ELW1",n:1,org:"DRK"})});
+ ["22","23"].forEach(id=>{const a=db.aao.find(x=>String(x.id)===id);if(a&&Array.isArray(a.units)&&!a.units.some(u=>u.type==="ELW1"&&(u.org==="DRK"||u.org==="HiOrg")))a.units.push({type:"ELW1",n:1,org:"HiOrg"})});
  db.aaoSyncV565=true;
 }
 if(!db.aaoSyncV394){
@@ -1967,6 +1967,9 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.54: AAOs – DRK-Einheiten laufen als „HiOrg“ (beliebige Hilfsorganisation aus allen Kreisen); ab MANV 30 optional AB-Rett oder GW-San (einmalig)
+if(!db.aaoHiorgV754){db.aaoHiorgV754=true;try{(db.aao||[]).forEach(a=>{(a.units||[]).forEach(x=>{if(x&&x.org==="DRK")x.org="HiOrg"});
+  const nm=String(a.name||"");if(["23","24","25"].includes(String(a.id))||/^MANV\s*(30|50|>\s*50)/.test(nm)){a.units=a.units||[];if(!a.units.some(x=>x.type==="AB-Rett"))a.units.push({type:"AB-Rett",n:1,opt:true});if(!a.units.some(x=>x.type==="GW-San"))a.units.push({type:"GW-San",n:1,org:"HiOrg",opt:true})}})}catch(e){console.warn(e)}}
 // v7.52: neue Abrollbehälter in bestehende Spielstände übernehmen (einmalig, nach Funkrufname)
 if(!db.abV752){db.abV752=true;try{const have=new Set((db.units||[]).map(u=>u.opta)),ids=new Set((db.units||[]).map(u=>String(u.id)));(defaults.units||[]).filter(u=>/^AB-/.test(String(u.type))&&u.id>=980000&&u.id<995000&&!have.has(u.opta)).forEach(u=>{let id=u.id;while(ids.has(String(id)))id+=100000;ids.add(String(id));db.units.push({...u,id})})}catch(e){console.warn(e)}}
 // v7.51: Fahrzeugtyp korrigiert (GOL: TLF/GTLF/HTLF waren als LF, WLF als LF eingetragen; Ostfriesland: StLF als TLF) – in Spielständen nachziehen (einmalig)
@@ -4239,7 +4242,18 @@ function islandReachable(u){
 }
 // DRK-Rettungswagen/-KTW sind Hintergrunddienst: nie automatisch vorschlagen, nur manuell
 // (Reiter DRK) oder wenn ausdrücklich die Organisation DRK angefordert ist.
-function drkBackground(u){return u&&u.org==="DRK"&&["RTW","KTW","NKTW","NEF"].includes(u.type)&&!AVAIL_MANV}
+// v7.54: AAO-Organisation „HiOrg“ = irgendeine Hilfsorganisation (DRK, JUH, MHD, ASB) – die nächste freie aus allen Kreisen
+const HIORG_ORGS=["DRK","JUH","MHD","ASB"];
+// v7.55: Fahrzeuge der HiOrgs, die im Regelrettungsdienst mitfahren, zählen in den AAOs als „Rettungsdienst“.
+// Erkennung: RD-Fahrzeug einer HiOrg, das nicht als SEG/KatS/Hintergrund gekennzeichnet ist (Feld „Fähigkeiten“ bzw. Funkrufname „Kater“).
+// Im Fahrzeug umstellbar über u.regelRd (true/false).
+function hiorgRegelRd(u){
+ if(!u||!HIORG_ORGS.includes(u.org)||!["RTW","KTW","NKTW","NEF","ITW","NAW"].includes(u.type))return false;
+ if(u.regelRd===true)return true; if(u.regelRd===false)return false;
+ return !/SEG|Katastrophenschutz|KatS|Hintergrund|Reserve|Sanitätsdienst/i.test(`${u.skills||""}`)&&!/^Kater\b/.test(String(u.opta||""))&&!/[\/ -]85[-\/]/.test(String(u.opta||"")); // 85er = SEG-RTW (so in den Funkplänen)
+}
+function orgMatch(u,org){return !org||u.org===org||(org==="HiOrg"&&HIORG_ORGS.includes(u.org))||(org==="Rettungsdienst"&&hiorgRegelRd(u))||(org==="DLRG"&&u.wasserrettung)}
+function drkBackground(u){return u&&u.org==="DRK"&&["RTW","KTW","NKTW","NEF"].includes(u.type)&&!AVAIL_MANV&&!hiorgRegelRd(u)}
 let AVAIL_MANV=false; // v5.34: beim MANV gehören auch die DRK-Hintergrund-Rettungsmittel in den Vorschlag
 // ─── v6.36: AEF – Einsatzfahrzeug mit Gemeindenotfallsanitäter (G-NFS) ───────────────────────────
 // • R0 (niederschwellig): AEF allein statt NKTW/RTW, wenn es mindestens genauso schnell da ist.
@@ -4293,10 +4307,10 @@ function aefApply(c,selected,used,keyword){
 }
 function availableUnits(type,org=null){
  if(SC_FLAGS.noAef&&type==="AEF")return [];
- const orgOk=u=>!org||u.org===org||(org==="DLRG"&&u.wasserrettung);
- const prim=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&(!type||u.type===type)&&orgOk(u)&&(org==="DRK"||!drkBackground(u))&&["1","2"].includes(u.status)&&islandReachable(u))));
+ const orgOk=u=>orgMatch(u,org);
+ const prim=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&(!type||u.type===type)&&orgOk(u)&&(org==="DRK"||org==="HiOrg"||!drkBackground(u))&&["1","2"].includes(u.status)&&islandReachable(u))));
  if(prim.length)return prim;
- return areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&(!type||u.type===type)&&orgOk(u)&&(org==="DRK"||!drkBackground(u))&&u.status==="8"&&islandReachable(u))));
+ return areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&(!type||u.type===type)&&orgOk(u)&&(org==="DRK"||org==="HiOrg"||!drkBackground(u))&&u.status==="8"&&islandReachable(u))));
 }
 function chooseOne(type,org=null){return availableUnits(type,org)[0]||null}
 
@@ -4508,10 +4522,10 @@ const THW_GROUP_DEFAULT={
 function thwGroup(u){return String(u.fachgruppe||THW_GROUP_DEFAULT[u.opta]||"Ohne Fachgruppe").trim()}
 function chooseAvailableByType(type,org=null){
  const types=Array.isArray(type)?type:[type];
- const orgOk=u=>!org||u.org===org;
- const primary=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&orgOk(u)&&(org==="DRK"||!drkBackground(u))&&islandReachable(u)&&types.includes(u.type) && ["1","2"].includes(String(u.status)))));
+ const orgOk=u=>orgMatch(u,org);
+ const primary=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&orgOk(u)&&(org==="DRK"||org==="HiOrg"||!drkBackground(u))&&islandReachable(u)&&types.includes(u.type) && ["1","2"].includes(String(u.status)))));
  if(primary.length)return primary[0];
- const fallback=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&orgOk(u)&&(org==="DRK"||!drkBackground(u))&&islandReachable(u)&&types.includes(u.type) && String(u.status)==="8")));
+ const fallback=areaBlend(nearestFirst(db.units.filter(u=>(!u.neighborLoan||u.cover)&&orgOk(u)&&(org==="DRK"||org==="HiOrg"||!drkBackground(u))&&islandReachable(u)&&types.includes(u.type) && String(u.status)==="8")));
  return fallback[0]||null;
 }
 // Wasserrettungszug Friesland: Das Führungsfahrzeug (Pelikan Friesland 71/11-01, ELW1) wird
@@ -13737,7 +13751,7 @@ function aaoUnits(id){if(aaoRulesEdited(id))return [];return (aaoEntry(id)?.unit
 function aaoTypeFix(type){const t=String(type||"").trim();if(!t)return type;const us=db.units||[];if(us.some(u=>u.type===t)||vollalarmGroup(t))return t;
  const b=t.replace(/[\s\d\/].*$/,"").replace(/-$/,"");if(b&&us.some(u=>u.type===b))return b;
  const ci=us.find(u=>String(u.type||"").toLowerCase()===t.toLowerCase());return ci?ci.type:t}
-function aaoOrgFix(type,org){if(!org||!type)return org||null;const us=db.units||[];if(us.some(u=>u.type===type&&(u.org===org||(org==="DLRG"&&u.wasserrettung))))return org;return us.some(u=>u.type===type)?null:org}
+function aaoOrgFix(type,org){if(!org||!type)return org||null;const us=db.units||[];if(us.some(u=>u.type===type&&orgMatch(u,org)))return org;return us.some(u=>u.type===type)?null:org}
 function aaoOptUnits(id){return (aaoEntry(id)?.units||[]).filter(x=>x&&String(x.type||"").trim()&&x.opt)}
 function aaoKeyword(id,fallback){if(aaoRulesEdited(id))return fallback;const k=String(aaoEntry(id)?.keyword||"").trim();return k||fallback}
 // Kombination: "nein" (Standard) = nur allein, "ja" = mit allen passenden AAOs, "mit" = nur mit
@@ -13873,7 +13887,7 @@ function editAAO(id){
 function aaoEditor(){
  const d=aaoDraft, builtin=d.id!=null&&isBuiltinAao(d.id)&&!d.rulesEdited, manv=MANV_IDS.has(String(d.id))&&!d.rulesEdited;
  const types=[...vollalarmOptions(),...[...new Set([...(db.units||[]),...(db.neighborUnits||[])].map(u=>u.type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"))];
- const orgs=[...new Set((db.units||[]).map(u=>u.org).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+ const orgs=[...new Set(["HiOrg",...(db.units||[]).map(u=>u.org).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"de"));
  const ruleRow=(r,i)=>{
    const f=AAO_RULE_FIELDS[r.k];
    const valInput=!f||f.free

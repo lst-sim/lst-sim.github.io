@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.55:
+- AAO-Organisation „HiOrg“ (neu): Alles, was in den AAOs als DRK eingetragen war (MTW, ELW 1, GW-Betreuung …), läuft jetzt als HiOrg – es kommt die nächste freie Einheit von DRK, JUH, MHD oder ASB aus allen Kreisen. In bestehenden Spielständen einmalig umgestellt; im AAO-Editor als Organisation wählbar.
+- MANV 30, MANV 50 und MANV >50: optional AB-Rett oder GW-San (HiOrg) – wird bei der Alarmierung zum Anhaken angeboten. Ein AB-Rett kommt automatisch mit WLF.
+- Fahrzeuge der HiOrgs, die im Regelrettungsdienst mitfahren (RTW, KTW, NKTW, NEF), zählen in den AAOs als „Rettungsdienst“ und werden auch außerhalb eines MANV alarmiert. Erkennung: nicht als SEG/KatS/Hintergrund gekennzeichnet, kein „Kater“-Funkrufname, keine 85er-Kennung (SEG-RTW). Aktuell: 1 in Fri/WHV (Rotkreuz Friesland 41/93-01), 7 in Ostfriesland, 39 in der GOL – bei der GOL ist die Einordnung aus den Daten nicht sicher, bitte prüfen.
+
 Version 7.53:
 - Abrollbehälter werden jetzt immer mit einem WLF alarmiert – auch wenn der AB über den Alarmvorschlag, eine AAO mit festem Fahrzeug, „Vorschlag bearbeiten“ oder per Status 3 von Hand in den Einsatz kommt. Bisher klappte das nur über die Fahrzeugauswahl und AAOs mit AB-Typ. Das nächste freie WLF (sonst eines von einem anderen Einsatz) kommt dazu, holt den AB an seiner Wache und fährt zum Einsatz. Ist keins verfügbar, gibt es einen Hinweis.
 
