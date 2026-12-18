@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.80:
+- Hohendorf-Karte, Gleise nach dem Schaltpult-Plan. Der Plan ist nicht maßstabsgetreu, deshalb ist nur die Anordnung auf die Fläche des Mittelteils übertragen.
+  - Oberer Strich: eingleisig. Links geht es runter in den Güterbereich, rechts über W15 in den mittleren Güterbahnhof. Die einzige Verbindung nach Holzhausen läuft über die Fachwerkbrücke direkt vor dem Truppenübungsplatz (Burgstein) her.
+  - Unterer Strich: die zweigleisige Hauptverbindung, links nach Hohendorf Hbf, rechts nach Neuenfeld.
+  - Güterbereich mit Gleis 1–3, Verladegleis 1+2 und Hafengleis 1+2 am Kohlehafen. Betriebswerk mit Gleis 1–7 in der Schleife und Drehscheibe. Mittlerer Güterbahnhof mit Gleis 1–7 und W10–W15.
+- Entfernt, weil von mir ausgedacht: die zweigleisige Strecke Holzhausen – oben an der Wand – Neuenfeld, die „Obere Straße“ und die „Neuenfelder Steige“. Holzhausen ist nur über das eine Gleis und die Holzhausener Straße angebunden.
+- Bundeswehr (Truppenübungsplatz Burgstein, auf Anfrage): geländegängiges NEF, RTW auf Unimog-Basis und TLF, alle geländegängig. Vorher stand dort nur ein angenommenes Sanitätsfahrzeug.
+- Der Truppenübungsplatz liegt in Burgstein, neben dem Ort auf dem Bahnhofsberg.
+- Die Güterbereich-Gleise in Hohendorf sind entfernt, dort bleibt der Hauptbahnhof mit 3 Gleisen.
+
 Version 7.79:
 - Hohendorf-Karte, Gleise korrigiert: Über die Fachwerkbrücke läuft nur ein Gleis Richtung Holzhausen, parallel zu den beiden Hauptgleisen. Danach biegt es rechts ab nach Holzhausen, die zwei Hauptgleise biegen links ab nach Hohendorf. Das Brückengleis quer über den Gang aus v7.78 ist entfernt.
 

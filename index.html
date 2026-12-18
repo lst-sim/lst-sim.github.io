@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.79</span>
+  <span id="versionTag" class="tb-ver">v7.80</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1351,31 +1351,31 @@ function HOHK(x,y){return [47.9608+y/111.32,8.0094+x/74.6]}
 function HOHS(px,py){return HOHK((px-800)/170,(1000-py)/170)}
 const HOH_POI=(()=>{const D="Hohendorf",N="Hohendorf-Neuenfeld",T="Hohendorf-Hintertupfingen",H="Holzhausen",p=(t,x,y,f,town)=>[t,...HOHS(x,y),f,town];return {
  bahnhof:p("am Hauptbahnhof Hohendorf",480,1240,"Hauptbahnhof Hohendorf",D),
- bw:p("im Betriebswerk Hohendorf (Lokschuppen und Drehscheibe)",920,1150,"Betriebswerk Hohendorf",D),
- terminal:p("am Containerterminal Hohendorf",1000,1450,"Containerterminal Hohendorf",D),
- hafen:p("am Kohlehafen Hohendorf (Kohlekran und Binnenschiff-Anleger)",595,1330,"Kohlehafen Hohendorf",D),
+ bw:p("im Betriebswerk Hohendorf (Lokschuppen und Drehscheibe)",900,1062,"Betriebswerk Hohendorf",D),
+ terminal:p("am Containerterminal Hohendorf",1200,1450,"Containerterminal Hohendorf",D),
+ hafen:p("am Kohlehafen Hohendorf (Kohlekran und Binnenschiff-Anleger)",742,1290,"Kohlehafen Hohendorf",D),
  saege:p("im Sägewerk Holzhausen",600,250,"Sägewerk Holzhausen",H),
  burg:p("an der Burgruine auf dem Burgberg bei Holzhausen",620,355,"Burgruine",H),
  turm:p("am Aussichtsturm über Hohendorf",330,1140,"Aussichtsturm Hohendorf",D),
  tunnel:p("am Bahntunnel südlich von Hohendorf",470,1600,"Bahntunnel Hohendorf",D),
- bruecke:p("an der Fachwerkbrücke bei Hintertupfingen",720,950,"Fachwerkbrücke",T),
+ bruecke:p("an der Fachwerkbrücke bei Burgstein (vor dem Truppenübungsplatz)",1240,950,"Fachwerkbrücke","Burgstein"),
  bue:p("am Bahnübergang Holzhausener Straße",420,960,"Bahnübergang Holzhausener Straße",D),
- serp:p("auf der Neuenfelder Steige",1340,850,"Neuenfelder Steige",N),
+ serp:p("auf der Burgsteiner Straße (Steige zum Bahnhofsberg)",1165,1000,"Burgsteiner Straße","Burgstein"),
  bau:p("auf der Baustelle im Neubaugebiet Hohendorf",400,1060,"Baustelle Neubaugebiet",D),
  hof:p("auf dem Bauernhof am Ortsrand von Hohendorf",400,1320,"Bauernhof Hohendorf",D),
  camping:p("im Ferienpark Neuenfeld",1390,1640,"Ferienpark Neuenfeld",N),
  stw:p("am Stellwerk Hohendorf",505,1340,"Stellwerk Hohendorf",D),
  tankst:p("an der Tankstelle in Neuenfeld",1310,1400,"Tankstelle Neuenfeld",N),
- trueb:p("auf dem Truppenübungsplatz Hohendorf (Bundeswehr)",1265,340,"Truppenübungsplatz Hohendorf",T),
+ trueb:p("auf dem Truppenübungsplatz Burgstein (Bundeswehr)",1210,800,"Truppenübungsplatz Burgstein","Burgstein"),
  wald:p("im Wald am Hohendorfer Berg",470,1620,"Wald am Hohendorfer Berg",D),
  bfholz:p("am Bahnhof Holzhausen",465,420,"Bahnhof Holzhausen",H),
  hpht:p("am Bahnhof Hintertupfingen-Burgstein (auf dem Berg)",900,965,"Bahnhof Hintertupfingen-Burgstein",T),
- hpkh:p("am Bahnhof Hohendorf Krankenhaus",680,1090,"Bahnhof Hohendorf Krankenhaus",D),
+ hpkh:p("am Bahnhof Hohendorf Krankenhaus",745,1040,"Bahnhof Hohendorf Krankenhaus",D),
  hpnf:p("am Haltepunkt Neuenfeld",1335,1165,"Haltepunkt Neuenfeld",N),
  gbnf:p("am Güterbahnhof Neuenfeld",1260,1450,"Güterbahnhof Neuenfeld",N)}})();
 function hohLoc(k,kind){const p=HOH_POI[k];return {kind:kind||"road",text:p[0],addr:`${p[3]}, ${p[4]}`,town:p[4],lat:p[1],lng:p[2],facility:p[3],...(kind==="water"?{water:true}:{})}}
 const HOH_SRC="Nutzerangabe (Modellbahn Hohendorf, Dez. 2026) – Standort fiktiv";
-const HOH_W1=HOHS(530,1240), HOH_KH=HOHS(785,1040), HOH_LP=HOHS(835,1035), HOH_W2=HOHS(1210,1125), HOH_POL=HOHS(530,1310), HOH_BW=HOHS(1265,340), HOH_KH2=HOHS(1025,1040); // v7.73: nach der Skizze (W1, P1, KH1, FP1, KH2, W2)
+const HOH_W1=HOHS(530,1240), HOH_KH=HOHS(785,1040), HOH_LP=HOHS(835,1035), HOH_W2=HOHS(1210,1125), HOH_POL=HOHS(530,1310), HOH_BW=HOHS(1210,800), HOH_KH2=HOHS(1025,1040); // v7.73: nach der Skizze (W1, P1, KH1, FP1, KH2, W2)
 const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
  areaText:"Leitstelle Hohendorf – fiktiver Ort im Schwarzwald (Höllental): Bahnknoten mit Bahnhof, Stellwerk, Betriebswerk mit Drehscheibe, Containerterminal, Kohlehafen mit Binnenschiffen, Sägewerk mit Holzlager, Eisenbahnbrücke und Bahntunnel; steile Berge mit Wald, Felsen, Burgruine und Aussichtsturm, Serpentinen-Hochstraße, Bundeswehr-Truppenübungsplatz auf dem Berg. Viele Züge (ICE, Regionalzüge, Güterzüge).",
  areas:[{k:"hoh",label:"Hohendorf",district:"Hohendorf",rm:3}],
@@ -1402,13 +1402,13 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
     ["Heros Hohendorf 24/54","MZF","Mehrzweckfahrzeug"],["Heros Hohendorf 64/43","LKW","Logistik"],["Heros Hohendorf 86/61","LKW","Logistik"],
     ["Heros Hohendorf 22/51","GKW","Technische Hilfe (GKW)"],["Heros Hohendorf 45/78","MZB","Mehrzweckboot"],["Heros Hohendorf 45/57","GW Taucher","Tauchen"]]]],
  towns:[["Hohendorf",...HOHS(530,1250),"hoh",1],["Hohendorf-Neuenfeld",...HOHS(1300,1450),"hoh",1],["Hohendorf-Hintertupfingen",...HOHS(880,930),"hoh",1],["Burgstein",...HOHS(1090,932),"hoh",1],["Holzhausen",...HOHS(510,300),"hoh",1],...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
- streets:[["Hauptstraße",...HOHS(530,1180),"Hohendorf"],["Klinikstraße",...HOHS(700,1060),"Hohendorf"],["Hafenstraße",...HOHS(560,1320),"Hohendorf"],["Turmweg",...HOHS(420,1230),"Hohendorf"],
+ streets:[["Hauptstraße",...HOHS(530,1180),"Hohendorf"],["Klinikstraße",...HOHS(700,1060),"Hohendorf"],["Hafenstraße",...HOHS(742,1230),"Hohendorf"],["Turmweg",...HOHS(420,1230),"Hohendorf"],
    ["Hofweg",...HOHS(410,1280),"Hohendorf"],["Im Neubaugebiet",...HOHS(450,1090),"Hohendorf"],["Holzhausener Straße",...HOHS(340,760),"Hohendorf"],
-   ["Neuenfelder Straße",...HOHS(1300,1400),"Hohendorf-Neuenfeld"],["Neuenfelder Steige",...HOHS(1340,1000),"Hohendorf-Neuenfeld"],["Am Wendeplatz",...HOHS(1120,1480),"Hohendorf"],
-   ["Hintertupfinger Straße",...HOHS(860,930),"Hohendorf-Hintertupfingen"],["Bahnhofsteige",...HOHS(903,950),"Hohendorf-Hintertupfingen"],["Burgsteiner Straße",...HOHS(1100,933),"Burgstein"],["Obere Straße",...HOHS(800,472),"Holzhausen"],["Burgweg",...HOHS(595,440),"Holzhausen"],
+   ["Neuenfelder Straße",...HOHS(1300,1400),"Hohendorf-Neuenfeld"],["Am Wendeplatz",...HOHS(1215,1520),"Hohendorf"],["Kasernenstraße",...HOHS(1185,870),"Burgstein"],
+   ["Hintertupfinger Straße",...HOHS(860,930),"Hohendorf-Hintertupfingen"],["Bahnhofsteige",...HOHS(903,950),"Hohendorf-Hintertupfingen"],["Burgsteiner Straße",...HOHS(1100,933),"Burgstein"],["Burgweg",...HOHS(595,440),"Holzhausen"],
    ["Torstraße",...HOHS(512,330),"Holzhausen"],["Bahnhofstraße",...HOHS(480,420),"Holzhausen"],["Marktgasse",...HOHS(490,270),"Holzhausen"],["Sägewerkweg",...HOHS(560,280),"Holzhausen"]],
  roads:[],
- water:[["im Kohlehafen Hohendorf, an der Kaimauer",...HOHS(640,1320),"Hohendorf"],["am Hohenbach unterhalb vom Kohlehafen",...HOHS(670,1620),"Hohendorf"],["am Hohenbach beim Güterbahnhof",...HOHS(640,1500),"Hohendorf"]],
+ water:[["im Kohlehafen Hohendorf, an der Kaimauer",...HOHS(700,1300),"Hohendorf"],["am Hohenbach unterhalb vom Kohlehafen",...HOHS(670,1620),"Hohendorf"],["am Hohenbach beim Güterbereich",...HOHS(630,1500),"Hohendorf"]],
  police:[["Hohendorf",HOH_POL[0],HOH_POL[1],6,""]],
  abs:[["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Atemschutz","AB-Atemschutz","Abrollbehälter Atemschutz – wird vom WLF der Wache gebracht",HOH_SRC],
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-DekonP","AB-DekonP","Abrollbehälter Dekontamination Personen – wird vom WLF der Wache gebracht",HOH_SRC],
@@ -1416,8 +1416,9 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Mulde","AB-Mulde","Abrollbehälter Mulde – wird vom WLF der Wache gebracht",HOH_SRC]],
  // Bundeswehr (Truppenübungsplatz): nur auf Anfrage – läuft wie eine Nachbar-Leitstelle
  nbMap:{Bundeswehr:"bw"},
- neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Sanitätsfahrzeug",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",skills:"Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",offroad:true,verified:HOH_SRC+" · Fahrzeugtyp angenommen (RTW)",address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]},
-   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",offroad:true,verified:HOH_SRC,address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]}],
+ neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Burgstein – RTW (Unimog)",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",offroad:true,skills:"RTW auf Unimog-Basis (geländegängig), Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]},
+   {id:70902,name:"BW TrÜbPl NEF",opta:"Bundeswehr Truppenübungsplatz Burgstein – NEF",type:"NEF",district:"Bundeswehr",status:"1",crew:"2",offroad:true,skills:"NEF, geländegängig – Rettungsdienst der Bundeswehr, Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]},
+   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Burgstein – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",offroad:true,skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]}],
  nbPlaces:[],
  out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
@@ -1458,27 +1459,25 @@ const HOH_MAP=(()=>{
   {n:"Bahnhofstraße",t:HH,v:30,c:L([[505,420],[465,420]])},
   {n:"Sägewerkweg",t:HH,v:20,c:L([[515,300],[560,280],[600,250]])},
   {n:"Marktgasse",t:HH,v:20,c:L([[515,300],[470,250]])},
-  {n:"Obere Straße",t:HH,v:60,main:1,c:L([[500,510],[600,485],[700,475],[880,470],[900,470],[1100,465],[1250,470]])},
-  {n:"Brückenstraße",t:HT,v:40,c:L([[880,470],[870,560],[860,750],[860,900],[850,930]])},
-  {n:"Hintertupfinger Straße",t:HT,v:40,c:L([[780,935],[850,930],[960,930],[1060,932]])},
+    {n:"Hintertupfinger Straße",t:HT,v:40,c:L([[780,935],[850,930],[960,930],[1060,932]])},
   {n:"Burgsteiner Straße",t:"Burgstein",v:40,c:L([[1060,932],[1140,935],[1170,960],[1160,1030],[1150,1080]])},
   {n:"Bahnhofsteige",t:HT,v:20,c:L([[900,930],[905,955],[900,968]])},
-  {n:"Burgweg",t:HH,v:20,c:L([[600,485],[590,440],[620,410],[595,380],[620,355]])},
-  {n:"Kasernenstraße",t:HT,v:40,c:L([[1250,470],[1255,420],[1240,380],[1265,340]])},
-  {n:"Neuenfelder Steige",t:NF,v:50,main:1,c:L([[1250,470],[1320,560],[1335,700],[1345,850],[1340,980],[1300,1180],[1290,1260]])},
+  {n:"Burgweg",t:HH,v:20,c:L([[500,510],[600,485],[590,440],[620,410],[595,380],[620,355]])},
+  {n:"Kasernenstraße",t:"Burgstein",v:40,c:L([[1140,935],[1170,900],[1200,860],[1210,800]])},
   {n:"Neuenfelder Straße",t:NF,v:50,main:1,c:L([[1290,1260],[1300,1350],[1300,1450],[1300,1560],[1290,1660]])},
-  {n:"Am Haltepunkt",t:NF,v:20,c:L([[1300,1180],[1335,1165]])},
+  {n:"Am Haltepunkt",t:NF,v:20,c:L([[1290,1260],[1310,1200],[1335,1165]])},
   {n:"Güterbahnhof Neuenfeld",t:NF,v:20,c:L([[1300,1450],[1250,1450]])},
   {n:"Ferienparkweg",t:NF,v:20,c:L([[1300,1560],[1350,1600],[1390,1640]])},
   {n:"Klinikstraße",t:HD,v:50,main:1,c:L([[530,1100],[620,1065],[700,1060],[785,1060],[835,1060],[1025,1062],[1150,1080],[1210,1130],[1210,1250],[1290,1260]])},
   {n:"Am Krankenhaus",t:HD,v:20,c:L([[785,1060],[785,1040]])},
-  {n:"Am Bahnhof Krankenhaus",t:HD,v:20,c:L([[680,1060],[680,1090]])},
+  {n:"Am Bahnhof Krankenhaus",t:HD,v:20,c:L([[745,1060],[745,1030]])},
+  {n:"Brückenweg",t:"Burgstein",v:20,c:L([[1170,960],[1230,940]])},
   {n:"Am Landeplatz",t:HD,v:20,c:L([[835,1060],[835,1035]])},
   {n:"Am Klinikum",t:HD,v:20,c:L([[1025,1062],[1025,1040]])},
   {n:"Am Betriebswerk",t:HD,v:20,c:L([[900,1062],[920,1150]])},
-  {n:"Am Wendeplatz",t:HD,v:30,c:L([[1210,1250],[1150,1420],[1080,1560],[1010,1630],[960,1600],[990,1540],[1080,1560]])},
-  {n:"Containerterminal",t:HD,v:20,c:L([[1150,1420],[1000,1450]])},
-  {n:"Hafenstraße",t:HD,v:30,c:L([[530,1310],[590,1330]])},
+  {n:"Am Wendeplatz",t:HD,v:30,c:L([[1210,1250],[1215,1450],[1215,1600],[1170,1690],[1100,1700],[1080,1670],[1120,1650],[1170,1690]])},
+  {n:"Containerterminal",t:HD,v:20,c:L([[1215,1450],[1190,1450]])},
+  {n:"Hafenstraße",t:HD,v:30,c:L([[620,1065],[740,1180],[745,1290]])},
   {n:"Am Stellwerk",t:HD,v:20,c:L([[530,1310],[505,1340]])},
   {n:"Tunnelweg",t:HD,v:20,c:L([[530,1550],[470,1600]])},
   {n:"Turmweg",t:HD,v:30,c:L([[530,1240],[420,1230],[360,1200],[330,1140]])},
@@ -1489,39 +1488,49 @@ const HOH_MAP=(()=>{
  const off=(pts,d)=>pts.map(([x,y],k)=>{const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [x-dy/l*d,y+dx/l*d]});
  const MAIN=[[450,480],[560,525],[700,520],[765,520],[900,520],[1050,520],[1100,515],[1270,520],[1330,620],[1365,800],[1360,1000],[1330,1200],[1300,1290]];
  const fan=(x0,y0,y1,xs,ytop)=>xs.map(x=>({c:L([[x0,y0],[x,y0-(y0-ytop)*0.15],[x,ytop],[x0+(x-x0)*0.2,y1]]),y:1}));
+ // v7.80: Mittelteil nach dem Schaltpult-Plan (nicht maßstabsgetreu → nur die Anordnung auf die Fläche der Skizze übertragen)
+ const PM=(px,py)=>[px<=860?650+(px-250)*110/610:px<=1480?760+(px-860)*240/620:1000+(px-1480)*200/460, py<=490?985+(py-350)*20/140:1090+(py-490)*560/810];
+ const LP=a=>L(a.map(([x,y])=>PM(x,y)));
  const rails=[
-  {c:L(off(MAIN,-5))},{c:L(off(MAIN,5))},                                      // Hauptstrecke zweigleisig
-  // v7.78: Fachwerkbrücke über den Gang zum Mittelteil; direkt danach Bf Hintertupfingen-Burgstein auf dem Berg, gegenüber dem Flugplatz (nur 2 Gleise dazwischen)
-  // v7.79: eingleisig über die Fachwerkbrücke (parallel zu den Hauptgleisen), danach rechts ab nach Holzhausen
-  {c:L([[840,972],[800,966],[640,966],[580,955],[500,915],[420,860],[360,760],[345,620],[400,530],[450,480]])},
-  {c:L([[800,966],[640,966]]),bridge:1},
-  ...[-5,5].map(d=>({c:L(off([[480,1100],[600,1010],[760,995],[900,990],[1100,990],[1220,1010],[1300,1150],[1300,1290]],d))})),
-  {c:L([[840,978],[990,978]])},                                                // Bahnsteiggleis Hintertupfingen-Burgstein
-  {c:L([[620,1095],[700,1100],[740,1108]])},                                  // Bf Hohendorf Krankenhaus (Bahnsteiggleis)
-  // Holzhausen: Gleis 1 (durchgehend), 2–5, Gütergleise 21/22/31, P, K – Wendeschleife oben ums Stadttor
+  // oberer Strich: eingleisig; einzige Verbindung nach Holzhausen – über die Fachwerkbrücke direkt vor dem Truppenübungsplatz (Burgstein) her
+  {c:LP([[250,352],[1880,382],[1935,740]])},
+  {c:L([PM(1880,382),[1200,975],[1240,960],[1330,900],[1360,760],[1340,600],[1260,515],[1100,505],[900,505],[700,505],[560,515],[450,480]])},
+  {c:L([[1205,973],[1320,905]]),bridge:1},
+  {c:LP([[250,352],[250,1225],[370,1150]])},
+  // Holzhausen (nur über dieses eine Gleis erreichbar): Gleis 1–5, Gütergleise, P, K, Wendeschleife oben
   ...[330,360,390,420,450].map(x=>({c:L([[450,480],[x,400],[x,190]])})),
   {c:L([[330,190],[360,110],[450,85],[530,120],[545,250],[520,400],[450,480]])},
   {c:L([[360,400],[315,360],[315,250]])},{c:L([[390,400],[345,330],[345,230]])},{c:L([[420,420],[470,380],[470,320]])},
-  // Hohendorf: Gleis 1–7 in der Kehrschleife durch den Tunnel
-  ...[460,480,500].map(x=>({c:L([[480,1110],[x,1160],[x,1380],[480,1440]])})), // Hauptbahnhof Hohendorf: 3 Gleise
+  // unterer Strich: Hauptverbindung zweigleisig – links nach Hohendorf (Hbf), rechts nach Neuenfeld
+  ...[-4,4].map(d=>({c:L(off([[480,1100],[600,1010],PM(290,407),PM(1840,440),[1220,1010],[1300,1150],[1300,1290]],d))})),
+  {c:LP([[1840,440],[1935,740]])},
+  {c:L([[840,978],[990,978]])},                                                // Bahnsteiggleis Hintertupfingen-Burgstein (auf dem Berg)
+  {c:L([[700,1003],[790,1003]])},                                              // Bahnsteiggleis Hohendorf Krankenhaus
+  // Hohendorf: Hauptbahnhof (3 Gleise) in der Kehrschleife durch den Tunnel
+  ...[460,480,500].map(x=>({c:L([[480,1110],[x,1160],[x,1380],[480,1440]])})),
   {c:L([[480,1440],[470,1520],[440,1590]])},{c:L([[440,1590],[380,1660],[310,1630],[285,1520],[290,1300],[330,1150]]),tunnel:1},{c:L([[330,1150],[400,1090],[480,1100]])},
-  // Güterbereich: Gleis 1–3, Verladegleis 1+2, Hafengleis 1+2 am Kohlehafen
-  ...[548,560,572].map(x=>({c:L([[505,1330],[x,1360],[x,1470]])})),
-  {c:L([[505,1330],[530,1360],[530,1500]])},{c:L([[505,1330],[518,1370],[518,1510]])},
-  {c:L([[572,1360],[598,1390],[598,1520]])},{c:L([[572,1360],[608,1380],[608,1530]])},
-  // Mittelteil: Anschluss Hohendorf → Betriebswerk, Abstellgleise, Diagonale, Drehscheibe mit Schuppengleisen 1–7
-  {c:L([[480,1110],[560,1085],[680,1090],[760,1100]])},
-  ...[790,820,850,880].map(x=>({c:L([[760,1100],[x,1180],[x,1590]])})),
-  {c:L([[760,1100],[1030,1380],[1150,1500],[1250,1420],[1300,1290]])},
-  {c:L([[850,1130],[955,1160]])},
-  ...[0,1,2,3,4,5,6].map(k=>{const a=(-60+k*20)*Math.PI/180;return {c:L([[955+Math.cos(a)*14,1160+Math.sin(a)*14],[955+Math.cos(a)*70,1160+Math.sin(a)*70]])}}),
-  // Neuenfeld: Endbahnhof mit 4 Gleisen
+  // Güterbereich (Pult links): W8-Strang, Gleis 1–3, Verladegleis 1+2, Hafengleis 1+2
+  {c:LP([[860,490],[1760,512]])},
+  {c:LP([[860,490],[520,1020],[380,1150]])},{c:LP([[770,490],[370,1090]])},{c:LP([[690,630],[420,1110]])},
+  {c:LP([[400,760],[590,650],[690,630]])},{c:LP([[400,760],[330,915]])},{c:LP([[460,740],[375,930]])},
+  {c:LP([[520,1020],[690,960],[800,700]])},{c:LP([[690,960],[720,930],[810,780]])},
+  // Betriebswerk (Pult Mitte): Fächer, Gleis 1–7 in der Schleife, Drehscheibe mit Abzweigen
+  {c:LP([[1070,500],[930,590],[1310,820]])},
+  {c:LP([[930,590],[910,1110],[980,1270],[1230,1270],[1310,1120],[1310,820]])},
+  ...[965,1020,1075,1130,1190,1255].map(x=>({c:LP([[x,590+(x-930)*230/380],[x,1110]])})),
+  {c:LP([[1180,500],[1300,640]])},{c:LP([[1330,770],[1340,1000]])},{c:LP([[1345,700],[1420,600]])},{c:LP([[1330,690],[1330,560]])},
+  // mittlerer Güterbahnhof (Pult rechts): Gleis 1–7 in der Schleife, W10–W15
+  {c:LP([[1765,600],[1700,740],[1520,1130],[1590,1300],[1890,1300],[1940,1150],[1935,740]])},
+  {c:LP([[1765,600],[1760,760]])},
+  ...[1580,1640,1700,1760,1820].map(x=>({c:LP([[1760,760],[x,880],[x,1220]])})),
+  {c:LP([[1820,840],[1880,910],[1875,1100],[1820,1150]])},
+  // Neuenfeld: Güterbahnhof (4 Gleise)
   ...[1225,1250,1275,1300].map(x=>({c:L([[1300,1290],[x,1360],[x,1650]])}))];
- const river=L([[672,1760],[668,1700],[675,1640],[668,1580],[672,1520]]); // v7.77: wie in der Skizze – parallel zu den Gleisen, endet oben im Kohlehafen
+ const river=L([[630,1760],[630,1700],[632,1600],[630,1500],[635,1400]]); // v7.77: wie in der Skizze – parallel zu den Gleisen, endet oben im Kohlehafen
  const areas=[
   {k:"forest",c:L([[280,1560],[600,1560],[590,1720],[290,1720]])},
   {k:"forest",c:L([[560,330],[680,330],[680,440],[560,440]])},
-  {k:"heath",c:L([[1090,220],[1430,220],[1440,470],[1100,460]])},
+  {k:"heath",c:L([[1100,690],[1330,690],[1330,870],[1100,870]])},
   {k:"town",c:L([[490,1060],[600,1060],[600,1540],[490,1540]])},
   {k:"town",c:L([[470,180],[600,180],[600,440],[470,440]])},
   {k:"hill",c:L([[760,880],[1190,880],[1200,975],[760,975]])},
@@ -1529,22 +1538,22 @@ const HOH_MAP=(()=>{
   {k:"town",c:L([[1020,905],[1150,905],[1150,955],[1020,955]])},
   {k:"town",c:L([[1180,1250],[1430,1250],[1430,1690],[1180,1690]])},
   {k:"rail",c:L([[320,150],[470,150],[470,480],[320,480]])},
-  {k:"rail",c:L([[740,1100],[1040,1100],[1040,1620],[740,1620]])},
-  {k:"ind",c:L([[960,1420],[1060,1420],[1060,1480],[960,1480]])},
+  {k:"rail",c:L([[650,1085],[1205,1085],[1205,1660],[650,1660]])},
+  
   {k:"ind",c:L([[560,230],[640,230],[640,290],[560,290]])},
   {k:"camp",c:L([[1350,1600],[1430,1600],[1430,1680],[1350,1680]])},
-  {k:"water",c:L([[612,1240],[690,1230],[728,1300],[730,1700],[618,1700],[600,1560]])},
+  {k:"water",c:L([[605,1240],[690,1228],[728,1290],[700,1335],[660,1345],[655,1700],[605,1700]])},
   {k:"town",c:[[47.9990,7.8330],[48.0090,7.8330],[48.0090,7.8450],[47.9990,7.8450]]}];
  const B=(x,y,h,w,c,n)=>{const p=S(x,y);return [p[0],p[1],h,w,c,n]};
  const blds=[B(440,1240,30,10,"#e8d9b5","Hauptbahnhof Hohendorf"),B(555,1300,10,16,"#a16207","Rathaus / Polizeiwache (P1)"),B(555,1240,14,24,"#dc2626","Feuer- und Rettungswache 1 (W1)"),
   B(785,1030,16,26,"#f1f5f9","KH Hohendorf (KH1)"),B(1025,1030,16,26,"#f1f5f9","Krankenhaus 2 (KH2)"),B(1240,1125,12,24,"#dc2626","Feuerwache 2 / THW (W2)"),
-  B(930,1160,10,22,"#9a3412","Lokschuppen"),B(600,255,12,22,"#78350f","Sägewerk Holzhausen"),B(505,1350,6,6,"#d6c7a1","Stellwerk Hohendorf"),B(620,350,8,8,"#9ca3af","Burgruine"),
-  B(330,1130,5,5,"#a8a29e","Aussichtsturm"),B(400,1330,10,14,"#b45309","Bauernhof"),B(1330,1400,6,12,"#e5e7eb","Tankstelle (Neuenfeld)"),B(1265,335,10,16,"#4d7c0f","Truppenübungsplatz (Tor)"),
-  B(665,1320,12,4,"#475569","Binnenschiff"),B(600,1330,8,8,"#292524","Kohlekran"),B(1010,1450,4,22,"#0f766e","Containerbrücke"),B(420,420,10,30,"#e7e5e4","Bahnhof Holzhausen"),
-  B(520,190,10,6,"#b45309","Stadttor Holzhausen"),B(900,968,6,22,"#15803d","Bahnhof Hintertupfingen-Burgstein (auf dem Berg)"),B(690,1112,5,16,"#d6d3d1","Bahnhof Hohendorf Krankenhaus"),B(1350,1160,5,10,"#d6d3d1","Haltepunkt Neuenfeld"),B(1010,1600,8,10,"#e7e5e4","Haus am Wendeplatz")];
- const labels=[["Hohendorf",...S(420,1450),"town"],["Hohendorf-Neuenfeld",...S(1310,1720),"town"],["Hintertupfingen",...S(745,862),"town"],["Burgstein",...S(1150,862),"town"],["Bahnhofsberg",...S(960,835),"mtn"],["Holzhausen",...S(410,110),"town"],["Freiburg",48.0080,7.8390,"town"],
-  ["Burgberg",...S(640,320),"mtn"],["Hohendorfer Berg",...S(440,1700),"mtn"],["Hohenbach",...S(700,1660),"water"],["Truppenübungsplatz",...S(1265,250),"poi"],["Kohlehafen",...S(668,1290),"poi"],
-  ["Betriebswerk",...S(955,1245),"poi"],["Güterbahnhof",...S(830,1620),"poi"],["Bf Hohendorf Krankenhaus",...S(680,1135),"poi"],["Güterbahnhof Neuenfeld",...S(1260,1680),"poi"],["Hp Neuenfeld",...S(1395,1160),"poi"],["Bf Hintertupfingen-Burgstein",...S(960,965),"poi"],["Hauptbahnhof",...S(410,1180),"poi"],["Güterbahnhof",...S(560,1500),"poi"],["Containerterminal",...S(1010,1495),"poi"],["Fachwerkbrücke",...S(720,945),"poi"],["Flugplatz",...S(840,1005),"poi"],["Wendeschleife",...S(990,1660),"poi"],
+  B(870,1207,10,22,"#9a3412","Lokschuppen"),B(600,255,12,22,"#78350f","Sägewerk Holzhausen"),B(505,1350,6,6,"#d6c7a1","Stellwerk Hohendorf"),B(620,350,8,8,"#9ca3af","Burgruine"),
+  B(330,1130,5,5,"#a8a29e","Aussichtsturm"),B(400,1330,10,14,"#b45309","Bauernhof"),B(1330,1400,6,12,"#e5e7eb","Tankstelle (Neuenfeld)"),B(1210,795,10,16,"#4d7c0f","Truppenübungsplatz Burgstein (Tor)"),
+  B(668,1300,10,4,"#475569","Binnenschiff"),B(735,1300,8,8,"#292524","Kohlekran"),B(1190,1450,4,14,"#0f766e","Containerbrücke"),B(420,420,10,30,"#e7e5e4","Bahnhof Holzhausen"),
+  B(520,190,10,6,"#b45309","Stadttor Holzhausen"),B(900,968,6,22,"#15803d","Bahnhof Hintertupfingen-Burgstein (auf dem Berg)"),B(745,1012,4,14,"#d6d3d1","Bahnhof Hohendorf Krankenhaus"),B(1350,1160,5,10,"#d6d3d1","Haltepunkt Neuenfeld"),B(1125,1680,8,10,"#e7e5e4","Haus am Wendeplatz")];
+ const labels=[["Hohendorf",...S(420,1450),"town"],["Hohendorf-Neuenfeld",...S(1330,1760),"town"],["Hintertupfingen",...S(745,862),"town"],["Burgstein",...S(1150,862),"town"],["Bahnhofsberg",...S(960,835),"mtn"],["Holzhausen",...S(410,110),"town"],["Freiburg",48.0080,7.8390,"town"],
+  ["Burgberg",...S(640,320),"mtn"],["Hohendorfer Berg",...S(440,1700),"mtn"],["Hohenbach",...S(700,1660),"water"],["Truppenübungsplatz",...S(1215,730),"poi"],["Kohlehafen",...S(640,1225),"poi"],
+  ["Betriebswerk",...S(880,1470),"poi"],["Güterbahnhof",...S(1100,1585),"poi"],["Güterbereich / Hafengleise",...S(700,1190),"poi"],["Bf Hohendorf Krankenhaus",...S(700,1020),"poi"],["Güterbahnhof Neuenfeld",...S(1265,1665),"poi"],["Hp Neuenfeld",...S(1395,1160),"poi"],["Bf Hintertupfingen-Burgstein",...S(960,965),"poi"],["Hauptbahnhof",...S(410,1180),"poi"],["Containerterminal",...S(1170,1490),"poi"],["Fachwerkbrücke",...S(1290,960),"poi"],["Flugplatz",...S(840,1005),"poi"],["Wendeschleife",...S(1050,1715),"poi"],
   ["Ferienpark",...S(1390,1595),"poi"],["Tunnel",...S(400,1630),"poi"],["Neubaugebiet",...S(400,1040),"poi"],["Sägewerk",...S(600,220),"poi"],["Wald",...S(450,1600),"poi"],["Bauernhof",...S(400,1360),"poi"],["Aussichtsturm",...S(330,1110),"poi"]];
  return {roads,rails,river,areas,blds,labels};
 })();
@@ -1648,7 +1657,7 @@ function hohMapLayer(){
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
    M.rails.filter(r=>r.bridge).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#1f2937",weight:16,opacity:0.85,lineCap:"butt",interactive:false})));
    M.rails.filter(r=>!r.bridge).forEach(r=>{g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#57534e",weight:4,dashArray:r.tunnel?"6 6":null,opacity:r.tunnel?0.6:1,interactive:false}));if(!r.tunnel)g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#fafaf9",weight:2,dashArray:"8 8",interactive:false}))});
-   g.addLayer(L.circle(HOHS(955,1160),{radius:80,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
+   g.addLayer(L.circle(HOHS(760+(1320-860)*240/620,1090+(690-490)*560/810),{radius:70,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
    M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#94a3b8",weight:r.main?11:8,lineCap:"round",lineJoin:"round",interactive:false})));
    M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:r.main?"#fde68a":"#ffffff",weight:r.main?8:5,lineCap:"round",lineJoin:"round",interactive:false})));
    const dl=(m)=>m/111320, dg=(m,lat)=>m/(111320*Math.cos(lat*Math.PI/180));
@@ -2323,6 +2332,7 @@ function unitOffroadGuess(u){
  if(/^LKW/i.test(T))return /Kipper|LKW-K\b/i.test(d);
  return false;
 }
+if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUnits=[...(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr"),...REGION_HOH.neighborUnits()]}catch(e){}} // v7.80: Bundeswehr NEF + RTW (Unimog) + TLF, Lage Burgstein
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
 if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}
 // v7.66: Hohendorf – THW-Fahrzeuge bekommen Funkrufnamen (einmalig)
@@ -17423,11 +17433,11 @@ const HOH_SIM_CASES=[
    onset:"Seit fünf Minuten.",hist:"",inside:"Nein, die Mitarbeiter sind alle draußen.",
    extra:["Der Wind treibt den Rauch auf die Bahnstrecke.","Auf dem Gleis daneben steht ein Holzzug."]}}},
  {id:"hoh_lkw_serp",only:"hoh",w:1,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson("m"),age=rint(25,62);return {rel:"der Lkw-Fahrer",caller:simPerson(),patient:p,age,passerby:true,
-   open:["Auf der Hochstraße ist in der Serpentine ein Lkw umgekippt!"],
-   event:"Ein Sattelzug mit Container ist in der engen Kurve oben auf der Hochstraße umgekippt und liegt auf der Seite. Der Fahrer hängt im Gurt im Führerhaus, er redet mit mir.",
+   open:["Auf der Burgsteiner Straße ist in der Steige ein Lkw umgekippt!"],
+   event:"Ein Sattelzug mit Container ist in der engen Kurve der Steige zum Bahnhofsberg umgekippt und liegt auf der Seite. Der Fahrer hängt im Gurt im Führerhaus, er redet mit mir.",
    f:{event:"Verkehrsunfall",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schmerzen Schulter und Nacken",psy:"Nein",danger:"ja"},
    trappedText:"Er kommt allein nicht raus, die Tür liegt unten.",
-   onset:"Gerade eben.",hist:"",danger:"Diesel läuft aus und die Straße ist komplett zu. Unten drunter sind die Gleise vom Containerterminal.",
+   onset:"Gerade eben.",hist:"",danger:"Diesel läuft aus und die Straße ist komplett zu. Unten drunter laufen die Gleise.",
    extra:["Der Container ist aufgegangen, da liegen Kartons auf der Straße.","Hinten staut sich alles."]}}},
  {id:"hoh_glatteis",only:"hoh",w:1.2,num:"112",loc:"road",months:[11,12,1,2,3],mk:()=>{const p=simPerson(),age=rint(19,80);return {rel:"der Fahrer",caller:simPerson(),patient:p,age,passerby:true,
    open:["Hier ist ein Auto auf Glatteis von der Straße gerutscht."],
@@ -17463,8 +17473,8 @@ const HOH_SIM_CASES=[
    f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
    onset:"Seit ein paar Minuten.",hist:"",inside:"Nein, da ist niemand.",extra:["Das sind schon bestimmt 50 Meter.","Oben am Hang stehen die ersten Fichten."]}}},
  {id:"hoh_steinschlag",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,
-   open:["Auf der Hochstraße liegen große Felsbrocken, die sind vom Hang runtergekommen."],
-   event:"Vom Hang über der Hochstraße ist ein Stück Fels abgegangen. Mehrere große Steine liegen auf der Fahrbahn, einer ist auf ein parkendes Auto gefallen, da saß aber keiner drin.",
+   open:["Auf der Burgsteiner Straße liegen große Felsbrocken, die sind vom Hang runtergekommen."],
+   event:"Vom Hang am Bahnhofsberg ist ein Stück Fels abgegangen. Mehrere große Steine liegen auf der Fahrbahn, einer ist auf ein parkendes Auto gefallen, da saß aber keiner drin.",
    f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
    onset:"Vor einer Viertelstunde.",hist:"",danger:"Da bröckelt noch was nach. Ein paar Steine sind bis runter an die Gleise gerollt.",extra:["Soll ich die Bahn anrufen?"]}}},
  {id:"hoh_turm",only:"hoh",w:0.7,num:"112",loc:"road",fixedLoc:hohLoc("turm"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("w"),age=rint(55,85);return {rel:"meine Mutter",caller:simPerson(),patient:p,age,
