@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.74:
+- Hohendorf-Karte: Der Hohenbach endet im Kohlehafen und fließt nicht mehr darüber hinaus.
+
 Version 7.73:
 - Die Hohendorf-Karte ist nach Jonathans Handskizze der Anlage neu gezeichnet (170 Skizzen-Pixel ≈ 1 km).
   - Außen: Hohendorf (links unten, Bahnhof, W1, P1, Tunnel), Holzhausen (links oben, Kopfbahnhof, Sägewerk, Stadttor), Hintertupfingen (oben, Haltepunkt, Burgberg), Truppenübungsplatz (oben rechts), Neuenfeld (rechts unten).
