@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.93:
+- Hohendorf: Das Wetter mit Außentemperatur ist ausgedacht und kommt nicht mehr live vom echten Ort. Es passt zur Jahreszeit im Schwarzwald, ist kälter als an der Küste und bringt im Winter öfter Schnee. Es ändert sich über den Tag und von Tag zu Tag und wirkt sich wie gewohnt auf Fahrzeiten und Luftrettung aus.
+
 Version 7.92:
 - Hohendorf: Die gelb eingezeichneten Wege sind normale Straßen, also für alle Fahrzeuge befahrbar und als Straße gezeichnet. Das betrifft die Straße vom Truppenübungsplatz nach Neuenfeld und die Straße in die Berge.
 
