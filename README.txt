@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.95:
+- Hohendorf: Die grün eingezeichneten Berge der Anlage laufen jetzt in die Landschaft außen weiter. Rund um die Anlage liegt Bergland, und Grate führen zu den Gipfeln. Das Tal der Anlage bleibt frei, nur dort, wo nichts Grünes eingezeichnet ist. Das eckige helle Feld um die Anlage ist weg.
+
 Version 7.94:
 - Kein Flugwetter, zum Beispiel bei Nebel, Gewitter, Sturm oder Vereisung: Hubschrauber (RTH, ITH, Polizeihubschrauber) sind dann nicht alarmierbar, in allen Szenarien. Sie fehlen im Vorschlag und in der Auswahl. Beim Versuch, einen zu alarmieren, erscheint der Hinweis „Kein Flugwetter (Grund)“, und ein schon vorgeschlagener Hubschrauber wird beim Alarmieren herausgenommen.
 - Hohendorf: Die Landschaft rund um die Anlage ist ausgedacht und reicht etwa 30 km weit. Es gibt 13 Dörfer (Kreuzeck, Felsach, Mühlental, Tannenbühl, Wolfsgrund, Schattenberg, Eichenrain, Rotmoos, Birkenhof, Rabenegg, Lindenau, Brunnhalde, Grundbach) mit Dorfstraßen und Kirche, dazu kurvige Landstraßen (L 127 nach Freiburg, L 128, K 4910, K 4921), Wald, Berge mit Gipfeln, den Mooswaldsee und Bäche.
