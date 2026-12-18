@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.87</span>
+  <span id="versionTag" class="tb-ver">v7.88</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1488,6 +1488,7 @@ const HOH_MAP=(()=>{
   {n:"Hafenstraße",t:HD,v:30,c:L([[620,1065],[740,1180],[745,1290]])},
   {n:"Am Stellwerk",t:HD,v:20,c:L([[530,1310],[505,1340]])},
   {n:"Wachenzufahrt",t:HD,v:20,c:L([[530,1240],[510,1240]])},
+  {n:"Rathausplatz",t:HD,v:20,c:L([[530,1300],[553,1300]])},
   {n:"Wachenzufahrt",t:NF,v:20,c:L([[1210,1125],[1238,1125]])},
   {n:"Tunnelweg",t:HD,v:20,c:L([[530,1550],[470,1600]])},
   {n:"Turmweg",t:HD,v:30,c:L([[530,1240],[420,1230],[360,1200],[330,1140]])},
@@ -1517,7 +1518,7 @@ const HOH_MAP=(()=>{
   ...[-4,4].map(d=>({c:L(off([[480,1100],[600,1010],PM(290,407),PM(1840,440),[1220,1010],[1300,1150],[1300,1290]],d))})),
   {c:LP([[1840,440],[1935,740]])},
   {c:L([[780,978],[890,978]])},                                                // Bahnsteiggleis Hintertupfingen-Burgstein (direkt nach der Brücke)
-  {c:L([[700,1003],[790,1003]])},                                              // Bahnsteiggleis Hohendorf Krankenhaus
+  {c:L([[665,997],[705,1006],[795,1006],[1080,1010],[1110,1050],PM(1765,600)])}, // v7.88: Bf Hohendorf Krankenhaus – von der Hauptverbindung über den Bahnsteig bis zur Einfahrt des mittleren Güterbahnhofs
   // Hohendorf: Hauptbahnhof (3 Gleise) in der Kehrschleife durch den Tunnel
   ...[440,458,476].map(x=>({c:L([[470,1110],[x,1160],[x,1380],[470,1440]])})),{c:L([[480,1100],[470,1110]])},{c:L([[470,1440],[480,1440]])},
   {c:L([[480,1440],[470,1520],[440,1590]])},{c:L([[440,1590],[380,1660],[310,1630],[285,1520],[290,1300],[330,1150]]),tunnel:1},{c:L([[330,1150],[400,1090],[480,1100]])},

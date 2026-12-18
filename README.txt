@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.88:
+- Hohendorf-Karte: Das Gleis am Bf Hohendorf Krankenhaus endete im Nichts. Es zweigt jetzt von der Hauptverbindung ab, führt am Bahnsteig vorbei und mündet in die Einfahrt des mittleren Güterbahnhofs (Pult rechts).
+- Neu ist die Zufahrt „Rathausplatz“ von der Hauptstraße zur Polizei.
+
 Version 7.87:
 - Fehler behoben: Gespeicherte Hohendorf-Spielstände behielten die Wachen-Positionen der ersten Kartenfassung. Die Punkte auf der Karte lagen deshalb an alten Stellen. Jetzt werden Standorte von Wachen, Kliniken und Bundeswehr bei jedem Laden aus den Vorgaben übernommen, selbst bearbeitete Fahrzeuge bleiben unverändert.
 - Wache 1 (Feuerwehr und DRK in einer Wache) liegt auf der anderen Seite der Hauptstraße, zwischen Straße und Hauptbahnhof. Die Polizei liegt am Rathaus gegenüber.
