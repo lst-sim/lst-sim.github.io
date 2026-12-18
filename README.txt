@@ -1607,6 +1607,20 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.01:
+- Hohendorf, direktes Umfeld:
+  - Über dem Tunnel liegt jetzt das größte Wohngebiet von Hohendorf, mit den Straßen Am Tunnelberg, Bergstraße, Tunnelblick, Sonnenhang, Am Hang, Lindenweg und Kirchplatz. Dort stehen der größte Teil der Häuser, die Kirche und die Grundschule. Übungseinsätze „zu Hause“ finden entsprechend häufig dort statt.
+  - Hohendorf, Neuenfeld, Holzhausen und das Tal der Anlage sind nicht mehr eckig, sondern haben abgerundete, natürliche Ortsränder.
+  - Mehr Wege führen aus Hohendorf hinaus: Tunnelbergweg (zur Schattenkuppe), Höhenweg Teufelskanzel, Holzhauser Waldweg, Sägmühlenweg, Neuenfelder Feldweg (zur Grillhütte), Burgsteiner Höhenweg (zum Hirschbühl), Kohlehafenweg und Betriebswerksweg (beide in die Hohenbachschlucht).
+
+Version 8.00:
+- Hohendorf: Flüsse und Bäche sind schöner und sinnvoller gezeichnet. Sie schlängeln sich natürlich, haben ein dunkleres Ufer und werden flussabwärts breiter.
+- Jeder Bach fließt von der Quelle zur Mündung:
+  - Hohenbach: aus der Anlage durch die Hohenbachschlucht in den Stausee und unterhalb der Staumauer weiter
+  - Talbach: durch das Teufelstal nach Freiburg, mit Rabenklinge (über den Teufelsfall) und Moosbach (Abfluss des Mooswaldsees)
+  - Wolfsbach: durch die Wolfsklamm über Tannenbühl und Eichenrain, mit dem neuen Seebach (Abfluss des Sees auf der Anlage)
+  - neu: Weiherbach, Grundbach, Brunnbach
+
 Version 7.99:
 - Hohendorf, Umgebung neu ausgedacht und angelehnt an Höllental und Hochschwarzwald:
   - 14 einzelne Berge mit Gipfel und Höhe, darunter Hochwald 1289 m, Kaltenkopf 1258 m mit Aussichtsturm, Tannenhöhe 1214 m mit Schutzhütte, Brandkopf, Hohe Wacht, Rabenkopf, Wolfsberg und Teufelskanzel. Die höchsten haben Felsen am Gipfel.
