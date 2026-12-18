@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.97</span>
+  <span id="versionTag" class="tb-ver">v7.98</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2372,6 +2372,18 @@ if(REGION&&REGION.id==="hoh")try{ // v7.87: Karte wird noch angepasst → Stando
  (db.neighborUnits||[]).forEach(n=>{if(n.district==="Bundeswehr"){n.lat=HOH_BW[0];n.lng=HOH_BW[1];n.address="Truppenübungsplatz Burgstein"}});
 }catch(e){console.warn(e)}
 if(REGION&&REGION.id==="hoh"&&!db.hohAaoV783){db.hohAaoV783=true;db.aao=db.aao||[];if(!db.aao.some(a=>String(a.id)==="hoh-srht"))db.aao.push(JSON.parse(JSON.stringify(HOH_AAO_SRHT)))} // v7.83
+if(REGION&&REGION.id==="hoh")try{ // v7.98: Standardfahrzeuge genau einmal (Doppelte entstanden bei der Umbenennung v7.65/v7.66)
+ const D=new Map(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>[u.opta,u]));
+ if(!db.hohDupV798){db.hohDupV798=true;db.deletedUnitOptas=(db.deletedUnitOptas||[]).filter(o=>!D.has(o))} // einmalig: gelöschte Standardfahrzeuge wiederherstellen
+ const seen=new Map(),drop=new Set();
+ (db.units||[]).forEach(u=>{if(!u.opta||!D.has(u.opta)||u.neighborLoan)return;const o=seen.get(u.opta);if(!o){seen.set(u.opta,u);return}
+   const busy=x=>!["1","2","6"].includes(String(x.status))||(typeof findUnitCall==="function"&&(()=>{try{return !!findUnitCall(x)}catch(e){return false}})());
+   const keepNew=(busy(u)&&!busy(o))||(!busy(o)&&String(u.id)===String(D.get(u.opta).id)&&String(o.id)!==String(D.get(u.opta).id));
+   if(keepNew){drop.add(o);seen.set(u.opta,u)}else drop.add(u)});
+ if(drop.size)db.units=db.units.filter(u=>!drop.has(u));
+ const have=new Set(db.units.map(u=>u.opta)),del=new Set(db.deletedUnitOptas||[]);
+ D.forEach((d,o)=>{if(!have.has(o)&&!del.has(o))db.units.push(JSON.parse(JSON.stringify(d)))});
+}catch(e){console.warn(e)}
 if(REGION&&REGION.id==="hoh"&&!db.hohBwWfV796){db.hohBwWfV796=true;try{db.neighborUnits=(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr");db.units=(db.units||[]).filter(u=>!(u.neighborLoan&&/Bundeswehr Truppenübungsplatz/.test(u.opta||"")));const have=new Set(db.units.map(u=>String(u.id)));HOH_BW_UNITS().forEach(u=>{if(!have.has(String(u.id)))db.units.push(u)})}catch(e){console.warn(e)}} // v7.96: Bundeswehr = Werkfeuerwehr
 if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
