@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.75:
+- Hohendorf-Karte: Der Hohenbach kommt von links (Westen), fließt durch Hohendorf und endet im Kohlehafen. Unter der Fachwerkbrücke ist kein Fluss mehr, sie überspannt das Tal.
+
 Version 7.74:
 - Hohendorf-Karte: Der Hohenbach endet im Kohlehafen und fließt nicht mehr darüber hinaus.
 

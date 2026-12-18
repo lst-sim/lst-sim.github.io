@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.74</span>
+  <span id="versionTag" class="tb-ver">v7.75</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1358,7 +1358,7 @@ const HOH_POI=(()=>{const D="Hohendorf",N="Hohendorf-Neuenfeld",T="Hohendorf-Hin
  burg:p("an der Burgruine auf dem Burgberg bei Hintertupfingen",620,355,"Burgruine",T),
  turm:p("am Aussichtsturm über Hohendorf",330,1140,"Aussichtsturm Hohendorf",D),
  tunnel:p("am Bahntunnel südlich von Hohendorf",470,1600,"Bahntunnel Hohendorf",D),
- bruecke:p("an der Fachwerkbrücke über den Hohenbach",880,620,"Fachwerkbrücke",T),
+ bruecke:p("an der Fachwerkbrücke bei Hintertupfingen",880,620,"Fachwerkbrücke",T),
  bue:p("am Bahnübergang Holzhausener Straße",420,960,"Bahnübergang Holzhausener Straße",D),
  serp:p("auf der Neuenfelder Steige",1340,850,"Neuenfelder Steige",N),
  bau:p("auf der Baustelle im Neubaugebiet Hohendorf",400,1060,"Baustelle Neubaugebiet",D),
@@ -1406,7 +1406,7 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
    ["Hintertupfinger Straße",...HOHS(800,472),"Hohendorf-Hintertupfingen"],["Burgweg",...HOHS(595,440),"Hohendorf-Hintertupfingen"],
    ["Torstraße",...HOHS(512,330),"Holzhausen"],["Bahnhofstraße",...HOHS(480,420),"Holzhausen"],["Marktgasse",...HOHS(490,270),"Holzhausen"],["Sägewerkweg",...HOHS(560,280),"Holzhausen"]],
  roads:[],
- water:[["im Kohlehafen Hohendorf, an der Kaimauer",...HOHS(640,1450),"Hohendorf"],["am Hohenbach unter der Fachwerkbrücke",...HOHS(880,650),"Hohendorf-Hintertupfingen"],["am Hohenbach unterhalb von Holzhausen",...HOHS(470,830),"Hohendorf"]],
+ water:[["im Kohlehafen Hohendorf, an der Kaimauer",...HOHS(640,1450),"Hohendorf"],["am Hohenbach in Hohendorf, an der Brücke Hauptstraße",...HOHS(530,1455),"Hohendorf"],["am Hohenbach westlich von Hohendorf",...HOHS(300,1430),"Hohendorf"]],
  police:[["Hohendorf",HOH_POL[0],HOH_POL[1],6,""]],
  abs:[["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Atemschutz","AB-Atemschutz","Abrollbehälter Atemschutz – wird vom WLF der Wache gebracht",HOH_SRC],
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-DekonP","AB-DekonP","Abrollbehälter Dekontamination Personen – wird vom WLF der Wache gebracht",HOH_SRC],
@@ -1488,7 +1488,7 @@ const HOH_MAP=(()=>{
   {c:L([[860,1100],[955,1160]])},{c:L([[760,1100],[1030,1380],[1150,1500],[1240,1450]])},{c:L([[800,1150],[800,1550]])},{c:L([[920,1200],[920,1580]])},
   {c:L([[480,1350],[560,1420],[620,1440]])},{c:L([[470,1300],[440,1380],[430,1450]])},{c:L([[490,1220],[500,1400]])},
   {c:L([[480,1560],[440,1640],[350,1650]]),tunnel:1}];
- const river=L([[1450,640],[1250,700],[1000,690],[880,640],[700,700],[500,800],[450,950],[600,1040],[650,1200],[665,1400]]); // v7.74: endet im Kohlehafen
+ const river=L([[60,1380],[200,1400],[330,1440],[450,1455],[560,1455],[620,1450]]); // v7.75: kommt von links (Westen) und endet im Kohlehafen
  const areas=[
   {k:"forest",c:L([[280,1560],[600,1560],[590,1720],[290,1720]])},
   {k:"forest",c:L([[560,330],[680,330],[680,440],[560,440]])},
@@ -1512,7 +1512,7 @@ const HOH_MAP=(()=>{
   B(668,1450,3,12,"#475569","Binnenschiff"),B(600,1430,8,8,"#292524","Kohlekran"),B(1010,1450,4,22,"#0f766e","Containerbrücke"),B(420,420,10,30,"#e7e5e4","Bahnhof Holzhausen"),
   B(520,190,10,6,"#b45309","Stadttor Holzhausen"),B(700,505,6,12,"#15803d","Haltepunkt Hintertupfingen"),B(1240,1450,5,16,"#d6d3d1","Haltepunkt Neuenfeld"),B(1010,1600,8,10,"#e7e5e4","Haus am Wendeplatz")];
  const labels=[["Hohendorf",...S(420,1450),"town"],["Hohendorf-Neuenfeld",...S(1310,1720),"town"],["Hintertupfingen",...S(760,430),"town"],["Holzhausen",...S(410,110),"town"],["Freiburg",48.0080,7.8390,"town"],
-  ["Burgberg",...S(640,320),"mtn"],["Hohendorfer Berg",...S(440,1700),"mtn"],["Hohenbach",...S(1050,720),"water"],["Truppenübungsplatz",...S(1265,250),"poi"],["Kohlehafen",...S(668,1535),"poi"],
+  ["Burgberg",...S(640,320),"mtn"],["Hohendorfer Berg",...S(440,1700),"mtn"],["Hohenbach",...S(250,1430),"water"],["Truppenübungsplatz",...S(1265,250),"poi"],["Kohlehafen",...S(668,1535),"poi"],
   ["Betriebswerk",...S(890,1250),"poi"],["Containerterminal",...S(1010,1495),"poi"],["Fachwerkbrücke",...S(940,640),"poi"],["Flugplatz",...S(840,1005),"poi"],["Wendeschleife",...S(990,1660),"poi"],
   ["Ferienpark",...S(1390,1595),"poi"],["Tunnel",...S(400,1630),"poi"],["Neubaugebiet",...S(400,1040),"poi"],["Sägewerk",...S(600,220),"poi"],["Wald",...S(450,1600),"poi"],["Bauernhof",...S(400,1360),"poi"],["Aussichtsturm",...S(330,1110),"poi"]];
  return {roads,rails,river,areas,blds,labels};
