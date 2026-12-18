@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.87:
+- Fehler behoben: Gespeicherte Hohendorf-Spielstände behielten die Wachen-Positionen der ersten Kartenfassung. Die Punkte auf der Karte lagen deshalb an alten Stellen. Jetzt werden Standorte von Wachen, Kliniken und Bundeswehr bei jedem Laden aus den Vorgaben übernommen, selbst bearbeitete Fahrzeuge bleiben unverändert.
+- Wache 1 (Feuerwehr und DRK in einer Wache) liegt auf der anderen Seite der Hauptstraße, zwischen Straße und Hauptbahnhof. Die Polizei liegt am Rathaus gegenüber.
+- Die Punkte von Wache 2 liegen auf dem Gebäude, die Gleise verlaufen dahinter.
+- Haltepunkt Neuenfeld direkt neben der Wache 2, als Mittelbahnsteig zwischen den beiden Hauptgleisen.
+
 Version 7.86:
 - Hohendorf-Karte nach Jonathans Zeichnung (grün markiert):
   - Die Fachwerkbrücke liegt oben in der Mitte des äußeren Gleises, kurz hinter dem Truppenübungsplatz.
