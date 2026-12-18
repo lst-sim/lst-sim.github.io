@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.02:
+- Hohendorf: Die Siedlung „Tunnelberg“ schließt jetzt direkt an das Ende der Hauptstraße beim Tunnel an und liegt außerhalb der Anlage. Dort steht der größte Teil der Häuser, mit Kirche, Grundschule und den Straßen Tunnelbergstraße, Bergstraße, Tunnelblick, Lindenweg, Sonnenhang, Am Hang, Kirchplatz, Waldrand und Schulweg. Das Wohngebiet aus v8.01 innerhalb der Anlage ist wieder entfernt.
+
 Version 8.01:
 - Hohendorf, direktes Umfeld:
   - Über dem Tunnel liegt jetzt das größte Wohngebiet von Hohendorf, mit den Straßen Am Tunnelberg, Bergstraße, Tunnelblick, Sonnenhang, Am Hang, Lindenweg und Kirchplatz. Dort stehen der größte Teil der Häuser, die Kirche und die Grundschule. Übungseinsätze „zu Hause“ finden entsprechend häufig dort statt.
