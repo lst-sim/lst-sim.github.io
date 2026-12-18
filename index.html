@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.90</span>
+  <span id="versionTag" class="tb-ver">v7.91</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1519,7 +1519,6 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
   {id:70381,name:"LNA 2",opta:"LNA Hohendorf 2",type:"LNA",org:"Rettungsdienst",location:"Hohendorf",district:"Hohendorf",status:"2",crew:"1",skills:"Leitender Notarzt (Privat-PKW, nicht ortbar)",verified:"Übungsannahme wie in Friesland"}];
  const ivena=[
   {id:140,name:"KH Hohendorf",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – Grundversorgung, Hubschrauberlandeplatz",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin"],lat:HOH_KH[0],lng:HOH_KH[1]},
-  {id:142,name:"Krankenhaus 2 Hohendorf (KH2)",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – zweites Krankenhaus laut früherer Skizze; im Schaltplan nicht markiert – Lage, Name und Fachrichtungen offen (vorläufig beim KH Hohendorf)",closures:[],fachrichtungen:["Chirurgie","Innere Medizin"],lat:HOH_KH2[0],lng:HOH_KH2[1]},
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
  units.push({...HOH_RC_SRHT}); // v7.82
  units.forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}}); // v7.69
@@ -2315,7 +2314,7 @@ if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUn
 if(REGION&&REGION.id==="hoh")try{ // v7.87: Karte wird noch angepasst → Standorte aus den Vorgaben übernehmen
  const D=new Map(DEFAULTS_HOH.units.map(u=>[String(u.id),u]));
  (db.units||[]).forEach(u=>{const d=D.get(String(u.id));if(!d||u.userEdited||d.homeLat==null)return;u.homeLat=d.homeLat;u.homeLng=d.homeLng;if(d.location)u.location=d.location;if(d.address)u.address=d.address;if(d.district)u.district=d.district});
- const I=new Map(DEFAULTS_HOH.ivena.map(h=>[String(h.id),h]));db.ivena=db.ivena||[];
+ const I=new Map(DEFAULTS_HOH.ivena.map(h=>[String(h.id),h]));db.ivena=db.ivena||[];db.ivena=db.ivena.filter(h=>String(h.id)!=="142"); // v7.91: kein zweites KH (nur das rosa markierte)
  I.forEach((h,id)=>{const x=db.ivena.find(y=>String(y.id)===id);if(x){x.lat=h.lat;x.lng=h.lng}else db.ivena.push(JSON.parse(JSON.stringify(h)))});
  (db.neighborUnits||[]).forEach(n=>{if(n.district==="Bundeswehr"){n.lat=HOH_BW[0];n.lng=HOH_BW[1];n.address="Truppenübungsplatz Burgstein"}});
 }catch(e){console.warn(e)}

@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.91:
+- Hohendorf: „Krankenhaus 2“ entfernt, auch aus gespeicherten Spielständen. Es gibt nur das rosa markierte KH Hohendorf mit Landeplatz. Das zweite KH stammte aus der alten Skizze.
+
 Version 7.90:
 - Straßennamen nach Jonathans Einzeichnung: Hauptstraße (Hohendorf bis Neuenfeld), Bahnhofstraße (Zufahrt zum Betriebswerk), Torstraße (vom Tor in Holzhausen zum Truppenübungsplatz) und Holzstraße (in Holzhausen, um das Sägewerk). Die Adressen der Wachen sind angepasst.
 
