@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.65</span>
+  <span id="versionTag" class="tb-ver">v7.66</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1386,9 +1386,9 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:
     ["MLF Landeplatz Hohendorf","LF","MLF (Brandschutz Hubschrauberlandeplatz)"]]],
   ["Feuerwache 2 Hohendorf","Feuerwehr","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC,1,"",[
     ["Florian Hohendorf 02/47-01","LF","LF"],["Florian Hohendorf 02/30-01","DLK","DLK 23"],["Florian Hohendorf 02/50-01","GW-L1","GW-L1"],["Florian Hohendorf 02/71-01","ErkKW","Gefahrgut-Erkunder"]]],
-  ["THW Hohendorf (Wache 2)","THW","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen nicht angegeben",1,"",[
-    ["THW Hohendorf MZF","MZF","Mehrzweckfahrzeug"],["THW Hohendorf LKW 1","LKW","Logistik"],["THW Hohendorf LKW 2","LKW","Logistik"],
-    ["THW Hohendorf GKW","GKW","Technische Hilfe (GKW)"],["THW Hohendorf MZB","MZB","Mehrzweckboot"],["THW Hohendorf GW Taucher","GW Taucher","Tauchen"]]]],
+  ["THW Hohendorf (Wache 2)","THW","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen ausgedacht (v7.66, Schema wie THW Aurich/Norden)",1,"",[
+    ["Heros Hohendorf 24/54","MZF","Mehrzweckfahrzeug"],["Heros Hohendorf 64/43","LKW","Logistik"],["Heros Hohendorf 86/61","LKW","Logistik"],
+    ["Heros Hohendorf 22/51","GKW","Technische Hilfe (GKW)"],["Heros Hohendorf 45/78","MZB","Mehrzweckboot"],["Heros Hohendorf 45/57","GW Taucher","Tauchen"]]]],
  towns:[["Hohendorf",HOH_C[0],HOH_C[1],"hoh",1],...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
  streets:[["Bahnhofstraße",47.9602,8.0090],["Hauptstraße",47.9610,8.0100],["Rathausplatz",47.9612,8.0112],["Kirchweg",47.9625,8.0085],["Lindenweg",47.9635,8.0110],
    ["Mühlenweg",47.9590,8.0060],["Schulstraße",47.9620,8.0140],["Waldstraße",47.9645,8.0045],["Am Wasserturm",47.9598,8.0035],["Sägewerkstraße",47.9638,8.0030],
@@ -2055,6 +2055,9 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.66: Hohendorf – THW-Fahrzeuge bekommen Funkrufnamen (einmalig)
+if(REGION&&REGION.id==="hoh"&&!db.hohThwOptaV766){db.hohThwOptaV766=true;const M={"THW Hohendorf MZF":"Heros Hohendorf 24/54","THW Hohendorf LKW 1":"Heros Hohendorf 64/43","THW Hohendorf LKW 2":"Heros Hohendorf 86/61","THW Hohendorf GKW":"Heros Hohendorf 22/51","THW Hohendorf MZB":"Heros Hohendorf 45/78","THW Hohendorf GW Taucher":"Heros Hohendorf 45/57"};
+ (db.units||[]).forEach(u=>{const n=M[u.opta];if(n){u.opta=n;if(!u.userEdited||M[u.name])u.name=regionShortName(n)}})}
 // v7.65: Hohendorf – NEF und KTW am KH bekommen Funkrufnamen (einmalig, nur dieses Szenario)
 if(REGION&&REGION.id==="hoh"&&!db.hohKhOptaV765){db.hohKhOptaV765=true;const M={"NEF KH Hohendorf":"Rettung Hohendorf 03/82-01","KTW KH Hohendorf 1":"Rettung Hohendorf 03/92-01","KTW KH Hohendorf 2":"Rettung Hohendorf 03/92-02","KTW KH Hohendorf 3":"Rettung Hohendorf 03/92-03"};
  (db.units||[]).forEach(u=>{const n=M[u.opta];if(n){u.opta=n;if(!u.userEdited||M[u.name])u.name=regionShortName(n)}})}
