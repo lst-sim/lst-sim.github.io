@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.79:
+- Hohendorf-Karte, Gleise korrigiert: Über die Fachwerkbrücke läuft nur ein Gleis Richtung Holzhausen, parallel zu den beiden Hauptgleisen. Danach biegt es rechts ab nach Holzhausen, die zwei Hauptgleise biegen links ab nach Hohendorf. Das Brückengleis quer über den Gang aus v7.78 ist entfernt.
+
 Version 7.78:
 - Hohendorf-Karte: Die Fachwerkbrücke führt die zweigleisige Strecke über den Gang zum Mittelteil. Direkt danach liegt der Bahnhof Hintertupfingen-Burgstein auf einem Berg, gegenüber dem Flugplatz (nur die 2 Gleise dazwischen).
 - Hintertupfingen und Burgstein liegen jetzt auf dem Berg am Bahnhof. Zufahrt über die Brückenstraße bzw. die Burgsteiner Straße von der Klinikstraße. Die Straße oben an der Wand heißt jetzt „Obere Straße“.
