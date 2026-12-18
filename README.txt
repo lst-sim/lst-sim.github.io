@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.03:
+- Die App ist jetzt immer sachlich. Die Darstellung „mit Symbolen“ lässt sich nicht mehr auswählen: Die Umschalter auf der Lage-Seite und im Menü sind entfernt, und eine früher gespeicherte Symbol-Einstellung wird zurückgesetzt.
+- Auch Auswahllisten (zum Beispiel die Sperrungsart), Platzhaltertexte und Eingabeknöpfe zeigen keine Symbole mehr. Bisherige Ausnahmen sind aufgehoben.
+- Sperrungen auf der Karte erscheinen als Textschild („Sperrung“, „Teilsperr.“, „Baustelle“, „Gefahr“) statt mit Symbol.
+
 Version 8.02:
 - Hohendorf: Die Siedlung „Tunnelberg“ schließt jetzt direkt an das Ende der Hauptstraße beim Tunnel an und liegt außerhalb der Anlage. Dort steht der größte Teil der Häuser, mit Kirche, Grundschule und den Straßen Tunnelbergstraße, Bergstraße, Tunnelblick, Lindenweg, Sonnenhang, Am Hang, Kirchplatz, Waldrand und Schulweg. Das Wohngebiet aus v8.01 innerhalb der Anlage ist wieder entfernt.
 

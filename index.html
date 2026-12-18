@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.02</span>
+  <span id="versionTag" class="tb-ver">v8.03</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2101,14 +2101,15 @@ if(!isTerminalLink && (deviceMode!=="handy" && deviceMode!=="ipad")){
 if(!isTerminalLink)document.documentElement.setAttribute("data-device",deviceMode);
 // ─── v6.72: Sachliche Ansicht (Standard, umschaltbar unten auf der Lage-Seite) ───────────────────
 // Entfernt Emoji/Bildsymbole aus allen sichtbaren Texten; reine Symbol-Knöpfe bekommen ihren Kurztitel.
-function uiPlain(){try{return localStorage.getItem("lst-ui")!=="bunt"}catch(e){return true}}
-function uiToggle(){try{localStorage.setItem("lst-ui",uiPlain()?"bunt":"plain")}catch(e){}location.reload()}
+function uiPlain(){return true} // v8.03: immer sachlich – Symbol-Darstellung nicht mehr wählbar
+try{localStorage.removeItem("lst-ui")}catch(e){}
+function uiToggle(){} // v8.03: entfällt
 const EMOJI_RE=/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u20E3|\p{Emoji_Modifier})*(?:\u200D(?:\p{Extended_Pictographic})(?:\uFE0F)*)*\uFE0F?/gu;
 const EMOJI_TEST=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
 function plainText(t){return t.replace(EMOJI_RE,"").replace(/\uFE0F/g,"").replace(/[ \t]{2,}/g," ").replace(/^\s+(?=\S)/,m=>m.includes("\n")?m:"")}
 function plainify(root){
  if(!root||!uiPlain())return;
- const skip=el=>el&&el.closest&&el.closest("textarea,input,select,script,style,[data-keep-emoji],.leaflet-tile-pane");
+ const skip=el=>el&&el.closest&&el.closest("textarea,input,script,style,.leaflet-tile-pane"); // v8.03: auch Auswahllisten sachlich, keine Ausnahmen mehr
  const w=document.createTreeWalker(root.nodeType===3?root.parentNode:root,NodeFilter.SHOW_TEXT,null);
  const touched=new Set(); let n;
  while((n=w.nextNode())){
@@ -2120,7 +2121,7 @@ function plainify(root){
    const b=el&&el.closest&&el.closest("button,a,.tb-btn");
    if(b&&!b.textContent.trim()&&b.title){b.textContent=plainText(b.title).split(/:| – |\(/)[0].trim().slice(0,22)||"•"}
  }
- if(root.querySelectorAll)root.querySelectorAll("[title]").forEach(e=>{if(EMOJI_TEST.test(e.title))e.title=plainText(e.title).trim()});
+ if(root.querySelectorAll){root.querySelectorAll("[title]").forEach(e=>{if(EMOJI_TEST.test(e.title))e.title=plainText(e.title).trim()});root.querySelectorAll("[placeholder]").forEach(e=>{if(EMOJI_TEST.test(e.placeholder))e.placeholder=plainText(e.placeholder).trim()});root.querySelectorAll("input[type=button],input[type=submit]").forEach(e=>{if(EMOJI_TEST.test(e.value))e.value=plainText(e.value).trim()})}
 }
 if(!isTerminalLink){
  document.documentElement.setAttribute("data-ui",uiPlain()?"plain":"bunt");
@@ -4364,7 +4365,7 @@ function wxOpen(){
 // 3) von Hand auf der Einsatzkarte eingetragene Sperrungen.
 // Fahrzeuge planen die Route um Vollsperrungen herum (wenn eine Straßenroute verfügbar ist) bzw. rechnen eine Umleitung ein.
 var RC_LIVE=[], RC_LIVE_AT=0, RC_LIVE_ERR="", rcPickMode=false;
-const RC_KIND={voll:{lab:"Vollsperrung",ic:"⛔",col:"#dc2626"},teil:{lab:"Teilsperrung (halbseitig/Fahrstreifen)",ic:"🚧",col:"#ea580c"},baustelle:{lab:"Baustelle",ic:"🏗️",col:"#f59e0b"},gefahr:{lab:"Gefahrenstelle",ic:"⚠️",col:"#eab308"}}; // v7.48: + Teilsperrung
+const RC_KIND={voll:{lab:"Vollsperrung",ic:"⛔",sh:"Sperrung",col:"#dc2626"},teil:{lab:"Teilsperrung (halbseitig/Fahrstreifen)",ic:"🚧",sh:"Teilsperr.",col:"#ea580c"},baustelle:{lab:"Baustelle",ic:"🏗️",sh:"Baustelle",col:"#f59e0b"},gefahr:{lab:"Gefahrenstelle",ic:"⚠️",sh:"Gefahr",col:"#eab308"}}; // v7.48: + Teilsperrung
 function rcAutobahnen(){
  const sc=String(currentScenarioId||"");
  if(/bremen/.test(sc))return ["A1","A27","A28","A281"];
@@ -4559,7 +4560,7 @@ function rcDrawInto(group){
    const K=RC_KIND[cl.kind]||RC_KIND.gefahr;
    if(cl.line){L.polyline(cl.line,{color:K.col,weight:cl.kind==="voll"?7:cl.kind==="teil"?6:5,opacity:.8,dashArray:cl.kind==="voll"?null:cl.kind==="teil"?"12 6":"4 6"}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260})}
    else L.circle([cl.lat,cl.lng],{radius:cl.r||60,color:K.col,weight:2,fillOpacity:.18}).addTo(group);
-   const ic=L.divIcon({html:`<div data-keep-emoji style="font-size:18px;line-height:20px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))">${K.ic}</div>`,className:"",iconSize:[22,22],iconAnchor:[11,11]});
+   const ic=L.divIcon({html:`<div style="transform:translate(-50%,-50%);display:inline-block;background:${K.col};color:#fff;border:2px solid #fff;border-radius:4px;padding:1px 5px;font:700 11px/14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)">${K.sh}</div>`,className:"",iconSize:[0,0],iconAnchor:[0,0]}); // v8.03: sachliches Textschild
    L.marker([cl.lat,cl.lng],{icon:ic,zIndexOffset:500}).addTo(group).bindPopup(rcPopupHTML(cl),{maxHeight:260});
  }
 }
@@ -6282,8 +6283,7 @@ function dashboard(){
     const head=whv.length?`<button onclick="whvToggle()" style="width:100%;text-align:left;margin-top:${rest.length?12:0}px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 14px;font-weight:800;color:#3730a3">${coll?"▶":"▼"} Wilhelmshaven (${whv.length} ${whv.length===1?"Einsatz":"Einsätze"})${coll?" – eingeklappt, zum Aufklappen tippen":""}</button>`:"";
     return incidentListHTML(rest,sortedCalls.length)+head+incidentListHTML(shownWhv,sortedCalls.length);
   })()}</div>
-   <p class="muted lst-hint" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>
-   <p class="muted lst-hint" style="font-size:11px;margin:2px 0 0">Darstellung: ${uiPlain()?"sachlich":"mit Symbolen"} · <a href="#" onclick="uiToggle();return false">${uiPlain()?"Symbole anzeigen":"sachlich anzeigen"}</a></p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
+   <p class="muted lst-hint" style="margin-top:8px;font-size:11px">📂 Wie ein Aktensortierer: dringende Einsätze oben, R0 danach, bereits alarmierte ganz unten. Auf einen Eintrag tippen, um alle Infos zu sehen.</p>`:`<div class="card"><h2>Keine offenen Einsätze</h2><p class="muted">Starte einen Übungsnotruf.</p></div>`}
  </section>
  <aside>
   <div class="card dash-stats">
@@ -11293,7 +11293,7 @@ function unitEditorHTML(){
   <div class="row" style="flex-wrap:wrap">${[["self","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"],["RC","als Rollcontainer – braucht Trägerfahrzeug (GW-L)"]].map(([k,t])=>`<button class="${(d.carry||(/^AB-/.test(String(d.type||""))?"AB":"self"))===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
   ${d.carry==="Anh"||d.carry==="RC"?`<label>${d.carry==="RC"?"Trägerfahrzeug":"Zugfahrzeug"} (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
 
-  <label style="margin-top:8px" data-keep-emoji>⛰️ Geländegängig</label>
+  <label style="margin-top:8px">Geländegängig</label>
   <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" style="width:auto" ${(d.offroad!=null?d.offroad:unitOffroadGuess(d))?"checked":""} onchange="unitDraft.offroad=this.checked;unitDraft.offroadSrc='Nutzer'"> Fahrzeug ist geländegängig (Allrad)</label>
   <small class="muted">${d.offroadSrc==="Nutzer"?"Selbst eingetragen.":"Vorbelegt nach Fahrzeugtyp (Annahme) – bitte prüfen und bei Bedarf ändern."}</small>
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label>${districtPickHTML(d.district||"","udSetDistrict")}<input style="margin-top:4px" value="${esc(districtOptions().includes(d.district)?"":d.district||"")}" placeholder="…oder anderen Landkreis eingeben" oninput="unitDraft.district=this.value">
@@ -19642,7 +19642,6 @@ function tbMenuToggle(ev){
   ${it(`Platzname ändern (${esc(deskName())})`,"renameDesk()")}
   <hr><div class="tb-mh">Ansicht</div>
   ${it("Layout wechseln (Tablet/Handy)","switchViewLink()")}
-  ${it("Darstellung mit Symbolen","uiToggle()")}
   ${IS_MONITOR?"":it("Szenario wechseln","localStorage.removeItem('dlrg-jet-scenario');location.reload()")}`;
  m.style.display="block";
 }
