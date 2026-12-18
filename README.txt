@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.69:
+- Hohendorf: beide GW-L1 (Florian Hohendorf 01/50-01 und 02/50-01) sind laut Nutzerangabe geländegängig. Das gilt auch für bestehende Spielstände.
+
 Version 7.68:
 - Fahrzeugbearbeitung: neuer Haken „⛰️ Geländegängig (Allrad)“. Darunter steht, ob der Wert selbst eingetragen oder vorbelegt ist.
 - Alle vorhandenen Fahrzeuge in allen Szenarien sind einmalig vorbelegt, und zwar nach Fahrzeugtyp und Beschreibung (ANNAHME):

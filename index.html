@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.68</span>
+  <span id="versionTag" class="tb-ver">v7.69</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1411,6 +1411,8 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
  out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
  plates:[["FR",7],["EM",1],["VS",1],["LÖ",0.6],["WT",0.5],["OG",0.5],["S",0.3],["B",0.1]]};
+// v7.69: laut Nutzer geländegängig
+const HOH_OFFROAD=["Florian Hohendorf 01/50-01","Florian Hohendorf 02/50-01"];
 const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
  const units=[...regionBuildUnits(R,70000),...regionAbUnits(R,70400),...regionPolice(R,70300),
   {id:70350,name:"ELW Polizei Hohendorf",opta:"Polizei Hohendorf – ELW",type:"ELW",org:"Polizei",location:"Hohendorf",district:"Hohendorf",homeLat:HOH_POL[0],homeLng:HOH_POL[1],fixedLocation:true,status:"1",crew:"2",skills:"Einsatzleitwagen Polizei",verified:HOH_SRC},
@@ -1421,6 +1423,7 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
  const ivena=[
   {id:140,name:"KH Hohendorf",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – Grundversorgung, Hubschrauberlandeplatz",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin"],lat:HOH_KH[0],lng:HOH_KH[1]},
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
+ units.forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}}); // v7.69
  return {units,aao:DEFAULTS_FRI_WHV.aao,ivena,neighborUnits:R.neighborUnits()};
 })();
 // ═══ v7.67: Eigene, fiktive Karte für Hohendorf ══════════════════════════════════════════════
@@ -2257,6 +2260,7 @@ function unitOffroadGuess(u){
  if(/^LKW/i.test(T))return /Kipper|LKW-K\b/i.test(d);
  return false;
 }
+if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV769){db.hohOffroadV769=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
 if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}
 // v7.66: Hohendorf – THW-Fahrzeuge bekommen Funkrufnamen (einmalig)
 if(REGION&&REGION.id==="hoh"&&!db.hohThwOptaV766){db.hohThwOptaV766=true;const M={"THW Hohendorf MZF":"Heros Hohendorf 24/54","THW Hohendorf LKW 1":"Heros Hohendorf 64/43","THW Hohendorf LKW 2":"Heros Hohendorf 86/61","THW Hohendorf GKW":"Heros Hohendorf 22/51","THW Hohendorf MZB":"Heros Hohendorf 45/78","THW Hohendorf GW Taucher":"Heros Hohendorf 45/57"};
