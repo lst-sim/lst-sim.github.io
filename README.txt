@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.78:
+- Hohendorf-Karte: Die Fachwerkbrücke führt die zweigleisige Strecke über den Gang zum Mittelteil. Direkt danach liegt der Bahnhof Hintertupfingen-Burgstein auf einem Berg, gegenüber dem Flugplatz (nur die 2 Gleise dazwischen).
+- Hintertupfingen und Burgstein liegen jetzt auf dem Berg am Bahnhof. Zufahrt über die Brückenstraße bzw. die Burgsteiner Straße von der Klinikstraße. Die Straße oben an der Wand heißt jetzt „Obere Straße“.
+- Die zwei Gleise laufen am Mittelteil entlang von Hohendorf über Hintertupfingen-Burgstein nach Neuenfeld.
+
 Version 7.77:
 - Hohenbach wie in der Skizze: Er läuft als Wasserstreifen parallel zu den Hohendorfer Gleisen und endet oben im Kohlehafen (Kohlekran und Binnenschiff am oberen Ende).
 - Hohendorf-Karte, Bahnhöfe nach Nutzerangabe:
