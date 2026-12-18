@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.62</span>
+  <span id="versionTag" class="tb-ver">v7.63</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5164,6 +5164,8 @@ function waitTimerText(c){const ms=Date.now()-c.waitingSince,h=Math.floor(ms/360
 function deskBadgeHTML(c){return areaBadgeHTML(c)+deskBadgeHTML0(c)}
 // v5.80: Einsatz im anderen Bereich (wird vom anderen Platz disponiert)
 // v7.62: „Fahrzeuge im Einsatz“ – nur Status 3/4/7/8 (alle Organisationen); wer wieder Status 1 oder 2 hat, fällt sofort raus
+// v7.63: „wieder frei“ = Status 1 oder 2 (echte Handy-Fahrzeuge in 2 erst nach Quittung)
+function unitFreeAgain(u){return String(u.status)==="1"||(String(u.status)==="2"&&!unitPhoneLive(u))}
 function activeUnitsList(){return (db.units||[]).filter(u=>!u.neighborLoan&&!isAB(u)&&inDispatchArea(u)&&["3","4","7","8"].includes(String(u.status)))}
 function activeUnitsOpen(){
  const L=activeUnitsList().sort((a,b)=>String(a.status).localeCompare(String(b.status))||String(a.opta||a.name).localeCompare(String(b.opta||b.name),"de"));
@@ -5279,7 +5281,8 @@ function showResourcePicker(mode="additional"){
   ${!isNafo?realarmBannerHTML(c):""}
   ${!isNafo?stackSectionHTML(c):""}
   ${!isNafo?`<label>Aktuell zugeordnete Rettungsmittel</label>
-  ${assignedUnits.length?assignedUnits.map(u=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${vehicleLabelBlock(u)} <span style="margin-left:6px">${statusPill(u)}</span></span><button onclick="removeCallUnit('${esc(String(u.id))}')">🗑️ Entfernen</button></div>`).join(""):`<p class="muted">Noch keine Mittel zugeordnet.</p>`}
+  ${(()=>{const nf=c.alarmTime?assignedUnits.filter(unitFreeAgain).length:0;return nf?`<div class="muted" style="font-size:12px">${nf} Fahrzeug${nf===1?"":"e"} wieder frei (Status 1/2) – ausgeblendet</div>`:""})()}
+  ${assignedUnits.length?assignedUnits.filter(u=>!(c.alarmTime&&unitFreeAgain(u))).map(u=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${vehicleLabelBlock(u)} <span style="margin-left:6px">${statusPill(u)}</span></span><button onclick="removeCallUnit('${esc(String(u.id))}')">🗑️ Entfernen</button></div>`).join(""):`<p class="muted">Noch keine Mittel zugeordnet.</p>`}
   <hr>`:""}
   ${!isNafo?optionalOfferHTML(c,"picker"):""}
   <label style="margin-top:12px">${isNafo?"Rettungsmittel nachfordern":"Rettungsmittel hinzufügen"}</label>
@@ -5533,7 +5536,7 @@ function incidentCard(c,isSelected){
    </div>
    <div class="suggest-compact"><b>🧠 Vorschlag / alarmierte Mittel</b>${(()=>{const all=c.alarmTime?callUnits(c):[];
    // v7.62: wer wieder Status 1 oder 2 hat, ist frei und verschwindet aus der Liste (Handy-Fahrzeuge in 2 bleiben, bis sie quittiert haben)
-   const freeAgain=u=>String(u.status)==="1"||(String(u.status)==="2"&&!unitPhoneLive(u));
+   const freeAgain=unitFreeAgain;
    const us=all.filter(u=>!freeAgain(u)), nFree=all.length-us.length;
    return all.length?(us.length?unitStatusListHTML(us):`<div class="muted">Alle Fahrzeuge wieder frei.</div>`)+(nFree?`<div class="muted" style="font-size:12px;margin-top:2px">${nFree} Fahrzeug${nFree===1?"":"e"} wieder frei (Status 1/2)</div>`:""):`<div>${c.suggestion||"Noch nicht genügend Angaben."}</div>`})()}${(c.stackedUnits||[]).length?`<div style="margin-top:4px;color:#0369a1;font-weight:700">🔁 Gestapelt: ${(c.stackedUnits||[]).map(id=>db.units.find(u=>String(u.id)===String(id))).filter(Boolean).map(u=>`${esc(u.opta||u.name)} (${esc(u.type)}, Status ${esc(String(u.status))})`).join(", ")}</div>`:""}</div>
    ${neighborSuggestion?(()=>{const k=NEIGHBOR_LEITSTELLE[neighborSuggestion.district], nm=nbLstNm(k), n=callMissingRtw(c), own=ownBestEta(c);

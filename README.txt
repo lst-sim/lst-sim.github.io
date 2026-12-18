@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.63:
+- „Fahrzeuge bearbeiten“ (Aktuell zugeordnete Rettungsmittel): Fahrzeuge mit Status 1 oder 2 werden bei alarmierten Einsätzen ebenfalls ausgeblendet; oben steht „N Fahrzeuge wieder frei (Status 1/2) – ausgeblendet“.
+
 Version 7.62:
 - Einsatz – „Vorschlag / alarmierte Mittel“: Fahrzeuge, die wieder Status 1 oder 2 haben, verschwinden aus der Liste; darunter steht nur noch „N Fahrzeuge wieder frei“. (Fahrzeuge mit echtem Handy in Status 2 bleiben stehen, bis sie die Alarmierung quittiert haben.)
 - Zähler „Fahrzeuge im Einsatz“: zählt jetzt alle Organisationen (Status 3/4/7/8, ohne Abrollbehälter/Anhänger) und lässt sich antippen – dann erscheint die Liste der Fahrzeuge im Einsatz mit Status und Einsatz.
