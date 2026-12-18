@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.80</span>
+  <span id="versionTag" class="tb-ver">v7.81</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5835,7 +5835,7 @@ function renderVehicleFeedbackBadges(c){
 }
 const NEIGHBOR_LEITSTELLE=REGION&&REGION.nbMap?REGION.nbMap:{Wittmund:"ostfriesland",Leer:"ostfriesland",Aurich:"ostfriesland",Ammerland:"gol",Wesermarsch:"gol","Oldenburg (Stadt)":"gol","Oldenburg (Land)":"gol"};
 // v6.79: Namen der Nachbar-Leitstellen [kurz, lang, Knopf]
-const NB_LST_NAMES={ostfriesland:["KRLS Ostfriesland","Leitstelle Ostfriesland (Wittmund)","Ostfriesland"],gol:["GOL","Großleitstelle Oldenburger Land (GOL)","GOL"],friwhv:["LST Friesland-Wilhelmshaven","Leitstelle Friesland-Wilhelmshaven (Jever)","Friesland-WHV"],bw:["Bundeswehr TrÜbPl","Bundeswehr – Truppenübungsplatz Hohendorf","Bundeswehr"]};
+const NB_LST_NAMES={ostfriesland:["KRLS Ostfriesland","Leitstelle Ostfriesland (Wittmund)","Ostfriesland"],gol:["GOL","Großleitstelle Oldenburger Land (GOL)","GOL"],friwhv:["LST Friesland-Wilhelmshaven","Leitstelle Friesland-Wilhelmshaven (Jever)","Friesland-WHV"],bw:["Bundeswehr TrÜbPl","Bundeswehr – Truppenübungsplatz Burgstein","Bundeswehr"]};
 function nbLstNm(kind,i=0){return (NB_LST_NAMES[kind]||NB_LST_NAMES.gol)[i]}
 function nearestOwnUnitKm(call){
  // Kürzeste Entfernung eines FREIEN eigenen RTW/NEF (Status 1 oder 2) zum Einsatzort.

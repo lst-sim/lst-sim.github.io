@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.81:
+- Hohendorf: Die Bundeswehr-Anfrage heißt jetzt „Bundeswehr – Truppenübungsplatz Burgstein“, vorher stand dort noch „Hohendorf“.
+
 Version 7.80:
 - Hohendorf-Karte, Gleise nach dem Schaltpult-Plan. Der Plan ist nicht maßstabsgetreu, deshalb ist nur die Anordnung auf die Fläche des Mittelteils übertragen.
   - Oberer Strich: eingleisig. Links geht es runter in den Güterbereich, rechts über W15 in den mittleren Güterbahnhof. Die einzige Verbindung nach Holzhausen läuft über die Fachwerkbrücke direkt vor dem Truppenübungsplatz (Burgstein) her.
