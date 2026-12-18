@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.73:
+- Die Hohendorf-Karte ist nach Jonathans Handskizze der Anlage neu gezeichnet (170 Skizzen-Pixel ≈ 1 km).
+  - Außen: Hohendorf (links unten, Bahnhof, W1, P1, Tunnel), Holzhausen (links oben, Kopfbahnhof, Sägewerk, Stadttor), Hintertupfingen (oben, Haltepunkt, Burgberg), Truppenübungsplatz (oben rechts), Neuenfeld (rechts unten).
+  - Innen (Mittelteil): KH1 (KH Hohendorf), FP1 (Flugplatz mit Christoph 100, Phönix 26, MLF), KH2, W2, Kohlehafen, Betriebswerk mit Drehscheibe, Containerterminal, Wendeschleife.
+  - Der Gang ist als Tal mit dem Hohenbach gezeichnet, die Fachwerkbrücke führt die Bahn hinüber.
+- Neu in IVENA: „Krankenhaus 2 Hohendorf (KH2)“. Name und Fachrichtungen sind noch offen (Annahme: Chirurgie, Innere Medizin).
+- Straßennetz: Straßenenden, die eine andere Straße berühren, werden automatisch angeschlossen. Neu sind Uferweg (zur Brücke) und Ferienparkweg.
+
 Version 7.72:
 - Hohendorf-Karte nach dem Video der Anlage angepasst:
   - Der Truppenübungsplatz liegt jetzt auf dem Hügel neben der Fachwerkbrücke, erreichbar über die Kasernenstraße. Vorher lag er nördlich des Orts.
