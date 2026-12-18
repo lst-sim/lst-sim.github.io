@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.77:
+- Hohenbach wie in der Skizze: Er läuft als Wasserstreifen parallel zu den Hohendorfer Gleisen und endet oben im Kohlehafen (Kohlekran und Binnenschiff am oberen Ende).
+- Hohendorf-Karte, Bahnhöfe nach Nutzerangabe:
+  - Hauptbahnhof Hohendorf mit 3 Gleisen.
+  - Neuer Ort Burgstein neben Hintertupfingen. Beide teilen sich den Bahnhof Hintertupfingen-Burgstein direkt nach der Fachwerkbrücke.
+  - Neuenfeld: kleiner eingleisiger Haltepunkt an der Hauptstrecke direkt vor dem Güterbahnhof Neuenfeld.
+  - Mittlerer Güterbahnhof mit dem Personenbahnhof „Hohendorf Krankenhaus“ kurz vor der Einfahrt (beim KH1).
+- Neue Einsatzorte: Bahnhof Hohendorf Krankenhaus, Güterbahnhof Neuenfeld. Die Burgruine liegt jetzt bei Holzhausen (Hintertupfingen ist nach der Brücke).
+
 Version 7.76:
 - Hohendorf-Karte: Gleise nach der Skizze und den Gleisplänen neu gezeichnet.
   - Hauptstrecke zweigleisig von Hohendorf über Holzhausen, die Fachwerkbrücke und Hintertupfingen nach Neuenfeld.
