@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.81</span>
+  <span id="versionTag" class="tb-ver">v7.82</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1423,6 +1423,8 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
  out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
  plates:[["FR",7],["EM",1],["VS",1],["LÖ",0.6],["WT",0.5],["OG",0.5],["S",0.3],["B",0.1]]};
+// v7.82: Rollcontainer SRHT auf Wache 1 – wird vom GW-L1 01/50-01 gebracht (Nutzerangabe)
+const HOH_RC_SRHT={id:70450,name:"01-RC-SRHT",opta:"Rollcontainer SRHT (Florian Hohendorf 01/50-01)",type:"RC-SRHT",carry:"RC",towOpta:"Florian Hohendorf 01/50-01",org:"Feuerwehr",location:"Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)",district:"Hohendorf",homeLat:HOH_W1[0],homeLng:HOH_W1[1],fixedLocation:true,status:"2",crew:"0",offroad:false,offroadSrc:"Annahme",skills:"Rollcontainer Spezielle Rettung aus Höhen und Tiefen (SRHT) – wird mit dem GW-L1 01/50-01 gebracht",verified:"Nutzerangabe (Modellbahn) – eigener Funkrufname nicht vorhanden"};
 // v7.69: laut Nutzer geländegängig
 const HOH_OFFROAD=["Florian Hohendorf 01/50-01","Florian Hohendorf 02/50-01","Rettung Hohendorf 03/82-01"]; // v7.70: + NEF am KH
 const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
@@ -1436,6 +1438,7 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
   {id:140,name:"KH Hohendorf",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – Grundversorgung, Hubschrauberlandeplatz",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin"],lat:HOH_KH[0],lng:HOH_KH[1]},
   {id:142,name:"Krankenhaus 2 Hohendorf (KH2)",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – zweites Krankenhaus laut Skizze; Name und Fachrichtungen noch offen (Annahme: Grundversorgung)",closures:[],fachrichtungen:["Chirurgie","Innere Medizin"],lat:HOH_KH2[0],lng:HOH_KH2[1]},
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
+ units.push({...HOH_RC_SRHT}); // v7.82
  units.forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}}); // v7.69
  return {units,aao:DEFAULTS_FRI_WHV.aao,ivena,neighborUnits:R.neighborUnits()};
 })();
@@ -2333,6 +2336,7 @@ function unitOffroadGuess(u){
  return false;
 }
 if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUnits=[...(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr"),...REGION_HOH.neighborUnits()]}catch(e){}} // v7.80: Bundeswehr NEF + RTW (Unimog) + TLF, Lage Burgstein
+if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
 if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}
 // v7.66: Hohendorf – THW-Fahrzeuge bekommen Funkrufnamen (einmalig)
@@ -3017,9 +3021,11 @@ function applyRmhp(c,rp){
 const AB_LOAD_MIN=5;
 // v7.57: „mitgeführte“ Einheiten: Abrollbehälter (Typ AB-… oder im Fahrzeug als AB markiert) und Anhänger
 // – rücken nie allein aus: AB mit WLF, Anhänger mit einem Zugfahrzeug (bevorzugt das eingetragene, sonst eines derselben Wache).
-function isAB(u){if(u?.carry==="self")return false;return /^AB-/.test(String(u?.type||""))||u?.carry==="AB"||u?.carry==="Anh"}
-function carryKind(u){return u?.carry==="Anh"?"Anh":"AB"}
-function carrierWord(u){return carryKind(u)==="Anh"?"Zugfahrzeug":"Wechsellader (WLF)"}
+// v7.82: + Rollcontainer (carry "RC") – läuft wie ein Anhänger, wird aber vom eingetragenen Trägerfahrzeug (z. B. GW-L) gebracht
+function isAB(u){if(u?.carry==="self")return false;return /^AB-/.test(String(u?.type||""))||u?.carry==="AB"||u?.carry==="Anh"||u?.carry==="RC"}
+function carryKind(u){return u?.carry==="Anh"||u?.carry==="RC"?"Anh":"AB"}
+function carrierWord(u){return u?.carry==="RC"?"Trägerfahrzeug (GW-L)":carryKind(u)==="Anh"?"Zugfahrzeug":"Wechsellader (WLF)"}
+function carryNoun(u){return u?.carry==="RC"?"Rollcontainer":carryKind(u)==="Anh"?"Anhänger":"Abrollbehälter"}
 function isWLF(u){return u?.type==="WLF"}
 function towCandidate(ab,w){
  if(!w||w===ab||isAB(w)||notAlarmable(w)||isAirUnit(w))return false;
@@ -3057,7 +3063,7 @@ function abAttachWlf(c,ab,alarmNow){
  if(!pl){
    const ex=new Set((c.abPlans||[]).map(p=>String(p.wlfId)));
    const r=wlfPlanFor(ab,callDestinationPoint(c,ab)||incidentPoint(),c,ex);
-   if(!r){toast(`⚠️ ${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar – kann nicht ausrücken`);c.history=c.history||[];c.history.push({q:carryKind(ab)==="Anh"?"⚠️ Anhänger":"⚠️ Abrollbehälter",a:`${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar`});save();return false}
+   if(!r){toast(`⚠️ ${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar – kann nicht ausrücken`);c.history=c.history||[];c.history.push({q:"⚠️ "+carryNoun(ab),a:`${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar`});save();return false}
    pl={abId:ab.id,wlfId:r.wlf.id,from:r.from,via:r.via,t1:r.t1,t2:r.t2,load:r.load,total:Math.round(r.total),fromCallId:r.fromCallId};
    window._abHookOff=true; try{appendUnitToCall(c,r.wlf,`bringt ${ab.opta||ab.name}`)}finally{window._abHookOff=false}
    c.abPlans=[...(c.abPlans||[]),pl];
@@ -3092,7 +3098,7 @@ function applyAbPlan(c,pl){
  w.route={from:pl.from,via:pl.via,t1:pl.t1,load:pl.load??(carryKind(ab)==="Anh"?2:AB_LOAD_MIN),t2:pl.t2,abId:ab.id};
  w.carriesAb=ab.id; ab.wlfId=w.id;
  c.history=c.history||[];
- c.history.push({q:carryKind(ab)==="Anh"?"🚛 Anhänger":"🚛 Abrollbehälter",a:`${ab.opta||ab.name} mit ${w.opta||w.name}${pl.fromCallId?` (WLF kommt von Einsatz #${pl.fromCallId}, setzt dort ab)`:""} – Ankunft ca. ${pl.total} min`});
+ c.history.push({q:"🚛 "+carryNoun(ab),a:`${ab.opta||ab.name} mit ${w.opta||w.name}${pl.fromCallId?` (WLF kommt von Einsatz #${pl.fromCallId}, setzt dort ab)`:""} – Ankunft ca. ${pl.total} min`});
 }
 function callDestinationPoint(call,u){
  if(!call)return null;
@@ -11114,8 +11120,8 @@ function unitEditorHTML(){
    <div><label>🪝 Rettungswinde</label><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px"><input type="checkbox" style="width:auto" ${d.winch?"checked":""} onchange="unitDraft.winch=this.checked"> Hubschrauber hat eine Rettungswinde</label><small class="muted">Nur mit Winde fliegt er bei Einsätzen auf dem Wasser direkt zum Patienten, sonst zum Bereitstellungsraum.</small></div></div>`:""}
   <label>Fähigkeiten / Hinweise (optional)</label><input value="${esc(d.skills)}" oninput="unitDraft.skills=this.value">
   <label style="margin-top:8px">🚛 Ausrücken</label>
-  <div class="row" style="flex-wrap:wrap">${[["self","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"]].map(([k,t])=>`<button class="${(d.carry||(/^AB-/.test(String(d.type||""))?"AB":"self"))===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
-  ${d.carry==="Anh"?`<label>Zugfahrzeug (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
+  <div class="row" style="flex-wrap:wrap">${[["self","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"],["RC","als Rollcontainer – braucht Trägerfahrzeug (GW-L)"]].map(([k,t])=>`<button class="${(d.carry||(/^AB-/.test(String(d.type||""))?"AB":"self"))===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
+  ${d.carry==="Anh"||d.carry==="RC"?`<label>${d.carry==="RC"?"Trägerfahrzeug":"Zugfahrzeug"} (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
 
   <label style="margin-top:8px" data-keep-emoji>⛰️ Geländegängig</label>
   <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" style="width:auto" ${(d.offroad!=null?d.offroad:unitOffroadGuess(d))?"checked":""} onchange="unitDraft.offroad=this.checked;unitDraft.offroadSrc='Nutzer'"> Fahrzeug ist geländegängig (Allrad)</label>
@@ -11155,7 +11161,7 @@ function saveUnitDraft(){
    if((d.duty.dateFrom||d.duty.dateTo)&&(ddmmToNum(d.duty.dateFrom)==null||ddmmToNum(d.duty.dateTo)==null)){toast("Zeitraum bitte als TT.MM. angeben (beide Felder)");return}
  }
  const duty=d.dutyOn?{from:d.duty.from,to:d.duty.to,days:[...d.duty.days],...(d.duty.dateFrom&&d.duty.dateTo?{dateFrom:d.duty.dateFrom,dateTo:d.duty.dateTo}:{})}:{none:true};
- const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty,carry:d.carry==="self"?(/^AB-/.test(type)?"self":""):(d.carry||""),towOpta:d.carry==="Anh"?String(d.towOpta||""):""}; // v7.57
+ const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty,carry:d.carry==="self"?(/^AB-/.test(type)?"self":""):(d.carry||""),towOpta:(d.carry==="Anh"||d.carry==="RC")?String(d.towOpta||""):""}; // v7.57
  if(d.org==="THW")fields.fachgruppe=String(d.fachgruppe||"").trim();
  {const st=stationMatch(d.org,d.location);if(st){d.location=st.name;fields.location=st.name;const di=stationDistrict(d.org,st.name);if(di)d.district=di}} // v6.95: bestehende Wache übernehmen
  fields.district=String(d.district||"").trim(); // v6.50

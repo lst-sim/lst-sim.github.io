@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.82:
+- Neue Ausrück-Art „als Rollcontainer – braucht Trägerfahrzeug (GW-L)“ in der Fahrzeugbearbeitung. Sie funktioniert wie ein Anhänger, wird aber vom eingetragenen Trägerfahrzeug gebracht.
+- Hohendorf: „Rollcontainer SRHT“ auf Wache 1. Er wird nur mit dem GW-L1 Florian Hohendorf 01/50-01 gebracht (Nutzerangabe). Bestehende Spielstände bekommen ihn einmalig dazu.
+
 Version 7.81:
 - Hohendorf: Die Bundeswehr-Anfrage heißt jetzt „Bundeswehr – Truppenübungsplatz Burgstein“, vorher stand dort noch „Hohendorf“.
 
