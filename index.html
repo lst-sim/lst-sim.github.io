@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.58</span>
+  <span id="versionTag" class="tb-ver">v7.59</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1257,7 +1257,7 @@ function regionAbUnits(R,startId){
  const st=new Map((R.stations||[]).map(w=>[w[0],w]));let id=startId;
  return (R.abs||[]).flatMap(([stn,opta,type,skills,src])=>{const w=st.get(stn);id++;if(!w)return [];
    const m=String(opta).match(/(\d+)\/(AB-.+)$/), nm=m?`${m[1]}-${m[2]}`:String(opta).replace(/^Heros\s+(\S+)\s+/,"THW $1 ");
-   return [{id,name:nm,opta,type,org:w[1],location:stn,district:w[2],homeLat:w[3],homeLng:w[4],fixedLocation:true,status:"2",crew:"0",skills,verified:src||"BOS-Fahrzeuge.info",address:w[5]||undefined}]});
+   return [{id,name:nm,opta,type,carry:"AB",org:w[1],location:stn,district:w[2],homeLat:w[3],homeLng:w[4],fixedLocation:true,status:"2",crew:"0",skills,verified:src||"BOS-Fahrzeuge.info",address:w[5]||undefined}]});
 }
 // Fiktive Streifenwagen (wie in Fri/WHV): Kennung erfunden, Standort Ortsmitte
 function regionPolice(R,startId){let id=startId;return (R.police||[]).flatMap(([town,lat,lng,n,island])=>Array.from({length:n},(_,i)=>({id:id++,name:`Streife ${town} ${i+1}`,opta:`Polizei ${town} – Streife ${i+1}`,type:"FuStW",org:"Polizei",location:town,homeLat:lat,homeLng:lng,fixedLocation:true,status:"1",crew:"2",skills:"Funkstreifenwagen",verified:"Übungsfahrzeug – Kennung fiktiv, Standort Ortsmitte (ungefähr)",...(island?{island}:{})})))}
@@ -1967,6 +1967,8 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.59: alle Abrollbehälter auch in den Fahrzeugeinstellungen als „Abrollbehälter“ einordnen (einmalig)
+if(!db.abCarryV759){db.abCarryV759=true;(db.units||[]).forEach(u=>{if(/^AB-/.test(String(u.type||""))&&!u.carry)u.carry="AB"})}
 // v7.57: Anhänger als solche markieren (rücken nur mit Zugfahrzeug der Wache aus) – einmalig, nur wenn noch nichts eingestellt ist
 if(!db.trailerV757){db.trailerV757=true;try{(db.units||[]).forEach(u=>{if(u.carry!=null&&u.carry!=="")return;if(u.type==="WLF"||/^AB-/.test(String(u.type)))return;
   const t=`${u.type||""} | ${u.opta||""} | ${u.name||""} | ${u.skills||""}`;
@@ -2637,7 +2639,7 @@ function applyRmhp(c,rp){
 const AB_LOAD_MIN=5;
 // v7.57: „mitgeführte“ Einheiten: Abrollbehälter (Typ AB-… oder im Fahrzeug als AB markiert) und Anhänger
 // – rücken nie allein aus: AB mit WLF, Anhänger mit einem Zugfahrzeug (bevorzugt das eingetragene, sonst eines derselben Wache).
-function isAB(u){return /^AB-/.test(String(u?.type||""))||u?.carry==="AB"||u?.carry==="Anh"}
+function isAB(u){if(u?.carry==="self")return false;return /^AB-/.test(String(u?.type||""))||u?.carry==="AB"||u?.carry==="Anh"}
 function carryKind(u){return u?.carry==="Anh"?"Anh":"AB"}
 function carrierWord(u){return carryKind(u)==="Anh"?"Zugfahrzeug":"Wechsellader (WLF)"}
 function isWLF(u){return u?.type==="WLF"}
@@ -10701,9 +10703,9 @@ function unitEditorHTML(){
    <div><label>🪝 Rettungswinde</label><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px"><input type="checkbox" style="width:auto" ${d.winch?"checked":""} onchange="unitDraft.winch=this.checked"> Hubschrauber hat eine Rettungswinde</label><small class="muted">Nur mit Winde fliegt er bei Einsätzen auf dem Wasser direkt zum Patienten, sonst zum Bereitstellungsraum.</small></div></div>`:""}
   <label>Fähigkeiten / Hinweise (optional)</label><input value="${esc(d.skills)}" oninput="unitDraft.skills=this.value">
   <label style="margin-top:8px">🚛 Ausrücken</label>
-  <div class="row" style="flex-wrap:wrap">${[["","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"]].map(([k,t])=>`<button class="${(d.carry||"")===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
+  <div class="row" style="flex-wrap:wrap">${[["self","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"]].map(([k,t])=>`<button class="${(d.carry||(/^AB-/.test(String(d.type||""))?"AB":"self"))===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
   ${d.carry==="Anh"?`<label>Zugfahrzeug (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
-  ${/^AB-/.test(String(d.type||""))&&!d.carry?`<small class="muted">Typ „AB-…“ rückt automatisch nur mit WLF aus.</small>`:""}
+
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label>${districtPickHTML(d.district||"","udSetDistrict")}<input style="margin-top:4px" value="${esc(districtOptions().includes(d.district)?"":d.district||"")}" placeholder="…oder anderen Landkreis eingeben" oninput="unitDraft.district=this.value">
   ${["Rettungsdienst","DRK"].includes(d.org)?`<label style="margin-top:8px">🏥 Träger / Rettungsdienst</label>${traegerPickHTML(d.traeger||"","udSetTraeger")}<input style="margin-top:4px" value="${esc(RD_TRAEGER.includes(d.traeger)?"":d.traeger||"")}" placeholder="…oder anderen Träger eingeben" oninput="unitDraft.traeger=this.value">`:""}
   ${(()=>{if(d.patLying==null&&d.patSitting==null){const k=unitPatCap({type:d.type});d.patLying=k.lying;d.patSitting=k.sitting}
@@ -10739,7 +10741,7 @@ function saveUnitDraft(){
    if((d.duty.dateFrom||d.duty.dateTo)&&(ddmmToNum(d.duty.dateFrom)==null||ddmmToNum(d.duty.dateTo)==null)){toast("Zeitraum bitte als TT.MM. angeben (beide Felder)");return}
  }
  const duty=d.dutyOn?{from:d.duty.from,to:d.duty.to,days:[...d.duty.days],...(d.duty.dateFrom&&d.duty.dateTo?{dateFrom:d.duty.dateFrom,dateTo:d.duty.dateTo}:{})}:{none:true};
- const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty,carry:d.carry||"",towOpta:d.carry==="Anh"?String(d.towOpta||""):""}; // v7.57
+ const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty,carry:d.carry==="self"?(/^AB-/.test(type)?"self":""):(d.carry||""),towOpta:d.carry==="Anh"?String(d.towOpta||""):""}; // v7.57
  if(d.org==="THW")fields.fachgruppe=String(d.fachgruppe||"").trim();
  {const st=stationMatch(d.org,d.location);if(st){d.location=st.name;fields.location=st.name;const di=stationDistrict(d.org,st.name);if(di)d.district=di}} // v6.95: bestehende Wache übernehmen
  fields.district=String(d.district||"").trim(); // v6.50

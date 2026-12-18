@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.59:
+- Alle Abrollbehälter sind in den Fahrzeugeinstellungen unter „Ausrücken“ als „Abrollbehälter – braucht WLF“ eingeordnet (Fri/WHV 16, GOL 77, Ostfriesland 16, Niedersachsen-Nord 101) – auch in bestehenden Spielständen.
+- Wird bei einem „AB-…“ dort „selbst (Fahrzeug)“ gewählt, rückt er ohne WLF aus.
+
 Version 7.58:
 - Fehler behoben: In GOL/Ostfriesland/Niedersachsen-Nord stand an Einsätzen aus einem anderen Bereich „Friesland – anderer Platz“. Jetzt der richtige Bereich, z. B. „LK Oldenburg – anderer Platz“.
 - Geprüft (GOL): „Friesland“ erscheint nur noch bei den Nachbarfahrzeugen aus Friesland und bei Christoph 26 (Sande liegt in Friesland).
