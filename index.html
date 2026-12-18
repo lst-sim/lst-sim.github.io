@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.93</span>
+  <span id="versionTag" class="tb-ver">v7.94</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1451,15 +1451,58 @@ const HOH_MAP=(()=>{
   {k:"water",c:P([[2171,115],[2167,114],[2051,222],[2016,246],[1997,254],[1963,258],[1946,264],[1912,314],[1873,314],[1847,305],[1815,287],[1798,286],[1755,323],[1737,332],[1691,331],[1635,311],[1612,313],[1604,323],[1603,380],[1619,411],[1628,411],[1631,421],[1631,434],[1628,438],[1632,439],[1631,448],[1633,453],[1632,463],[1639,468],[1644,449],[1644,430],[1640,428],[1644,420],[1639,402],[1626,382],[1621,378],[1609,378],[1608,325],[1611,319],[1618,315],[1637,316],[1688,334],[1734,337],[1759,325],[1797,291],[1810,290],[1839,306],[1868,316],[1877,327],[1895,339],[1940,364],[1998,370],[2004,380],[2005,443],[2009,452],[2024,462],[2029,470],[2029,560],[2035,579],[2046,590],[2044,595],[2009,606],[1959,606],[1921,596],[1885,570],[1868,568],[1822,614],[1790,629],[1778,632],[1725,632],[1705,629],[1679,621],[1639,601],[1618,582],[1613,559],[1616,553],[1611,525],[1604,510],[1605,486],[1604,481],[1599,477],[1596,457],[1586,434],[1577,425],[1563,422],[1548,412],[1531,411],[1528,403],[1519,402],[1510,406],[1480,406],[1452,415],[1422,433],[1394,462],[1383,481],[1380,507],[1371,521],[1367,576],[1376,607],[1396,629],[1394,627],[1395,623],[1409,630],[1423,632],[1442,642],[1460,642],[1477,636],[1485,636],[1521,620],[1551,600],[1558,591],[1545,597],[1542,597],[1540,593],[1581,560],[1595,540],[1604,547],[1603,559],[1609,563],[1616,587],[1632,602],[1685,628],[1730,637],[1774,637],[1802,630],[1829,614],[1870,572],[1884,574],[1899,587],[1923,601],[1967,611],[2011,610],[2048,597],[2074,602],[2148,601],[2145,597],[2069,596],[2070,592],[2095,587],[2169,587],[2238,597],[2297,597],[2296,593],[2237,593],[2173,583],[2131,582],[2092,583],[2053,591],[2039,577],[2034,564],[2033,470],[2030,463],[2019,456],[2009,443],[2006,371],[1997,365],[1963,364],[1938,359],[1895,334],[1882,324],[1884,320],[1905,320],[1916,316],[1944,273],[1953,265],[2011,254],[2043,234],[2102,179],[2136,151]])}, // Wasser (blau eingezeichnet)
   {k:"water",c:P([[1100,1524],[1078,1531],[1085,1715],[1057,1728],[913,1920],[911,1958],[869,1962],[799,2021],[791,2049],[698,2181],[691,2216],[726,2236],[726,2260],[701,2299],[723,2319],[761,2312],[787,2332],[848,2330],[932,2195],[986,2064],[1037,2056],[1057,1908],[1095,1806],[1100,1770]])}]; // Hohenbach mit Kohlehafen (blau eingezeichnet)
  const blds=[[...HOHP(920,1625),22,18,"#dc2626","Feuer- und Rettungswache 1 (W1, FW + DRK)"],[...HOHP(885,1695),20,22,"#4338ca","Polizeiwache"],[...HOHP(1245,1390),22,22,"#ec4899","KH Hohendorf mit Hubschrauberlandeplatz"],[...HOHP(2016,1460),20,16,"#dc2626","Wache 2 (Feuerwehr + THW)"],[...HOHP(2005,1542),40,8,"#7dd3fc","Busbahnhof (zweispurig)"],[...HOHP(1280,1231),8,60,"#facc15","Bf Hintertupfingen-Burgstein"],[...HOHP(1160,1370),8,30,"#facc15","Bf Hohendorf Krankenhaus"],[...HOHP(2056,1541),15,6,"#facc15","Bf Neuenfeld"],[...HOHP(376,382),40,15,"#6b7280","Sägewerk Holzhausen"],[...HOHP(538,413),12,20,"#7dd3fc","Tor Holzhausen"]];
- const labels=[["Hohendorf",...HOHP(580,1960),"town"],["Neuenfeld",...HOHP(2050,2370),"town"],["Hintertupfingen",...HOHP(860,1095),"town"],["Burgstein",...HOHP(1720,1095),"town"],["Holzhausen",...HOHP(13,679),"town"],["Truppenübungsplatz",...HOHP(2130,1140),"poi"],["Kohlehafen",...HOHP(1000,1980),"poi"],["Hohenbach",...HOHP(770,2280),"water"],["Betriebswerk",...HOHP(1350,2150),"poi"],["Güterbahnhof Neuenfeld",...HOHP(2030,2200),"poi"],["Hbf Hohendorf",...HOHP(780,1540),"small"],["Fachwerkbrücke",...HOHP(1635,1200),"small"],["Bf Hohendorf Krankenhaus",...HOHP(1160,1330),"small"],["Bf Hintertupfingen-Burgstein",...HOHP(1280,1200),"small"],["Bf Neuenfeld",...HOHP(2130,1540),"small"],["Tunnel",...HOHP(380,2230),"poi"],["Verladegleise",...HOHP(550,1850),"small"],["Hafengleise",...HOHP(1010,1890),"small"]];
+ const labels=[["Hohendorf",...HOHP(580,1960),"town"],["Neuenfeld",...HOHP(2050,2370),"poi"],["Hintertupfingen",...HOHP(860,1095),"poi"],["Burgstein",...HOHP(1720,1095),"poi"],["Holzhausen",...HOHP(13,679),"poi"],["Truppenübungsplatz",...HOHP(2130,1140),"poi"],["Kohlehafen",...HOHP(1000,1980),"poi"],["Hohenbach",...HOHP(770,2280),"water"],["Betriebswerk",...HOHP(1350,2150),"poi"],["Güterbahnhof Neuenfeld",...HOHP(2030,2200),"poi"],["Hbf Hohendorf",...HOHP(780,1540),"small"],["Fachwerkbrücke",...HOHP(1635,1200),"small"],["Bf Hohendorf Krankenhaus",...HOHP(1160,1330),"small"],["Bf Hintertupfingen-Burgstein",...HOHP(1280,1200),"small"],["Bf Neuenfeld",...HOHP(2130,1540),"small"],["Tunnel",...HOHP(380,2230),"poi"],["Verladegleise",...HOHP(550,1850),"small"],["Hafengleise",...HOHP(1010,1890),"small"]];
  const turntable=HOHP(1593,1557);
  return {roads,rails,river,areas,blds,labels,turntable};
 })();
-const HOH_MAP_STREETS=[...new Map(HOH_MAP.roads.map(r=>{const m=r.c[Math.floor(r.c.length/2)];return [r.n,[r.n,m[0],m[1],r.t]]})).values()];
+// ═══ v7.94: ausgedachte Umgebung (ca. 30 km um Hohendorf) – Dörfer, Landstraßen, Wald, Berge, Seen, Bäche ═══
+// Alles außerhalb der Anlage ist frei erfunden (Nutzerwunsch). Die Anlage selbst bleibt unverändert; einzige
+// Straßenverbindung nach draußen ist Jonathans „Straße in die Berge“ (oben aus dem Plan heraus).
+(()=>{const M=HOH_MAP,K=a=>a.map(([x,y])=>HOHK(x,y));
+ const V={Kreuzeck:[1.5,6.5],Felsach:[-4.5,7.8],"Mühlental":[-8.5,6.2],"Tannenbühl":[2.6,11.5],Wolfsgrund:[1.0,18.5],Schattenberg:[-4.0,25.0],
+  Eichenrain:[8.0,8.5],Rotmoos:[15.0,5.5],Birkenhof:[22.0,10.5],Rabenegg:[18.5,-6.0],Lindenau:[8.5,-14.5],Brunnhalde:[-4.0,-18.0],Grundbach:[-14.0,-9.0]};
+ M.villages=Object.entries(V).map(([t,[x,y]])=>[t,...HOHK(x,y)]);
+ const FR=[-12.8,5.08]; // Uniklinik Freiburg (echte Lage)
+ // kurvige Bergstraße zwischen zwei Punkten (gleichbleibend, nicht zufällig)
+ const curvy=(a,b,amp,seed)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.round(L/0.6)),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,o=[];
+   for(let i=0;i<=n;i++){const f=i/n,w=Math.sin(f*Math.PI)*Math.sin(f*n*1.7+seed)*amp;o.push([a[0]+(b[0]-a[0])*f+nx*w,a[1]+(b[1]-a[1])*f+ny*w])}return o};
+ const legs=[["L 127",[0.575,3.11],V.Kreuzeck,"Kreuzeck",70],["L 127",V.Kreuzeck,V.Felsach,"Felsach",70],["L 127",V.Felsach,V["Mühlental"],"Mühlental",70],
+  ["L 127",V["Mühlental"],[-12.0,5.3],"Freiburg",80],["Hugstetter Straße",[-12.0,5.3],FR,"Freiburg",50],
+  ["K 4910",V.Kreuzeck,V["Tannenbühl"],"Tannenbühl",60],["K 4910",V["Tannenbühl"],V.Wolfsgrund,"Wolfsgrund",60],["K 4910",V.Wolfsgrund,V.Schattenberg,"Schattenberg",60],
+  ["L 128",V.Kreuzeck,V.Eichenrain,"Eichenrain",70],["L 128",V.Eichenrain,V.Rotmoos,"Rotmoos",70],["L 128",V.Rotmoos,V.Birkenhof,"Birkenhof",70],
+  ["K 4921",V.Rotmoos,V.Rabenegg,"Rabenegg",60],["K 4921",V.Rabenegg,V.Lindenau,"Lindenau",60],["K 4921",V.Lindenau,V.Brunnhalde,"Brunnhalde",60],
+  ["K 4921",V.Brunnhalde,V.Grundbach,"Grundbach",60],["K 4921",V.Grundbach,V["Mühlental"],"Mühlental",60]];
+ legs.forEach(([n,a,b,t,v],i)=>M.roads.push({n,t,v,main:1,far:1,c:K(n==="Hugstetter Straße"?[a,b]:curvy(a,b,0.35,i*1.3))}));
+ const SN=["Kirchstraße","Schulstraße","Mühlenweg","Lindenstraße","Bergstraße","Talstraße","Brunnenweg","Waldstraße","Hofstraße","Gartenweg","Sonnenhalde","Am Bach"];
+ Object.entries(V).forEach(([t,[x,y]],i)=>{const s1=SN[i%SN.length],s2=SN[(i*5+3)%SN.length];
+   const s3=SN[(i*7+5)%SN.length],s4=SN[(i*3+8)%SN.length];
+   M.roads.push({n:s1,t,v:30,village:1,c:K([[x-0.6,y+0.15],[x,y],[x+0.6,y-0.12]])});
+   M.roads.push({n:s2,t,v:30,village:1,c:K([[x,y],[x+0.08,y+0.4],[x-0.05,y+0.75]])});
+   if(s3!==s1&&s3!==s2)M.roads.push({n:s3,t,v:30,village:1,c:K([[x-0.3,y+0.07],[x-0.35,y-0.4],[x-0.2,y-0.65]])});
+   if(s4!==s1&&s4!==s2&&s4!==s3)M.roads.push({n:s4,t,v:30,village:1,c:K([[x+0.3,y-0.06],[x+0.55,y+0.35]])});
+   M.blds.push([...HOHK(x+0.06,y+0.06),9,7,"#e7e5e4",`Kirche ${t}`]);
+   M.labels.push([t,...HOHK(x,y+0.9),"town"])});
+ // Gelände: Wald rundum, Lichtungen um die Dörfer, Berge, Seen, Bäche (alles vor den Flächen der Anlage gezeichnet)
+ const blob=(cx,cy,r,k,seed,ry)=>{const o=[];for(let i=0;i<28;i++){const a=i/28*2*Math.PI,f=1+0.18*Math.sin(a*3+seed)+0.1*Math.sin(a*5+seed*2);o.push([cx+Math.cos(a)*r*f,cy+Math.sin(a)*(ry||r)*f])}return {k,c:K(o)}};
+ const pre=[blob(0,0,31,"forest",0.3)];
+ [[-9,14,4],[5,15,3.5],[12,-2,4],[-9,-4,3.5],[20,0,3],[-2,-10,4],[16,14,3]].forEach(([x,y,r],i)=>pre.push(blob(x,y,r,"mtn",i*2.1,r*0.8)));
+ Object.values(V).forEach(([x,y],i)=>pre.push(blob(x,y,1.3,"meadow",i*1.7,1.0)));
+ pre.push({k:"meadow",c:K([[-3.4,-3.4],[3.4,-3.4],[3.4,3.4],[-3.4,3.4]])});
+ pre.push({k:"town",c:K([[-16.5,3.2],[-11.6,3.4],[-11.4,7.0],[-16.5,7.2]])});
+ Object.values(V).forEach(([x,y],i)=>pre.push(blob(x,y,0.75,"town",i,0.6)));
+ pre.push(blob(-6,12,0.6,"water",1,0.4),blob(15.8,4.6,0.3,"water",2,0.25));
+ M.areas.unshift(...pre);
+ M.rivers=[K([[-1.6,-3.2],[-0.5,-6],[2,-8.5],[5,-11.5],[8.5,-14.9],[12,-16.5],[16,-18.5]]),K([[-8.5,6.0],[-10,5.6],[-11.5,5.2],[-14,4.8],[-17,4.5]]),
+   K([[1.0,18.3],[1.8,15],[2.6,11.3],[4.5,10],[7,9.5],[10,11]]),K([[-6,12],[-5.6,10],[-4.6,8.0]])];
+ M.labels.push(["Freiburg im Breisgau",...HOHK(-17,8.2),"town"],["Uniklinik",...HOHK(-12.8,4.7),"small"],["Kaltenkopf 1258 m",...HOHK(5,15),"mtn"],["Tannenhöhe 1214 m",...HOHK(-9,14),"mtn"],
+   ["Wolfsberg 1102 m",...HOHK(12,-2),"mtn"],["Schattenkuppe 987 m",...HOHK(-9,-4),"mtn"],["Hohe Wacht 1170 m",...HOHK(20,0),"mtn"],["Mooswaldsee",...HOHK(-6,12.8),"water"],
+   ["Hohenbach",...HOHK(4,-10.5),"water"],["Talbach",...HOHK(-12,5.6),"water"],["Wolfsbach",...HOHK(5,10.3),"water"]);
+})();
+const HOH_MAP_STREETS=(()=>{const L=[...new Map(HOH_MAP.roads.filter(r=>!r.far&&!r.weg).map(r=>{const m=r.c[Math.floor(r.c.length/2)];return [r.n+"|"+r.t,[r.n,m[0],m[1],r.t]]})).values()];return L.flatMap(x=>/^(Hohendorf|Holzhausen|Burgstein)/.test(x[3])?[x,x,x,x]:[x])})(); // v7.94: Dörfer seltener
 const HOH_SRC="Nutzerangabe (Modellbahn Hohendorf, Dez. 2026) – Standort fiktiv";
 const HOH_W1=HOHP(920,1625), HOH_KH=HOHP(1245,1390), HOH_LP=HOHP(1245,1405), HOH_W2=HOHP(2016,1460), HOH_POL=HOHP(885,1695), HOH_BW=HOHP(2135,1200), HOH_KH2=HOH_KH; // v7.89: nach Jonathans Markierungen im Schaltplan (rot W1/W2, blau Pol, pink KH+LP, T)
 const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
- areaText:"Leitstelle Hohendorf – fiktiver Ort (Modellbahn) im Schwarzwald: Bahnknoten mit Hauptbahnhof (3 Gleise), Bahnhof Hohendorf Krankenhaus, Betriebswerk mit Drehscheibe, Kohlehafen am Hohenbach mit Hafen- und Verladegleisen, Güterbahnhof Neuenfeld mit Bahnhof und Busbahnhof, Bahntunnel; Bahnhof Hintertupfingen-Burgstein auf dem Berg, eingleisige Strecke über die Fachwerkbrücke am Truppenübungsplatz der Bundeswehr; Holzhausen (obere Ebene) mit Bahnhof, Sägewerk und Tor. Nur eine Straße durch Hohendorf und Neuenfeld; Holzhausen und der Truppenübungsplatz haben eine eigene Straße. Viele Züge (Regionalzüge, Güterzüge).",
+ areaText:"Leitstelle Hohendorf – fiktiver Ort (Modellbahn) im Schwarzwald: Bahnknoten mit Hauptbahnhof (3 Gleise), Bahnhof Hohendorf Krankenhaus, Betriebswerk mit Drehscheibe, Kohlehafen am Hohenbach mit Hafen- und Verladegleisen, Güterbahnhof Neuenfeld mit Bahnhof und Busbahnhof, Bahntunnel; Bahnhof Hintertupfingen-Burgstein auf dem Berg, eingleisige Strecke über die Fachwerkbrücke am Truppenübungsplatz der Bundeswehr; Holzhausen (obere Ebene) mit Bahnhof, Sägewerk und Tor. Nur eine Straße durch Hohendorf und Neuenfeld; Holzhausen und der Truppenübungsplatz haben eine eigene Straße. Rundherum (ca. 30 km) Schwarzwald mit Wald, Bergen, Seen und Bächen und den Dörfern Kreuzeck, Felsach, Mühlental, Tannenbühl, Wolfsgrund, Schattenberg, Eichenrain, Rotmoos, Birkenhof, Rabenegg, Lindenau, Brunnhalde und Grundbach; Landstraßen L 127 (nach Freiburg), L 128, K 4910, K 4921 – kurvige Bergstraßen. Viele Züge (Regionalzüge, Güterzüge).",
  areas:[{k:"hoh",label:"Hohendorf",district:"Hohendorf",rm:3}],
  stations:[
   ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Feuerwehr","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße (am Hbf), Hohendorf (fiktiv)",HOH_SRC,1,"",[
@@ -1483,7 +1526,7 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
   ["THW Hohendorf (Wache 2, Neuenfeld)","THW","Hohendorf",HOH_W2[0],HOH_W2[1],"Hauptstraße (Wache 2), Hohendorf-Neuenfeld (fiktiv)",HOH_SRC+" · Funkrufnamen ausgedacht (v7.66, Schema wie THW Aurich/Norden)",1,"",[
     ["Heros Hohendorf 24/54","MZF","Mehrzweckfahrzeug"],["Heros Hohendorf 64/43","LKW","Logistik"],["Heros Hohendorf 86/61","LKW","Logistik"],
     ["Heros Hohendorf 22/51","GKW","Technische Hilfe (GKW)"],["Heros Hohendorf 45/78","MZB","Mehrzweckboot"],["Heros Hohendorf 45/57","GW Taucher","Tauchen"]]]],
- towns:[["Hohendorf",...HOHP(800,1800),"hoh",1],["Hohendorf-Neuenfeld",...HOHP(2050,1700),"hoh",1],["Hohendorf-Hintertupfingen",...HOHP(1200,1200),"hoh",1],["Burgstein",...HOHP(1380,1200),"hoh",1],["Holzhausen",...HOHP(330,700),"hoh",1],...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
+ towns:[["Hohendorf",...HOHP(800,1800),"hoh",1],["Hohendorf-Neuenfeld",...HOHP(2050,1700),"hoh",1],["Hohendorf-Hintertupfingen",...HOHP(1200,1200),"hoh",1],["Burgstein",...HOHP(1380,1200),"hoh",1],["Holzhausen",...HOHP(330,700),"hoh",1],...HOH_MAP.villages.map(v=>[v[0],v[1],v[2],"hoh",1]),...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
  streets:HOH_MAP_STREETS,
  roads:[],
  water:[["im Kohlehafen Hohendorf, an der Kaimauer",...HOH_POI.hafen.slice(1,3),"Hohendorf"],["am Hohenbach unterhalb vom Kohlehafen",...HOHP(800,2250),"Hohendorf"],["am Hohenbach beim Hbf",...HOHP(1080,1600),"Hohendorf"]],
@@ -1602,7 +1645,7 @@ function hohRoute(pts,alts){
  return {code:"Ok",routes,waypoints:pts.map(p=>({location:[p[1],p[0]],name:""}))};
 }
 function hohNameAt(p){const G=hohGraph(),s=hohNearest(p),e=G.N[s.i].e.map(i=>G.E[i]);return {name:(e[0]&&e[0].n)||"",town:(e[0]&&e[0].t)||REGION_HOH.fictTown,d:s.d,p:G.N[s.i].p}}
-function hohRandomRoadPoint(){const R=HOH_MAP.roads.filter(r=>!r.weg&&!/Bahnhofstraße|Am Tor/.test(r.n));const r=pick(R.flatMap(x=>Array(x.main?3:1).fill(x)));const i=rint(1,r.c.length-1),a=r.c[i-1],b=r.c[i],f=Math.random();return {name:r.n,town:r.t,lat:a[0]+(b[0]-a[0])*f,lng:a[1]+(b[1]-a[1])*f}}
+function hohRandomRoadPoint(){const R=HOH_MAP.roads.filter(r=>!r.weg&&!/Bahnhofstraße|Am Tor/.test(r.n));const r=pick(R.flatMap(x=>Array(x.far?1:x.village?1:x.main?6:2).fill(x)));const i=rint(1,r.c.length-1),a=r.c[i-1],b=r.c[i],f=Math.random();return {name:r.n,town:r.t,lat:a[0]+(b[0]-a[0])*f,lng:a[1]+(b[1]-a[1])*f}}
 // ── Anfragen an Routenplaner/Adresssuche im Szenario lokal beantworten ──
 const HOH_REAL_FETCH=window.fetch.bind(window);
 window.fetch=function(u,o){
@@ -1629,9 +1672,10 @@ function hohMapLayer(){
    this._map=map;const g=this._g=L.layerGroup();
    if(!map.getPane("hohBase")){map.createPane("hohBase").style.zIndex=250;const lp=map.createPane("hohLab");lp.style.zIndex=450;lp.style.pointerEvents="none"}
    map.getContainer().style.background="#dfe9cf";
-   const col={mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
+   const col={meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
    M.areas.forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
+   (M.rivers||[]).forEach(r=>g.addLayer(L.polyline(r,{pane:"hohBase",color:"#7fb2df",weight:6,opacity:1,lineCap:"round",interactive:false})));
    M.rails.filter(r=>r.bridge).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#1f2937",weight:16,opacity:0.85,lineCap:"butt",interactive:false})));
    M.rails.filter(r=>!r.bridge).forEach(r=>{g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#57534e",weight:4,dashArray:r.tunnel?"6 6":null,opacity:r.tunnel?0.6:1,interactive:false}));if(!r.tunnel)g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#fafaf9",weight:2,dashArray:"8 8",interactive:false}))});
    g.addLayer(L.circle(M.turntable,{radius:140,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
@@ -1642,7 +1686,7 @@ function hohMapLayer(){
    M.blds.forEach(([la,lo,h,w,c,nm])=>g.addLayer(L.rectangle([[la-dl(h),lo-dg(w,la)],[la+dl(h),lo+dg(w,la)]],{pane:"hohBase",color:"#44403c",weight:1,fillColor:c,fillOpacity:1}).bindTooltip(nm)));
    // Wohnhäuser entlang der Ortsstraßen
    let seed=7;const rr=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
-   M.roads.filter(r=>false).forEach(r=>{for(let i=1;i<r.c.length;i++){const a=r.c[i-1],b=r.c[i],L0=haversine(a[0],a[1],b[0],b[1])*1000;
+   M.roads.filter(r=>r.village).forEach(r=>{for(let i=1;i<r.c.length;i++){const a=r.c[i-1],b=r.c[i],L0=haversine(a[0],a[1],b[0],b[1])*1000;
      const n=Math.floor(L0/38);const dx=b[1]-a[1],dy=b[0]-a[0],len=Math.hypot(dx,dy)||1,ox=-dy/len,oy=dx/len;
      for(let s=0;s<n;s++)for(const side of [1,-1]){if(rr()<0.35)continue;const f=(s+0.5)/n,la=a[0]+dy*f+oy*side*0.00017,lo=a[1]+dx*f+ox*side*0.00023;
        if(M.blds.some(x=>haversine(la,lo,x[0],x[1])<0.035))continue;
@@ -4557,6 +4601,7 @@ function unitIsland(u){if(!u)return null;if(u.island)return u.island;const m=ISL
 function unitOnIsland(u){return !!unitIsland(u)}
 // Nicht alarmierbare Einheiten (z. B. DLRG-Wachtürme): tauchen in keinem Vorschlag, keiner
 // Nachforderung und keinem Vollalarm auf – nur als First Responder, wenn besetzt und nah dran.
+function wxNoFlyWhy(){try{const e=wxEffects();return e.airNoFly?(e.airWhy||"kein Flugwetter"):""}catch(e){return ""}} // v7.94
 function notAlarmable(u){return !!u&&(!!u.noAlarm||u.type==="Wachturm"||(isAirUnit(u)&&["1","2"].includes(String(u.status))&&(()=>{try{return wxEffects().airNoFly}catch(e){return false}})()))} // v7.46: kein Flugwetter
 // ─── v5.75: Disponierter Bereich (nur Szenario Friesland/WHV): Friesland, Wilhelmshaven oder beide ──
 // Wirkt auf Übungsanrufe (Einsatzorte), Zuständigkeit (Weiterverbinden) und automatische Vorschläge.
@@ -5703,7 +5748,7 @@ function realExAddNb(id,mode="additional"){
 }
 function addResourceUnitId(id,mode="additional"){
  const u=db.units.find(x=>String(x.id)===String(id));
- if(notAlarmable(u)){toast("Wachturm – nicht alarmierbar (nur als First Responder im Alarmvorschlag)");return}
+ if(notAlarmable(u)){toast(isAirUnit(u)?`🚁 Kein Flugwetter (${wxNoFlyWhy()}) – ${u.opta||u.name} nicht alarmierbar`:"Wachturm – nicht alarmierbar (nur als First Responder im Alarmvorschlag)");return}
  if(u&&!realEx()&&!islandReachable(u)){toast(unitOnIsland(u)?`Fahrzeug der Insel ${unitIsland(u)} – kommt nicht von der Insel herunter`:`Kommt nicht auf die Insel ${incidentIsland()||""} – nur Hubschrauber oder Boot`);return}
  if(!u||(!realEx()&&!["1","2","8"].includes(String(u.status)))){toast("Fahrzeug nicht verfügbar");showResourcePicker(mode);return}
  if(realEx()){const other=allOpenCalls().find(c=>c!==db.currentCall&&(c.alarmedUnits||[]).some(x=>String(x)===String(u.id)));if(other){other.alarmedUnits=other.alarmedUnits.filter(x=>String(x)!==String(u.id));(other.history=other.history||[]).push({q:"🎯 Realübung",a:`${u.opta||u.name} in Einsatz #${db.currentCall&&db.currentCall.id} umdisponiert`})}}
@@ -5738,6 +5783,8 @@ function addThwGroup(group,mode="additional"){
 function addResourceUnits(list,mode="additional",groupLabel=""){
  const c=db.currentCall;
  if(!c||!list.length)return;
+ {const why=wxNoFlyWhy(),nf=why?list.filter(u=>isAirUnit(u)):[]; // v7.94: bei Flugverbot keine Hubschrauber
+  if(nf.length){toast(`🚁 Kein Flugwetter (${why}) – ${nf.map(u=>u.opta||u.name).join(", ")} nicht alarmierbar`);list=list.filter(u=>!nf.includes(u));if(!list.length)return}}
  // Abrollbehälter: passendes WLF mitnehmen
  const plans=[];
  for(const u of [...list]){
@@ -8337,6 +8384,8 @@ function alarmProposal(){
    render("notruf");
    return;
  }
+ {const why=wxNoFlyWhy();if(why){const al=new Set((c.alarmedUnits||[]).map(a=>String(a.id||a.unitId||a)));const drop=(c.proposedUnitIds||[]).map(id=>db.units.find(u=>String(u.id)===String(id))).filter(u=>u&&isAirUnit(u)&&!al.has(String(u.id))&&["1","2"].includes(String(u.status)));
+   if(drop.length){c.proposedUnitIds=c.proposedUnitIds.filter(id=>!drop.some(u=>String(u.id)===String(id)));toast(`🚁 Kein Flugwetter (${why}) – ${drop.map(u=>u.opta||u.name).join(", ")} nicht alarmiert`)}}} // v7.94
  const now=new Date();
  c.alarmedUnits=c.alarmedUnits||[];
  // v5.27: Nachbar-LK-Fahrzeuge werden NICHT direkt alarmiert – die zuständige Leitstelle muss

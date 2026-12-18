@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.94:
+- Kein Flugwetter, zum Beispiel bei Nebel, Gewitter, Sturm oder Vereisung: Hubschrauber (RTH, ITH, Polizeihubschrauber) sind dann nicht alarmierbar, in allen Szenarien. Sie fehlen im Vorschlag und in der Auswahl. Beim Versuch, einen zu alarmieren, erscheint der Hinweis „Kein Flugwetter (Grund)“, und ein schon vorgeschlagener Hubschrauber wird beim Alarmieren herausgenommen.
+- Hohendorf: Die Landschaft rund um die Anlage ist ausgedacht und reicht etwa 30 km weit. Es gibt 13 Dörfer (Kreuzeck, Felsach, Mühlental, Tannenbühl, Wolfsgrund, Schattenberg, Eichenrain, Rotmoos, Birkenhof, Rabenegg, Lindenau, Brunnhalde, Grundbach) mit Dorfstraßen und Kirche, dazu kurvige Landstraßen (L 127 nach Freiburg, L 128, K 4910, K 4921), Wald, Berge mit Gipfeln, den Mooswaldsee und Bäche.
+- Die Anlage bleibt unverändert. Nach draußen führt nur die „Straße in die Berge“ über Kreuzeck. Die Uniklinik Freiburg ist dadurch wieder über die Straße erreichbar.
+- Übungseinsätze finden meist in Hohendorf, Neuenfeld und Holzhausen statt, seltener in den Dörfern oder auf den Landstraßen.
+
 Version 7.93:
 - Hohendorf: Das Wetter mit Außentemperatur ist ausgedacht und kommt nicht mehr live vom echten Ort. Es passt zur Jahreszeit im Schwarzwald, ist kälter als an der Küste und bringt im Winter öfter Schnee. Es ändert sich über den Tag und von Tag zu Tag und wirkt sich wie gewohnt auf Fahrzeiten und Luftrettung aus.
 
