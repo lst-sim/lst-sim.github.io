@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.57</span>
+  <span id="versionTag" class="tb-ver">v7.58</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -5157,7 +5157,7 @@ function resumeCall(id){
 function waitTimerText(c){const ms=Date.now()-c.waitingSince,h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);return `${h}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`}
 function deskBadgeHTML(c){return areaBadgeHTML(c)+deskBadgeHTML0(c)}
 // v5.80: Einsatz im anderen Bereich (wird vom anderen Platz disponiert)
-function areaBadgeHTML(c){if(!c||dispatchArea()==="beide"||!c.location)return "";const a=callAreaOf(c);return a===dispatchArea()?"":` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;vertical-align:middle">📍 ${a==="whv"?"Wilhelmshaven":"Friesland"} – anderer Platz</span>`}
+function areaBadgeHTML(c){if(!c||dispatchArea()==="beide"||!c.location)return "";const a=callAreaOf(c);return a===dispatchArea()?"":` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;vertical-align:middle">📍 ${REGION?esc(regionAreaLabel(a)||"anderer Bereich"):a==="whv"?"Wilhelmshaven":"Friesland"} – anderer Platz</span>`}
 function deskBadgeHTML0(c){if(c&&c.simDesk&&!c.deskId)return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;vertical-align:middle" title="Vom simulierten Kollegen-Platz angenommen und alarmiert – kann normal weiterbearbeitet werden">👥 Kollegen-Platz</span>`;return c&&c.deskId&&c.deskId!==DEVICE_ID&&c!==db.currentCall?` <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:800;vertical-align:middle">🎧 offen an ${esc(c.deskName||"anderem Platz")}</span>`:""}
 function waitBadgeHTML(c){
  if(!c||!c.waitingSince)return "";

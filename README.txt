@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.58:
+- Fehler behoben: In GOL/Ostfriesland/Niedersachsen-Nord stand an Einsätzen aus einem anderen Bereich „Friesland – anderer Platz“. Jetzt der richtige Bereich, z. B. „LK Oldenburg – anderer Platz“.
+- Geprüft (GOL): „Friesland“ erscheint nur noch bei den Nachbarfahrzeugen aus Friesland und bei Christoph 26 (Sande liegt in Friesland).
+
 Version 7.57:
 - Fahrzeug-Editor: neues Feld „Ausrücken“ – selbst (Fahrzeug), als Anhänger (braucht Zugfahrzeug) oder als Abrollbehälter (braucht WLF). Für Anhänger optional ein festes Zugfahrzeug der Wache wählbar.
 - Anhänger rücken nie allein aus: Es kommt automatisch das eingetragene Zugfahrzeug, sonst ein freies Fahrzeug derselben Wache (bevorzugt GW/MTW/LF …, keine Boote, Drehleitern oder PKW). Ankoppeln 2 min, der Anhänger fährt mit dem Zugfahrzeug. Ist keins frei, gibt es einen Hinweis. Abrollbehälter wie bisher mit WLF.
