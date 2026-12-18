@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.92:
+- Hohendorf: Die gelb eingezeichneten Wege sind normale Straßen, also für alle Fahrzeuge befahrbar und als Straße gezeichnet. Das betrifft die Straße vom Truppenübungsplatz nach Neuenfeld und die Straße in die Berge.
+
 Version 7.91:
 - Hohendorf: „Krankenhaus 2“ entfernt, auch aus gespeicherten Spielständen. Es gibt nur das rosa markierte KH Hohendorf mit Landeplatz. Das zweite KH stammte aus der alten Skizze.
 
