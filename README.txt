@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.96:
+- Hohendorf: Die Bundeswehr am Truppenübungsplatz Burgstein (RTW auf Unimog, NEF, TLF) ist jetzt eine Werkfeuerwehr mit eigenen Fahrzeugen, keine Nachbar-Leitstelle mehr. Diese Fahrzeuge erscheinen nie im Alarmvorschlag oder in der AAO und werden auch nicht automatisch nachalarmiert. Alarmieren kann man sie nur, wenn man sie selbst extra auswählt, also über „Weitere Fahrzeuge“ oder „Vorschlag bearbeiten“.
+
 Version 7.95:
 - Hohendorf: Die grün eingezeichneten Berge der Anlage laufen jetzt in die Landschaft außen weiter. Rund um die Anlage liegt Bergland, und Grate führen zu den Gipfeln. Das Tal der Anlage bleibt frei, nur dort, wo nichts Grünes eingezeichnet ist. Das eckige helle Feld um die Anlage ist weg.
 

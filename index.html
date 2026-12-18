@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.95</span>
+  <span id="versionTag" class="tb-ver">v7.96</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1538,11 +1538,9 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-DekonP","AB-DekonP","Abrollbehälter Dekontamination Personen – wird vom WLF der Wache gebracht",HOH_SRC],
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-TEL","AB-TEL","Abrollbehälter Technische Einsatzleitung – wird vom WLF der Wache gebracht",HOH_SRC],
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Mulde","AB-Mulde","Abrollbehälter Mulde – wird vom WLF der Wache gebracht",HOH_SRC]],
- // Bundeswehr (Truppenübungsplatz): nur auf Anfrage – läuft wie eine Nachbar-Leitstelle
- nbMap:{Bundeswehr:"bw"},
- neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Burgstein – RTW (Unimog)",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",offroad:true,skills:"RTW auf Unimog-Basis (geländegängig), Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]},
-   {id:70902,name:"BW TrÜbPl NEF",opta:"Bundeswehr Truppenübungsplatz Burgstein – NEF",type:"NEF",district:"Bundeswehr",status:"1",crew:"2",offroad:true,skills:"NEF, geländegängig – Rettungsdienst der Bundeswehr, Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]},
-   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Burgstein – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",offroad:true,skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Burgstein",lat:HOH_BW[0],lng:HOH_BW[1]}],
+ // v7.96: Bundeswehr (Truppenübungsplatz) jetzt als Werkfeuerwehr – eigene Fahrzeuge, nur manuell alarmierbar (HOH_BW_UNITS)
+ nbMap:{},
+ neighborUnits:()=>[],
  nbPlaces:[],
  out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
@@ -1556,6 +1554,11 @@ const HOH_AAO_SRHT={id:"hoh-srht",name:"Feuerwehr/Rettungsdienst – Höhenrettu
  units:[{type:"HLF",n:1,org:"Feuerwehr"},{type:"DLK",n:1,org:"Feuerwehr"},{type:"RW",n:1,org:"Feuerwehr"},{type:"RC-SRHT",n:1,org:"Feuerwehr"},{type:"RTW",n:1,org:"Rettungsdienst"},{type:"NEF",n:1,org:"Rettungsdienst"}],active:true};
 // v7.69: laut Nutzer geländegängig
 const HOH_OFFROAD=["Florian Hohendorf 01/50-01","Florian Hohendorf 02/50-01","Rettung Hohendorf 03/82-01"]; // v7.70: + NEF am KH
+// v7.96: Bundeswehr Truppenübungsplatz Burgstein = Werkfeuerwehr: eigene Fahrzeuge, nie im Alarmvorschlag/AAO, nur extra auswählbar
+const HOH_BW_UNITS=()=>{const b={district:"Burgstein",location:"Werkfeuerwehr Bundeswehr – Truppenübungsplatz Burgstein",homeLat:HOH_BW[0],homeLng:HOH_BW[1],fixedLocation:true,status:"2",offroad:true,offroadSrc:"Nutzer",manualOnly:true,verified:HOH_SRC};
+ return [{...b,id:70900,name:"BW RTW",opta:"Bundeswehr Truppenübungsplatz Burgstein – RTW (Unimog)",type:"RTW",org:"Rettungsdienst",crew:"2",skills:"Werkfeuerwehr/Sanitätsdienst Bundeswehr – RTW auf Unimog-Basis, geländegängig. Nur manuell alarmierbar."},
+  {...b,id:70902,name:"BW NEF",opta:"Bundeswehr Truppenübungsplatz Burgstein – NEF",type:"NEF",org:"Rettungsdienst",crew:"2",skills:"Werkfeuerwehr/Sanitätsdienst Bundeswehr – NEF, geländegängig. Nur manuell alarmierbar."},
+  {...b,id:70901,name:"BW TLF",opta:"Bundeswehr Truppenübungsplatz Burgstein – Feuerwehr TLF",type:"TLF",org:"Feuerwehr",crew:"3",skills:"Werkfeuerwehr Bundeswehr – TLF. Nur manuell alarmierbar."}]};
 const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
  const units=[...regionBuildUnits(R,70000),...regionAbUnits(R,70400),...regionPolice(R,70300),
   {id:70350,name:"ELW Polizei Hohendorf",opta:"Polizei Hohendorf – ELW",type:"ELW",org:"Polizei",location:"Hohendorf",district:"Hohendorf",homeLat:HOH_POL[0],homeLng:HOH_POL[1],fixedLocation:true,status:"1",crew:"2",skills:"Einsatzleitwagen Polizei",verified:HOH_SRC},
@@ -1567,6 +1570,7 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
   {id:140,name:"KH Hohendorf",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – Grundversorgung, Hubschrauberlandeplatz",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin"],lat:HOH_KH[0],lng:HOH_KH[1]},
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
  units.push({...HOH_RC_SRHT}); // v7.82
+ units.push(...HOH_BW_UNITS()); // v7.96
  units.forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}}); // v7.69
  return {units,aao:[...DEFAULTS_FRI_WHV.aao,HOH_AAO_SRHT],ivena,neighborUnits:R.neighborUnits()};
 })();
@@ -2366,6 +2370,7 @@ if(REGION&&REGION.id==="hoh")try{ // v7.87: Karte wird noch angepasst → Stando
  (db.neighborUnits||[]).forEach(n=>{if(n.district==="Bundeswehr"){n.lat=HOH_BW[0];n.lng=HOH_BW[1];n.address="Truppenübungsplatz Burgstein"}});
 }catch(e){console.warn(e)}
 if(REGION&&REGION.id==="hoh"&&!db.hohAaoV783){db.hohAaoV783=true;db.aao=db.aao||[];if(!db.aao.some(a=>String(a.id)==="hoh-srht"))db.aao.push(JSON.parse(JSON.stringify(HOH_AAO_SRHT)))} // v7.83
+if(REGION&&REGION.id==="hoh"&&!db.hohBwWfV796){db.hohBwWfV796=true;try{db.neighborUnits=(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr");db.units=(db.units||[]).filter(u=>!(u.neighborLoan&&/Bundeswehr Truppenübungsplatz/.test(u.opta||"")));const have=new Set(db.units.map(u=>String(u.id)));HOH_BW_UNITS().forEach(u=>{if(!have.has(String(u.id)))db.units.push(u)})}catch(e){console.warn(e)}} // v7.96: Bundeswehr = Werkfeuerwehr
 if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
 if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}
@@ -4605,7 +4610,9 @@ function unitOnIsland(u){return !!unitIsland(u)}
 // Nicht alarmierbare Einheiten (z. B. DLRG-Wachtürme): tauchen in keinem Vorschlag, keiner
 // Nachforderung und keinem Vollalarm auf – nur als First Responder, wenn besetzt und nah dran.
 function wxNoFlyWhy(){try{const e=wxEffects();return e.airNoFly?(e.airWhy||"kein Flugwetter"):""}catch(e){return ""}} // v7.94
-function notAlarmable(u){return !!u&&(!!u.noAlarm||u.type==="Wachturm"||(isAirUnit(u)&&["1","2"].includes(String(u.status))&&(()=>{try{return wxEffects().airNoFly}catch(e){return false}})()))} // v7.46: kein Flugwetter
+let MANUAL_PICK=0; // v7.96: >0 während der Disponent selbst auswählt (Auswahlliste, Vorschlag bearbeiten)
+function manualPick(fn){return function(...a){MANUAL_PICK++;try{return fn.apply(this,a)}finally{MANUAL_PICK--}}}
+function notAlarmable(u){return !!u&&((u.manualOnly&&!MANUAL_PICK)||!!u.noAlarm||u.type==="Wachturm"||(isAirUnit(u)&&["1","2"].includes(String(u.status))&&(()=>{try{return wxEffects().airNoFly}catch(e){return false}})()))} // v7.46: kein Flugwetter
 // ─── v5.75: Disponierter Bereich (nur Szenario Friesland/WHV): Friesland, Wilhelmshaven oder beide ──
 // Wirkt auf Übungsanrufe (Einsatzorte), Zuständigkeit (Weiterverbinden) und automatische Vorschläge.
 // Feuerwehr- und Rettungsdienst-Fahrzeuge des anderen Bereichs bleiben von Hand alarmierbar.
@@ -5311,7 +5318,8 @@ function appendUnitToCall(c,u,label){
 function rebuildSuggestionFromProposal(c){
  c.suggestion=(c.proposal||[]).map(u=>`${u.opta||u.name} – ${u.type}`).join(" · ");
 }
-function manageProposal(){
+const manageProposal=manualPick(manageProposal0);
+function manageProposal0(){
  const c=db.currentCall;
  if(!c){toast("Kein Einsatz ausgewählt");return}
  const proposal=c.proposal||[];
@@ -5680,7 +5688,8 @@ function resourcePickerCatsHTML(mode){
    </details>`;
  }).join("");
 }
-function showResourcePicker(mode="additional"){
+const showResourcePicker=manualPick(showResourcePicker0);
+function showResourcePicker0(mode="additional"){
  const c=db.currentCall;
  if(!c){toast("Kein Einsatz ausgewählt");return}
  const isNafo=mode==="nafo";
@@ -5749,7 +5758,8 @@ function realExAddNb(id,mode="additional"){
  const u=loanNeighborUnit(nu); u.status="2";
  addResourceUnits([u],mode);
 }
-function addResourceUnitId(id,mode="additional"){
+const addResourceUnitId=manualPick(addResourceUnitId0);
+function addResourceUnitId0(id,mode="additional"){
  const u=db.units.find(x=>String(x.id)===String(id));
  if(notAlarmable(u)){toast(isAirUnit(u)?`🚁 Kein Flugwetter (${wxNoFlyWhy()}) – ${u.opta||u.name} nicht alarmierbar`:"Wachturm – nicht alarmierbar (nur als First Responder im Alarmvorschlag)");return}
  if(u&&!realEx()&&!islandReachable(u)){toast(unitOnIsland(u)?`Fahrzeug der Insel ${unitIsland(u)} – kommt nicht von der Insel herunter`:`Kommt nicht auf die Insel ${incidentIsland()||""} – nur Hubschrauber oder Boot`);return}
