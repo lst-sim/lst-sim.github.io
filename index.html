@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.96</span>
+  <span id="versionTag" class="tb-ver">v7.97</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2364,9 +2364,11 @@ function unitOffroadGuess(u){
 if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUnits=[...(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr"),...REGION_HOH.neighborUnits()]}catch(e){}} // v7.80: Bundeswehr NEF + RTW (Unimog) + TLF, Lage Burgstein
 if(REGION&&REGION.id==="hoh")try{ // v7.87: Karte wird noch angepasst → Standorte aus den Vorgaben übernehmen
  const D=new Map(DEFAULTS_HOH.units.map(u=>[String(u.id),u]));
- (db.units||[]).forEach(u=>{const d=D.get(String(u.id));if(!d||u.userEdited||d.homeLat==null)return;u.homeLat=d.homeLat;u.homeLng=d.homeLng;if(d.location)u.location=d.location;if(d.address)u.address=d.address;if(d.district)u.district=d.district});
+ (db.units||[]).forEach(u=>{const d=D.get(String(u.id));if(!d||u.userEdited||d.homeLat==null)return;u.homeLat=d.homeLat;u.homeLng=d.homeLng;if(String(u.status)==="2"||!db.hohPosV797){u.lat=d.homeLat;u.lng=d.homeLng}; // v7.97: auch die aktuelle Position (Punkt auf der Karte) auf die Wache setzen
+ if(d.location)u.location=d.location;if(d.address)u.address=d.address;if(d.district)u.district=d.district});
  const I=new Map(DEFAULTS_HOH.ivena.map(h=>[String(h.id),h]));db.ivena=db.ivena||[];db.ivena=db.ivena.filter(h=>String(h.id)!=="142"); // v7.91: kein zweites KH (nur das rosa markierte)
  I.forEach((h,id)=>{const x=db.ivena.find(y=>String(y.id)===id);if(x){x.lat=h.lat;x.lng=h.lng}else db.ivena.push(JSON.parse(JSON.stringify(h)))});
+ db.hohPosV797=true;
  (db.neighborUnits||[]).forEach(n=>{if(n.district==="Bundeswehr"){n.lat=HOH_BW[0];n.lng=HOH_BW[1];n.address="Truppenübungsplatz Burgstein"}});
 }catch(e){console.warn(e)}
 if(REGION&&REGION.id==="hoh"&&!db.hohAaoV783){db.hohAaoV783=true;db.aao=db.aao||[];if(!db.aao.some(a=>String(a.id)==="hoh-srht"))db.aao.push(JSON.parse(JSON.stringify(HOH_AAO_SRHT)))} // v7.83

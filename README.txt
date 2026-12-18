@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.97:
+- Hohendorf, Fehler behoben: In gespeicherten Spielständen standen die Fahrzeugpunkte noch an alten Stellen. Die Wache war richtig gespeichert, nur die aktuelle Position nicht. Jetzt stehen alle Fahrzeuge einmalig auf ihrer Wache: Wache 1 (FW und RD) und Polizei am Hbf, Wache 2 (FW und THW) in Neuenfeld, so wie in der Zeichnung markiert. Fahrzeuge in Status 2 werden außerdem bei jedem Laden auf ihre Wache gesetzt.
+
 Version 7.96:
 - Hohendorf: Die Bundeswehr am Truppenübungsplatz Burgstein (RTW auf Unimog, NEF, TLF) ist jetzt eine Werkfeuerwehr mit eigenen Fahrzeugen, keine Nachbar-Leitstelle mehr. Diese Fahrzeuge erscheinen nie im Alarmvorschlag oder in der AAO und werden auch nicht automatisch nachalarmiert. Alarmieren kann man sie nur, wenn man sie selbst extra auswählt, also über „Weitere Fahrzeuge“ oder „Vorschlag bearbeiten“.
 
