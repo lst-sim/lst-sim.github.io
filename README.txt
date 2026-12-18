@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.53:
+- Abrollbehälter werden jetzt immer mit einem WLF alarmiert – auch wenn der AB über den Alarmvorschlag, eine AAO mit festem Fahrzeug, „Vorschlag bearbeiten“ oder per Status 3 von Hand in den Einsatz kommt. Bisher klappte das nur über die Fahrzeugauswahl und AAOs mit AB-Typ. Das nächste freie WLF (sonst eines von einem anderen Einsatz) kommt dazu, holt den AB an seiner Wache und fährt zum Einsatz. Ist keins verfügbar, gibt es einen Hinweis.
+
 Version 7.52:
 - Abrollbehälter für GOL und Ostfriesland ergänzt (85 Stück an 27 Wachen mit WLF) – laut BOS-Fahrzeuge.info, Abruf 18.12.2026. Vorher fehlten sie, weil beim Einlesen nur Fahrzeuge mit Funkrufnamen übernommen wurden.
   · u. a. BF Oldenburg FuRW 2: AB TEL, AB Schaum, AB A/S, AB Ölabscheider, AB Rett (Liste auf der Seite endet dort, evtl. unvollständig); FuRW 1: AB-Umwelt, AB-TEL, AB-Pritsche, AB-Gefahrgut-Übungsanlage; BF Delmenhorst: AB-Rüst, -Gefahrgut, -Pritsche, -Atemschutz, -Löschmittel; FTZ Cloppenburg, FTZ Brake, FTZ Wittmund, NLBK Loy, THW Cloppenburg/Nordenham, FF Emden u. a.

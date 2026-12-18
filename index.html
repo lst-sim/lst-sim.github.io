@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.52</span>
+  <span id="versionTag" class="tb-ver">v7.53</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2650,6 +2650,31 @@ function wlfPlanFor(ab,dest,call,exclude){
  }
  return best;
 }
+// v7.53: Ein AB wird immer zusammen mit einem WLF alarmiert – egal, wie er in den Einsatz kommt
+// (Fahrzeugauswahl, AAO mit festem Fahrzeug, Vorschlag bearbeiten, Status 3 von Hand …).
+function abAttachWlf(c,ab,alarmNow){
+ if(!c||!ab||ab.wlfId)return false;
+ let pl=(c.abPlans||[]).find(p=>String(p.abId)===String(ab.id));
+ if(!pl){
+   const ex=new Set((c.abPlans||[]).map(p=>String(p.wlfId)));
+   const r=wlfPlanFor(ab,callDestinationPoint(c,ab)||incidentPoint(),c,ex);
+   if(!r){toast(`⚠️ ${ab.opta||ab.name}: kein Wechsellader (WLF) verfügbar – AB kann nicht kommen`);c.history=c.history||[];c.history.push({q:"⚠️ Abrollbehälter",a:`${ab.opta||ab.name}: kein WLF verfügbar`});save();return false}
+   pl={abId:ab.id,wlfId:r.wlf.id,from:r.from,via:r.via,t1:r.t1,t2:r.t2,total:Math.round(r.total),fromCallId:r.fromCallId};
+   window._abHookOff=true; try{appendUnitToCall(c,r.wlf,`bringt ${ab.opta||ab.name}`)}finally{window._abHookOff=false}
+   c.abPlans=[...(c.abPlans||[]),pl];
+ }
+ const alarmed=c.alarmTime&&(c.alarmedUnits||[]).some(id=>String(id)===String(ab.id));
+ if(alarmNow||alarmed){
+   const w=db.units.find(x=>String(x.id)===String(pl.wlfId));
+   c.alarmedUnits=c.alarmedUnits||[];
+   if(w&&!c.alarmedUnits.some(id=>String(id)===String(w.id)))c.alarmedUnits.push(w.id);
+   c.abPlans=(c.abPlans||[]).filter(p=>p!==pl);
+   applyAbPlan(c,pl);
+ }
+ save();
+ try{if(["leitstelle","karte","mittel"].includes(currentPage))bgRender(currentPage)}catch(e){}
+ return true;
+}
 // Plan beim Alarmieren umsetzen: WLF bekommt seine Route, altes AB bleibt am alten Einsatz.
 function applyAbPlan(c,pl){
  const w=db.units.find(x=>String(x.id)===String(pl.wlfId)), ab=db.units.find(x=>String(x.id)===String(pl.abId));
@@ -3027,6 +3052,7 @@ function setUnitStatus(u,status){
  if(["1","2","6"].includes(String(status))){delete u.carriesAb; if(isAB(u))delete u.wlfId}
  if(String(status)==="6"&&u.qualNow){u.qualNow="";delete u.qualNowAt} // nicht einsatzbereit → Sonder-Anmeldung endet
  u.status=String(status);
+ if(String(status)==="3"&&isAB(u)&&!u.wlfId&&!IS_MONITOR)setTimeout(()=>{try{if(String(u.status)==="3"&&!u.wlfId){const c=findUnitCall(u);if(c)abAttachWlf(c,u,true)}}catch(e){}},50); // v7.53
  if(String(status)==="2"&&!wasFree&&lnaPriv(u))delete u.privHome; // v5.67: nächstes Mal ist der LNA woanders
  if(["1","2"].includes(String(status))){if(!wasFree||!u.freeSince)u.freeSince=Date.now()}else delete u.freeSince;
  delete u.status1Since; delete u.status2Due;
@@ -4806,6 +4832,7 @@ function openNeighborUnitPickerForCall_old(kind,callId){
  </div>`;
 }
 function appendUnitToCall(c,u,label){
+ if(isAB(u)&&!window._abHookOff&&!u.wlfId&&!(c.abPlans||[]).some(p=>String(p.abId)===String(u.id)))setTimeout(()=>{try{abAttachWlf(c,u,false)}catch(e){console.warn(e)}},0); // v7.53: AB nie ohne WLF
  c.proposedUnitIds=c.proposedUnitIds||[];
  c.proposal=c.proposal||[];
  if(!c.proposedUnitIds.some(id=>String(id)===String(u.id)))c.proposedUnitIds.push(u.id);
@@ -5304,14 +5331,15 @@ function addResourceUnits(list,mode="additional",groupLabel=""){
    if(!reason){toast("Bitte zuerst einen Nachforderungsgrund eintragen");return}
    c.pendingNafoReason=reason;
  }
- for(const u of list){
+ window._abHookOff=true;
+ try{for(const u of list){
    appendUnitToCall(c,u,isNafo?"Nachforderung":"zusätzlich");
    if(c.alarmTime || isNafo){
      if(!unitPhoneLive(u))setUnitStatus(u,"3"); // v6.29: nur echtes, verbundenes Handy setzt Status selbst
      c.alarmedUnits=c.alarmedUnits||[];
      if(!c.alarmedUnits.some(id=>String(id)===String(u.id)))c.alarmedUnits.push(u.id);
    }
- }
+ }}finally{window._abHookOff=false}
  if(plans.length){
    if(c.alarmTime||isNafo)plans.forEach(pl=>applyAbPlan(c,pl));
    else c.abPlans=[...(c.abPlans||[]),...plans.map(({_w,...p})=>p)];
@@ -7863,6 +7891,9 @@ function alarmProposal(){
    c.alarmedUnits.push(id); added.push(u);
  }
  for(const pl of (c.abPlans||[]))if(c.alarmedUnits.some(id=>String(id)===String(pl.wlfId))&&c.alarmedUnits.some(id=>String(id)===String(pl.abId)))applyAbPlan(c,pl);
+ c.abPlans=(c.abPlans||[]).filter(pl=>{const ab=db.units.find(x=>String(x.id)===String(pl.abId));return ab&&!ab.wlfId&&c.alarmedUnits.some(id=>String(id)===String(pl.abId))});
+ // v7.53: alarmierte AB ohne WLF bekommen jetzt eines (inkl. Plan, der nur das AB, aber nicht das WLF alarmiert hatte)
+ for(const id of [...c.alarmedUnits]){const ab=db.units.find(x=>String(x.id)===String(id));if(ab&&isAB(ab)&&!ab.wlfId)abAttachWlf(c,ab,true)}
  c.abPlans=[];
  if(wasAlarmed){
    c.alarmVersion=(c.alarmVersion||0)+1; c.realarmAt=now.toISOString(); delete c.realarmPending;
