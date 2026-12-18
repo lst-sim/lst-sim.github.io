@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.71:
+- Die Hohendorf-Karte ist neu aufgebaut, nach den Gleisplänen der Schaltpulte und den Fotos der Anlage. Die Abstände sind gestreckt (etwa 1 m Anlage = 1 km). Die Lage der Orte untereinander stimmt, die Maße sind frei.
+  - Hohendorf: Bahnhof (Gleis 1–7), Güterbahnhof mit Verladegleisen und Kohlekran, Kohlehafen (Hafengleis 1+2), Betriebswerk mit Drehscheibe, Containerterminal, Rathaus/Polizei, Feuer- und Rettungswache 1. Im Westen Tunnel, Aussichtsturm und Bauernhof.
+  - Hohendorf-Hintertupfingen: Haltepunkt an der Fachwerkbrücke, KH mit Landeplatz, Burgruine auf dem Burgberg.
+  - Holzhausen: Bahnhof (Gleis 1–5, Gütergleise), Stadttor, Wasserturm, Sägewerk.
+  - Hohendorf-Neuenfeld (untere Ebene): Feuerwache 2 mit THW, Haltepunkt, Tankstelle, Ferienpark. Mit Hohendorf über die Hochstraße (Rampe) verbunden.
+- Die Einsatzorte nennen den jeweiligen Ortsteil. Das Sägewerk liegt jetzt in Holzhausen.
+
 Version 7.70:
 - Hohendorf: Das NEF Rettung Hohendorf 03/82-01 am KH ist laut Nutzerangabe geländegängig. Das gilt auch für bestehende Spielstände.
 
