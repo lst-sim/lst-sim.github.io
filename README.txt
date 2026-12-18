@@ -1607,6 +1607,22 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.64:
+- Neues Szenario „Leitstelle Hohendorf (Modellbahn)“: fiktiver Ort, auf der Karte bei Buchenbach im Dreisamtal/Höllental (Schwarzwald), damit die Fahrzeiten über echte Straßen laufen. Wachen, Straßen und Einsatzorte sind fiktiv verteilt.
+- Fahrzeuge laut Nutzerangabe, alle Funkrufnamen „Hohendorf“ statt „FR-Land“:
+  - Feuer- und Rettungswache 1: Feuerwehr (ELW, MTW, HLF, LF, DLK, RW, TLF, GW-L1, Kran, WLF mit den AB Atemschutz, DekonP, TEL und Mulde) und ELW Kater.
+  - Wache 1, Rettungsdienst: NEF, RTW, NKTW, KdoW OrgL, RTW Rotkreuz 41/83-01 und ITW Akkon 51/87-01.
+  - Wache 1, DLRG: MZB, GW Drohne, GW Wasserrettung.
+  - KH Hohendorf: NEF und 3 KTW, Funkrufnamen nicht angegeben.
+  - Landeplatz: Christoph 100 („Christoph Schwarzwald“), Polizeihubschrauber Phönix 26, MLF.
+  - Wache 2: LF, DLK, GW-L1, Gefahrgut-Erkunder. THW: MZF, 2 LKW, GKW, MZB, GW Taucher.
+  - Polizei: 6 FuStW und 1 ELW. LNA privat wie in Friesland.
+- Bundeswehr-Truppenübungsplatz (Sanitätsfahrzeug, als RTW angenommen, und TLF): nur auf Anfrage, über „Nachbar-LK“.
+- Kliniken: KH Hohendorf (Grundversorgung) und Universitätsklinikum Freiburg (Maximalversorgung).
+- Eigene Einsätze zur Umgebung: Personenunfall am Bahnhof, Bahnübergang, Zugentgleisung (MANV), Tunnelbrand, Oberleitung, Rangierunfall, Fahrgast im ICE, Wanderer/Kletterer an der Burgruine, Mountainbiker, Sägewerk (Säge, Holzpolter, Spänebunker), Lkw in den Serpentinen, Glatteis, Gefahrgut am Containerterminal, Kohlehafen, Baustelle, Bauernhof, Böschungsbrand, Steinschlag, Aussichtsturm, Camping, Bundeswehr. Sie machen gut ein Drittel der Übungsnotrufe aus. Küsten- und Friesland-Fälle (Watt, Kite, Wilhelmshaven usw.) kommen hier nicht vor.
+- Straßen und Orte von Hohendorf werden ohne Internetsuche erkannt (Einsatzadresse und Kartensuche).
+- Das Szenario tauscht keine Hubschrauber mit den anderen Szenarien aus.
+
 Version 7.63:
 - „Fahrzeuge bearbeiten“ (Aktuell zugeordnete Rettungsmittel): Fahrzeuge mit Status 1 oder 2 werden bei alarmierten Einsätzen ebenfalls ausgeblendet; oben steht „N Fahrzeuge wieder frei (Status 1/2) – ausgeblendet“.
 

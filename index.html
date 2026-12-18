@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.63</span>
+  <span id="versionTag" class="tb-ver">v7.64</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1337,6 +1337,91 @@ function regionDefaultsNN(){
  return {units:[...fri,...reg,...regionAbUnits(REGION_NN,980000),...regionPolice(REGION_NN,995000)],aao:DEFAULTS_FRI_WHV.aao,ivena:DEFAULTS_FRI_WHV.ivena,neighborUnits:[]};
 }
 const DEFAULTS_NN=regionDefaultsNN();
+// ═══ v7.64: Szenario „Hohendorf“ – Modellbahn-Anlage von Jonathan ═══════════════════════════════
+// Fiktiver Ort, auf der Karte ins Dreisamtal/Höllental (Gemeinde Buchenbach, Schwarzwald) gelegt, damit
+// Fahrwege über echte Straßen berechnet werden. Ortsmitte = Buchenbach laut Wikipedia (47.96083, 8.00944);
+// alle Wachen, Straßen und Einsatzorte darum herum sind FIKTIV verteilt. Fahrzeuge laut Nutzerangabe.
+const HOH_C=[47.96083,8.00944];
+const HOH_POI={
+ bahnhof:["am Bahnhof Hohendorf",47.9600,8.0080,"Bahnhof Hohendorf"],
+ bw:["im Betriebswerk Hohendorf (Lokschuppen und Drehscheibe)",47.9590,8.0010,"Betriebswerk Hohendorf"],
+ terminal:["am Containerterminal Hohendorf",47.9585,8.0150,"Containerterminal Hohendorf"],
+ hafen:["am Kohlehafen Hohendorf (Kohlekran und Binnenschiff-Anleger)",47.9570,8.0120,"Kohlehafen Hohendorf"],
+ saege:["im Sägewerk Hohendorf",47.9640,8.0020,"Sägewerk Hohendorf"],
+ burg:["an der Burgruine oberhalb von Hohendorf",47.9520,8.0230,"Burgruine Hohendorf"],
+ turm:["am Aussichtsturm auf dem Hohendorfer Berg",47.9680,7.9980,"Aussichtsturm Hohendorf"],
+ tunnel:["am Hohendorfer Tunnel (Bahnstrecke)",47.9500,8.0300,"Hohendorfer Tunnel"],
+ bruecke:["an der Eisenbahnbrücke Hohendorf",47.9545,8.0080,"Eisenbahnbrücke Hohendorf"],
+ bue:["am Bahnübergang Mühlenweg in Hohendorf",47.9630,8.0060,"Bahnübergang Mühlenweg"],
+ serp:["auf der Hochstraße (Serpentinen) oberhalb vom Containerterminal",47.9560,8.0250,"Hochstraße Hohendorf"],
+ bau:["auf der Baustelle im Neubaugebiet Hohendorf",47.9650,8.0160,"Baustelle Neubaugebiet"],
+ hof:["auf dem Bauernhof am Ortsrand von Hohendorf",47.9665,8.0060,"Bauernhof Hohendorf"],
+ camping:["auf dem Campingplatz Hohendorf",47.9625,7.9985,"Campingplatz Hohendorf"],
+ stw:["am Stellwerk Hohendorf",47.9595,8.0110,"Stellwerk Hohendorf"],
+ tankst:["an der Tankstelle Hohendorf",47.9615,8.0150,"Tankstelle Hohendorf"],
+ trueb:["auf dem Truppenübungsplatz Hohendorf (Bundeswehr)",47.9720,8.0300,"Truppenübungsplatz Hohendorf"],
+ wald:["im Wald am Hohendorfer Berg",47.9530,8.0150,"Wald am Hohendorfer Berg"]};
+function hohLoc(k,kind){const p=HOH_POI[k];return {kind:kind||"road",text:p[0],addr:p[3]+", Hohendorf",town:"Hohendorf",lat:p[1],lng:p[2],facility:p[3],...(kind==="water"?{water:true}:{})}}
+const HOH_SRC="Nutzerangabe (Modellbahn Hohendorf, Dez. 2026) – Standort fiktiv";
+const HOH_W1=[47.9618,8.0125], HOH_KH=[47.9575,8.0040], HOH_LP=[47.9572,8.0050], HOH_W2=[47.9555,8.0175], HOH_POL=[47.9612,8.0112], HOH_BW=[47.9720,8.0300];
+const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
+ areaText:"Leitstelle Hohendorf – fiktiver Ort im Schwarzwald (Höllental): Bahnknoten mit Bahnhof, Stellwerk, Betriebswerk mit Drehscheibe, Containerterminal, Kohlehafen mit Binnenschiffen, Sägewerk mit Holzlager, Eisenbahnbrücke und Bahntunnel; steile Berge mit Wald, Felsen, Burgruine und Aussichtsturm, Serpentinen-Hochstraße, Bundeswehr-Truppenübungsplatz auf dem Berg. Viele Züge (ICE, Regionalzüge, Güterzüge).",
+ areas:[{k:"hoh",label:"Hohendorf",district:"Hohendorf",rm:3}],
+ stations:[
+  ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Feuerwehr","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße 1, Hohendorf (fiktiv)",HOH_SRC,1,"",[
+    ["Florian Hohendorf 01/11-01","ELW","Einsatzleitwagen"],["Florian Hohendorf 01/17-01","MTW","Mannschaftstransport"],
+    ["Florian Hohendorf 01/48-01","HLF","HLF"],["Florian Hohendorf 01/47-01","LF","LF"],["Florian Hohendorf 01/30-01","DLK","DLK 23"],
+    ["Florian Hohendorf 01/52-01","RW","Rüstwagen"],["Florian Hohendorf 01/27-01","TLF","TLF"],["Florian Hohendorf 01/50-01","GW-L1","GW-L1"],
+    ["Florian Hohendorf 01/53-01","FwK","Feuerwehrkran"],["Florian Hohendorf 01/67-01","WLF","Wechsellader"],
+    ["Kater Hohendorf 11/11-01","ELW","ELW Katastrophenschutz"]]],
+  ["Feuer- und Rettungswache 1 Hohendorf (Rettungsdienst)","Rettungsdienst","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße 1, Hohendorf (fiktiv)",HOH_SRC,1,"",[
+    ["Florian Hohendorf 01/82-01","NEF","Notarzt"],["Florian Hohendorf 01/83-01","RTW","Notfallrettung"],["Florian Hohendorf 01/93-01","NKTW","Notfall-Krankentransport"],
+    ["Florian Hohendorf 01/08-01","OrgL","Organisatorischer Leiter Rettungsdienst (KdoW)"],
+    ["Rotkreuz Hohendorf 41/83-01","RTW","Notfallrettung (DRK)"],["Akkon Hohendorf 51/87-01","ITW","Intensivtransport (Johanniter)"]]],
+  ["Feuer- und Rettungswache 1 Hohendorf (DLRG)","DLRG","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße 1, Hohendorf (fiktiv)",HOH_SRC,1,"",[
+    ["Pelikan Hohendorf 71/78-01","MZB","Mehrzweckboot"],["Pelikan Hohendorf 71/19-01","GW Drohne","Drohne, Lageerkundung"],["Pelikan Hohendorf 71/58-01","GW Wasserrettung","Wasserrettung"]]],
+  ["KH Hohendorf (Rettungsdienst)","Rettungsdienst","Hohendorf",HOH_KH[0],HOH_KH[1],"Am Krankenhaus 1, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen nicht angegeben",1,"",[
+    ["NEF KH Hohendorf","NEF","Notarzt"],["KTW KH Hohendorf 1","KTW","Krankentransport"],["KTW KH Hohendorf 2","KTW","Krankentransport"],["KTW KH Hohendorf 3","KTW","Krankentransport"]]],
+  ["Landeplatz KH Hohendorf (Feuerwehr)","Feuerwehr","Hohendorf",HOH_LP[0],HOH_LP[1],"Am Krankenhaus, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufname nicht angegeben",1,"",[
+    ["MLF Landeplatz Hohendorf","LF","MLF (Brandschutz Hubschrauberlandeplatz)"]]],
+  ["Feuerwache 2 Hohendorf","Feuerwehr","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC,1,"",[
+    ["Florian Hohendorf 02/47-01","LF","LF"],["Florian Hohendorf 02/30-01","DLK","DLK 23"],["Florian Hohendorf 02/50-01","GW-L1","GW-L1"],["Florian Hohendorf 02/71-01","ErkKW","Gefahrgut-Erkunder"]]],
+  ["THW Hohendorf (Wache 2)","THW","Hohendorf",HOH_W2[0],HOH_W2[1],"Talstraße 40, Hohendorf (fiktiv)",HOH_SRC+" · Funkrufnamen nicht angegeben",1,"",[
+    ["THW Hohendorf MZF","MZF","Mehrzweckfahrzeug"],["THW Hohendorf LKW 1","LKW","Logistik"],["THW Hohendorf LKW 2","LKW","Logistik"],
+    ["THW Hohendorf GKW","GKW","Technische Hilfe (GKW)"],["THW Hohendorf MZB","MZB","Mehrzweckboot"],["THW Hohendorf GW Taucher","GW Taucher","Tauchen"]]]],
+ towns:[["Hohendorf",HOH_C[0],HOH_C[1],"hoh",1],...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
+ streets:[["Bahnhofstraße",47.9602,8.0090],["Hauptstraße",47.9610,8.0100],["Rathausplatz",47.9612,8.0112],["Kirchweg",47.9625,8.0085],["Lindenweg",47.9635,8.0110],
+   ["Mühlenweg",47.9590,8.0060],["Schulstraße",47.9620,8.0140],["Waldstraße",47.9645,8.0045],["Am Wasserturm",47.9598,8.0035],["Sägewerkstraße",47.9638,8.0030],
+   ["Burgweg",47.9560,8.0200],["Bergstraße",47.9575,8.0220],["Talstraße",47.9585,8.0130],["Am Hafen",47.9572,8.0125],["Turmstraße",47.9660,8.0000],["Im Neubaugebiet",47.9652,8.0165],["Am Krankenhaus",HOH_KH[0],HOH_KH[1]]],
+ roads:[["auf der Talstraße in Hohendorf","Talstraße, Hohendorf",47.9585,8.0130],["auf der Hauptstraße in Hohendorf","Hauptstraße, Hohendorf",47.9610,8.0100],
+   ["auf der Bergstraße oberhalb von Hohendorf, in den Serpentinen","Bergstraße, Hohendorf",47.9575,8.0220],["auf der Hochstraße am Containerterminal","Hochstraße, Hohendorf",47.9560,8.0250],
+   ["auf der Straße zum Truppenübungsplatz, oben am Berg","Straße zum Truppenübungsplatz, Hohendorf",47.9700,8.0260],["auf der Waldstraße Richtung Aussichtsturm","Waldstraße, Hohendorf",47.9660,8.0010]],
+ water:[["im Kohlehafen Hohendorf, an der Kaimauer",47.9570,8.0120,"Hohendorf"],["am Hohenbach unter der Eisenbahnbrücke",47.9545,8.0080,"Hohendorf"],["am Löschteich beim Sägewerk",47.9642,8.0015,"Hohendorf"]],
+ police:[["Hohendorf",HOH_POL[0],HOH_POL[1],6,""]],
+ abs:[["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Atemschutz","AB-Atemschutz","Abrollbehälter Atemschutz – wird vom WLF der Wache gebracht",HOH_SRC],
+   ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-DekonP","AB-DekonP","Abrollbehälter Dekontamination Personen – wird vom WLF der Wache gebracht",HOH_SRC],
+   ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-TEL","AB-TEL","Abrollbehälter Technische Einsatzleitung – wird vom WLF der Wache gebracht",HOH_SRC],
+   ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Mulde","AB-Mulde","Abrollbehälter Mulde – wird vom WLF der Wache gebracht",HOH_SRC]],
+ // Bundeswehr (Truppenübungsplatz): nur auf Anfrage – läuft wie eine Nachbar-Leitstelle
+ nbMap:{Bundeswehr:"bw"},
+ neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Sanitätsfahrzeug",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",skills:"Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",verified:HOH_SRC+" · Fahrzeugtyp angenommen (RTW)",address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]},
+   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]}],
+ nbPlaces:[],
+ out:[["Freiburg",47.9990,7.8421],["Titisee-Neustadt",47.9123,8.2138],["Kirchzarten",47.9644,7.9534]],
+ corhelper:true,
+ plates:[["FR",7],["EM",1],["VS",1],["LÖ",0.6],["WT",0.5],["OG",0.5],["S",0.3],["B",0.1]]};
+const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
+ const units=[...regionBuildUnits(R,70000),...regionAbUnits(R,70400),...regionPolice(R,70300),
+  {id:70350,name:"ELW Polizei Hohendorf",opta:"Polizei Hohendorf – ELW",type:"ELW",org:"Polizei",location:"Hohendorf",district:"Hohendorf",homeLat:HOH_POL[0],homeLng:HOH_POL[1],fixedLocation:true,status:"1",crew:"2",skills:"Einsatzleitwagen Polizei",verified:HOH_SRC},
+  {id:70360,name:"Phönix 26",opta:"Phönix 26",type:"PHub",org:"Polizei",location:"Landeplatz KH Hohendorf",district:"Hohendorf",homeLat:c[0],homeLng:c[1],fixedLocation:true,status:"2",crew:"3",skills:"Polizeihubschrauber (Suche, Wärmebild, Lageerkundung)",verified:HOH_SRC},
+  {id:70370,name:"Christoph 100",opta:"Christoph 100",type:"RTH",org:"Luftrettung",location:"Landeplatz KH Hohendorf",district:"Hohendorf",homeLat:c[0],homeLng:c[1]+0.0003,fixedLocation:true,status:"2",crew:"3",skills:"Notarzt, Luftrettung – „Christoph Schwarzwald“",verified:HOH_SRC},
+  {id:70380,name:"LNA 1",opta:"LNA Hohendorf 1",type:"LNA",org:"Rettungsdienst",location:"Hohendorf",district:"Hohendorf",status:"2",crew:"1",skills:"Leitender Notarzt (Privat-PKW, nicht ortbar)",verified:"Übungsannahme wie in Friesland"},
+  {id:70381,name:"LNA 2",opta:"LNA Hohendorf 2",type:"LNA",org:"Rettungsdienst",location:"Hohendorf",district:"Hohendorf",status:"2",crew:"1",skills:"Leitender Notarzt (Privat-PKW, nicht ortbar)",verified:"Übungsannahme wie in Friesland"}];
+ const ivena=[
+  {id:140,name:"KH Hohendorf",place:"Hohendorf",area:"Leitstelle Hohendorf",status:"grün",note:"Modellbahn – Grundversorgung, Hubschrauberlandeplatz",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin"],lat:HOH_KH[0],lng:HOH_KH[1]},
+  {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
+ return {units,aao:DEFAULTS_FRI_WHV.aao,ivena,neighborUnits:R.neighborUnits()};
+})();
 const SCENARIOS={
  "fri-whv":{label:"Friesland / Wilhelmshaven",storageKey:"dlrg-jet-v3-2",defaults:DEFAULTS_FRI_WHV},
  // v6.78: wie Fri/WHV, aber „klassisch“: ohne AEF, ohne KV-Dienst (116 117), Abfrage nach X-ABCDE ohne Leitsymptome,
@@ -1348,6 +1433,8 @@ const SCENARIOS={
  "nn":{label:"RLS Niedersachsen-Nord (FRI · WHV · AUR · LER · WTM · EMD · OL · DEL · WST · CLP · BRA)",storageKey:"dlrg-jet-nn",defaults:DEFAULTS_NN,region:REGION_NN,center:[53.25,7.95]},
  // v6.85: GOL mit den Bereichen Stadt Oldenburg, LK Oldenburg, Delmenhorst, Ammerland, Cloppenburg, Wesermarsch – ohne KV-Dienst (kein ÄBD hinterlegt)
  "gol":{label:"GOL – Großleitstelle Oldenburger Land (OL · DEL · WST · CLP · BRA)",storageKey:"dlrg-jet-gol",defaults:DEFAULTS_GOL,region:REGION_GOL,center:[53.08,8.12],flags:{noKv:true}},
+ // v7.64: Modellbahn-Anlage – fiktiver Ort Hohendorf im Schwarzwald (eigene Fahrzeuge, KH, Hubschrauber, Bundeswehr auf Anfrage)
+ "hohendorf":{label:"Leitstelle Hohendorf (Modellbahn)",storageKey:"dlrg-jet-hoh",defaults:DEFAULTS_HOH,region:REGION_HOH,center:[47.9608,8.0094],isolated:true,flags:{noKv:true}},
  "bremen":{label:"Übung Bremen",storageKey:"dlrg-jet-v3-2-bremen",defaults:DEFAULTS_BREMEN},
  "uebung2":{label:"Übung 2",storageKey:"dlrg-jet-v3-2-uebung2",defaults:DEFAULTS_UEBUNG2}
 };
@@ -1942,6 +2029,7 @@ if(!db.heliV734){db.heliV734=true;try{const names=new Set((db.units||[]).map(u=>
 // in dieses Szenario übernehmen – einmal je Name; danach hier gelöschte Maschinen kommen nicht wieder.
 function heliSyncFromOtherScenarios(){try{
  if(IS_MONITOR)return 0;
+ if(REGION&&REGION.isolated)return 0; // v7.64: Hohendorf (fiktiv) tauscht keine Hubschrauber mit anderen Szenarien
  db.heliSyncSeen=Array.isArray(db.heliSyncSeen)?db.heliSyncSeen:[];
  const seen=new Set(db.heliSyncSeen), have=new Set((db.units||[]).map(u=>u.name)), ids=new Set((db.units||[]).map(u=>String(u.id)));
  (db.units||[]).filter(u=>u.org==="Luftrettung").forEach(u=>seen.add(u.name));
@@ -1949,7 +2037,7 @@ function heliSyncFromOtherScenarios(){try{
  let n=0;
  // v7.42: neue Standard-Hubschrauber (z. B. Christoph Weser) zuerst, dann die anderen Szenarien
  const srcs=[{units:heliUnitsAll().filter(u=>["Christoph Weser","Northern 10","Northern Hoist 4"].includes(u.name)),stationsCustom:[]}]; // nur neu hinzugekommene Standardmaschinen
- for(const sc of Object.values(SCENARIOS)){const k=sc&&sc.storageKey; if(!k||k===KEY)continue;
+ for(const sc of Object.values(SCENARIOS)){const k=sc&&sc.storageKey; if(!k||k===KEY||sc.isolated)continue;
    try{const r=lsGet(k); const o=r?JSON.parse(r):null; if(o)srcs.push(o)}catch(e){}}
  for(const o of srcs){
    if(!o||!Array.isArray(o.units))continue;
@@ -2238,7 +2326,7 @@ function karte(){ // v6.00: Karte füllt die ganze Seite, Steuerung als Leiste a
       <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
         <b style="font-size:17px">🗺️ Einsatzkarte</b>
         ${c?`<span class="status s2">Einsatz #${c.id}</span>`:""}
-        <input id="mapQuery" placeholder="Ort suchen (nur ansehen), z. B. Dangast Strand" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')searchMap()">
+        <input id="mapQuery" placeholder="Ort suchen (nur ansehen), z. B. ${REGION&&REGION.fictional?"Sägewerk Hohendorf":"Dangast Strand"}" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')searchMap()">
         <button class="primary" onclick="searchMap()">🔎 Suchen</button>
         <span id="karteStagingBtns" style="display:contents">${karteStagingBtnsHTML(c)}</span>
         <span id="rcBtns" style="display:contents">${rcBtnsHTML()}</span>
@@ -2979,6 +3067,7 @@ async function searchMap(){
   if(!q)return;
   const box=document.getElementById("mapResults");
   box.innerHTML='<div class="muted">Suche …</div>';
+  {const f=fictGeocode(q);if(f){window._mapSearchResults=[{lat:f[0],lon:f[1],display_name:`${f[2]}, ${REGION.fictTown} (fiktiv)`}];chooseMapResult(0);return}} // v7.64
   try{
     const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=de&q=${encodeURIComponent(q)}`;
     const res=await fetch(url,{headers:{"Accept":"application/json"}});
@@ -3829,6 +3918,7 @@ function rcAutobahnen(){
  if(/bremen/.test(sc))return ["A1","A27","A28","A281"];
  if(REGION&&REGION.id==="gol")return ["A28","A29","A1","A293"];
  if(REGION&&REGION.id==="of")return ["A28","A31","A29"];
+ if(REGION&&REGION.id==="hoh")return ["A5"]; // v7.64
  return ["A28","A29","A31","A1","A27"];
 }
 async function rcFetchLive(){
@@ -4424,7 +4514,7 @@ function rmKtTick(){
  return ch;
 }
 function rmIvenaHistory(fromT,toT){
- const hs=(db.ivena||[]).filter(h=>!h.hbo&&/LST Friesland|GOL|KRLS Ostfriesland/.test(h.area||"")&&hospitalPointOf(h));
+ const hs=(db.ivena||[]).filter(h=>!h.hbo&&/LST Friesland|GOL|KRLS Ostfriesland|Leitstelle Hohendorf/.test(h.area||"")&&hospitalPointOf(h));
  const RMIS=[["331",3],["421",2],["311",3],["272",3],["273",2],["329",3],["322",2],["414",1],["353",2],["214",2],["224",2],["412",1],["393",1],["435",1],["325",1],
    ["536",0.4],["545",0.2],["551",0.4],["512",0.3],["513",0.2],["711",0.6],["713",0.4],["721",0.2],["731",0.3],["732",0.2],["432",0.3]]; // v5.87: seltenere Fachrichtungen
  const pickRmi=()=>{let t=RMIS.reduce((x,y)=>x+y[1],0)*Math.random();for(const [r,w] of RMIS){t-=w;if(t<=0)return r}return "329"};
@@ -5459,7 +5549,7 @@ function renderVehicleFeedbackBadges(c){
 }
 const NEIGHBOR_LEITSTELLE=REGION&&REGION.nbMap?REGION.nbMap:{Wittmund:"ostfriesland",Leer:"ostfriesland",Aurich:"ostfriesland",Ammerland:"gol",Wesermarsch:"gol","Oldenburg (Stadt)":"gol","Oldenburg (Land)":"gol"};
 // v6.79: Namen der Nachbar-Leitstellen [kurz, lang, Knopf]
-const NB_LST_NAMES={ostfriesland:["KRLS Ostfriesland","Leitstelle Ostfriesland (Wittmund)","Ostfriesland"],gol:["GOL","Großleitstelle Oldenburger Land (GOL)","GOL"],friwhv:["LST Friesland-Wilhelmshaven","Leitstelle Friesland-Wilhelmshaven (Jever)","Friesland-WHV"]};
+const NB_LST_NAMES={ostfriesland:["KRLS Ostfriesland","Leitstelle Ostfriesland (Wittmund)","Ostfriesland"],gol:["GOL","Großleitstelle Oldenburger Land (GOL)","GOL"],friwhv:["LST Friesland-Wilhelmshaven","Leitstelle Friesland-Wilhelmshaven (Jever)","Friesland-WHV"],bw:["Bundeswehr TrÜbPl","Bundeswehr – Truppenübungsplatz Hohendorf","Bundeswehr"]};
 function nbLstNm(kind,i=0){return (NB_LST_NAMES[kind]||NB_LST_NAMES.gol)[i]}
 function nearestOwnUnitKm(call){
  // Kürzeste Entfernung eines FREIEN eigenen RTW/NEF (Status 1 oder 2) zum Einsatzort.
@@ -6986,6 +7076,7 @@ function isOutOfJurisdiction(r){
  if(!addr)return false;
  const city=(addr.city||addr.town||addr.municipality||"").toLowerCase();
  const area=dispatchArea(); // v5.75
+ if(REGION&&REGION.fictional)return false; // v7.64: fiktives Szenario – alles in der Umgebung gehört dazu
  if(REGION)return !regionDistrictOfAddr(addr); // v6.89: Kreis/kreisfreie Stadt eindeutig aus der Adresse
  // v6.91: alle Szenarien klar eingegrenzt (Landkreis bzw. kreisfreie Stadt aus der OSM-Adresse)
  const nm=x=>String(x||"").replace(/^(Landkreis|Kreis|Stadt|Freie Hansestadt)\s+/i,"").replace(/\s*\(.*?\)\s*$/,"").trim().toLowerCase();
@@ -7014,6 +7105,7 @@ function nominatimLooksLikeWater(r,lat,lng){
 }
 // v7.56: Adresssuche je Szenario – nicht mehr pauschal „Landkreis Friesland“ (GOL, Ostfriesland, Niedersachsen-Nord, Bremen …)
 function scAreaText(){
+ if(REGION&&REGION.areaText)return REGION.areaText; // v7.64
  if(REGION)return `${REGION.label} (${REGION.areas.map(a=>a.district).join(", ")})`;
  const cs=CUSTOM_SC_EARLY()&&SCENARIOS[currentScenarioId].custom; if(cs&&cs.district)return `Landkreis ${cs.district}`;
  if(currentScenarioId==="bremen")return "Stadt Bremen";
@@ -7022,7 +7114,8 @@ function scAreaText(){
 }
 function geoQ(q){
  q=String(q||"").trim();
- if(/niedersachsen|deutschland|bremen\b/i.test(q))return q;
+ if(/niedersachsen|baden-württemberg|deutschland|bremen\b/i.test(q))return q;
+ if(REGION&&REGION.geoSuffix)return `${q}, ${REGION.geoSuffix}`;
  if(REGION)return `${q}, Niedersachsen, Deutschland`;
  const cs=CUSTOM_SC_EARLY()&&SCENARIOS[currentScenarioId].custom; if(cs&&cs.district)return `${q}, ${cs.district}, Deutschland`;
  if(currentScenarioId==="bremen")return `${q}, Bremen, Deutschland`;
@@ -7038,8 +7131,18 @@ function geoViewbox(){
    return `&viewbox=${(Math.min(...lo)-0.1).toFixed(3)},${(Math.max(...la)+0.1).toFixed(3)},${(Math.max(...lo)+0.1).toFixed(3)},${(Math.min(...la)-0.1).toFixed(3)}`;
  }catch(e){return ""}
 }
+// v7.64: fiktiver Ort (Hohendorf) – Straßen und Einsatzorte aus der Szenario-Liste
+function fictGeocode(address){
+ if(!(REGION&&REGION.streets))return null;
+ const n=x=>String(x||"").toLowerCase().replace(/ß/g,"ss").replace(/str\./g,"strasse").replace(/[^a-z0-9äöü]+/g," ").trim(), a=" "+n(address)+" ";
+ const cand=[...REGION.streets.map(s=>[s[0],s[1],s[2]]),...(REGION.towns||[]).map(t=>[t[0],t[1],t[2]])].sort((x,y)=>n(y[0]).length-n(x[0]).length);
+ for(const [nm,la,lo] of cand){const k=n(nm).replace(/\bhohendorf\b/,"").trim();if(k&&a.includes(" "+k+" "))return [la,lo,nm]}
+ if(a.includes(" "+n(REGION.fictTown)+" "))return [REGION.towns[0][1],REGION.towns[0][2],REGION.fictTown];
+ return null;
+}
 async function geocodeIncidentAddress(address){
  if(!address || address.trim().length<3)return false;
+ {const f=fictGeocode(address);if(f){const c=db.currentCall;c.lat=f[0];c.lng=f[1];c.geocodedAddress=`${address} (${f[2]})`;c.locationIsWater=false;c.outOfJurisdiction=false;return true}}
  try{
    const q=encodeURIComponent(geoQ(address));
    const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=de${geoViewbox()}&q=${q}`,{headers:{"Accept":"application/json"}});
@@ -9837,7 +9940,7 @@ async function orglPickStaging(c,u){
  save();
 }
 // Hubschrauber landen nur auf freien Flächen
-function isAirUnit(u){return !!u&&(["RTH","ITH","KTH"].includes(u.type)||u.org==="Luftrettung")}
+function isAirUnit(u){return !!u&&(["RTH","ITH","KTH","PHub"].includes(u.type)||u.org==="Luftrettung")} // v7.64: + Polizeihubschrauber
 // v5.93: Landeplätze für Hubschrauber.
 // Fläche je Hubschrauber 25 × 25 m = 625 m² (4 Hubschrauber ≥ 2500 m²). Reicht keine einzelne Fläche,
 // werden mehrere Landeplätze genutzt. Absicherung je Landeplatz: ab 2 Hubschraubern 1 LF, ab 5 2 LF, ab 8 3 LF …
@@ -15455,7 +15558,11 @@ async function simReverse(sim){
  }catch(e){}
 }
 // v6.79: Einsatzort in einem Ort der Region – Straße per Rückwärtssuche (OSM), bis dahin Ortsname
-function regionSimLoc(kind){const t=pick(regionTownPool());const r=kind==="road"?0.012:0.005;const lat=t[1]+rnd(-r,r),lng=t[2]+rnd(-r*1.6,r*1.6);
+function regionSimLoc(kind){
+ if(REGION&&REGION.streets){const T=REGION.fictTown; // v7.64: fiktiver Ort – Straßen aus der Szenario-Liste, keine Rückwärtssuche
+   if(kind==="road"){const r=pick(REGION.roads);return {kind,text:r[0],addr:r[1],town:T,lat:r[2]+rnd(-0.0015,0.0015),lng:r[3]+rnd(-0.002,0.002)}}
+   const st=pick(REGION.streets),no=rint(1,40);return {kind,text:`${st[0]} ${no} in ${T}`,addr:`${st[0]} ${no}, ${T}`,town:T,lat:st[1]+rnd(-0.0012,0.0012),lng:st[2]+rnd(-0.0018,0.0018)}}
+ const t=pick(regionTownPool());const r=kind==="road"?0.012:0.005;const lat=t[1]+rnd(-r,r),lng=t[2]+rnd(-r*1.6,r*1.6);
  return {kind,text:kind==="road"?`auf der Straße bei ${t[0]}`:`hier in ${t[0]}`,addr:t[0],town:t[0],lat,lng,custom:true}}
 function simAreaPool(list,key){const a=dispatchArea();if(a==="beide")return list;const f=list.filter(x=>areaOfText(x[key])===a);return f.length?f:list}
 function simHomeLoc(){if(CUSTOM_SC)return csSimLoc("home");if(REGION)return regionSimLoc("home");const t=pick(simAreaPool(SIM_TOWNS,"t"));const st=pick(t.s);const no=rint(1,48);const off=()=>rnd(-0.004,0.004);return {kind:"home",text:`${st} ${no} in ${t.t}`,addr:`${st} ${no}, ${t.t.split("-")[0]}`,town:t.t,lat:t.c[0]+off(),lng:t.c[1]+off(),geo:true}}
@@ -16944,6 +17051,167 @@ const KV_SIM_CASES_V663=[
    kv:{soll:["hausbesuch"],why:"alt, bettlägerig, stabil – Hausbesuch (auf Austrocknung achten)."}}}}
 ].map(x=>({...x,num:"116117",get w(){return x.wf()}}));
 SIM_CASES.push(...SIM_CASES_V663,...KV_SIM_CASES_V663);
+// v7.64: Einsätze nur im Szenario Hohendorf (Modellbahn): Bahn, Berge, Sägewerk, Hafen, Bundeswehr
+const HOH_SIM_CASES=[
+ {id:"hoh_pu_zug",only:"hoh",w:1.2,num:"112",loc:"road",fixedLoc:hohLoc("bahnhof"),mk:()=>{const p=simPerson("m"),age=rint(18,70);return {rel:"ein Mann",caller:simPerson(),patient:p,age,passerby:true,panic:true,
+   open:["Hilfe! Hier ist gerade jemand vom Zug erfasst worden, am Bahnhof Hohendorf!"],
+   event:"Ein Mann ist am Bahnsteigende ins Gleis gestiegen, und der Güterzug hat ihn erwischt. Er liegt neben dem Gleis, unter dem Wagen kann ich nichts sehen. Der Zug steht jetzt.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"1",x:"Ja",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"schwere Beinverletzung, blutet stark",psy:"Nein",danger:"ja"},
+   trappedText:"Er liegt halb unter dem letzten Wagen, ein Bein steckt da drunter!",
+   onset:"Gerade eben!",hist:"Ich kenn ihn nicht.",danger:"Auf dem Nachbargleis fahren noch Züge, und oben ist die Oberleitung!",
+   extra:["Der Lokführer ist ausgestiegen und ganz weiß im Gesicht.","Ist das Gleis gesperrt? Gleich kommt doch der ICE!","Er stöhnt, er lebt noch!"]}}},
+ {id:"hoh_bue",only:"hoh",w:1,num:"112",loc:"road",fixedLoc:hohLoc("bue"),mk:()=>{const p=simPerson(),age=rint(19,80),n=pick([1,1,2]);return {rel:"die Autofahrerin",caller:simPerson(),patient:p,age,passerby:true,panic:true,
+   open:["Am Bahnübergang Mühlenweg hat ein Zug ein Auto erwischt!"],
+   event:`Die Schranke ging runter, das Auto stand noch auf den Gleisen, und der Regionalzug hat es mitgerissen. Das Auto liegt jetzt auf der Seite neben dem Gleis${n>1?", da sitzen zwei drin":""}.`,
+   f:{event:"Verkehrsunfall",count:String(n+(Math.random()<0.3?1:0)),trapped:String(n),x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"eingeklemmt, Kopfverletzung",psy:"Nein",danger:"ja"},
+   trappedText:"Ja, die Fahrerin kommt nicht raus, das Dach ist eingedrückt!",
+   onset:"Gerade eben, ich stand an der Schranke.",hist:"Weiß ich nicht.",danger:"Der Zug steht etwa 200 Meter weiter. Ob da drin jemand verletzt ist, weiß ich nicht.",
+   extra:["Im Zug stehen die Leute an den Fenstern.","Aus dem Motor tropft was raus.","Die Schranke ist immer noch unten."]}}},
+ {id:"hoh_entgleisung",only:"hoh",w:0.12,num:"112",loc:"road",fixedLoc:hohLoc("bruecke"),mk:()=>{const p=simPerson(),age=rint(19,80),n=rint(12,25);return {rel:"die Fahrgäste",caller:simPerson(),patient:p,age,passerby:false,panic:true,
+   open:["Hier ist ein Zug entgleist, an der Eisenbahnbrücke! Es gibt ganz viele Verletzte!"],
+   event:`Ich sitz im Regionalzug, kurz vor der Brücke hat es einen Riesenknall gegeben, zwei Wagen sind aus dem Gleis gesprungen und stehen schief an der Böschung. Hier sind bestimmt ${n} Verletzte, einige liegen eingeklemmt zwischen den Sitzen.`,
+   f:{event:"Verkehrsunfall",count:String(n),trapped:"3",x:"Ja",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"viele Prellungen, Knochenbrüche, Platzwunden",psy:"Nein",danger:"ja"},
+   trappedText:"Ja, mindestens drei kommen nicht raus, die Sitze sind zusammengeschoben!",
+   onset:"Vor zwei Minuten.",hist:"",danger:"Der letzte Wagen hängt halb über der Böschung zum Bach, und die Oberleitung ist runtergekommen!",
+   extra:["Die Türen gehen nicht auf, wir kommen nur durchs Fenster raus.","Ein Kind schreit nach seiner Mutter.","Wie viele Krankenwagen kommen denn?"]}}},
+ {id:"hoh_tunnelbrand",only:"hoh",w:0.15,num:"112",loc:"road",fixedLoc:hohLoc("tunnel"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:45,fire:true,panic:true,
+   open:["Aus dem Bahntunnel kommt schwarzer Rauch raus, und da steht ein Zug drin!"],
+   event:"Ein Güterzug ist in den Hohendorfer Tunnel gefahren und nicht wieder rausgekommen. Jetzt quillt dicker schwarzer Rauch aus dem Portal. Der Lokführer hat mich vom Handy angerufen, er ist zu Fuß raus, der Zug hat Holz und Kesselwagen geladen.",
+   f:{event:"Feuer / Rauchentwicklung",count:"1",firePeople:"1",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit ungefähr zehn Minuten.",hist:"",inside:"Der Lokführer ist raus, er hustet stark. Sonst war niemand im Zug.",
+   extra:["Der Rauch zieht den Berg hoch Richtung Burgruine.","Auf den Kesselwagen stand irgendwas mit 33 und 1203 – Benzin, glaube ich."]}}},
+ {id:"hoh_oberleitung",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("bw"),mk:()=>{const p=simPerson("m"),age=rint(14,19);return {rel:"mein Kumpel",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Bitte kommen Sie schnell! Mein Kumpel ist auf einen Waggon geklettert und hat einen Schlag gekriegt!"],
+   event:"Wir waren am Betriebswerk, er ist auf einen abgestellten Kesselwagen geklettert für ein Foto, dann hat es geknallt und geblitzt. Er ist runtergefallen und liegt jetzt neben dem Gleis, er hat Brandwunden an der Hand.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"Stromunfall Oberleitung, Verbrennungen Hand und Arm, Sturz ca. 4 m",psy:"Nein",danger:"ja"},
+   onset:"Gerade eben.",hist:"Er ist gesund.",danger:"Die Oberleitung hängt da noch drüber, ich trau mich nicht ran.",
+   extra:["Er riecht verbrannt.","Er sagt, er spürt seinen Arm nicht.","Kriegen wir jetzt Ärger mit der Bahn?"]}}},
+ {id:"hoh_rangierer",only:"hoh",w:0.6,num:"112",loc:"road",fixedLoc:hohLoc("bw"),mk:()=>{const p=simPerson("m"),age=rint(22,60);return {rel:"ein Kollege",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Hier im Betriebswerk ist ein Rangierer zwischen zwei Wagen gekommen!"],
+   event:"Beim Ankuppeln an der Drehscheibe ist mein Kollege zwischen die Puffer gekommen. Wir haben die Lok zurückgesetzt, jetzt liegt er im Gleis und hält sich den Bauch.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Wach / orientiert",e:"Quetschung Bauch und Becken, starke Schmerzen",psy:"Nein",danger:"nein"},
+   onset:"Vor zwei Minuten.",hist:"Nix bekannt.",danger:"Die Lok ist gesichert, der Fahrdienstleiter hat alles gestoppt.",
+   extra:["Er wird immer blasser.","Sollen wir ihn aus dem Gleis rausziehen?","Er sagt, ihm ist kalt."]}}},
+ {id:"hoh_bahnsteig",only:"hoh",w:1.5,num:"112",loc:"home",fixedLoc:hohLoc("bahnhof","home"),mk:()=>{const p=simPerson(),age=rint(55,85);return {rel:"eine Reisende",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hallo, hier am Bahnhof Hohendorf ist eine ältere Frau auf dem Bahnsteig zusammengebrochen."],
+   event:"Sie ist gerade aus dem ICE ausgestiegen und auf der Treppe zur Fußgängerbrücke umgekippt. Sie ist jetzt wieder etwas wach, aber ganz blass und schwitzig.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Bewusstseinsgetrübt",e:"Kollaps, blass, kaltschweißig",psy:"Nein",danger:"nein"},
+   onset:"Vor drei Minuten.",hist:"Sie sagt was von Herz-Tabletten.",danger:"",
+   extra:["Ihr Koffer steht noch auf dem Bahnsteig.","Sie sagt, ihr ist übel.","Hier kommt gleich der nächste Zug rein."]}}},
+ {id:"hoh_zug_herz",only:"hoh",w:0.8,num:"112",loc:"home",fixedLoc:hohLoc("bahnhof","home"),mk:()=>{const p=simPerson("m"),age=rint(50,78);return {rel:"ein Fahrgast",caller:simPerson("w"),patient:p,age,
+   open:["Hier ist die Zugbegleiterin aus dem ICE. Wir haben einen Fahrgast mit Brustschmerzen, wir halten außerplanmäßig in Hohendorf."],
+   event:"Ein Mann in Wagen 5 hat seit zehn Minuten starke Schmerzen in der Brust, die in den linken Arm ziehen. Er schwitzt stark. Wir sind in drei Minuten am Bahnsteig 1 in Hohendorf.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Brustschmerz mit Ausstrahlung in den linken Arm, kaltschweißig",psy:"Nein",danger:"nein"},
+   onset:"Seit zehn Minuten.",hist:"Er hat Bluthochdruck, sagt er.",danger:"",
+   extra:["Wir halten an Gleis 1, Wagen 5 ist ungefähr in der Mitte vom Bahnsteig.","Ein Arzt ist nicht an Bord.","Der Zug muss danach weiter, wie lange brauchen Sie?"]}}},
+ {id:"hoh_wanderer",only:"hoh",w:1.5,num:"112",loc:"road",fixedLoc:hohLoc("burg"),mk:()=>{const p=simPerson(),age=rint(30,75);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,panic:true,
+   open:["Mein Mann ist an der Burgruine vom Felsen abgerutscht!"],
+   event:"Wir sind von der Burgruine den steilen Pfad runter, er ist auf dem nassen Fels ausgerutscht und ungefähr fünf Meter runtergefallen. Er liegt jetzt unten zwischen den Felsen und kann das Bein nicht bewegen.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz ca. 5 m, Unterschenkel verdreht, Schmerzen im Rücken",psy:"Nein",danger:"ja"},
+   onset:"Vor fünf Minuten.",hist:"Nichts.",danger:"Das ist hier ganz steil, ich komm nicht zu ihm runter. Mit dem Auto kommt man hier nicht hoch.",
+   extra:["Der Weg hoch zur Ruine ist nur ein Wanderweg.","Kann ein Hubschrauber hier landen?","Es fängt an zu regnen."]}}},
+ {id:"hoh_mtb",only:"hoh",w:1.2,num:"112",loc:"road",fixedLoc:hohLoc("wald"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("m"),age=rint(16,60);return {rel:"mein Freund",caller:simPerson("m"),patient:p,age,
+   open:["Hallo, mein Kumpel ist mit dem Mountainbike gestürzt, hier oben im Wald am Hohendorfer Berg."],
+   event:"Er ist auf dem Trail über eine Wurzel und kopfüber über den Lenker. Er hatte einen Helm auf, aber das Schlüsselbein steht komisch raus und er war kurz weg.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sturz mit dem Fahrrad, Schlüsselbein, kurz bewusstlos",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Nichts.",danger:"Wir sind auf einem Waldweg, ein Auto kommt bis zur Schranke an der Forststraße.",
+   extra:["Ich kann zur Schranke runterlaufen und einweisen.","Er ist jetzt wieder ganz klar, will aber nicht aufstehen.","Wir haben nur noch wenig Akku."]}}},
+ {id:"hoh_kletterer",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("burg"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson(),age=rint(18,45);return {rel:"meine Kletterpartnerin",caller:simPerson(),patient:p,age,
+   open:["Hallo, wir sind am Kletterfelsen unter der Burgruine, meine Partnerin hängt im Seil und kommt nicht mehr weiter."],
+   event:"Sie ist im Vorstieg gestürzt und gegen den Fels geschlagen, jetzt hängt sie etwa 15 Meter hoch im Seil und kann den Fuß nicht belasten. Ablassen geht nicht, das Seil klemmt.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Sprunggelenk, Prellungen",psy:"Nein",danger:"ja"},
+   trappedText:"Sie hängt in der Wand fest, ich krieg sie nicht runter.",
+   onset:"Seit einer Viertelstunde.",hist:"Nichts.",danger:"Die Wand ist überhängend, man braucht Höhenrettung.",extra:["Sie friert schon.","Ihr Klettergurt drückt sie sehr."]}}},
+ {id:"hoh_saege",only:"hoh",w:1,num:"112",loc:"road",fixedLoc:hohLoc("saege"),mk:()=>{const p=simPerson("m"),age=rint(20,62);return {rel:"ein Kollege",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Schnell, im Sägewerk ist einer mit der Hand in die Kreissäge gekommen!"],
+   event:"Mein Kollege ist an der Besäumsäge abgerutscht, zwei Finger sind fast ab und es blutet ganz stark. Wir drücken ein Handtuch drauf.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Ja",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Teilamputation zwei Finger, starke Blutung",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"Nichts.",danger:"Die Säge ist aus.",
+   extra:["Ein Finger liegt noch auf dem Tisch, was sollen wir damit machen?","Das Handtuch ist schon ganz durch.","Er wird ganz grau im Gesicht."]}}},
+ {id:"hoh_holzpolter",only:"hoh",w:0.7,num:"112",loc:"road",fixedLoc:hohLoc("saege"),mk:()=>{const p=simPerson("m"),age=rint(20,62);return {rel:"ein Arbeiter",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Im Holzlager vom Sägewerk ist ein Stapel Stämme ins Rutschen gekommen, da liegt einer drunter!"],
+   event:"Beim Abladen vom Holzwagen ist der Polter umgefallen. Ein Arbeiter liegt mit den Beinen unter zwei dicken Stämmen. Er ist wach und schreit.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Wach / orientiert",e:"Beine eingeklemmt, Verdacht Oberschenkelbruch",psy:"Nein",danger:"ja"},
+   trappedText:"Ja, beide Beine sind unter den Stämmen, die sind viel zu schwer!",
+   onset:"Gerade eben.",hist:"",danger:"Der Rest vom Stapel ist auch nicht sicher.",
+   extra:["Wir haben einen Radlader hier, sollen wir anheben?","Er sagt, er spürt die Füße nicht mehr."]}}},
+ {id:"hoh_saegebrand",only:"hoh",w:0.6,num:"112",loc:"road",fixedLoc:hohLoc("saege"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:45,fire:true,
+   open:["Im Sägewerk Hohendorf brennt es, der Spänebunker qualmt!"],
+   event:"Aus dem Spänebunker hinter der Halle kommt dicker Rauch, jetzt sieht man auch Flammen. Daneben liegt das ganze Holzlager und die Gleise zur Holzverladung.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit fünf Minuten.",hist:"",inside:"Nein, die Mitarbeiter sind alle draußen.",
+   extra:["Der Wind treibt den Rauch auf die Bahnstrecke.","Auf dem Gleis daneben steht ein Holzzug."]}}},
+ {id:"hoh_lkw_serp",only:"hoh",w:1,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson("m"),age=rint(25,62);return {rel:"der Lkw-Fahrer",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Auf der Hochstraße ist in der Serpentine ein Lkw umgekippt!"],
+   event:"Ein Sattelzug mit Container ist in der engen Kurve oben auf der Hochstraße umgekippt und liegt auf der Seite. Der Fahrer hängt im Gurt im Führerhaus, er redet mit mir.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schmerzen Schulter und Nacken",psy:"Nein",danger:"ja"},
+   trappedText:"Er kommt allein nicht raus, die Tür liegt unten.",
+   onset:"Gerade eben.",hist:"",danger:"Diesel läuft aus und die Straße ist komplett zu. Unten drunter sind die Gleise vom Containerterminal.",
+   extra:["Der Container ist aufgegangen, da liegen Kartons auf der Straße.","Hinten staut sich alles."]}}},
+ {id:"hoh_glatteis",only:"hoh",w:1.2,num:"112",loc:"road",months:[11,12,1,2,3],mk:()=>{const p=simPerson(),age=rint(19,80);return {rel:"der Fahrer",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Hier auf der Bergstraße ist ein Auto auf Glatteis von der Straße gerutscht."],
+   event:"In der Serpentine ist ein Auto auf dem Eis weggerutscht und die Böschung runter, es steht schräg an einem Baum. Der Fahrer winkt aus dem Fenster.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Prellungen, Nackenschmerzen",psy:"Nein",danger:"ja"},
+   onset:"Vor fünf Minuten.",hist:"",danger:"Es ist spiegelglatt, ich hab Angst, dass der Nächste auch abrutscht.",
+   extra:["Das Auto könnte noch weiter runterrutschen.","Hier oben liegt richtig Schnee."]}}},
+ {id:"hoh_container",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("terminal"),mk:()=>{const c=simPerson("m"),p=simPerson("m"),age=rint(22,58);return {rel:"ein Kollege",caller:c,patient:p,age,
+   open:["Hier ist das Containerterminal Hohendorf. Aus einem Tankcontainer läuft was aus, und einem Kollegen ist schlecht."],
+   event:"Beim Umsetzen mit der Portalkranbrücke ist ein Tankcontainer hart aufgesetzt. Jetzt tropft eine Flüssigkeit raus und es riecht stechend. Ein Kollege, der daneben stand, hustet und hat Atemnot.",
+   f:{event:"Technische Hilfeleistung",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"Reizhusten, Atemnot nach Gaseinwirkung",psy:"Nein",danger:"ja"},
+   onset:"Vor fünf Minuten.",hist:"",danger:"Auf der orangen Tafel steht oben 80 und unten 1789 – Salzsäure, glaube ich.",
+   extra:["Wir sind alle raus aus dem Bereich, gegen den Wind.","Der Kollege muss sich übergeben."]}}},
+ {id:"hoh_hafen",only:"hoh",w:0.6,num:"112",loc:"water",fixedLoc:hohLoc("hafen","water"),mk:()=>{const p=simPerson("m"),age=rint(20,60);return {rel:"ein Matrose",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Am Kohlehafen ist ein Mann vom Binnenschiff ins Wasser gefallen!"],
+   event:"Ein Matrose ist beim Festmachen zwischen Schiff und Kaimauer gerutscht und ins Hafenbecken gefallen. Er hält sich an der Leiter fest, aber er kommt nicht hoch, das Wasser ist eiskalt.",
+   f:{event:"Person im Wasser",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"im Wasser, unterkühlt, Schmerzen in der Hüfte",psy:"Nein",danger:"ja"},
+   onset:"Gerade eben.",hist:"",danger:"Das Schiff treibt langsam wieder an die Mauer.",
+   extra:["Wir haben einen Rettungsring runtergeworfen.","Er wird immer langsamer."]}}},
+ {id:"hoh_baustelle",only:"hoh",w:0.8,num:"112",loc:"road",fixedLoc:hohLoc("bau"),mk:()=>{const p=simPerson("m"),age=rint(18,60);return {rel:"ein Bauarbeiter",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Auf der Baustelle im Neubaugebiet ist einer vom Gerüst gefallen!"],
+   event:"Ein Kollege ist am Rohbau vom Gerüst gestürzt, aus dem ersten Stock, ungefähr vier Meter, auf den Schotter. Er liegt auf dem Rücken und stöhnt.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Bewusstseinsgetrübt",e:"Sturz ca. 4 m, Rückenschmerzen, Platzwunde Kopf",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"",danger:"",extra:["Der Bagger steht direkt daneben, wir haben den abgestellt.","Er sagt, er kann die Beine bewegen."]}}},
+ {id:"hoh_kuh",only:"hoh",w:0.6,num:"112",loc:"home",fixedLoc:hohLoc("hof","home"),mk:()=>{const p=simPerson("m"),age=rint(40,80);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
+   open:["Hallo, mein Mann ist auf der Weide von einer Kuh umgerannt worden."],
+   event:"Er wollte ein Kalb holen, die Mutterkuh ist auf ihn los und hat ihn gegen den Zaun gedrückt. Jetzt hat er Schmerzen im Brustkorb und kriegt schlecht Luft.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"Thoraxtrauma, Atemschmerz",psy:"Nein",danger:"ja"},
+   onset:"Vor zehn Minuten.",hist:"Er nimmt Blutverdünner.",danger:"Die Kuh ist noch auf der Weide, die ist ganz aufgeregt.",extra:["Ich hab ihn aus der Weide rausgezogen.","Er wird beim Atmen immer kurzatmiger."]}}},
+ {id:"hoh_boeschung",only:"hoh",w:0.8,num:"112",loc:"road",fixedLoc:hohLoc("bruecke"),months:[4,5,6,7,8,9],peak:[7,8],mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,fire:true,
+   open:["An der Bahnstrecke brennt die Böschung, das zieht den Berg hoch!"],
+   event:"Nach dem Güterzug hat es an mehreren Stellen an der Böschung angefangen zu brennen, wahrscheinlich Funken von den Bremsen. Das Gras ist trocken, das Feuer läuft auf den Wald zu.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit ein paar Minuten.",hist:"",inside:"Nein, da ist niemand.",extra:["Das sind schon bestimmt 50 Meter.","Oben am Hang stehen die ersten Fichten."]}}},
+ {id:"hoh_steinschlag",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,
+   open:["Auf der Hochstraße liegen große Felsbrocken, die sind vom Hang runtergekommen."],
+   event:"Vom Hang über der Hochstraße ist ein Stück Fels abgegangen. Mehrere große Steine liegen auf der Fahrbahn, einer ist auf ein parkendes Auto gefallen, da saß aber keiner drin.",
+   f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Vor einer Viertelstunde.",hist:"",danger:"Da bröckelt noch was nach. Ein paar Steine sind bis runter an die Gleise gerollt.",extra:["Soll ich die Bahn anrufen?"]}}},
+ {id:"hoh_turm",only:"hoh",w:0.7,num:"112",loc:"road",fixedLoc:hohLoc("turm"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("w"),age=rint(55,85);return {rel:"meine Mutter",caller:simPerson(),patient:p,age,
+   open:["Hallo, wir sind oben am Aussichtsturm, meiner Mutter geht es nicht gut."],
+   event:"Sie ist die Treppen vom Aussichtsturm hochgestiegen und hat oben auf der Plattform plötzlich keine Luft mehr gekriegt. Sie sitzt jetzt, ist ganz blass und hat Druck auf der Brust.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Wach / orientiert",e:"Atemnot und Brustdruck nach Belastung",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"Sie hat was am Herzen, sie nimmt Tabletten.",danger:"Die Treppe ist eng und steil, runterlaufen kann sie nicht.",extra:["Bis zum Parkplatz sind es 10 Minuten zu Fuß.","Hier oben ist kaum Netz."]}}},
+ {id:"hoh_camping",only:"hoh",w:0.6,num:"112",loc:"home",fixedLoc:hohLoc("camping","home"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson(),age=rint(20,70);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
+   open:["Hallo, hier ist der Campingplatz Hohendorf, mein Mann hat sich am Gasgrill verbrannt."],
+   event:"Die Gasflasche am Grill hat eine Stichflamme gemacht, er hat Verbrennungen am Arm und im Gesicht. Die Haare sind angesengt.",
+   f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Verbrennungen Unterarm und Gesicht, Blasenbildung",psy:"Nein",danger:"nein"},
+   onset:"Gerade eben.",hist:"Nichts.",danger:"Die Gasflasche ist zu.",extra:["Wir kühlen mit Wasser.","Seine Stimme klingt heiser."]}}},
+ {id:"hoh_bw_soldat",only:"hoh",w:0.5,num:"112",loc:"road",fixedLoc:hohLoc("trueb"),mk:()=>{const p=simPerson("m"),age=rint(19,40);return {rel:"ein Soldat",caller:simPerson("m"),patient:p,age,
+   open:["Hier spricht die Wache vom Truppenübungsplatz Hohendorf. Wir haben einen Verletzten und brauchen zivile Unterstützung."],
+   event:"Bei einer Geländefahrt ist ein Unimog am Hang umgekippt. Ein Soldat ist rausgeschleudert worden und hat eine Beckenverletzung, unser Sanitätsfahrzeug ist schon vor Ort. Wir brauchen einen Notarzt und den Transport.",
+   f:{event:"Verkehrsunfall",count:"1",trapped:"0",x:"Nein",a:"Frei",b:"Normal",c:"Auffällig",d:"Wach / orientiert",e:"Verdacht Beckenfraktur, Schockzeichen",psy:"Nein",danger:"nein"},
+   onset:"Vor zehn Minuten.",hist:"",danger:"Wir holen Sie am Haupttor ab, der Platz ist gesperrt.",extra:["Der Hubschrauber kann bei uns auf der Freifläche landen.","Unser Sanitäter hat einen Zugang gelegt."]}}},
+ {id:"hoh_bw_brand",only:"hoh",w:0.3,num:"112",loc:"road",fixedLoc:hohLoc("trueb"),months:[4,5,6,7,8,9],peak:[7,8],mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,fire:true,
+   open:["Hier ist der Truppenübungsplatz. Wir haben einen Flächenbrand durch Übungsmunition, unser TLF schafft das nicht allein."],
+   event:"Nach einer Schießübung brennt eine größere Fläche Heide und Gestrüpp auf dem Berg, das Feuer läuft Richtung Waldrand. Unsere Bundeswehrfeuerwehr ist mit dem TLF dran.",
+   f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
+   onset:"Seit 20 Minuten.",hist:"",inside:"Nein, die Soldaten sind alle raus.",
+   extra:["Achtung: Im Bereich können noch Blindgänger liegen, nur auf den Wegen fahren!","Wir weisen am Haupttor ein."]}}}
+];
+SIM_CASES.push(...HOH_SIM_CASES);
+// v7.64: Fälle mit only:"…" nur in diesem Szenario; im fiktiven Schwarzwald-Szenario keine Küsten-/Friesland-Fälle
+const HOH_EXCL=/^(whv_|watt_|kite_)|^(tier_schaf|sonnenstich_kind|boat|inkubator_varel|srtw_home)$/;
+function simCaseRegionOk(c){if(c.only)return !!(REGION&&REGION.id===c.only);if(REGION&&REGION.fictional&&HOH_EXCL.test(c.id))return false;return true}
 // Jahreszeiten auch für bestehende Fälle (Annahmen)
 const SIM_SEASON={swimmer:{months:[5,6,7,8,9],peak:[7,8]},boat:{months:[4,5,6,7,8,9,10],peak:[6,7,8]},tier_hund_eis:{months:[11,12,1,2,3]},hitzschlag:{months:[5,6,7,8,9],peak:[7,8]},
  ph_sting:{months:[5,6,7,8,9,10],peak:[7,8]},anaph:{peak:[7,8,9]},paed_krupp:{peak:[10,11,12,1,2,3]},mani_noro:{peak:[11,12,1,2,3]},co_schwer:{peak:[11,12,1,2,3]},
@@ -16962,11 +17230,11 @@ function simMakeCall0(){
  // Krankentransporte (19222) rufen nicht automatisch an – nur Notrufe 112
  const areaOk=c=>!c.fixedLoc||(REGION?(()=>{const k=areaOfText(`${c.fixedLoc.town||""} ${c.fixedLoc.text||""}`);return !!k&&(dispatchArea()==="beide"||k===dispatchArea())})():dispatchArea()==="beide"||areaOfText(`${c.fixedLoc.town||""} ${c.fixedLoc.text||""}`)===dispatchArea()); // v5.75/v5.77
  // v6.63: Jahreszeit – z. B. kein Schwimmer in der Nordsee im Winter, kein Eis-Einbruch im Sommer
- const now0=new Date(), cw=c=>c.w*simSeasonW(c,now0);
- const pool=SIM_CASES.filter(c=>!c.kt&&cw(c)>0&&!((SC_FLAGS.noKv||(REGION&&!(db.units||[]).some(u=>u.type==="ÄBD"&&(dispatchArea()==="beide"||REGION_DIST[u.district]===dispatchArea()))))&&c.num==="116117")&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
+ const now0=new Date(), cw=c=>c.w*simSeasonW(c,now0)*(c.only?10:1); // v7.64: Umgebungs-Fälle (Hohendorf) deutlich häufiger
+ const pool=SIM_CASES.filter(c=>!c.kt&&cw(c)>0&&simCaseRegionOk(c)&&!((SC_FLAGS.noKv||(REGION&&!(db.units||[]).some(u=>u.type==="ÄBD"&&(dispatchArea()==="beide"||REGION_DIST[u.district]===dispatchArea()))))&&c.num==="116117")&&!(CUSTOM_SC&&c.loc==="water")&&areaOk(c)); // eigenes Szenario: keine Wasser-Fälle (keine Gewässerdaten)
  const tot=pool.reduce((a,c)=>a+cw(c),0); let r=Math.random()*tot, cs=pool[0];
  for(const c of pool){r-=cw(c);if(r<=0){cs=c;break}}
- if(!simMakeCall0.noTier&&simTierDue()){const tp=SIM_CASES.filter(c=>c.tier&&!(CUSTOM_SC&&c.loc==="water")&&simSeasonW(c,now0)>0);if(tp.length){cs=pick(tp);simTierMark()}}
+ if(!simMakeCall0.noTier&&simTierDue()){const tp=SIM_CASES.filter(c=>c.tier&&simCaseRegionOk(c)&&!(CUSTOM_SC&&c.loc==="water")&&simSeasonW(c,now0)>0);if(tp.length){cs=pick(tp);simTierMark()}}
  if(!simMakeCall0.noTier&&!CUSTOM_SC&&SC_BASE==="fri-whv"){const rr=simRareDue();if(rr){const rc=SIM_CASES.find(c=>c.id===rr);if(rc&&areaOk(rc))cs=rc}}
  if(simMakeCall0.forceCase){cs=SIM_CASES.find(c=>c.id===simMakeCall0.forceCase)||cs;simMakeCall0.forceCase=null}
  const d=cs.mk();
@@ -16983,7 +17251,7 @@ function simMakeCall0(){
  if(REGION||CUSTOM_SC||currentScenarioId==="bremen")try{
    const pt=numOk(loc.lat)&&numOk(loc.lng)?[+loc.lat,+loc.lng]:wxPoint();let kh=null,bd=1e9;
    for(const h of (db.ivena||[])){if(h.hbo)continue;const q=hospitalPointOf(h);if(!q)continue;const dd=haversine(pt[0],pt[1],q[0],q[1]);if(dd<bd){bd=dd;kh=h}}
-   if(kh&&bd<60){const fix=v=>typeof v==="string"?v.replace(/(ins |im |vom |das |dem )?(Nordwest-Krankenhaus Sanderbusch|Klinikum Wilhelmshaven)/g,(m,pre)=>`${pre||""}${kh.name}`):Array.isArray(v)?v.map(fix):v;
+   if(kh&&bd<60){const fix=v=>typeof v==="string"?v.replace(/(ins |im |vom |das |dem )?(Nordwest-Krankenhaus Sanderbusch|Klinikum Wilhelmshaven|Johannes-Hospital nach Varel)/g,(m,pre)=>`${pre||""}${kh.name}`):Array.isArray(v)?v.map(fix):v;
      for(const k of Object.keys(d))d[k]=fix(d[k])}
  }catch(e){}
  // Boot in Not: Einsatzort ist draußen auf dem Wasser, nicht am Strand (v5.16)
