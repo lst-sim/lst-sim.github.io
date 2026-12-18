@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.84:
+- Hohendorf-Karte: Die Fachwerkbrücke ist das obere, einzelne Gleis. Es liegt parallel etwa 5 cm (≈ 50 m) neben der Hauptverbindung Richtung Hohendorf. Am Brückenende biegt es nach Holzhausen ab, direkt am Truppenübungsplatz vorbei. Das ist die einzige Verbindung nach Holzhausen.
+- Truppenübungsplatz und Burgstein liegen jetzt am Brückenende, Hintertupfingen östlich davon auf dem Bahnhofsberg.
+- Die direkte Straße Hohendorf – Holzhausen ist entfernt. Die Holzhausener Straße beginnt in Burgstein und führt neben dem Gleis nach Holzhausen.
+
 Version 7.83:
 - Hohendorf: neue AAO „Höhenrettung (Person in Höhe/Tiefe, Fels, Berg, Gerüst)“, Stichwort TH_Höhenrettung, mit HLF, DLK, RW, Rollcontainer SRHT (bringt der GW-L1 01/50-01 mit), RTW und NEF.
 - Sie greift zusätzlich zur normalen AAO, wenn im Freitext oder bei der Verletzung (E) z. B. Absturz, Höhe, Tiefe, Fels, Klettern, Schlucht, Gerüst, Steilhang, Burgruine oder Aussichtsturm steht. Unter AAO ist sie änderbar. Bestehende Spielstände bekommen sie einmalig dazu.
