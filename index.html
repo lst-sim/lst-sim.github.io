@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.98</span>
+  <span id="versionTag" class="tb-ver">v7.99</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1455,57 +1455,127 @@ const HOH_MAP=(()=>{
  const turntable=HOHP(1593,1557);
  return {roads,rails,river,areas,blds,labels,turntable};
 })();
-// ═══ v7.94: ausgedachte Umgebung (ca. 30 km um Hohendorf) – Dörfer, Landstraßen, Wald, Berge, Seen, Bäche ═══
+// ═══ v7.99: ausgedachte Umgebung (ca. 30 km um Hohendorf), angelehnt an Höllental/Hochschwarzwald ═══
 // Alles außerhalb der Anlage ist frei erfunden (Nutzerwunsch). Die Anlage selbst bleibt unverändert; einzige
-// Straßenverbindung nach draußen ist Jonathans „Straße in die Berge“ (oben aus dem Plan heraus).
+// Straßenverbindung nach draußen ist Jonathans „Straße in die Berge“ (oben aus dem Plan) → Kreuzecker Steige.
 (()=>{const M=HOH_MAP,K=a=>a.map(([x,y])=>HOHK(x,y)),P=a=>a.map(([x,y])=>HOHP(x,y));
- const V={Kreuzeck:[1.5,6.5],Felsach:[-4.5,7.8],"Mühlental":[-8.5,6.2],"Tannenbühl":[2.6,11.5],Wolfsgrund:[1.0,18.5],Schattenberg:[-4.0,25.0],
+ const V={Kreuzeck:[1.5,6.5],Felsach:[-4.5,7.8],"Mühlental":[-9.2,6.0],"Tannenbühl":[2.6,11.5],Wolfsgrund:[1.0,18.5],Schattenberg:[-4.0,25.0],
   Eichenrain:[8.0,8.5],Rotmoos:[15.0,5.5],Birkenhof:[22.0,10.5],Rabenegg:[18.5,-6.0],Lindenau:[8.5,-14.5],Brunnhalde:[-4.0,-18.0],Grundbach:[-14.0,-9.0]};
- M.villages=Object.entries(V).map(([t,[x,y]])=>[t,...HOHK(x,y)]);
+ const W={Hochmatt:[9.5,19.5],"Rabenhöhe":[-12.5,19.5],"Sägmühle":[10.5,-4.2],Hirschgrund:[26.0,-3.0],Schwarzach:[-21.0,-2.0],Seehalde:[14.8,-19.8],Hinterzarten:null};
+ delete W.Hinterzarten;
+ M.villages=[...Object.entries(V),...Object.entries(W)].map(([t,[x,y]])=>[t,...HOHK(x,y)]);
  const FR=[-12.8,5.08]; // Uniklinik Freiburg (echte Lage)
- // kurvige Bergstraße zwischen zwei Punkten (gleichbleibend, nicht zufällig)
- const curvy=(a,b,amp,seed)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.round(L/0.6)),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,o=[];
+ const curvy=(a,b,amp,seed)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)return [a,b];const n=Math.max(2,Math.round(L/0.5)),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,o=[];
    for(let i=0;i<=n;i++){const f=i/n,w=Math.sin(f*Math.PI)*Math.sin(f*n*1.7+seed)*amp;o.push([a[0]+(b[0]-a[0])*f+nx*w,a[1]+(b[1]-a[1])*f+ny*w])}return o};
- const legs=[["L 127",[0.575,3.11],V.Kreuzeck,"Kreuzeck",70],["L 127",V.Kreuzeck,V.Felsach,"Felsach",70],["L 127",V.Felsach,V["Mühlental"],"Mühlental",70],
-  ["L 127",V["Mühlental"],[-12.0,5.3],"Freiburg",80],["Hugstetter Straße",[-12.0,5.3],FR,"Freiburg",50],
-  ["K 4910",V.Kreuzeck,V["Tannenbühl"],"Tannenbühl",60],["K 4910",V["Tannenbühl"],V.Wolfsgrund,"Wolfsgrund",60],["K 4910",V.Wolfsgrund,V.Schattenberg,"Schattenberg",60],
-  ["L 128",V.Kreuzeck,V.Eichenrain,"Eichenrain",70],["L 128",V.Eichenrain,V.Rotmoos,"Rotmoos",70],["L 128",V.Rotmoos,V.Birkenhof,"Birkenhof",70],
-  ["K 4921",V.Rotmoos,V.Rabenegg,"Rabenegg",60],["K 4921",V.Rabenegg,V.Lindenau,"Lindenau",60],["K 4921",V.Lindenau,V.Brunnhalde,"Brunnhalde",60],
-  ["K 4921",V.Brunnhalde,V.Grundbach,"Grundbach",60],["K 4921",V.Grundbach,V["Mühlental"],"Mühlental",60]];
- legs.forEach(([n,a,b,t,v],i)=>M.roads.push({n,t,v,main:1,far:1,c:K(n==="Hugstetter Straße"?[a,b]:curvy(a,b,0.35,i*1.3))}));
- const SN=["Kirchstraße","Schulstraße","Mühlenweg","Lindenstraße","Bergstraße","Talstraße","Brunnenweg","Waldstraße","Hofstraße","Gartenweg","Sonnenhalde","Am Bach"];
- Object.entries(V).forEach(([t,[x,y]],i)=>{const s1=SN[i%SN.length],s2=SN[(i*5+3)%SN.length];
-   const s3=SN[(i*7+5)%SN.length],s4=SN[(i*3+8)%SN.length];
-   M.roads.push({n:s1,t,v:30,village:1,c:K([[x-0.6,y+0.15],[x,y],[x+0.6,y-0.12]])});
-   M.roads.push({n:s2,t,v:30,village:1,c:K([[x,y],[x+0.08,y+0.4],[x-0.05,y+0.75]])});
-   if(s3!==s1&&s3!==s2)M.roads.push({n:s3,t,v:30,village:1,c:K([[x-0.3,y+0.07],[x-0.35,y-0.4],[x-0.2,y-0.65]])});
-   if(s4!==s1&&s4!==s2&&s4!==s3)M.roads.push({n:s4,t,v:30,village:1,c:K([[x+0.3,y-0.06],[x+0.55,y+0.35]])});
-   M.blds.push([...HOHK(x+0.06,y+0.06),9,7,"#e7e5e4",`Kirche ${t}`]);
-   M.labels.push([t,...HOHK(x,y+0.9),"town"])});
- // Gelände: Wald rundum, Lichtungen um die Dörfer, Berge, Seen, Bäche (alles vor den Flächen der Anlage gezeichnet)
- const blob=(cx,cy,r,k,seed,ry)=>{const o=[];for(let i=0;i<28;i++){const a=i/28*2*Math.PI,f=1+0.18*Math.sin(a*3+seed)+0.1*Math.sin(a*5+seed*2);o.push([cx+Math.cos(a)*r*f,cy+Math.sin(a)*(ry||r)*f])}return {k,c:K(o)}};
+ const via=(pts,amp,seed)=>pts.slice(1).flatMap((b,i)=>curvy(pts[i],b,amp,seed+i).slice(i?1:0));
+ const road=(n,t,v,pts,amp=0.3,seed=1,x={})=>M.roads.push({n,t,v,main:1,far:1,c:K(via(pts,amp,seed)),...x});
+ const weg=(n,t,pts,amp=0.15,seed=2)=>M.roads.push({n,t,v:15,weg:1,far:1,c:K(via(pts,amp,seed))});
+ // ── Straßen ──
+ M.roads.push({n:"Kreuzecker Steige",t:"Kreuzeck",v:40,main:1,far:1,c:K([[0.575,3.11],[0.95,3.45],[0.25,3.8],[1.05,4.2],[0.3,4.6],[1.15,5.0],[0.55,5.4],[1.35,5.8],[1.5,6.5]])}); // Serpentinen
+ // L 127 Kreuzeck – Felsach – Teufelstal (Schlucht) – Mühlental – Freiburg
+ const TT=[[-4.5,7.8],[-5.3,7.45],[-6.0,7.6],[-6.6,7.2],[-7.3,7.35],[-7.9,6.8],[-8.6,6.4],[-9.2,6.0]]; // Talgrund Teufelstal
+ road("L 127","Felsach",70,[V.Kreuzeck,[-1.5,7.9],V.Felsach],0.3,1);
+ M.roads.push({n:"L 127 (Teufelstal)",t:"Felsach",v:60,main:1,far:1,c:K(TT)});
+ road("L 127","Mühlental",80,[V["Mühlental"],[-10.8,5.6],[-12.0,5.3]],0.2,3);
+ M.roads.push({n:"Hugstetter Straße",t:"Freiburg",v:50,main:1,far:1,c:K([[-12.0,5.3],FR])});
+ road("K 4910","Tannenbühl",60,[V.Kreuzeck,V["Tannenbühl"]],0.35,4);road("K 4910","Wolfsgrund",60,[V["Tannenbühl"],[1.6,15.0],V.Wolfsgrund],0.35,5);road("K 4910","Schattenberg",60,[V.Wolfsgrund,[-1.5,22],V.Schattenberg],0.4,6);
+ road("L 128","Eichenrain",70,[V.Kreuzeck,[4.5,7.2],V.Eichenrain],0.3,7);road("L 128","Rotmoos",70,[V.Eichenrain,[11.5,7.5],V.Rotmoos],0.3,8);road("L 128","Birkenhof",70,[V.Rotmoos,[18.5,8.5],V.Birkenhof],0.3,9);
+ road("K 4921","Rabenegg",60,[V.Rotmoos,[17.5,0],V.Rabenegg],0.4,10);road("K 4921","Lindenau",60,[V.Rabenegg,[14,-11],V.Lindenau],0.4,11);road("K 4921","Brunnhalde",60,[V.Lindenau,[2,-17.5],V.Brunnhalde],0.4,12);
+ road("K 4921","Grundbach",60,[V.Brunnhalde,[-9,-15],V.Grundbach],0.4,13);road("K 4921","Mühlental",60,[V.Grundbach,[-12.5,-2],[-10.5,3],V["Mühlental"]],0.4,14);
+ road("K 4911","Tannenbühl",50,[V.Felsach,[-3.3,8.8],[-1.5,10.2],V["Tannenbühl"]],0.3,15);
+ road("K 4912","Eichenrain",50,[V["Tannenbühl"],[5.5,10.8],V.Eichenrain],0.3,16);
+ road("K 4915","Hochmatt",50,[V.Wolfsgrund,[5,19.8],W.Hochmatt],0.35,17);road("K 4915","Birkenhof",50,[W.Hochmatt,[16,15.5],V.Birkenhof],0.35,18);
+ road("K 4931","Rabenhöhe",50,[V.Schattenberg,[-8.5,22.5],W["Rabenhöhe"]],0.35,19);road("K 4931","Mühlental",50,[W["Rabenhöhe"],[-13.5,13],[-11,8.5],V["Mühlental"]],0.35,20);
+ road("K 4922","Schwarzach",50,[V.Grundbach,[-17.5,-5.5],W.Schwarzach],0.35,21);
+ road("K 4926","Hirschgrund",50,[V.Rabenegg,[22.5,-5],W.Hirschgrund],0.35,22);
+ road("K 4924","Sägmühle",50,[V.Rabenegg,[14,-5.5],W["Sägmühle"]],0.3,23);
+ road("K 4927","Seehalde",50,[V.Lindenau,[11.2,-16.4],[13.4,-18.2],W.Seehalde],0.25,24);
+ // ── Dorfstraßen ──
+ const SN=["Kirchstraße","Schulstraße","Mühlenweg","Lindenstraße","Bergstraße","Talstraße","Brunnenweg","Waldstraße","Hofstraße","Gartenweg","Sonnenhalde","Am Bach","Schwarzwaldstraße","Hochstraße"];
+ Object.entries(V).forEach(([t,[x,y]],i)=>{const s=[0,5,7,3].map(k=>SN[(i*k+k+i)%SN.length]).filter((v,j,a)=>a.indexOf(v)===j);
+   M.roads.push({n:s[0],t,v:30,village:1,c:K([[x-0.6,y+0.15],[x,y],[x+0.6,y-0.12]])});
+   if(s[1])M.roads.push({n:s[1],t,v:30,village:1,c:K([[x,y],[x+0.08,y+0.4],[x-0.05,y+0.75]])});
+   if(s[2])M.roads.push({n:s[2],t,v:30,village:1,c:K([[x-0.3,y+0.07],[x-0.35,y-0.4],[x-0.2,y-0.65]])});
+   if(s[3])M.roads.push({n:s[3],t,v:30,village:1,c:K([[x+0.3,y-0.06],[x+0.55,y+0.35]])});
+   M.blds.push([...HOHK(x+0.06,y+0.06),9,7,"#e7e5e4",`Kirche ${t}`]);M.labels.push([t,...HOHK(x,y+0.9),"town"])});
+ Object.entries(W).forEach(([t,[x,y]])=>{M.roads.push({n:t,t,v:30,village:1,c:K([[x-0.25,y-0.02],[x,y],[x+0.25,y+0.05]])});M.labels.push([t,...HOHK(x,y+0.5),"poi"])});
+ // ── Wege (Wander-, Forst-, Schluchtwege) ──
+ weg("Wanderweg Kaltenkopf","Tannenbühl",[V["Tannenbühl"],[3.6,13],[5,15]],0.25,30);
+ weg("Wanderweg Tannenhöhe","Felsach",[V.Felsach,[-6.5,10.5],[-9,14]],0.3,31);
+ weg("Teufelstal-Steig","Felsach",[[-5.3,7.45],[-5.3,7.9],[-6.0,8.1],[-6.6,7.8],[-7.3,7.9],[-7.9,7.3],[-7.9,6.8]],0.08,32);
+ weg("Klammweg Wolfsklamm","Wolfsgrund",[V.Wolfsgrund,[1.3,17.2],[1.7,16.0],[1.9,15.1]],0.1,33);
+ weg("Schluchtweg Hohenbach","Lindenau",[V.Lindenau,[5.2,-11.7],[2.2,-8.8],[0.0,-6.9]],0.12,34);
+ weg("Wanderweg Hohe Wacht","Rotmoos",[V.Rotmoos,[18,2.5],[20,0]],0.3,35);
+ weg("Forstweg Wolfsberg","Sägmühle",[W["Sägmühle"],[11.5,-2.8],[12,-2]],0.2,36);
+ weg("Wanderweg Schattenkuppe","Grundbach",[V.Grundbach,[-11,-6],[-9,-4]],0.3,37);
+ weg("Wanderweg Brandkopf","Brunnhalde",[V.Brunnhalde,[-4.5,-14.5],[-3.5,-11.5]],0.3,38);
+ weg("Höhenweg Hochwald","Schattenberg",[V.Schattenberg,[-5.5,26.5],[-6.5,28]],0.25,39);
+ weg("Kammweg","Kreuzeck",[[5,15],[1.5,14.2],[-2.5,13.5],[-6,13.8],[-9,14]],0.35,40);
+ weg("Höhenweg Rabenkopf","Rabenhöhe",[W["Rabenhöhe"],[-15,22],[-17,24]],0.3,41);
+ weg("Forstweg Moosbühl","Eichenrain",[V.Eichenrain,[10,11.5],[11,13.5]],0.3,42);
+ weg("Forstweg Geißberg","Birkenhof",[V.Birkenhof,[24,6.5],[25,4]],0.3,43);
+ weg("Forstweg Eckfelsen","Mühlental",[V["Mühlental"],[-10.5,9],[-12,10.5]],0.3,44);
+ road("Zufahrt Campingplatz","Felsach",30,[[-3.3,8.8],[-4.6,10.2],[-5.4,11.5]],0.15,50);
+ M.roads.push({n:"Im Neubaugebiet",t:"Eichenrain",v:30,village:1,c:K([[8.6,8.38],[8.75,8.6],[8.9,8.75],[9.1,8.85]])});
+ weg("Rundweg Mooswaldsee","Felsach",[[-6.7,12],[-6,12.6],[-5.2,12.1],[-5.4,11.5],[-6.3,11.4],[-6.7,12]],0.05,45);
+ weg("Rundweg Stausee","Seehalde",[[10.2,-15.6],[11.8,-15.3],[13.4,-16.6],[13.4,-18.2],[11.2,-16.4],[10.2,-15.6]],0.05,46);
+ weg("Forstweg Hirschbühl","Kreuzeck",[V.Kreuzeck,[3.5,4.6],[4.5,3.2]],0.25,47);
+ weg("Forstweg Kahler Kopf","Lindenau",[V.Lindenau,[6,-19],[5,-22]],0.3,48);
+ weg("Wanderweg Teufelskanzel","Mühlental",[V["Mühlental"],[-8.3,4.6],[-7.4,4.0]],0.15,49);
+ // ── Gelände ──
+ const blob=(cx,cy,r,k,seed,ry)=>{const o=[];for(let i=0;i<32;i++){const a=i/32*2*Math.PI,f=1+0.16*Math.sin(a*3+seed)+0.09*Math.sin(a*5+seed*2);o.push([cx+Math.cos(a)*r*f,cy+Math.sin(a)*(ry||r)*f])}return {k,c:K(o)}};
+ const strip=(line,d0,d1,k)=>{const L=[],R=[];line.forEach((p,i)=>{const q=line[Math.min(i+1,line.length-1)],o=line[Math.max(i-1,0)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=1+0.35*Math.sin(i*2.3);
+   L.push([p[0]+nx*d0*w,p[1]+ny*d0*w]);R.push([p[0]+nx*d1*w,p[1]+ny*d1*w])});return {k,c:K([...L,...R.reverse()])}};
+ const gorge=(line,w)=>[strip(line,w*0.35,w,"rock"),strip(line,-w*0.35,-w,"rock")];
  const pre=[blob(0,0,31,"forest",0.3)];
- [[-9,14,4],[5,15,3.5],[12,-2,4],[-9,-4,3.5],[20,0,3],[-2,-10,4],[16,14,3]].forEach(([x,y,r],i)=>pre.push(blob(x,y,r,"mtn",i*2.1,r*0.8)));
- // v7.95: Berge der Anlage (grün eingezeichnet) laufen nach außen weiter – Bergland rund um die Anlage, Grate zu den Gipfeln
+ // Bergland um die Anlage (läuft in Jonathans grüne Berge über) + Grate
  pre.push(blob(0.3,0.6,7.2,"mtn",0.9,6.6),blob(2.5,8.5,3.2,"mtn",1.4,4),blob(-5,4,3.2,"mtn",2.2,2.6),blob(5.5,-5,3.4,"mtn",3.1,3),blob(-4.5,-6,3,"mtn",4.4,2.6),blob(6,3,2.6,"mtn",5.2,2.4));
+ // einzelne Berge: Bergflanke (mtn) + Gipfelkuppe (peak) + Fels
+ const PK=[["Hochwald",-6.5,28,1289,2.6],["Kaltenkopf",5,15,1258,2.4],["Tannenhöhe",-9,14,1214,2.2],["Brandkopf",-3.5,-11.5,1196,2],["Hohe Wacht",20,0,1170,2.2],["Rabenkopf",-17,24,1162,2],
+  ["Kahler Kopf",5,-22,1135,2],["Wolfsberg",12,-2,1102,1.8],["Moosbühl",11,13.5,1060,1.6],["Hirschbühl",4.5,3.2,1041,1.4],["Geißberg",25,4,1022,1.6],["Schattenkuppe",-9,-4,987,1.6],["Eckfelsen",-12,10.5,978,1.3],["Teufelskanzel",-7.4,4.0,921,1.0]];
+ PK.forEach(([n,x,y,h,r],i)=>{pre.push(blob(x,y,r,"mtn",i*1.9,r*0.85),blob(x,y,r*0.45,"peak",i*2.7,r*0.38));if(h>=1100)pre.push(blob(x+r*0.12,y-r*0.1,r*0.14,"rock",i,r*0.1))});
  Object.values(V).forEach(([x,y],i)=>pre.push(blob(x,y,1.3,"meadow",i*1.7,1.0)));
- // Tal der Anlage ohne Berge (nur wo Jonathan nichts Grünes eingezeichnet hat): Hauptteil und Holzhausen
+ Object.values(W).forEach(([x,y],i)=>pre.push(blob(x,y,0.7,"meadow",i*2.3,0.55)));
+ pre.push(blob(12,-16.5,2.2,"meadow",0.4,1.6),blob(-6,12,1.2,"meadow",1.1,0.9),blob(9.5,19.5,1.8,"meadow",2.2,1.2)); // Lichtungen: Stausee, Mooswaldsee, Hochmatt
+ // Schluchten (Felswände beidseits)
+ const WK=[[1.0,18.3],[1.3,17.2],[1.6,16.1],[1.8,15.1]], HB=[[-0.4,-5.6],[0.6,-7.4],[2.2,-8.9],[3.8,-10.2],[5.4,-11.8],[7.2,-13.6]], RK=[[-6.6,7.2],[-6.8,8.2],[-6.6,9.2]];
+ pre.push(...gorge(TT,0.55),...gorge(WK,0.35),...gorge(HB,0.45),...gorge(RK,0.25));
+ // Tal der Anlage
  pre.push({k:"meadow",c:P([[330,1060],[900,1000],[1700,1020],[2250,1080],[2290,1700],[2250,2330],[1500,2380],[700,2350],[330,2200]])},{k:"meadow",c:P([[40,250],[600,250],[620,1180],[300,1200],[40,1150]])});
  pre.push({k:"town",c:K([[-16.5,3.2],[-11.6,3.4],[-11.4,7.0],[-16.5,7.2]])});
  Object.values(V).forEach(([x,y],i)=>pre.push(blob(x,y,0.75,"town",i,0.6)));
- pre.push(blob(-6,12,0.6,"water",1,0.4),blob(15.8,4.6,0.3,"water",2,0.25));
+ Object.values(W).forEach(([x,y],i)=>pre.push(blob(x,y,0.3,"town",i,0.22)));
+ pre.push(blob(8.9,8.75,0.28,"town",3,0.2)); // Neubaugebiet Eichenrain
+ pre.push(blob(-6,12,0.6,"water",1,0.4),blob(15.8,4.6,0.3,"water",2,0.25),{k:"water",c:K([[10,-15.4],[11.2,-15.1],[12.4,-15.6],[13.3,-16.6],[13.2,-17.3],[12.2,-17.0],[11.0,-16.6],[10.2,-16.1]])}); // Mooswaldsee, Rotmoos-Weiher, Stausee
+ pre.push(blob(13.6,-3.2,0.35,"ind",1,0.25),blob(-5.4,11.6,0.25,"camp",2,0.18)); // Steinbruch, Campingplatz
  M.areas.unshift(...pre);
- M.rivers=[K([[-1.6,-3.2],[-0.5,-6],[2,-8.5],[5,-11.5],[8.5,-14.9],[12,-16.5],[16,-18.5]]),K([[-8.5,6.0],[-10,5.6],[-11.5,5.2],[-14,4.8],[-17,4.5]]),
-   K([[1.0,18.3],[1.8,15],[2.6,11.3],[4.5,10],[7,9.5],[10,11]]),K([[-6,12],[-5.6,10],[-4.6,8.0]])];
- M.labels.push(["Freiburg im Breisgau",...HOHK(-17,8.2),"town"],["Uniklinik",...HOHK(-12.8,4.7),"small"],["Kaltenkopf 1258 m",...HOHK(5,15),"mtn"],["Tannenhöhe 1214 m",...HOHK(-9,14),"mtn"],
-   ["Wolfsberg 1102 m",...HOHK(12,-2),"mtn"],["Schattenkuppe 987 m",...HOHK(-9,-4),"mtn"],["Hohe Wacht 1170 m",...HOHK(20,0),"mtn"],["Mooswaldsee",...HOHK(-6,12.8),"water"],
-   ["Hohenbach",...HOHK(4,-10.5),"water"],["Talbach",...HOHK(-12,5.6),"water"],["Wolfsbach",...HOHK(5,10.3),"water"]);
+ M.rivers=[K([[-1.6,-3.2],...HB,[8.5,-14.9],[10,-15.6]]),K([[13.3,-17.3],[14.5,-18.5],[16,-20]]),K([[-4.2,7.6],...TT.slice(1),[-10,5.6],[-11.5,5.2],[-14,4.8],[-17,4.5]]),
+   K([[-6.6,9.6],...RK.slice().reverse()]),K([[1.0,18.3],...WK.slice(1),[2.6,11.3],[4.5,10],[7,9.5],[10,11]]),K([[-6,12],[-5.6,10],[-4.6,8.0]]),K([[20,0.8],[17.5,3],[15.8,4.6]])];
+ // Bauwerke / Punkte
+ const bl=(x,y,h,w,c,n)=>M.blds.push([...HOHK(x,y),h,w,c,n]);
+ bl(5.02,15.03,8,8,"#78716c","Aussichtsturm Kaltenkopf");bl(-8.95,13.95,6,8,"#a16207","Schutzhütte Tannenhöhe");bl(-3.3,8.75,14,22,"#d6d3d1","Moosbauernhof");
+ bl(-5.4,11.6,10,16,"#bbf7d0","Campingplatz am Mooswaldsee");bl(13.3,-17.3,6,60,"#a8a29e","Staumauer Hohenbach-Stausee");bl(10.55,-4.15,10,18,"#d6d3d1","Sägmühle");
+ bl(-6.62,7.62,5,5,"#7dd3fc","Teufelsfall");bl(9.6,19.7,4,40,"#64748b","Skilift Hochmatt");bl(4.85,14.8,8,14,"#e5e7eb","Wanderparkplatz Kaltenkopf");
+ const lb=(t,x,y,c)=>M.labels.push([t,...HOHK(x,y),c]);
+ PK.forEach(([n,x,y,h])=>lb(`${n} ${h} m`,x,y+0.25,"mtn"));
+ lb("Freiburg im Breisgau",-17,8.2,"town");lb("Uniklinik",-12.8,4.7,"small");lb("Teufelstal",-6.9,6.6,"mtn");lb("Wolfsklamm",2.4,16.6,"mtn");lb("Hohenbachschlucht",3.2,-9.2,"mtn");
+ lb("Rabenklinge",-7.4,8.8,"mtn");lb("Gamsfelsen",-7.3,7.0,"small");lb("Teufelsfall",-6.6,7.95,"water");lb("Mooswaldsee",-6,12.8,"water");lb("Hohenbach-Stausee",11.8,-14.8,"water");
+ lb("Hohenbach",4,-10.5,"water");lb("Talbach",-12,5.6,"water");lb("Wolfsbach",5,10.3,"water");lb("Steinbruch",13.6,-2.7,"poi");lb("Aussichtsturm",5,14.6,"poi");lb("Kreuzecker Steige",1.9,4.7,"small");
+ lb("Campingplatz",-5.4,11.25,"poi");lb("Moosbauernhof",-3.3,9.15,"poi");lb("Neubaugebiet",8.9,9.15,"poi");lb("Skilift",9.6,20.2,"poi");
+ // Orte für Übungseinsätze außerhalb der Anlage
+ const po=(k,t,x,y,f,town)=>{HOH_POI[k]=[t,...HOHK(x,y),f,town]};
+ po("serp","auf der Kreuzecker Steige (Serpentinen zwischen Hohendorf und Kreuzeck)",0.7,4.4,"Kreuzecker Steige","Kreuzeck");
+ po("turm","am Aussichtsturm auf dem Kaltenkopf",5.02,15.03,"Aussichtsturm Kaltenkopf","Tannenbühl");
+ po("camping","auf dem Campingplatz am Mooswaldsee",-5.4,11.6,"Campingplatz am Mooswaldsee","Felsach");
+ po("hof","auf dem Moosbauernhof bei Felsach",-3.3,8.75,"Moosbauernhof","Felsach");
+ po("bau","im Neubaugebiet Eichenrain",8.9,8.75,"Neubaugebiet Eichenrain","Eichenrain");
+ po("teufelstal","in der Schlucht im Teufelstal (L 127, beim Gamsfelsen)",-7.3,7.35,"Teufelstal","Felsach");
 })();
 const HOH_MAP_STREETS=(()=>{const L=[...new Map(HOH_MAP.roads.filter(r=>!r.far&&!r.weg).map(r=>{const m=r.c[Math.floor(r.c.length/2)];return [r.n+"|"+r.t,[r.n,m[0],m[1],r.t]]})).values()];return L.flatMap(x=>/^(Hohendorf|Holzhausen|Burgstein)/.test(x[3])?[x,x,x,x]:[x])})(); // v7.94: Dörfer seltener
 const HOH_SRC="Nutzerangabe (Modellbahn Hohendorf, Dez. 2026) – Standort fiktiv";
 const HOH_W1=HOHP(920,1625), HOH_KH=HOHP(1245,1390), HOH_LP=HOHP(1245,1405), HOH_W2=HOHP(2016,1460), HOH_POL=HOHP(885,1695), HOH_BW=HOHP(2135,1200), HOH_KH2=HOH_KH; // v7.89: nach Jonathans Markierungen im Schaltplan (rot W1/W2, blau Pol, pink KH+LP, T)
 const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
- areaText:"Leitstelle Hohendorf – fiktiver Ort (Modellbahn) im Schwarzwald: Bahnknoten mit Hauptbahnhof (3 Gleise), Bahnhof Hohendorf Krankenhaus, Betriebswerk mit Drehscheibe, Kohlehafen am Hohenbach mit Hafen- und Verladegleisen, Güterbahnhof Neuenfeld mit Bahnhof und Busbahnhof, Bahntunnel; Bahnhof Hintertupfingen-Burgstein auf dem Berg, eingleisige Strecke über die Fachwerkbrücke am Truppenübungsplatz der Bundeswehr; Holzhausen (obere Ebene) mit Bahnhof, Sägewerk und Tor. Nur eine Straße durch Hohendorf und Neuenfeld; Holzhausen und der Truppenübungsplatz haben eine eigene Straße. Rundherum (ca. 30 km) Schwarzwald mit Wald, Bergen, Seen und Bächen und den Dörfern Kreuzeck, Felsach, Mühlental, Tannenbühl, Wolfsgrund, Schattenberg, Eichenrain, Rotmoos, Birkenhof, Rabenegg, Lindenau, Brunnhalde und Grundbach; Landstraßen L 127 (nach Freiburg), L 128, K 4910, K 4921 – kurvige Bergstraßen. Viele Züge (Regionalzüge, Güterzüge).",
+ areaText:"Leitstelle Hohendorf – fiktiver Ort (Modellbahn) im Schwarzwald: Bahnknoten mit Hauptbahnhof (3 Gleise), Bahnhof Hohendorf Krankenhaus, Betriebswerk mit Drehscheibe, Kohlehafen am Hohenbach mit Hafen- und Verladegleisen, Güterbahnhof Neuenfeld mit Bahnhof und Busbahnhof, Bahntunnel; Bahnhof Hintertupfingen-Burgstein auf dem Berg, eingleisige Strecke über die Fachwerkbrücke am Truppenübungsplatz der Bundeswehr; Holzhausen (obere Ebene) mit Bahnhof, Sägewerk und Tor. Nur eine Straße durch Hohendorf und Neuenfeld; Holzhausen und der Truppenübungsplatz haben eine eigene Straße. Rundherum (ca. 30 km) Hochschwarzwald wie im Höllental: einzelne Berge (Hochwald 1289 m, Kaltenkopf 1258 m mit Aussichtsturm, Tannenhöhe, Brandkopf, Hohe Wacht …), Schluchten (Teufelstal mit Gamsfelsen und Teufelsfall – die L 127 führt durch die Schlucht, Wolfsklamm, Hohenbachschlucht), Hohenbach-Stausee, Mooswaldsee mit Campingplatz, Steinbruch, Skilift Hochmatt; Dörfer Kreuzeck, Felsach, Mühlental, Tannenbühl, Wolfsgrund, Schattenberg, Eichenrain, Rotmoos, Birkenhof, Rabenegg, Lindenau, Brunnhalde, Grundbach und Weiler; Kreuzecker Steige (Serpentinen) als einzige Straße von Hohendorf nach draußen; kurvige Land- und Kreisstraßen, viele Wander- und Forstwege. Viele Züge (Regionalzüge, Güterzüge).",
  areas:[{k:"hoh",label:"Hohendorf",district:"Hohendorf",rm:3}],
  stations:[
   ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Feuerwehr","Hohendorf",HOH_W1[0],HOH_W1[1],"Hauptstraße (am Hbf), Hohendorf (fiktiv)",HOH_SRC,1,"",[
@@ -1679,8 +1749,8 @@ function hohMapLayer(){
    this._map=map;const g=this._g=L.layerGroup();
    if(!map.getPane("hohBase")){map.createPane("hohBase").style.zIndex=250;const lp=map.createPane("hohLab");lp.style.zIndex=450;lp.style.pointerEvents="none"}
    map.getContainer().style.background="#dfe9cf";
-   const col={meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
-   M.areas.forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
+   const col={rock:["#b5aea3","#9c9488"],peak:["#a9cb8e","#a9cb8e"],meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
+   M.areas.forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
    (M.rivers||[]).forEach(r=>g.addLayer(L.polyline(r,{pane:"hohBase",color:"#7fb2df",weight:6,opacity:1,lineCap:"round",interactive:false})));
    M.rails.filter(r=>r.bridge).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#1f2937",weight:16,opacity:0.85,lineCap:"butt",interactive:false})));
@@ -17502,12 +17572,12 @@ const HOH_SIM_CASES=[
    f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
    onset:"Seit fünf Minuten.",hist:"",inside:"Nein, die Mitarbeiter sind alle draußen.",
    extra:["Der Wind treibt den Rauch auf die Bahnstrecke.","Auf dem Gleis daneben steht ein Holzzug."]}}},
- {id:"hoh_lkw_serp",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson("m"),age=rint(25,62);return {rel:"der Lkw-Fahrer",caller:simPerson(),patient:p,age,passerby:true,
-   open:["Auf der Burgsteiner Straße ist in der Steige ein Lkw umgekippt!"],
-   event:"Ein Sattelzug mit Container ist in der engen Kurve der Steige zum Bahnhofsberg umgekippt und liegt auf der Seite. Der Fahrer hängt im Gurt im Führerhaus, er redet mit mir.",
+ {id:"hoh_lkw_serp",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson("m"),age=rint(25,62);return {rel:"der Lkw-Fahrer",caller:simPerson(),patient:p,age,passerby:true,
+   open:["Auf der Kreuzecker Steige ist ein Lkw umgekippt!"],
+   event:"Ein Sattelzug mit Container ist in einer Haarnadelkurve der Kreuzecker Steige umgekippt und liegt auf der Seite. Der Fahrer hängt im Gurt im Führerhaus, er redet mit mir.",
    f:{event:"Verkehrsunfall",count:"1",trapped:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Schmerzen Schulter und Nacken",psy:"Nein",danger:"ja"},
    trappedText:"Er kommt allein nicht raus, die Tür liegt unten.",
-   onset:"Gerade eben.",hist:"",danger:"Diesel läuft aus und die Straße ist komplett zu. Unten drunter laufen die Gleise.",
+   onset:"Gerade eben.",hist:"",danger:"Diesel läuft aus und die Straße ist komplett zu. Unten drunter geht es steil in den Wald.",
    extra:["Der Container ist aufgegangen, da liegen Kartons auf der Straße.","Hinten staut sich alles."]}}},
  {id:"hoh_glatteis",only:"hoh",w:1.2,num:"112",loc:"road",months:[11,12,1,2,3],mk:()=>{const p=simPerson(),age=rint(19,80);return {rel:"der Fahrer",caller:simPerson(),patient:p,age,passerby:true,
    open:["Hier ist ein Auto auf Glatteis von der Straße gerutscht."],
@@ -17527,12 +17597,12 @@ const HOH_SIM_CASES=[
    f:{event:"Person im Wasser",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"im Wasser, unterkühlt, Schmerzen in der Hüfte",psy:"Nein",danger:"ja"},
    onset:"Gerade eben.",hist:"",danger:"Das Schiff treibt langsam wieder an die Mauer.",
    extra:["Wir haben einen Rettungsring runtergeworfen.","Er wird immer langsamer."]}}},
- {id:"hoh_baustelle",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"road",fixedLoc:hohLoc("bau"),mk:()=>{const p=simPerson("m"),age=rint(18,60);return {rel:"ein Bauarbeiter",caller:simPerson("m"),patient:p,age,panic:true,
-   open:["Auf der Baustelle im Neubaugebiet ist einer vom Gerüst gefallen!"],
+ {id:"hoh_baustelle",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"road",fixedLoc:hohLoc("bau"),mk:()=>{const p=simPerson("m"),age=rint(18,60);return {rel:"ein Bauarbeiter",caller:simPerson("m"),patient:p,age,panic:true,
+   open:["Auf der Baustelle im Neubaugebiet in Eichenrain ist einer vom Gerüst gefallen!"],
    event:"Ein Kollege ist am Rohbau vom Gerüst gestürzt, aus dem ersten Stock, ungefähr vier Meter, auf den Schotter. Er liegt auf dem Rücken und stöhnt.",
    f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Bewusstseinsgetrübt",e:"Sturz ca. 4 m, Rückenschmerzen, Platzwunde Kopf",psy:"Nein",danger:"nein"},
    onset:"Gerade eben.",hist:"",danger:"",extra:["Der Bagger steht direkt daneben, wir haben den abgestellt.","Er sagt, er kann die Beine bewegen."]}}},
- {id:"hoh_kuh",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"home",fixedLoc:hohLoc("hof","home"),mk:()=>{const p=simPerson("m"),age=rint(40,80);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
+ {id:"hoh_kuh",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"home",fixedLoc:hohLoc("hof","home"),mk:()=>{const p=simPerson("m"),age=rint(40,80);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
    open:["Hallo, mein Mann ist auf der Weide von einer Kuh umgerannt worden."],
    event:"Er wollte ein Kalb holen, die Mutterkuh ist auf ihn los und hat ihn gegen den Zaun gedrückt. Jetzt hat er Schmerzen im Brustkorb und kriegt schlecht Luft.",
    f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Unauffällig",d:"Wach / orientiert",e:"Thoraxtrauma, Atemschmerz",psy:"Nein",danger:"ja"},
@@ -17542,18 +17612,18 @@ const HOH_SIM_CASES=[
    event:"Nach dem Güterzug hat es an mehreren Stellen an der Böschung angefangen zu brennen, wahrscheinlich Funken von den Bremsen. Das Gras ist trocken, das Feuer läuft auf den Wald zu.",
    f:{event:"Feuer / Rauchentwicklung",count:"0",firePeople:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
    onset:"Seit ein paar Minuten.",hist:"",inside:"Nein, da ist niemand.",extra:["Das sind schon bestimmt 50 Meter.","Oben am Hang stehen die ersten Fichten."]}}},
- {id:"hoh_steinschlag",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,
-   open:["Auf der Burgsteiner Straße liegen große Felsbrocken, die sind vom Hang runtergekommen."],
-   event:"Vom Hang am Bahnhofsberg ist ein Stück Fels abgegangen. Mehrere große Steine liegen auf der Fahrbahn, einer ist auf ein parkendes Auto gefallen, da saß aber keiner drin.",
+ {id:"hoh_steinschlag",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"road",fixedLoc:hohLoc("serp"),mk:()=>{const p=simPerson();return {rel:"",caller:simPerson(),patient:p,age:40,
+   open:["Auf der Kreuzecker Steige liegen große Felsbrocken, die sind vom Hang runtergekommen."],
+   event:"Vom Hang an der Kreuzecker Steige ist ein Stück Fels abgegangen. Mehrere große Steine liegen auf der Fahrbahn, einer ist auf ein parkendes Auto gefallen, da saß aber keiner drin.",
    f:{event:"Technische Hilfeleistung",count:"0",trapped:"0",danger:"ja",x:"",a:"",b:"",c:"",d:"",e:""},
    onset:"Vor einer Viertelstunde.",hist:"",danger:"Da bröckelt noch was nach. Ein paar Steine sind bis runter an die Gleise gerollt.",extra:["Soll ich die Bahn anrufen?"]}}},
- {id:"hoh_turm",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"road",fixedLoc:hohLoc("turm"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("w"),age=rint(55,85);return {rel:"meine Mutter",caller:simPerson(),patient:p,age,
+ {id:"hoh_turm",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"road",fixedLoc:hohLoc("turm"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson("w"),age=rint(55,85);return {rel:"meine Mutter",caller:simPerson(),patient:p,age,
    open:["Hallo, wir sind oben am Aussichtsturm, meiner Mutter geht es nicht gut."],
    event:"Sie ist die Treppen vom Aussichtsturm hochgestiegen und hat oben auf der Plattform plötzlich keine Luft mehr gekriegt. Sie sitzt jetzt, ist ganz blass und hat Druck auf der Brust.",
    f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Auffällig",c:"Auffällig",d:"Wach / orientiert",e:"Atemnot und Brustdruck nach Belastung",psy:"Nein",danger:"nein"},
    onset:"Vor zehn Minuten.",hist:"Sie hat was am Herzen, sie nimmt Tabletten.",danger:"Die Treppe ist eng und steil, runterlaufen kann sie nicht.",extra:["Bis zum Parkplatz sind es 10 Minuten zu Fuß.","Hier oben ist kaum Netz."]}}},
- {id:"hoh_camping",only:"hoh",w:0 /* v7.89: Ort nicht im Plan */,num:"112",loc:"home",fixedLoc:hohLoc("camping","home"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson(),age=rint(20,70);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
-   open:["Hallo, hier ist der Campingplatz Hohendorf, mein Mann hat sich am Gasgrill verbrannt."],
+ {id:"hoh_camping",only:"hoh",w:1 /* v7.99: Ort in der ausgedachten Umgebung */,num:"112",loc:"home",fixedLoc:hohLoc("camping","home"),months:[4,5,6,7,8,9,10],mk:()=>{const p=simPerson(),age=rint(20,70);return {rel:"mein Mann",caller:simPerson("w"),patient:p,age,
+   open:["Hallo, hier ist der Campingplatz am Mooswaldsee, mein Mann hat sich am Gasgrill verbrannt."],
    event:"Die Gasflasche am Grill hat eine Stichflamme gemacht, er hat Verbrennungen am Arm und im Gesicht. Die Haare sind angesengt.",
    f:{event:"Medizinischer Notfall",count:"1",x:"Nein",a:"Frei",b:"Normal",c:"Unauffällig",d:"Wach / orientiert",e:"Verbrennungen Unterarm und Gesicht, Blasenbildung",psy:"Nein",danger:"nein"},
    onset:"Gerade eben.",hist:"Nichts.",danger:"Die Gasflasche ist zu.",extra:["Wir kühlen mit Wasser.","Seine Stimme klingt heiser."]}}},

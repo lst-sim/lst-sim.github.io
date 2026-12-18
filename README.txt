@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.99:
+- Hohendorf, Umgebung neu ausgedacht und angelehnt an Höllental und Hochschwarzwald:
+  - 14 einzelne Berge mit Gipfel und Höhe, darunter Hochwald 1289 m, Kaltenkopf 1258 m mit Aussichtsturm, Tannenhöhe 1214 m mit Schutzhütte, Brandkopf, Hohe Wacht, Rabenkopf, Wolfsberg und Teufelskanzel. Die höchsten haben Felsen am Gipfel.
+  - Schluchten mit Felswänden: Das Teufelstal hat Gamsfelsen und Teufelsfall, die L 127 führt hindurch, ähnlich wie die B 31 durchs Höllental. Dazu kommen die Rabenklinge, die Wolfsklamm mit Klammweg und die Hohenbachschlucht mit Schluchtweg.
+  - Die Kreuzecker Steige führt in Serpentinen von Hohendorf hinauf nach Kreuzeck.
+  - Weitere Kreisstraßen verbinden die Dörfer quer (K 4911, 4912, 4915, 4922, 4924, 4926, 4927, 4931). Neue Weiler sind Hochmatt mit Skilift, Rabenhöhe, Sägmühle, Hirschgrund, Schwarzach und Seehalde.
+  - Etwa 20 Wander-, Forst- und Höhenwege sind gestrichelt eingezeichnet, darunter der Kammweg, Rundwege um den Mooswaldsee und um den Stausee sowie Wege zu den Gipfeln.
+  - Neu sind der Hohenbach-Stausee mit Staumauer, der Campingplatz am Mooswaldsee, der Moosbauernhof, ein Steinbruch, das Neubaugebiet Eichenrain und Wanderparkplätze.
+- Übungseinsätze an diesen Orten sind wieder aktiv: Lkw umgekippt und Steinschlag auf der Kreuzecker Steige, Aussichtsturm Kaltenkopf, Campingplatz Mooswaldsee, Kuh auf dem Moosbauernhof und Baustelle im Neubaugebiet Eichenrain.
+
 Version 7.98:
 - Hohendorf, Fehler behoben: Das NEF und die 3 KTW vom KH (und möglicherweise weitere umbenannte Fahrzeuge) waren doppelt angelegt. Ursache war die Umbenennung der Funkrufnamen in v7.65/v7.66: Die neuen Namen wurden zusätzlich angelegt, danach wurden die alten Einträge ebenfalls umbenannt.
 - Jetzt gibt es jedes Standardfahrzeug genau einmal, und das wird bei jedem Laden geprüft. Fahrzeuge im Einsatz bleiben erhalten. Die gelöschten Standardfahrzeuge von Hohendorf sind einmalig wiederhergestellt.
