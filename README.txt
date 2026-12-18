@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.04:
+- Das Szenario Hohendorf ist deutlich ruhiger. Übungsnotrufe kommen nur noch etwa alle 20 bis 50 Minuten, und manchmal fällt einer aus. Mehrere Anrufe gleichzeitig gibt es dort nicht mehr. Zum Vergleich: In Friesland kommen sie alle 2,5 bis 8 Minuten, teils mehrere auf einmal. eCalls kommen in Hohendorf viermal seltener. Rückrufe zu laufenden Einsätzen gibt es weiterhin.
+
 Version 8.03:
 - Die App ist jetzt immer sachlich. Die Darstellung „mit Symbolen“ lässt sich nicht mehr auswählen: Die Umschalter auf der Lage-Seite und im Menü sind entfernt, und eine früher gespeicherte Symbol-Einstellung wird zurückgesetzt.
 - Auch Auswahllisten (zum Beispiel die Sperrungsart), Platzhaltertexte und Eingabeknöpfe zeigen keine Symbole mehr. Bisherige Ausnahmen sind aufgehoben.

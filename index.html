@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.03</span>
+  <span id="versionTag" class="tb-ver">v8.04</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -10787,7 +10787,7 @@ function ecallAutoTick(now){
  if(realEx())return; // v6.06
  if(IS_MONITOR||!db.ecallAuto)return;
  // v6.77: seltener – im Mittel alle 2 Stunden (vorher 20 min), auf der eCall-Seite einstellbar
- if(!db.ecallNextAt){db.ecallNextAt=now+(-Math.log(1-Math.random()))*(db.ecallEveryMin||120)*60000;return}
+ if(!db.ecallNextAt){db.ecallNextAt=now+(-Math.log(1-Math.random()))*(db.ecallEveryMin||120)*(typeof simCalm==="function"&&simCalm()?4:1)*60000;return} // v8.04: Hohendorf viel seltener
  if(now>=db.ecallNextAt){db.ecallNextAt=0;ecallCreate()}
 }
 try{if(db&&!db.ecallV677){db.ecallV677=true;db.ecallNextAt=0;if(db.ecallEveryMin&&db.ecallEveryMin<60)db.ecallEveryMin=120}}catch(e){} // v6.77: alten 20-min-Takt verwerfen
@@ -17756,7 +17756,8 @@ async function simGeocode(sim){
 }
 
 // ─── Zeitplan: mal einer, mal nichts, mal zwei nacheinander, mal zwei gleichzeitig ───────────
-function simSchedule(first){simNextAt=Date.now()+(first?rnd(15,45):rnd(150,480))*1000}
+function simCalm(){return typeof REGION!=="undefined"&&REGION&&REGION.id==="hoh"} // v8.04: Hohendorf = kleiner Ort, ruhiges Szenario
+function simSchedule(first){simNextAt=Date.now()+(first?rnd(15,45):simCalm()?rnd(1200,3000):rnd(150,480))*1000} // Hohendorf: nur etwa alle 20–50 min
 // v6.81: Überlauf in den Großleitstellen-Szenarien: Die anderen Bereiche haben simulierte Plätze mit eigener
 // Warteschlange (Anrufaufkommen und Bearbeitungszeit sind ANNAHMEN). Warten insgesamt mehr als 4 Anrufe und
 // hat dieser Platz selbst höchstens einen, klingelt hier ein Anruf aus dem anderen Bereich (Aushilfe).
@@ -17794,6 +17795,7 @@ function simTick(){
  if(!simNextAt){simSchedule(true);return}
  if(now<simNextAt)return;
  const r=Math.random();
+ if(simCalm()){if(r<0.7)simRing();simSchedule(false);return} // v8.04: Hohendorf – einzeln, nie mehrere auf einmal
  if(r<0.45)simRing();
  else if(r<0.62){/* Pause – diesmal nichts */}
  else if(r<0.85){simRing();simQueue.push(now+rnd(25,90)*1000)}
