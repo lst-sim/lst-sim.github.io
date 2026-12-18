@@ -44,10 +44,15 @@ button.pri{background:var(--sig);color:var(--sig-ink);border-color:var(--sig);fo
 #dock #bEst.on{outline:3px solid var(--ink);outline-offset:-3px}
 
 /* Status als kurze Meldung über der Leiste */
-#status{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:1000;background:var(--ink);color:var(--paper);border-radius:14px;padding:8px 14px;font-size:14px;max-width:calc(100% - 40px);text-align:center;box-shadow:var(--shadow);transition:opacity .4s;cursor:pointer}
+#status{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 128px);z-index:1000;background:var(--ink);color:var(--paper);border-radius:14px;padding:8px 14px;font-size:14px;max-width:calc(100% - 40px);text-align:center;box-shadow:var(--shadow);transition:opacity .4s;cursor:pointer}
+#bCompass{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 140px);z-index:1000;background:var(--paper)}
+#bCompass.on{background:var(--ink);color:var(--paper);box-shadow:0 0 0 3px var(--sig),var(--shadow)}
 #wind{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 66px);z-index:1000;background:var(--paper);border-radius:16px;padding:6px 10px;font-size:13px;text-align:center;min-width:64px;box-shadow:var(--shadow);cursor:pointer;line-height:1.2}
 #wind .arr{font-size:20px;display:inline-block;line-height:1;font-weight:700}
 
+/* Himmelsrichtungen an den Bildschirmrändern */
+.cmp{position:absolute;z-index:850;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--paper);color:var(--ink);font:700 14px/26px "Atkinson Hyperlegible",sans-serif;text-align:center;box-shadow:0 1px 5px rgba(21,36,58,.3);pointer-events:none}
+.cmp.n{background:var(--sig);color:var(--sig-ink)}
 #cross{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:900;pointer-events:none;display:none}
 #cross:before,#cross:after{content:"";position:absolute;background:var(--sig)}
 #cross:before{left:19px;top:0;width:3px;height:40px}#cross:after{top:19px;left:0;height:3px;width:40px}
@@ -130,6 +135,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 <body>
 <div id="map"></div>
 <div id="cross"></div>
+<div class="cmp n" id="cmpN">N</div><div class="cmp" id="cmpO">O</div><div class="cmp" id="cmpS">S</div><div class="cmp" id="cmpW">W</div>
 <div id="drawLayer"></div>
 <div id="drawBar">
   <button class="c tag" data-c="#e10600" style="background:#e10600" aria-label="Einsatzstelle">ES</button>
@@ -154,6 +160,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 </div>
 <div id="baseSw" class="seg" role="group" aria-label="Kartenansicht"><button data-base="OSM Standard" class="on">Karte</button><button data-base="Luftbild (Esri)">Luftbild</button><button data-base="TopPlus (BKG)">Topo</button></div>
 <div id="status">Lade …</div>
+<button id="bCompass" class="round" title="Kompass-Modus" aria-label="Kompass-Modus"><svg viewBox="0 0 24 24" width="26" height="26" id="cNeedle"><path d="M12 2 L16 12 L12 10.5 L8 12 Z" fill="#ff5f00"/><path d="M12 22 L8 12 L12 13.5 L16 12 Z" fill="currentColor" opacity=".55"/></svg></button>
 <div id="wind" title="Wetter"><span class="arr" id="wArr">·</span><div id="wTxt">Wind</div></div>
 <nav id="dock">
   <button id="bEst" title="Einsatzstelle setzen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Einsatz</span></button>
@@ -318,7 +325,7 @@ if(typeof module!=="undefined")module.exports={mgrs,utm,mbr,processOSM,qKreis,si
 "use strict";
 if(typeof L==="undefined"){document.getElementById("status").textContent="Kartenbibliothek konnte nicht geladen werden – Internetverbindung prüfen.";throw new Error("no leaflet");}
 /* ================= Karte ================= */
-const map=L.map("map",{zoomControl:false,preferCanvas:true,renderer:L.canvas({padding:0.5,tolerance:10})}).setView([53.4,7.9],9);
+const map=L.map("map",{zoomControl:false,touchZoom:"center",preferCanvas:true,renderer:L.canvas({padding:0.5,tolerance:10})}).setView([53.4,7.9],9);
 const base={
  "OSM Standard":L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap-Mitwirkende"}),
  "Luftbild (Esri)":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Luftbild © Esri, Maxar, Earthstar Geographics"}),
@@ -460,6 +467,33 @@ function startLoc(){
  else{follow=true;$("bLoc").classList.add("on");if(me)map.setView(me,Math.max(map.getZoom(),15));}};
 $("bLoc").onclick=()=>{locAuto=false;startLoc();};
 map.on("dragstart",()=>{if(follow){follow=false;$("bLoc").classList.remove("on");}});
+
+/* ================= Kompass-Modus: Karte dreht sich mit dem Handy ================= */
+let mapBearing=0,compassOn=false,headRaw=null,headSm=null,rafPending=false;
+map.getBearing=()=>mapBearing;
+// Klicks/Taps auf der gedrehten Karte richtig zurückrechnen (auch für Canvas-Punkte und Malen)
+const _m2c=map.mouseEventToContainerPoint.bind(map);
+map.mouseEventToContainerPoint=function(e){if(!mapBearing)return _m2c(e);const el=map.getContainer(),r=el.getBoundingClientRect();
+ const t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;const x=t.clientX-(r.left+r.width/2),y=t.clientY-(r.top+r.height/2),a=mapBearing*Math.PI/180;
+ return L.point(x*Math.cos(a)-y*Math.sin(a)+el.offsetWidth/2,x*Math.sin(a)+y*Math.cos(a)+el.offsetHeight/2);};
+function applyBearing(){rafPending=false;const el=$("map");el.style.transform=mapBearing?`rotate(${-mapBearing}deg)`:"";$("cNeedle").style.transform=`rotate(${-mapBearing}deg)`;placeCompass();}
+function sizeMapForRotation(on){const el=$("map");if(on){const D=Math.ceil(Math.hypot(innerWidth,innerHeight));Object.assign(el.style,{width:D+"px",height:D+"px",left:((innerWidth-D)/2)+"px",top:((innerHeight-D)/2)+"px",right:"auto",bottom:"auto"});}
+ else Object.assign(el.style,{width:"",height:"",left:"",top:"",right:"",bottom:"",transform:""});map.invalidateSize({pan:false});}
+function onOrient(e){let h=null;if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;if(h==null||isNaN(h))return;
+ h+=(screen.orientation&&screen.orientation.angle)||0;headRaw=(h+360)%360;
+ if(headSm==null)headSm=headRaw;else{let d=((headRaw-headSm+540)%360)-180;headSm=(headSm+d*0.25+360)%360;}
+ if(compassOn){mapBearing=headSm;if(!rafPending){rafPending=true;requestAnimationFrame(applyBearing);}}}
+async function compassStart(){
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){status("Kompass nicht erlaubt. In Safari unter „aA“ bzw. Website-Einstellungen „Bewegung und Ausrichtung“ erlauben.");return;}}}catch(e){status("Kompass nicht verfügbar: "+e.message);return;}
+ addEventListener("deviceorientationabsolute",onOrient,true);addEventListener("deviceorientation",onOrient,true);
+ compassOn=true;$("bCompass").classList.add("on");sizeMapForRotation(true);map.dragging.disable();
+ if(watchId===null){locAuto=false;startLoc();}follow=true;$("bLoc").classList.add("on");if(me)map.setView(me,Math.max(map.getZoom(),16));
+ status("Kompass-Modus: Karte dreht sich mit dem Handy. Nochmal tippen für Norden oben.");
+ setTimeout(()=>{if(compassOn&&headRaw==null)status("Kein Kompass-Signal. Handy kurz in Form einer 8 bewegen oder Ausrichtung erlauben.");},4000);}
+function compassStop(){compassOn=false;mapBearing=0;$("bCompass").classList.remove("on");removeEventListener("deviceorientationabsolute",onOrient,true);removeEventListener("deviceorientation",onOrient,true);
+ sizeMapForRotation(false);applyBearing();map.dragging.enable();status("Norden oben.");}
+$("bCompass").onclick=()=>compassOn?compassStop():compassStart();
+addEventListener("resize",()=>{if(compassOn)sizeMapForRotation(true);});
 
 /* ================= Einsatzstelle & Nächstgelegene ================= */
 function startCross(mode){crossMode=mode;$("cross").style.display="block";sheetClose();
@@ -630,6 +664,7 @@ function info(){$("mbox").innerHTML=`<h2 style="margin-top:0">Hinweise zur Nutzu
 <p><b>Landeplatz-Kandidaten</b> sind Sportplätze, Stadien und Freizeitflächen, deren umschließendes Rechteck die Mindestmaße erreicht: <b>Tag ≥ 30 × 30 m</b>, <b>Nacht ≥ 35 × 70 m</b> (DRF Luftrettung, Checklisten für Feuerwehren). Geprüft werden nur Freileitungen (Warnung &lt; ${WARN_LINE_M} m) und Windenergieanlagen (&lt; ${WARN_WIND_M} m), soweit in OSM erfasst. <b>Nicht geprüft</b>: Bäume, Masten, Flutlicht, Zäune, Gebäude, Neigung, Untergrund, Tiere in der Nähe. <b>Den Landeplatz bestimmt immer der Pilot.</b></p>
 <p><b>Patientensammelstellen / BHP</b>: Sporthallen, Schulen, Dorfgemeinschaftshäuser. <b>Bereitstellungsräume</b>: Parkplätze ab ${PARK_MIN_M2.toLocaleString("de-DE")} m² (Ebene standardmäßig aus).</p>
 <p><b>Hydranten und Löschwasser</b>: aus OSM (U = Unterflur, Ü = Überflur, W = Wandhydrant, H = Typ unbekannt). Hydranten erscheinen erst ab Straßen-Zoom. In OSM sind längst nicht alle Hydranten eingetragen – amtliche Hydrantenpläne des Wasserversorgers haben Vorrang. Dazu Löschwasserentnahmestellen (L), Slipanlagen (S) und Rettungspunkte (R).</p>
+<p><b>Kompass</b>: Der Knopf mit der Nadel (rechts) dreht die Karte mit dem Handy – oben ist, wohin du schaust. N, O, S, W stehen immer am Rand in ihrer echten Richtung. Im Kompass-Modus folgt die Karte deinem Standort; Zoomen mit zwei Fingern geht weiter. Nochmal tippen = Norden oben.</p>
 <p><b>Lage</b>: Unter Ebenen blendet „Feuerwehr“, „Wasserrettung“, „Sanität / RD“ oder „Alles“ die passenden Ebenen ein. <b>Malen</b>: Modus „Automatisch“, „Nur Strich“ oder „Fläche“.</p>
 <p><b>Bedienung</b>: ◎ Live-Standort (nochmal tippen = Mitführen an/aus) · ✚ Einsatzstelle setzen → nächstgelegene Landeplätze, Sammelstellen, Kliniken · 📍 eigene Markierungen (PA, BHP, BR, LP …) · 🖌 Malen: Linien oder Flächen in 5 Farben, ✋ zum Verschieben der Karte, 🧽 zum Löschen einzelner Striche · Lange auf die Karte tippen = Punktmenü · Windanzeige antippen für Details.</p>
 <p><b>Navigation</b>: Bei jedem Objekt startet „Apple Karten / Google Maps / Waze“ die Route von deinem aktuellen Standort zum Ziel direkt in der App.</p>
@@ -719,6 +754,16 @@ function adminSheet(){
 loadIndex();
 initFix();
 getWind([53.45,7.95]); // Wind sofort für Friesland, mit Standort dann für den eigenen Ort
+/* Himmelsrichtungen: stehen immer am Rand in ihrer echten Richtung (auch bei gedrehter Karte) */
+function placeCompass(){const W=innerWidth,H=innerHeight,b=mapBearing||0;
+ // freier Kartenbereich: unter Kopf/Umschalter, über der Daumenleiste
+ const rb=id=>{const e=$(id);return e&&e.offsetParent!==null?e.getBoundingClientRect():null;};const sw=rb("baseSw"),wi=rb("wind"),kb=rb("bCompass"),dk=rb("dock")||rb("drawBar");
+ const top=Math.max(sw?sw.bottom:0,wi?wi.bottom:0,kb?kb.bottom:0)+20,bottom=(dk?dk.top:H)-20,left=18,right=W-18;
+ const cx=W/2,cy=(top+bottom)/2;
+ for(const [id,deg] of [["cmpN",0],["cmpO",90],["cmpS",180],["cmpW",270]]){const a=(deg-b)*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);
+  const tx=dx>0?(right-cx)/dx:dx<0?(left-cx)/dx:Infinity,ty=dy>0?(bottom-cy)/dy:dy<0?(top-cy)/dy:Infinity,t=Math.min(tx,ty);
+  const e=$(id);e.style.left=(cx+dx*t)+"px";e.style.top=(cy+dy*t)+"px";}}
+placeCompass();addEventListener("resize",placeCompass);setInterval(placeCompass,1500);map.on("rotate",placeCompass);
 startLoc();
 </script>
 </body>
