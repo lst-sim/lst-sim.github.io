@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.55</span>
+  <span id="versionTag" class="tb-ver">v7.56</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -4625,7 +4625,14 @@ function unitDistrict(u){
  if(CUSTOM_SC)return (SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].custom&&SCENARIOS[currentScenarioId].custom.district)||"Eigener Kreis";
  const m=String(u.opta||"").match(/^(?:Rettung|Rotkreuz|Akkon|Florian|Pelikan|Johannes|Sama)\s+([A-ZÄÖÜ][\wäöüß-]+)/);
  if(m)return m[1];
- return districtOfLocation(u.location)||"Friesland"; // v7.44
+ const dl=districtOfLocation(u.location); if(dl)return dl;
+ if(REGION){ // v7.56: in anderen Leitstellen nicht „Friesland“, sondern der Kreis des nächsten Ortes bzw. der erste eigene Kreis
+   try{const hp=numOk(u.homeLat)&&numOk(u.homeLng)?[+u.homeLat,+u.homeLng]:(numOk(u.lat)&&numOk(u.lng)?[+u.lat,+u.lng]:null);
+     if(hp){let best=null,bd=1e9;for(const t of (REGION.towns||[])){if(!numOk(t[1]))continue;const d=haversine(hp[0],hp[1],+t[1],+t[2]);if(d<bd){bd=d;best=t}}
+       const ar=best&&REGION.areas.find(a=>a.k===best[3]);if(ar&&bd<25)return ar.district}}catch(e){}
+   return REGION.areas[0].district;
+ }
+ return "Friesland"; // v7.44
 }
 function loanNeighborUnit(nu){
  const loaned={
@@ -6966,11 +6973,37 @@ function nominatimLooksLikeWater(r,lat,lng){
  const name=(r.display_name||"").toLowerCase();
  return /nordsee|wattenmeer|jadebusen|hafenbecken|kanal|wasserstraße|see\b/.test(name);
 }
+// v7.56: Adresssuche je Szenario – nicht mehr pauschal „Landkreis Friesland“ (GOL, Ostfriesland, Niedersachsen-Nord, Bremen …)
+function scAreaText(){
+ if(REGION)return `${REGION.label} (${REGION.areas.map(a=>a.district).join(", ")})`;
+ const cs=CUSTOM_SC_EARLY()&&SCENARIOS[currentScenarioId].custom; if(cs&&cs.district)return `Landkreis ${cs.district}`;
+ if(currentScenarioId==="bremen")return "Stadt Bremen";
+ if(currentScenarioId==="uebung2")return "Übungsgebiet";
+ return "Landkreis Friesland und Stadt Wilhelmshaven";
+}
+function geoQ(q){
+ q=String(q||"").trim();
+ if(/niedersachsen|deutschland|bremen\b/i.test(q))return q;
+ if(REGION)return `${q}, Niedersachsen, Deutschland`;
+ const cs=CUSTOM_SC_EARLY()&&SCENARIOS[currentScenarioId].custom; if(cs&&cs.district)return `${q}, ${cs.district}, Deutschland`;
+ if(currentScenarioId==="bremen")return `${q}, Bremen, Deutschland`;
+ if(/friesland|wilhelmshaven/i.test(q))return q;
+ return `${q}, Landkreis Friesland, Niedersachsen, Deutschland`;
+}
+// Suchgebiet (bevorzugt, nicht hart begrenzt): Orte des Szenarios
+function geoViewbox(){
+ try{let pts=[];
+   if(REGION)pts=(REGION.towns||[]).filter(t=>numOk(t[1])&&numOk(t[2])).map(t=>[+t[1],+t[2]]);
+   if(!pts.length){const c=wxPoint();pts=[[c[0]-0.35,c[1]-0.5],[c[0]+0.35,c[1]+0.5]]}
+   const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);
+   return `&viewbox=${(Math.min(...lo)-0.1).toFixed(3)},${(Math.max(...la)+0.1).toFixed(3)},${(Math.max(...lo)+0.1).toFixed(3)},${(Math.min(...la)-0.1).toFixed(3)}`;
+ }catch(e){return ""}
+}
 async function geocodeIncidentAddress(address){
  if(!address || address.trim().length<3)return false;
  try{
-   const q=encodeURIComponent(address.includes("Friesland")?address:`${address}, Landkreis Friesland, Niedersachsen, Deutschland`);
-   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=de&q=${q}`,{headers:{"Accept":"application/json"}});
+   const q=encodeURIComponent(geoQ(address));
+   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=de${geoViewbox()}&q=${q}`,{headers:{"Accept":"application/json"}});
    const rows=await res.json();
    if(rows&&rows[0]){
      const c=db.currentCall;
@@ -7057,8 +7090,8 @@ async function searchNotrufMap(){
  const q=document.getElementById("notrufMapQuery")?.value?.trim();
  if(!q)return;
  try{
-   const query=encodeURIComponent(q.includes("Friesland")?q:`${q}, Landkreis Friesland, Niedersachsen, Deutschland`);
-   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=de&q=${query}`,{headers:{"Accept":"application/json"}});
+   const query=encodeURIComponent(geoQ(q));
+   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=de${geoViewbox()}&q=${query}`,{headers:{"Accept":"application/json"}});
    const rows=await res.json();
    window._notrufSearchResults=rows;
    const box=document.getElementById("notrufMapResults");
@@ -7758,8 +7791,8 @@ async function stagingSearch(){
  const keep=!!document.getElementById("stagingSave")?.checked;
  toast("Suche Bereitstellungsort …");
  try{
-   const full=/friesland|wilhelmshaven|niedersachsen/i.test(q)?q:`${q}, Friesland, Niedersachsen`;
-   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&q=${encodeURIComponent(full)}`,{headers:{"Accept":"application/json"}});
+   const full=geoQ(q);
+   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de${geoViewbox()}&q=${encodeURIComponent(full)}`,{headers:{"Accept":"application/json"}});
    const rows=await res.json();
    if(!rows||!rows[0]){toast("Ort nicht gefunden");return}
    const pl={id:Date.now(),name:q,lat:Number(rows[0].lat),lng:Number(rows[0].lon)};
@@ -9725,8 +9758,8 @@ function setBrMode(id,mode){const c=allOpenCalls().find(x=>String(x.id)===String
 async function lstSetStaging(id){
  const c=allOpenCalls().find(x=>String(x.id)===String(id)); if(!c)return;
  const q=(prompt("Bereitstellungsraum (Adresse/Ort, z. B. Parkplatz Sportplatz Jever):")||"").trim(); if(q.length<3)return;
- try{const full=/friesland|wilhelmshaven|niedersachsen/i.test(q)?q:`${q}, Friesland, Niedersachsen`;
-   const rows=await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&q=${encodeURIComponent(full)}`,{headers:{"Accept":"application/json"}})).json();
+ try{const full=geoQ(q);
+   const rows=await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de${geoViewbox()}&q=${encodeURIComponent(full)}`,{headers:{"Accept":"application/json"}})).json();
    if(!rows||!rows[0]){toast("Ort nicht gefunden");return}
    c.brMode="lst"; applyStaging(c,{name:q,lat:Number(rows[0].lat),lng:Number(rows[0].lon)}); toast("🅿️ Bereitstellungsraum festgelegt");render(currentPage);
  }catch(e){toast("Adresssuche nicht erreichbar")}
@@ -13130,7 +13163,8 @@ function mittel(){
    // v6.86: alle Organisationen erst nach Landkreis/Stadt (einklappbar), dann nach Wache (einklappbar)
    const byDist=true;
    const locKey=u=>byDist?`${unitDistrict(u)}\u0001${u.location||"Sonstige"}`:(u.location||"Sonstige");
-   const ownD=byDist?(orgUnits.some(u=>!u.neighborLoan&&unitDistrict(u)==="Friesland")?"Friesland":unitDistrict(orgUnits.find(u=>!u.neighborLoan)||{})):"";
+   const homeD=REGION?((REGION.areas.find(a=>a.k===dispatchArea())||REGION.areas[0]).district):"Friesland"; // v7.56
+   const ownD=byDist?(orgUnits.some(u=>!u.neighborLoan&&unitDistrict(u)===homeD)?homeD:unitDistrict(orgUnits.find(u=>!u.neighborLoan)||{})):"";
    const ownSet=new Set(orgUnits.filter(u=>!u.neighborLoan).map(unitDistrict));
    const locs=[...new Set(orgUnits.map(locKey))].sort((a,b)=>{const[da,la]=a.split("\u0001"),[db2,lb]=b.split("\u0001");return (da===ownD?0:ownSet.has(da)?1:2)-(db2===ownD?0:ownSet.has(db2)?1:2)||da.localeCompare(db2,"de")||(org==="Feuerwehr"?fwStationSort(la,lb):la.localeCompare(lb,"de"))});
    let lastD=null;
@@ -16902,6 +16936,13 @@ function simMakeCall0(){
  if(!d.isSelf&&d.caller&&d.patient&&/^mein(e)? (mann|frau|vater|mutter|kind|sohn|tochter)/.test(String(d.rel||"")))d.caller.last=d.patient.last;
  const loc=cs.fixedLoc?{...cs.fixedLoc}:cs.loc==="water"?simWaterLoc():cs.loc==="road"?simRoadLoc():simHomeLoc();
  if(cs.locPrefix&&!cs.fixedLoc){loc.text=cs.locPrefix+loc.text;loc.facility=cs.locPrefix.trim()}
+ // v7.56: in anderen Leitstellen nennen Anrufer nicht Sanderbusch/Klinikum WHV, sondern das nächste Krankenhaus
+ if(REGION||CUSTOM_SC||currentScenarioId==="bremen")try{
+   const pt=numOk(loc.lat)&&numOk(loc.lng)?[+loc.lat,+loc.lng]:wxPoint();let kh=null,bd=1e9;
+   for(const h of (db.ivena||[])){if(h.hbo)continue;const q=hospitalPointOf(h);if(!q)continue;const dd=haversine(pt[0],pt[1],q[0],q[1]);if(dd<bd){bd=dd;kh=h}}
+   if(kh&&bd<60){const fix=v=>typeof v==="string"?v.replace(/(ins |im |vom |das |dem )?(Nordwest-Krankenhaus Sanderbusch|Klinikum Wilhelmshaven)/g,(m,pre)=>`${pre||""}${kh.name}`):Array.isArray(v)?v.map(fix):v;
+     for(const k of Object.keys(d))d[k]=fix(d[k])}
+ }catch(e){}
  // Boot in Not: Einsatzort ist draußen auf dem Wasser, nicht am Strand (v5.16)
  if(cs.id==="boat"){loc.text=loc.text.replace(/^am (Bade|Haupt)?(s|S)trand/,"vor dem Strand").replace(/^am /,"vor dem ").replace(/,.*$/,"")+", etwa 300 Meter draußen auf dem Wasser";loc.addr=loc.text}
  const id="sim"+Date.now().toString(36)+Math.floor(Math.random()*1000);
@@ -16928,8 +16969,8 @@ function simMaybeFollow(c,force){
 }
 async function simGeocode(sim){
  try{
-   const q=encodeURIComponent(`${sim.loc.addr}, Landkreis Friesland, Niedersachsen, Deutschland`);
-   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&q=${q}`,{headers:{"Accept":"application/json"}});
+   const q=encodeURIComponent(geoQ(sim.loc.addr));
+   const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de${geoViewbox()}&q=${q}`,{headers:{"Accept":"application/json"}});
    const j=await res.json();
    if(j&&j[0]){sim.loc.lat=Number(j[0].lat);sim.loc.lng=Number(j[0].lon);sim.loc.geocoded=true;
      const c=allOpenCalls().find(x=>x.sim&&x.sim.id===sim.id);if(c&&c.callerGps&&!c.callerGps.fixed){c.callerGps.lat=sim.loc.lat;c.callerGps.lng=sim.loc.lng;c.sim.loc=sim.loc;save()}}
@@ -18082,7 +18123,7 @@ function simAiSystem(c){
  const s=c.sim,d=s.d,f=d.f||{},P=d.patient||{},C=d.caller||{};
  const lay=["x","a","b","c","d"].map(k=>SIM_LAY[k]&&SIM_LAY[k][f[k]]).filter(Boolean).join("; ");
  const alarmMin=c.alarmTime?Math.round((Date.now()-new Date(c.alarmTime).getTime())/60000):null;
- return `Du spielst in einem Übungssimulator für Disponenten einer Integrierten Leitstelle (Landkreis Friesland, Niedersachsen) einen ANRUFER am Telefon (${s.num==="19222"?"Krankentransport-Nummer 19222":"Notruf 112"}).
+ return `Du spielst in einem Übungssimulator für Disponenten einer Integrierten Leitstelle (${scAreaText()}, Niedersachsen) einen ANRUFER am Telefon (${s.num==="19222"?"Krankentransport-Nummer 19222":"Notruf 112"}).
 REGELN:
 - Bleib immer in der Rolle. Antworte NUR mit dem, was der Anrufer ins Telefon sagt: Deutsch, umgangssprachlich, kurz (meist 1–2 Sätze). Keine Regieanweisungen, keine Sternchen, keine Anführungszeichen, keine Erklärungen.
 - Du bist medizinischer Laie: keine Fachbegriffe, keine Diagnosen. Du weißt nur, was du siehst, hörst und weißt.
@@ -18243,7 +18284,7 @@ async function simAiMakeCase(){
  const [topic,,kind]=simAiPickTopic();
  const loc=kind==="water"?simWaterLoc():kind==="road"?simRoadLoc():simHomeLoc();
  const selfHint=Math.random()<0.3?"Der Anrufer ist SELBST der Patient (ruft für sich an), sofern das bei dem Fall möglich ist.":Math.random()<0.5?"Der Anrufer ist ein Angehöriger/Mitbewohner/Kollege.":"Der Anrufer ist ein Passant/Zeuge, der die Person nicht kennt.";
- const sys=`Du erfindest realistische Notrufe für einen Leitstellen-Übungssimulator (Integrierte Leitstelle, Landkreis Friesland, Niedersachsen). Antworte NUR mit einem JSON-Objekt, ohne Erklärung.`;
+ const sys=`Du erfindest realistische Notrufe für einen Leitstellen-Übungssimulator (Integrierte Leitstelle, ${scAreaText()}, Niedersachsen). Antworte NUR mit einem JSON-Objekt, ohne Erklärung.`;
  const user=`Erfinde EINEN neuen, glaubwürdigen Notruf über 112.
 Thema: ${topic}
 Ort (fest vorgegeben, so verwenden): ${loc.text}

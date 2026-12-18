@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.56:
+- „Friesland“ in den anderen Leitstellen entfernt (GOL, Ostfriesland, Niedersachsen-Nord, Bremen, eigene Szenarien):
+  · Adresssuche (Einsatzort, Kartensuche, Bereitstellungsraum, Übungsanrufe) hängte immer „Landkreis Friesland“ an – dadurch wurden Adressen in anderen Kreisen falsch oder gar nicht gefunden. Jetzt je Szenario (z. B. „…, Niedersachsen“ mit Suchgebiet der Leitstelle).
+  · KI-Anrufer und KI-Notrufe: Leitstellengebiet je Szenario statt „Landkreis Friesland“.
+  · Krankentransport-Anrufer nennen das nächste Krankenhaus statt Sanderbusch/Klinikum Wilhelmshaven.
+  · Fahrzeuge ohne erkennbaren Kreis landen nicht mehr unter „Friesland“, sondern beim Kreis des nächsten Ortes; die Fahrzeugliste beginnt mit dem eigenen Kreis.
+- Bleibt (gewollt): In Ostfriesland ist Friesland ein eigener Bereich; Wilhelmshaven/Friesland als Nachbar-LST der GOL.
+
 Version 7.55:
 - AAO-Organisation „HiOrg“ (neu): Alles, was in den AAOs als DRK eingetragen war (MTW, ELW 1, GW-Betreuung …), läuft jetzt als HiOrg – es kommt die nächste freie Einheit von DRK, JUH, MHD oder ASB aus allen Kreisen. In bestehenden Spielständen einmalig umgestellt; im AAO-Editor als Organisation wählbar.
 - MANV 30, MANV 50 und MANV >50: optional AB-Rett oder GW-San (HiOrg) – wird bei der Alarmierung zum Anhaken angeboten. Ein AB-Rett kommt automatisch mit WLF.
