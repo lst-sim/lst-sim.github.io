@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.67:
+- Hohendorf hat jetzt eine eigene, gezeichnete Karte statt OpenStreetMap: Straßen mit Namen, Bahnstrecke mit Bahnhof, Betriebswerk und Drehscheibe, Containerterminal, Kohlehafen, Hohenbach, Eisenbahnbrücke, Tunnel, Wald am Hohendorfer Berg, Burgruine, Aussichtsturm, Truppenübungsplatz, Häuser und Wachen. Die Landstraße führt nach Freiburg (Uniklinik).
+- Routen, Fahrzeiten, Navi, Sperrungen und Umleitungen laufen über das Straßennetz dieser Karte. Fahrzeuge fahren nur auf den gezeichneten Straßen.
+- Adresssuche und Rückwärtssuche nennen die Straßen von Hohendorf. Im Szenario werden keine echten Kartendienste mehr abgefragt (nur noch das Wetter).
+- Einsatzorte, Wachen und Straßen sind an die neue Karte angepasst. Straßeneinsätze liegen auf einer zufälligen Stelle einer echten Kartenstraße.
+- Fehler behoben: Beim ersten Bau des Straßennetzes hatte der erste Knoten keine Verbindung, dadurch war die Landstraße nach Freiburg zunächst abgeschnitten.
+
 Version 7.66:
 - Hohendorf: THW-Fahrzeuge mit (ausgedachten) Funkrufnamen nach dem Schema der THW-Ortsverbände Aurich/Norden: GKW Heros Hohendorf 22/51, MZF 24/54, LKW 64/43 und 86/61, MZB 45/78, GW Taucher 45/57. Bestehende Spielstände werden einmalig umbenannt.
 

@@ -455,6 +455,9 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 .dv-audio{display:block;width:calc(100% - 20px);margin:8px 10px 0;padding:12px;border-radius:12px;background:#b45309;color:#fff;font-weight:800;font-size:14px;border:0;text-align:center}
 .dv-circ.sending{animation:dvPulse .6s infinite alternate}
 @keyframes dvPulse{from{box-shadow:0 0 0 0 var(--c)}to{box-shadow:0 0 0 10px transparent}}
+.hohlab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui,sans-serif;color:#334155;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.hohlab-road{font-weight:500;font-size:10px;color:#475569}.hohlab-town{font-size:18px;font-weight:800;color:#1e293b;letter-spacing:1px}.hohlab-mtn{font-size:13px;font-style:italic;color:#365314}.hohlab-water{font-style:italic;color:#1d4ed8}.hohlab-poi{font-size:11px;color:#1f2937}
+.hoh-z-lo .hohlab-road,.hoh-z-vlo .hohlab-poi,.hoh-z-vlo .hohlab-mtn,.hoh-z-vlo .hohlab-water{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -462,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.66</span>
+  <span id="versionTag" class="tb-ver">v7.67</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1343,28 +1346,28 @@ const DEFAULTS_NN=regionDefaultsNN();
 // alle Wachen, Straßen und Einsatzorte darum herum sind FIKTIV verteilt. Fahrzeuge laut Nutzerangabe.
 const HOH_C=[47.96083,8.00944];
 const HOH_POI={
- bahnhof:["am Bahnhof Hohendorf",47.9600,8.0080,"Bahnhof Hohendorf"],
- bw:["im Betriebswerk Hohendorf (Lokschuppen und Drehscheibe)",47.9590,8.0010,"Betriebswerk Hohendorf"],
- terminal:["am Containerterminal Hohendorf",47.9585,8.0150,"Containerterminal Hohendorf"],
- hafen:["am Kohlehafen Hohendorf (Kohlekran und Binnenschiff-Anleger)",47.9570,8.0120,"Kohlehafen Hohendorf"],
- saege:["im Sägewerk Hohendorf",47.9640,8.0020,"Sägewerk Hohendorf"],
- burg:["an der Burgruine oberhalb von Hohendorf",47.9520,8.0230,"Burgruine Hohendorf"],
- turm:["am Aussichtsturm auf dem Hohendorfer Berg",47.9680,7.9980,"Aussichtsturm Hohendorf"],
- tunnel:["am Hohendorfer Tunnel (Bahnstrecke)",47.9500,8.0300,"Hohendorfer Tunnel"],
- bruecke:["an der Eisenbahnbrücke Hohendorf",47.9545,8.0080,"Eisenbahnbrücke Hohendorf"],
- bue:["am Bahnübergang Mühlenweg in Hohendorf",47.9630,8.0060,"Bahnübergang Mühlenweg"],
- serp:["auf der Hochstraße (Serpentinen) oberhalb vom Containerterminal",47.9560,8.0250,"Hochstraße Hohendorf"],
- bau:["auf der Baustelle im Neubaugebiet Hohendorf",47.9650,8.0160,"Baustelle Neubaugebiet"],
- hof:["auf dem Bauernhof am Ortsrand von Hohendorf",47.9665,8.0060,"Bauernhof Hohendorf"],
- camping:["auf dem Campingplatz Hohendorf",47.9625,7.9985,"Campingplatz Hohendorf"],
- stw:["am Stellwerk Hohendorf",47.9595,8.0110,"Stellwerk Hohendorf"],
- tankst:["an der Tankstelle Hohendorf",47.9615,8.0150,"Tankstelle Hohendorf"],
- trueb:["auf dem Truppenübungsplatz Hohendorf (Bundeswehr)",47.9720,8.0300,"Truppenübungsplatz Hohendorf"],
- wald:["im Wald am Hohendorfer Berg",47.9530,8.0150,"Wald am Hohendorfer Berg"]};
+ bahnhof:["am Bahnhof Hohendorf",47.9604,8.0085,"Bahnhof Hohendorf"],
+ bw:["im Betriebswerk Hohendorf (Lokschuppen und Drehscheibe)",47.959,8.0002,"Betriebswerk Hohendorf"],
+ terminal:["am Containerterminal Hohendorf",47.959,8.0162,"Containerterminal Hohendorf"],
+ hafen:["am Kohlehafen Hohendorf (Kohlekran und Binnenschiff-Anleger)",47.9568,8.0102,"Kohlehafen Hohendorf"],
+ saege:["im Sägewerk Hohendorf",47.963,8.0026,"Sägewerk Hohendorf"],
+ burg:["an der Burgruine oberhalb von Hohendorf",47.9514,8.0178,"Burgruine Hohendorf"],
+ turm:["am Aussichtsturm auf dem Hohendorfer Berg",47.9668,7.9986,"Aussichtsturm Hohendorf"],
+ tunnel:["am Hohendorfer Tunnel (Bahnstrecke)",47.954,8.03,"Hohendorfer Tunnel"],
+ bruecke:["an der Eisenbahnbrücke Hohendorf",47.9552,8.0283,"Eisenbahnbrücke Hohendorf"],
+ bue:["am Bahnübergang Mühlenweg in Hohendorf",47.96,8.006,"Bahnübergang Mühlenweg"],
+ serp:["auf der Hochstraße (Serpentinen) oberhalb vom Containerterminal",47.96,8.0268,"Hochstraße Hohendorf"],
+ bau:["auf der Baustelle im Neubaugebiet Hohendorf",47.9652,8.0168,"Baustelle Neubaugebiet"],
+ hof:["auf dem Bauernhof am Ortsrand von Hohendorf",47.9655,8.004,"Bauernhof Hohendorf"],
+ camping:["auf dem Campingplatz Hohendorf",47.9572,7.995,"Campingplatz Hohendorf"],
+ stw:["am Stellwerk Hohendorf",47.9592,8.0115,"Stellwerk Hohendorf"],
+ tankst:["an der Tankstelle Hohendorf",47.9614,8.018,"Tankstelle Hohendorf"],
+ trueb:["auf dem Truppenübungsplatz Hohendorf (Bundeswehr)",47.9705,8.0285,"Truppenübungsplatz Hohendorf"],
+ wald:["im Wald am Hohendorfer Berg",47.953,8.008,"Wald am Hohendorfer Berg"]};
 function hohLoc(k,kind){const p=HOH_POI[k];return {kind:kind||"road",text:p[0],addr:p[3]+", Hohendorf",town:"Hohendorf",lat:p[1],lng:p[2],facility:p[3],...(kind==="water"?{water:true}:{})}}
 const HOH_SRC="Nutzerangabe (Modellbahn Hohendorf, Dez. 2026) – Standort fiktiv";
-const HOH_W1=[47.9618,8.0125], HOH_KH=[47.9575,8.0040], HOH_LP=[47.9572,8.0050], HOH_W2=[47.9555,8.0175], HOH_POL=[47.9612,8.0112], HOH_BW=[47.9720,8.0300];
-const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
+const HOH_W1=[47.9615,8.0125], HOH_KH=[47.9620,7.9975], HOH_LP=[47.9628,7.9968], HOH_W2=[47.9574,8.0185], HOH_POL=[47.9615,8.0110], HOH_BW=[47.9705,8.0285]; // v7.67: an die eigene Karte angepasst
+const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:true,isolated:true,fictTown:"Hohendorf",geoSuffix:"Baden-Württemberg, Deutschland",
  areaText:"Leitstelle Hohendorf – fiktiver Ort im Schwarzwald (Höllental): Bahnknoten mit Bahnhof, Stellwerk, Betriebswerk mit Drehscheibe, Containerterminal, Kohlehafen mit Binnenschiffen, Sägewerk mit Holzlager, Eisenbahnbrücke und Bahntunnel; steile Berge mit Wald, Felsen, Burgruine und Aussichtsturm, Serpentinen-Hochstraße, Bundeswehr-Truppenübungsplatz auf dem Berg. Viele Züge (ICE, Regionalzüge, Güterzüge).",
  areas:[{k:"hoh",label:"Hohendorf",district:"Hohendorf",rm:3}],
  stations:[
@@ -1390,12 +1393,10 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:
     ["Heros Hohendorf 24/54","MZF","Mehrzweckfahrzeug"],["Heros Hohendorf 64/43","LKW","Logistik"],["Heros Hohendorf 86/61","LKW","Logistik"],
     ["Heros Hohendorf 22/51","GKW","Technische Hilfe (GKW)"],["Heros Hohendorf 45/78","MZB","Mehrzweckboot"],["Heros Hohendorf 45/57","GW Taucher","Tauchen"]]]],
  towns:[["Hohendorf",HOH_C[0],HOH_C[1],"hoh",1],...Object.values(HOH_POI).map(p=>[p[3],p[1],p[2],"hoh",0])],
- streets:[["Bahnhofstraße",47.9602,8.0090],["Hauptstraße",47.9610,8.0100],["Rathausplatz",47.9612,8.0112],["Kirchweg",47.9625,8.0085],["Lindenweg",47.9635,8.0110],
-   ["Mühlenweg",47.9590,8.0060],["Schulstraße",47.9620,8.0140],["Waldstraße",47.9645,8.0045],["Am Wasserturm",47.9598,8.0035],["Sägewerkstraße",47.9638,8.0030],
-   ["Burgweg",47.9560,8.0200],["Bergstraße",47.9575,8.0220],["Talstraße",47.9585,8.0130],["Am Hafen",47.9572,8.0125],["Turmstraße",47.9660,8.0000],["Im Neubaugebiet",47.9652,8.0165],["Am Krankenhaus",HOH_KH[0],HOH_KH[1]]],
- roads:[["auf der Talstraße in Hohendorf","Talstraße, Hohendorf",47.9585,8.0130],["auf der Hauptstraße in Hohendorf","Hauptstraße, Hohendorf",47.9610,8.0100],
-   ["auf der Bergstraße oberhalb von Hohendorf, in den Serpentinen","Bergstraße, Hohendorf",47.9575,8.0220],["auf der Hochstraße am Containerterminal","Hochstraße, Hohendorf",47.9560,8.0250],
-   ["auf der Straße zum Truppenübungsplatz, oben am Berg","Straße zum Truppenübungsplatz, Hohendorf",47.9700,8.0260],["auf der Waldstraße Richtung Aussichtsturm","Waldstraße, Hohendorf",47.9660,8.0010]],
+ streets:[["Bahnhofstraße",47.9607,8.0085],["Hauptstraße",47.9612,8.0100],["Rathausplatz",47.9613,8.0112],["Kirchweg",47.9634,8.0095],["Lindenweg",47.9628,8.0118],
+   ["Mühlenweg",47.9606,8.0060],["Schulstraße",47.9620,8.0140],["Turmstraße",47.9642,7.9992],["Am Betriebswerk",47.9585,8.0000],["Sägewerkstraße",47.9630,8.0010],
+   ["Bergstraße",47.9540,8.0145],["Talstraße",47.9578,8.0080],["Am Hafen",47.9573,8.0100],["Hofweg",47.9653,8.0015],["Im Neubaugebiet",47.9652,8.0178],["Am Krankenhaus",47.9617,7.9975]],
+ roads:[],
  water:[["im Kohlehafen Hohendorf, an der Kaimauer",47.9570,8.0120,"Hohendorf"],["am Hohenbach unter der Eisenbahnbrücke",47.9545,8.0080,"Hohendorf"],["am Löschteich beim Sägewerk",47.9642,8.0015,"Hohendorf"]],
  police:[["Hohendorf",HOH_POL[0],HOH_POL[1],6,""]],
  abs:[["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Atemschutz","AB-Atemschutz","Abrollbehälter Atemschutz – wird vom WLF der Wache gebracht",HOH_SRC],
@@ -1407,7 +1408,7 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,isolated:
  neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Sanitätsfahrzeug",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",skills:"Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",verified:HOH_SRC+" · Fahrzeugtyp angenommen (RTW)",address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]},
    {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]}],
  nbPlaces:[],
- out:[["Freiburg",47.9990,7.8421],["Titisee-Neustadt",47.9123,8.2138],["Kirchzarten",47.9644,7.9534]],
+ out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
  plates:[["FR",7],["EM",1],["VS",1],["LÖ",0.6],["WT",0.5],["OG",0.5],["S",0.3],["B",0.1]]};
 const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
@@ -1422,6 +1423,191 @@ const DEFAULTS_HOH=(()=>{const R=REGION_HOH,c=[HOH_LP[0],HOH_LP[1]];
   {id:141,name:"Universitätsklinikum Freiburg",place:"Freiburg",area:"Leitstelle Hohendorf",status:"grün",note:"Maximalversorger · Hugstetter Straße 55, 79106 Freiburg",closures:[],fachrichtungen:["Chirurgie","Innere Medizin","Intensivmedizin","Schockraum","Neurologie / Stroke Unit","Kardiologie / Chest Pain Unit","Gynäkologie/Geburtshilfe","Pädiatrie","Urologie","HNO","Augenheilkunde","Psychiatrie"],lat:48.00639,lng:7.83778}];
  return {units,aao:DEFAULTS_FRI_WHV.aao,ivena,neighborUnits:R.neighborUnits()};
 })();
+// ═══ v7.67: Eigene, fiktive Karte für Hohendorf ══════════════════════════════════════════════
+// Statt OpenStreetMap: gezeichnete Karte (Straßen, Gleise, Fluss, Wald, Gebäude) und eigenes
+// Straßennetz. Alle Anfragen an OSRM (Routen) und Nominatim (Adressen) werden in diesem Szenario
+// lokal beantwortet – Fahrzeuge fahren nur auf den Straßen dieser Karte.
+const HOH_MAP=(()=>{
+ const J={kh:[47.9612,7.9975],turm:[47.9612,7.9995],muehle:[47.9612,8.0060],bhf:[47.9612,8.0085],kirch:[47.9612,8.0095],rath:[47.9612,8.0112],fw1:[47.9612,8.0125],schul:[47.9612,8.0140],tank:[47.9612,8.0180],kreis:[47.9612,8.0200],hoch:[47.9612,8.0230],
+  w0:[47.9612,7.9800],hof:[47.9630,7.9995],hofweg:[47.9650,7.9990],lind1:[47.9628,8.0095],lind2:[47.9628,8.0140],neu:[47.9650,8.0215],
+  talW:[47.9578,7.9950],bw:[47.9578,8.0000],muehleS:[47.9578,8.0060],hafen:[47.9578,8.0100],stw:[47.9578,8.0115],berg:[47.9578,8.0140],term:[47.9578,8.0160],w2:[47.9578,8.0185],talO:[47.9578,8.0200],
+  forst:[47.9540,8.0132],hochT:[47.9580,8.0225]};
+ const roads=[
+  {n:"Hauptstraße",v:50,main:1,c:[J.w0,J.kh,J.turm,J.muehle,J.bhf,J.kirch,J.rath,J.fw1,J.schul,J.tank,J.kreis,J.hoch]},
+  {n:"Landstraße nach Freiburg",v:70,main:1,c:[J.w0,[47.9640,7.9600],[47.9700,7.9300],[47.9800,7.9000],[47.9900,7.8700],[48.0000,7.8500],[48.00639,7.83778]]},
+  {n:"Bahnhofstraße",v:30,c:[J.bhf,[47.9604,8.0085]]},
+  {n:"Am Krankenhaus",v:30,c:[J.kh,[47.9622,7.9975]]},
+  {n:"Turmstraße",v:30,c:[J.turm,J.hof,J.hofweg,[47.9668,7.9988]]},
+  {n:"Sägewerkstraße",v:30,c:[J.hof,[47.9630,8.0028]]},
+  {n:"Hofweg",v:20,c:[J.hofweg,[47.9655,8.0040]]},
+  {n:"Kirchweg",v:30,c:[J.kirch,J.lind1,[47.9640,8.0095]]},
+  {n:"Lindenweg",v:30,c:[J.lind1,J.lind2]},
+  {n:"Schulstraße",v:30,c:[J.schul,J.lind2]},
+  {n:"Kreisstraße",v:60,main:1,c:[J.kreis,[47.9635,8.0205],J.neu,[47.9672,8.0240],[47.9690,8.0262],[47.9705,8.0285]]},
+  {n:"Im Neubaugebiet",v:30,c:[J.neu,[47.9652,8.0190],[47.9652,8.0165]]},
+  {n:"Hochstraße",v:40,main:1,c:[J.hoch,[47.9622,8.0250],[47.9614,8.0270],[47.9600,8.0268],[47.9588,8.0248],J.hochT,J.talO]},
+  {n:"Talstraße",v:50,main:1,c:[J.talW,J.bw,J.muehleS,J.hafen,J.stw,J.berg,J.term,J.w2,J.talO]},
+  {n:"Mühlenweg",v:30,c:[J.muehle,[47.9600,8.0060],J.muehleS]},
+  {n:"Am Betriebswerk",v:20,c:[J.bw,[47.9590,8.0000]]},
+  {n:"Am Hafen",v:20,c:[J.hafen,[47.9568,8.0100]]},
+  {n:"Am Stellwerk",v:20,c:[J.stw,[47.9592,8.0115]]},
+  {n:"Containerterminal",v:20,c:[J.term,[47.9590,8.0162]]},
+  {n:"Talstraße (Feuerwache 2)",v:20,c:[J.w2,[47.9572,8.0185]]},
+  {n:"Campingplatz",v:20,c:[J.talW,[47.9572,7.9950]]},
+  {n:"Bergstraße",v:30,c:[J.berg,[47.9556,8.0140],[47.9546,8.0158],J.forst,[47.9532,8.0160],[47.9525,8.0138],[47.9518,8.0172]]},
+  {n:"Forstweg",v:20,c:[J.forst,[47.9536,8.0100],[47.9530,8.0080]]},
+  {n:"Bahnwartungsweg",v:20,c:[J.hochT,[47.9560,8.0262],[47.9540,8.0300]]}];
+ const rails=[
+  {c:[[47.9600,7.9800],[47.9600,8.0060],[47.9600,8.0085],[47.9600,8.0130],[47.9597,8.0200],[47.9588,8.0240],[47.9572,8.0268],[47.9552,8.0285],[47.9535,8.0305]]},
+  {c:[[47.9535,8.0305],[47.9500,8.0360]],tunnel:1},
+  {c:[[47.9603,8.0040],[47.9603,8.0130]]},{c:[[47.9597,8.0040],[47.9597,8.0130]]},
+  {c:[[47.9600,8.0050],[47.9592,8.0020],[47.9590,8.0006]]},
+  {c:[[47.9597,8.0135],[47.9592,8.0150],[47.9590,8.0185]]},{c:[[47.9597,8.0140],[47.9588,8.0155],[47.9586,8.0185]]},
+  {c:[[47.9597,8.0090],[47.9584,8.0098],[47.9569,8.0104]]}];
+ const river=[[47.9530,8.0360],[47.9548,8.0290],[47.9552,8.0250],[47.9557,8.0180],[47.9558,8.0140],[47.9561,8.0100],[47.9563,8.0040],[47.9564,7.9980],[47.9563,7.9920],[47.9566,7.9800]];
+ const areas=[
+  {k:"forest",c:[[47.9548,8.0040],[47.9552,8.0200],[47.9545,8.0360],[47.9470,8.0360],[47.9470,8.0040]]},
+  {k:"forest",c:[[47.9645,7.9930],[47.9700,7.9930],[47.9705,8.0015],[47.9672,8.0012],[47.9660,7.9975],[47.9645,7.9970]]},
+  {k:"heath",c:[[47.9690,8.0230],[47.9735,8.0230],[47.9740,8.0345],[47.9688,8.0345]]},
+  {k:"town",c:[[47.9606,8.0040],[47.9645,8.0040],[47.9645,8.0205],[47.9606,8.0205]]},
+  {k:"rail",c:[[47.9594,8.0035],[47.9607,8.0035],[47.9607,8.0135],[47.9594,8.0135]]},
+  {k:"rail",c:[[47.9582,7.9985],[47.9596,7.9985],[47.9596,8.0030],[47.9582,8.0030]]},
+  {k:"ind",c:[[47.9582,8.0140],[47.9595,8.0140],[47.9593,8.0190],[47.9582,8.0190]]},
+  {k:"ind",c:[[47.9619,8.0005],[47.9636,8.0005],[47.9636,8.0045],[47.9619,8.0045]]},
+  {k:"camp",c:[[47.9566,7.9935],[47.9575,7.9935],[47.9575,7.9970],[47.9566,7.9970]]},
+  {k:"water",c:[[47.9561,8.0090],[47.9568,8.0090],[47.9568,8.0112],[47.9561,8.0112]]},
+  {k:"town",c:[[47.9990,7.8330],[48.0090,7.8330],[48.0090,7.8450],[47.9990,7.8450]]}];
+ const blds=[ // [lat,lng,halbe Höhe m, halbe Breite m, Farbe, Name]
+  [47.9606,8.0085,10,30,"#e8d9b5","Bahnhof Hohendorf"],[47.9618,8.0110,8,14,"#a16207","Rathaus / Polizei"],[47.9618,8.0125,9,22,"#dc2626","Feuer- und Rettungswache 1"],
+  [47.9624,7.9975,14,22,"#f1f5f9","KH Hohendorf"],[47.9572,8.0185,9,22,"#dc2626","Feuerwache 2 / THW"],[47.9590,7.9990,8,18,"#9a3412","Lokschuppen"],
+  [47.9627,8.0020,10,20,"#78350f","Sägewerk"],[47.9592,8.0115,5,5,"#d6c7a1","Stellwerk"],[47.9512,8.0180,7,7,"#9ca3af","Burgruine"],[47.9670,7.9983,4,4,"#a8a29e","Aussichtsturm"],
+  [47.9655,8.0042,8,12,"#b45309","Bauernhof"],[47.9616,8.0180,5,10,"#e5e7eb","Tankstelle"],[47.9640,8.0095,6,10,"#e7e5e4","Kirche"],[47.9707,8.0290,8,14,"#4d7c0f","Truppenübungsplatz (Tor)"],
+  [47.9563,8.0101,3,9,"#475569","Binnenschiff"],[47.9593,8.0162,3,20,"#0f766e","Containerbrücke"]];
+ const labels=[["Hohendorf",47.9638,8.0150,"town"],["Hohendorfer Berg",47.9505,8.0260,"mtn"],["Hohenbach",47.9560,7.9880,"water"],["Freiburg",48.0080,7.8390,"town"],
+  ["Truppenübungsplatz",47.9722,8.0300,"poi"],["Kohlehafen",47.9565,8.0118,"poi"],["Containerterminal",47.9585,8.0175,"poi"],["Betriebswerk",47.9583,8.0006,"poi"],["Campingplatz",47.9569,7.9952,"poi"],
+  ["Tunnel",47.9530,8.0315,"poi"],["Eisenbahnbrücke",47.9547,8.0280,"poi"],["Landeplatz",47.9631,7.9966,"poi"],["Neubaugebiet",47.9656,8.0175,"poi"],["Wald",47.9527,8.0080,"poi"]];
+ return {J,roads,rails,river,areas,blds,labels};
+})();
+// ── Straßennetz (Knoten alle ca. 25 m) ──
+let HOH_G=null;
+function hohGraph(){
+ if(HOH_G)return HOH_G;
+ const N=[],E=[],key=new Map(),k=p=>p[0].toFixed(5)+","+p[1].toFixed(5);
+ const node=p=>{const q=k(p);if(key.has(q))return key.get(q);const i=N.length;N.push({p,e:[]});key.set(q,i);return i};
+ for(const r of HOH_MAP.roads){let prev=null;
+   for(let i=0;i<r.c.length;i++){const p=r.c[i];
+     if(prev!==null){const a=r.c[i-1],L=haversine(a[0],a[1],p[0],p[1])*1000,n=Math.max(1,Math.round(L/25));let last=prev;
+       for(let s=1;s<=n;s++){const q=s===n?p:[a[0]+(p[0]-a[0])*s/n,a[1]+(p[1]-a[1])*s/n];const j=node(q),len=L/n;
+         const ei=E.length;E.push({a:last,b:j,len,v:r.v,n:r.n});N[last].e.push(ei);N[j].e.push(ei);last=j}
+       prev=last}else prev=node(p)}}
+ HOH_G={N,E};return HOH_G;
+}
+function hohNearest(p){const G=hohGraph();let bi=-1,bd=1e18;G.N.forEach((n,i)=>{const d=haversine(p[0],p[1],n.p[0],n.p[1]);if(d<bd){bd=d;bi=i}});return {i:bi,d:bd*1000}}
+function hohEdgeBlocked(e){
+ try{const act=rcActive().filter(rcBlocking);if(!act.length)return false;const G=hohGraph(),a=G.N[e.a].p,b=G.N[e.b].p,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   return act.some(cl=>{if(cl.line){let md=1e9;for(let j=1;j<cl.line.length;j++)md=Math.min(md,rcSegDistKm(m,cl.line[j-1],cl.line[j]));return md<0.02}
+     return rcSegDistKm([cl.lat,cl.lng],a,b)<=(cl.r||60)/1000+0.01})}catch(e){return false}
+}
+function hohPath(s,t,avoid){
+ const G=hohGraph(),n=G.N.length,dist=new Float64Array(n).fill(Infinity),pe=new Int32Array(n).fill(-1),done=new Uint8Array(n);
+ const blocked=avoid?new Set(G.E.map((e,i)=>hohEdgeBlocked(e)?i:-1).filter(i=>i>=0)):null;
+ const H=[[0,s]];dist[s]=0;
+ const push=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+ const pop=()=>{const t0=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return t0};
+ while(H.length){const [d,u]=pop();if(done[u])continue;done[u]=1;if(u===t)break;
+   for(const ei of G.N[u].e){if(blocked&&blocked.has(ei))continue;const e=G.E[ei],w=e.a===u?e.b:e.a,nd=d+e.len/(e.v/3.6*0.9);if(nd<dist[w]){dist[w]=nd;pe[w]=ei;push([nd,w])}}}
+ if(!isFinite(dist[t]))return null;
+ const nodes=[t],edges=[];let u=t;while(u!==s){const ei=pe[u],e=G.E[ei];edges.unshift(ei);u=e.a===u?e.b:e.a;nodes.unshift(u)}
+ return {nodes,edges};
+}
+function hohBear(a,b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function hohLeg(A,B,avoid){
+ const G=hohGraph(),sa=hohNearest(A),sb=hohNearest(B),P=hohPath(sa.i,sb.i,avoid); if(!P)return null;
+ const co=[],dur=[],steps=[];let dist=0,tot=0;
+ const add=(p,d,s)=>{if(co.length){dur.push(s);tot+=s;dist+=d}co.push(p)};
+ add(A,0,0);
+ if(sa.d>3)add(G.N[sa.i].p,sa.d,sa.d/5.5);else{co[0]=G.N[sa.i].p}
+ let curName=null,stepStart=co.length-1,prevB=null;
+ const mkStep=(type,mod,i,name)=>({maneuver:{type,modifier:mod,location:[co[i][1],co[i][0]]},name:name||"",ref:"",distance:0,duration:0,geometry:{coordinates:[]}});
+ P.edges.forEach((ei,k)=>{const e=G.E[ei],from=G.N[P.nodes[k]].p,to=G.N[P.nodes[k+1]].p,b=hohBear(from,to);
+   if(e.n!==curName){let mod="straight";if(prevB!=null){const d=((b-prevB+540)%360)-180;mod=d>30?"right":d<-30?"left":d>10?"slight right":d<-10?"slight left":"straight"}
+     if(steps.length)steps[steps.length-1].geometry.coordinates=co.slice(stepStart).map(p=>[p[1],p[0]]);
+     steps.push(mkStep(steps.length?"turn":"depart",mod,co.length-1,e.n));stepStart=co.length-1;curName=e.n}
+   add(to,e.len,e.len/(e.v/3.6*0.9));prevB=b});
+ if(sb.d>3)add(B,sb.d,sb.d/5.5);
+ if(!steps.length)steps.push(mkStep("depart","straight",0,""));
+ steps[steps.length-1].geometry.coordinates=co.slice(stepStart).map(p=>[p[1],p[0]]);
+ steps.push(mkStep("arrive","straight",co.length-1,curName||""));
+ return {co,dur,steps,dist,tot};
+}
+function hohRoute(pts,alts){
+ const build=avoid=>{const legs=[];let co=[],dist=0,tot=0;
+   for(let i=1;i<pts.length;i++){const L=hohLeg(pts[i-1],pts[i],avoid);if(!L)return null;co=co.length?co.concat(L.co.slice(1)):L.co;dist+=L.dist;tot+=L.tot;
+     legs.push({annotation:{duration:L.dur},steps:L.steps,distance:L.dist,duration:L.tot,summary:""})}
+   return {geometry:{type:"LineString",coordinates:co.map(p=>[p[1],p[0]])},legs,distance:dist,duration:tot,weight:tot,weight_name:"duration"}};
+ const r0=build(false); if(!r0)return {code:"NoRoute",routes:[]};
+ const routes=[r0];
+ if(alts){try{if(rcActive().some(rcBlocking)){const r1=build(true);if(r1&&Math.abs(r1.duration-r0.duration)>1)routes.push(r1)}}catch(e){}}
+ return {code:"Ok",routes,waypoints:pts.map(p=>({location:[p[1],p[0]],name:""}))};
+}
+function hohNameAt(p){const G=hohGraph(),s=hohNearest(p),e=G.N[s.i].e.map(i=>G.E[i]);return {name:(e[0]&&e[0].n)||"",d:s.d,p:G.N[s.i].p}}
+function hohRandomRoadPoint(){const R=HOH_MAP.roads.filter(r=>r.n!=="Landstraße nach Freiburg"&&!/Bahnwartung|Campingplatz|Containerterminal|Feuerwache/.test(r.n));const r=pick(R.flatMap(x=>Array(x.main?3:1).fill(x)));const i=rint(1,r.c.length-1),a=r.c[i-1],b=r.c[i],f=Math.random();return {name:r.n,lat:a[0]+(b[0]-a[0])*f,lng:a[1]+(b[1]-a[1])*f}}
+// ── Anfragen an Routenplaner/Adresssuche im Szenario lokal beantworten ──
+const HOH_REAL_FETCH=window.fetch.bind(window);
+window.fetch=function(u,o){
+ try{const url=String(u&&u.url||u);
+   if(REGION&&REGION.fictMap){
+     const J=x=>Promise.resolve(new Response(JSON.stringify(x),{status:200,headers:{"Content-Type":"application/json"}}));
+     let m=url.match(/router\.project-osrm\.org\/route\/v1\/driving\/([^?]+)/);
+     if(m){const pts=decodeURIComponent(m[1]).split(";").map(s=>{const [lo,la]=s.split(",").map(Number);return [la,lo]});return J(hohRoute(pts,/alternatives=true/.test(url)))}
+     m=url.match(/router\.project-osrm\.org\/nearest\/v1\/driving\/([^?]+)/);
+     if(m){const [lo,la]=decodeURIComponent(m[1]).split(",").map(Number),r=hohNameAt([la,lo]);return J({code:"Ok",waypoints:[{location:[r.p[1],r.p[0]],distance:r.d,name:r.name}]})}
+     if(/nominatim\.openstreetmap\.org\/reverse/.test(url)){const q=new URL(url),la=+q.searchParams.get("lat"),lo=+q.searchParams.get("lon"),r=hohNameAt([la,lo]);const T=REGION.fictTown,road=r.d<150?r.name:"";
+       return J({lat:String(la),lon:String(lo),display_name:`${road?road+", ":""}${T}`,address:{road,village:T,county:T,state:"Hohendorf (fiktiv)",country:"Deutschland"},name:road})}
+     if(/nominatim\.openstreetmap\.org\/search/.test(url)){const q=new URL(url).searchParams.get("q")||"",f=fictGeocode(q.split(",")[0]);
+       return J(f?[{lat:String(f[0]),lon:String(f[1]),display_name:`${f[2]}, ${REGION.fictTown}`,class:"highway",type:"residential",address:{road:f[2],village:REGION.fictTown,county:REGION.fictTown}}]:[])}
+     if(/verkehr\.autobahn\.de/.test(url))return J({roadworks:[],closure:[]});
+   }}catch(e){}
+ return HOH_REAL_FETCH(u,o);
+};
+// ── Gezeichnete Karte statt Kacheln ──
+const HOH_FIRST_VIEW={}, REGION_HOH_CENTER=[47.9598,8.0110];
+function hohMapLayer(){
+ const M=HOH_MAP;
+ return L.Layer.extend({onAdd(map){
+   this._map=map;const g=this._g=L.layerGroup();
+   if(!map.getPane("hohBase")){map.createPane("hohBase").style.zIndex=250;const lp=map.createPane("hohLab");lp.style.zIndex=450;lp.style.pointerEvents="none"}
+   map.getContainer().style.background="#dfe9cf";
+   const col={forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
+   M.areas.forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
+   g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
+   M.rails.forEach(r=>{g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#57534e",weight:4,dashArray:r.tunnel?"6 6":null,opacity:r.tunnel?0.6:1,interactive:false}));if(!r.tunnel)g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#fafaf9",weight:2,dashArray:"8 8",interactive:false}))});
+   g.addLayer(L.circle([47.9589,8.0000],{radius:14,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
+   M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#94a3b8",weight:r.main?11:8,lineCap:"round",lineJoin:"round",interactive:false})));
+   M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:r.main?"#fde68a":"#ffffff",weight:r.main?8:5,lineCap:"round",lineJoin:"round",interactive:false})));
+   const dl=(m)=>m/111320, dg=(m,lat)=>m/(111320*Math.cos(lat*Math.PI/180));
+   M.blds.forEach(([la,lo,h,w,c,nm])=>g.addLayer(L.rectangle([[la-dl(h),lo-dg(w,la)],[la+dl(h),lo+dg(w,la)]],{pane:"hohBase",color:"#44403c",weight:1,fillColor:c,fillOpacity:1}).bindTooltip(nm)));
+   // Wohnhäuser entlang der Ortsstraßen
+   let seed=7;const rr=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+   M.roads.filter(r=>["Hauptstraße","Kirchweg","Lindenweg","Schulstraße","Im Neubaugebiet","Mühlenweg","Talstraße","Turmstraße"].includes(r.n)).forEach(r=>{for(let i=1;i<r.c.length;i++){const a=r.c[i-1],b=r.c[i],L0=haversine(a[0],a[1],b[0],b[1])*1000;if(r.n==="Hauptstraße"&&(a[1]<7.997||a[1]>8.021))continue;
+     const n=Math.floor(L0/38);const dx=b[1]-a[1],dy=b[0]-a[0],len=Math.hypot(dx,dy)||1,ox=-dy/len,oy=dx/len;
+     for(let s=0;s<n;s++)for(const side of [1,-1]){if(rr()<0.35)continue;const f=(s+0.5)/n,la=a[0]+dy*f+oy*side*0.00017,lo=a[1]+dx*f+ox*side*0.00023;
+       if(M.blds.some(x=>haversine(la,lo,x[0],x[1])<0.035))continue;if(haversine(la,lo,47.9600,lo)<0.02&&lo>8.003&&lo<8.014)continue;
+       g.addLayer(L.rectangle([[la-dl(6),lo-dg(7,la)],[la+dl(6),lo+dg(7,la)]],{pane:"hohBase",color:"#78716c",weight:1,fillColor:rr()<0.5?"#b91c1c":"#a8a29e",fillOpacity:1,interactive:false}))}}});
+   // Beschriftung
+   const lab=(t,la,lo,cls,rot)=>g.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-${cls}" style="${rot?`transform:translate(-50%,-50%) rotate(${rot}deg)`:""}">${esc(t)}</div>`,iconSize:[0,0]})}));
+   M.labels.forEach(([t,la,lo,c])=>lab(t,la,lo,c));
+   M.roads.forEach(r=>{if(/Landstraße|Feuerwache|Campingplatz|Containerterminal/.test(r.n)&&r.n!=="Landstraße nach Freiburg")return;let best=1,bl=0;for(let i=1;i<r.c.length;i++){const l=haversine(r.c[i-1][0],r.c[i-1][1],r.c[i][0],r.c[i][1]);if(l>bl){bl=l;best=i}}
+     const a=r.c[best-1],b=r.c[best];let ang=-Math.atan2((b[0]-a[0])*1.48,(b[1]-a[1]))*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;lab(r.n,(a[0]+b[0])/2,(a[1]+b[1])/2,"road",ang)});
+   g.addTo(map);
+   if(map.attributionControl)map.attributionControl.addAttribution("Fiktive Karte Hohendorf");
+   // Beschriftung je nach Zoom; beim ersten Öffnen auf Hohendorf statt bis Freiburg herausgezoomt
+   const cont=map.getContainer(),zc=()=>{const z=map.getZoom();cont.classList.toggle("hoh-z-lo",z<15);cont.classList.toggle("hoh-z-vlo",z<13)};
+   this._zc=zc;map.on("zoomend",zc);
+   setTimeout(()=>{try{const id=cont.id||"m";HOH_FIRST_VIEW[id]=HOH_FIRST_VIEW[id]||0;if(!HOH_FIRST_VIEW[id]++&&map.getZoom()<14)map.setView(REGION_HOH_CENTER,15);zc()}catch(e){}},300);
+ },onRemove(map){if(this._g)map.removeLayer(this._g);if(this._zc)map.off("zoomend",this._zc)}});
+}
+if(typeof L!=="undefined"&&L.tileLayer){const _tl=L.tileLayer;L.tileLayer=function(url,opts){try{if(REGION&&REGION.fictMap&&/openstreetmap/.test(String(url))){const C=hohMapLayer();return new C()}}catch(e){}return _tl.apply(this,arguments)}}
 const SCENARIOS={
  "fri-whv":{label:"Friesland / Wilhelmshaven",storageKey:"dlrg-jet-v3-2",defaults:DEFAULTS_FRI_WHV},
  // v6.78: wie Fri/WHV, aber „klassisch“: ohne AEF, ohne KV-Dienst (116 117), Abfrage nach X-ABCDE ohne Leitsymptome,
@@ -3924,7 +4110,7 @@ function rcAutobahnen(){
  if(/bremen/.test(sc))return ["A1","A27","A28","A281"];
  if(REGION&&REGION.id==="gol")return ["A28","A29","A1","A293"];
  if(REGION&&REGION.id==="of")return ["A28","A31","A29"];
- if(REGION&&REGION.id==="hoh")return ["A5"]; // v7.64
+ if(REGION&&REGION.id==="hoh")return []; // v7.67: eigene Karte – keine Autobahn
  return ["A28","A29","A31","A1","A27"];
 }
 async function rcFetchLive(){
@@ -15566,8 +15752,8 @@ async function simReverse(sim){
 // v6.79: Einsatzort in einem Ort der Region – Straße per Rückwärtssuche (OSM), bis dahin Ortsname
 function regionSimLoc(kind){
  if(REGION&&REGION.streets){const T=REGION.fictTown; // v7.64: fiktiver Ort – Straßen aus der Szenario-Liste, keine Rückwärtssuche
-   if(kind==="road"){const r=pick(REGION.roads);return {kind,text:r[0],addr:r[1],town:T,lat:r[2]+rnd(-0.0015,0.0015),lng:r[3]+rnd(-0.002,0.002)}}
-   const st=pick(REGION.streets),no=rint(1,40);return {kind,text:`${st[0]} ${no} in ${T}`,addr:`${st[0]} ${no}, ${T}`,town:T,lat:st[1]+rnd(-0.0012,0.0012),lng:st[2]+rnd(-0.0018,0.0018)}}
+   if(kind==="road"){const r=hohRandomRoadPoint();return {kind,text:`auf der ${r.name} in ${T}`,addr:`${r.name}, ${T}`,town:T,lat:r.lat,lng:r.lng}} // v7.67: Punkt auf einer Straße der eigenen Karte
+   const st=pick(REGION.streets),no=rint(1,40);return {kind,text:`${st[0]} ${no} in ${T}`,addr:`${st[0]} ${no}, ${T}`,town:T,lat:st[1]+rnd(-0.0003,0.0003),lng:st[2]+rnd(-0.0004,0.0004)}}
  const t=pick(regionTownPool());const r=kind==="road"?0.012:0.005;const lat=t[1]+rnd(-r,r),lng=t[2]+rnd(-r*1.6,r*1.6);
  return {kind,text:kind==="road"?`auf der Straße bei ${t[0]}`:`hier in ${t[0]}`,addr:t[0],town:t[0],lat,lng,custom:true}}
 function simAreaPool(list,key){const a=dispatchArea();if(a==="beide")return list;const f=list.filter(x=>areaOfText(x[key])===a);return f.length?f:list}
