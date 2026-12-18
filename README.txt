@@ -1610,6 +1610,7 @@ Version 5.05:
 Version 7.98:
 - Hohendorf, Fehler behoben: Das NEF und die 3 KTW vom KH (und möglicherweise weitere umbenannte Fahrzeuge) waren doppelt angelegt. Ursache war die Umbenennung der Funkrufnamen in v7.65/v7.66: Die neuen Namen wurden zusätzlich angelegt, danach wurden die alten Einträge ebenfalls umbenannt.
 - Jetzt gibt es jedes Standardfahrzeug genau einmal, und das wird bei jedem Laden geprüft. Fahrzeuge im Einsatz bleiben erhalten. Die gelöschten Standardfahrzeuge von Hohendorf sind einmalig wiederhergestellt.
+- Die LNA von Hohendorf wohnen jetzt in Hohendorf und nicht mehr in Friesland (vorher zum Beispiel Sande).
 
 Version 7.97:
 - Hohendorf, Fehler behoben: In gespeicherten Spielständen standen die Fahrzeugpunkte noch an alten Stellen. Die Wache war richtig gespeichert, nur die aktuelle Position nicht. Jetzt stehen alle Fahrzeuge einmalig auf ihrer Wache: Wache 1 (FW und RD) und Polizei am Hbf, Wache 2 (FW und THW) in Neuenfeld, so wie in der Zeichnung markiert. Fahrzeuge in Status 2 werden außerdem bei jedem Laden auf ihre Wache gesetzt.

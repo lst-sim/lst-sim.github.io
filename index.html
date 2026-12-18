@@ -2384,6 +2384,7 @@ if(REGION&&REGION.id==="hoh")try{ // v7.98: Standardfahrzeuge genau einmal (Dopp
  const have=new Set(db.units.map(u=>u.opta)),del=new Set(db.deletedUnitOptas||[]);
  D.forEach((d,o)=>{if(!have.has(o)&&!del.has(o))db.units.push(JSON.parse(JSON.stringify(d)))});
 }catch(e){console.warn(e)}
+if(REGION&&REGION.id==="hoh")(db.units||[]).forEach(u=>{if(isLNA(u)&&Array.isArray(u.privHome)&&haversine(u.privHome[0],u.privHome[1],HOH_C[0],HOH_C[1])>4)delete u.privHome}); // v7.98: LNA nicht mehr in Friesland wohnhaft
 if(REGION&&REGION.id==="hoh"&&!db.hohBwWfV796){db.hohBwWfV796=true;try{db.neighborUnits=(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr");db.units=(db.units||[]).filter(u=>!(u.neighborLoan&&/Bundeswehr Truppenübungsplatz/.test(u.opta||"")));const have=new Set(db.units.map(u=>String(u.id)));HOH_BW_UNITS().forEach(u=>{if(!have.has(String(u.id)))db.units.push(u)})}catch(e){console.warn(e)}} // v7.96: Bundeswehr = Werkfeuerwehr
 if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
 if(REGION&&REGION.id==="hoh"&&!db.hohOffroadV770){db.hohOffroadV770=true;(db.units||[]).forEach(u=>{if(HOH_OFFROAD.includes(u.opta)){u.offroad=true;u.offroadSrc="Nutzer"}})} // v7.69
@@ -4005,11 +4006,12 @@ function lnaPrivHome(u){
  let base=null;
  if(numOk(u.homeLat)&&numOk(u.homeLng))base=[Number(u.homeLat),Number(u.homeLng)];
  if(!base&&AREA_CENTERS[u.location])base=AREA_CENTERS[u.location];
+ if(!base&&typeof REGION!=="undefined"&&REGION&&REGION.fictional&&typeof HOH_MAP!=="undefined"){const R0=HOH_MAP.roads.filter(r=>r.t==="Hohendorf"&&!r.far&&!r.village),r=R0[Math.floor(Math.random()*R0.length)];if(r)base=r.c[Math.floor(Math.random()*r.c.length)]} // v7.98: LNA wohnt in Hohendorf
  if(!base&&currentScenarioId!=="bremen")base=AREA_CENTERS[LNA_TOWNS[Math.floor(Math.random()*LNA_TOWNS.length)]];
  if(!base){const o=Object.entries(STATION_OVERRIDE).find(([k])=>k.endsWith("__"+u.location));base=o?o[1]:null}
  if(!base){const r=db.units.find(x=>x!==u&&!isLNA(x)&&x.location===u.location&&x.org===u.org);base=r?unitPointBase(r):null}
  if(!base)return null;
- const ang=Math.random()*2*Math.PI, km=1+Math.random()*4;
+ const ang=Math.random()*2*Math.PI, km=(typeof REGION!=="undefined"&&REGION&&REGION.fictional)?0.03+Math.random()*0.1:1+Math.random()*4; // v7.98: Hohendorf ist klein – Wohnung direkt an einer Straße im Ort
  u.privHome=[base[0]+km/111*Math.cos(ang), base[1]+km/(111*Math.cos(base[0]*Math.PI/180))*Math.sin(ang)];
  return u.privHome;
 }
