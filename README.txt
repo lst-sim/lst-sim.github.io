@@ -1607,6 +1607,15 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.76:
+- Hohendorf-Karte: Gleise nach der Skizze und den Gleisplänen neu gezeichnet.
+  - Hauptstrecke zweigleisig von Hohendorf über Holzhausen, die Fachwerkbrücke und Hintertupfingen nach Neuenfeld.
+  - Hohendorf: Gleis 1–7 in der Kehrschleife durch den Tunnel. Güterbereich mit Gleis 1–3, Verladegleis 1+2 und Hafengleis 1+2.
+  - Holzhausen: Gleis 1–5, Gütergleise, P und K, Wendeschleife oben.
+  - Mittelteil: Betriebswerk mit Drehscheibe und 7 Schuppengleisen, Abstellgleise, Diagonale nach Neuenfeld.
+  - Neuenfeld: Endbahnhof mit 4 Gleisen.
+- Die Fachwerkbrücke liegt jetzt auf der Hauptstrecke (wie in der Skizze).
+
 Version 7.75:
 - Hohendorf-Karte: Der Hohenbach kommt von links (Westen), fließt durch Hohendorf und endet im Kohlehafen. Unter der Fachwerkbrücke ist kein Fluss mehr, sie überspannt das Tal.
 

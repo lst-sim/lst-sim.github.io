@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.75</span>
+  <span id="versionTag" class="tb-ver">v7.76</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1358,7 +1358,7 @@ const HOH_POI=(()=>{const D="Hohendorf",N="Hohendorf-Neuenfeld",T="Hohendorf-Hin
  burg:p("an der Burgruine auf dem Burgberg bei Hintertupfingen",620,355,"Burgruine",T),
  turm:p("am Aussichtsturm über Hohendorf",330,1140,"Aussichtsturm Hohendorf",D),
  tunnel:p("am Bahntunnel südlich von Hohendorf",470,1600,"Bahntunnel Hohendorf",D),
- bruecke:p("an der Fachwerkbrücke bei Hintertupfingen",880,620,"Fachwerkbrücke",T),
+ bruecke:p("an der Fachwerkbrücke bei Hintertupfingen",900,505,"Fachwerkbrücke",T),
  bue:p("am Bahnübergang Holzhausener Straße",420,960,"Bahnübergang Holzhausener Straße",D),
  serp:p("auf der Neuenfelder Steige",1340,850,"Neuenfelder Steige",N),
  bau:p("auf der Baustelle im Neubaugebiet Hohendorf",400,1060,"Baustelle Neubaugebiet",D),
@@ -1479,15 +1479,32 @@ const HOH_MAP=(()=>{
   {n:"Hofweg",t:HD,v:20,c:L([[420,1230],[400,1320]])},
   {n:"Im Neubaugebiet",t:HD,v:30,c:L([[530,1100],[440,1090],[400,1060]])},
   {n:"Landstraße nach Freiburg",t:HD,v:70,main:1,c:[S(530,1550),S(400,1700),S(150,1800),[47.9500,7.9300],[47.9800,7.8900],[48.0000,7.8500],[48.00639,7.83778]]}];
+ // v7.76: Gleise nach Skizze + Gleisplänen (Schaltpult Hohendorf, Stellpult Holzhausen)
+ const off=(pts,d)=>pts.map(([x,y],k)=>{const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [x-dy/l*d,y+dx/l*d]});
+ const MAIN=[[480,1100],[420,980],[355,800],[345,620],[400,530],[450,480],[560,525],[700,520],[765,520],[900,520],[1050,520],[1100,515],[1270,520],[1330,620],[1365,800],[1360,1000],[1330,1200],[1300,1290]];
+ const fan=(x0,y0,y1,xs,ytop)=>xs.map(x=>({c:L([[x0,y0],[x,y0-(y0-ytop)*0.15],[x,ytop],[x0+(x-x0)*0.2,y1]]),y:1}));
  const rails=[
-  {c:L([[480,1560],[480,1400],[480,1180],[420,980],[350,800],[345,620],[420,520],[450,470]])},
-  {c:L([[450,470],[420,350],[380,170]])},{c:L([[450,470],[440,330],[420,160]])},{c:L([[450,470],[460,320],[455,160]])},{c:L([[450,470],[400,330],[340,170]])},
-  {c:L([[450,470],[560,525],[700,520],[900,520],[1100,515],[1270,520],[1330,620],[1365,800],[1360,1000],[1320,1250],[1300,1300]])},
-  {c:L([[1300,1300],[1240,1450],[1230,1650]])},{c:L([[1300,1300],[1270,1450],[1270,1650]])},{c:L([[1300,1300],[1300,1660]])},
-  {c:L([[900,520],[900,560],[880,660],[860,780],[860,1000],[860,1100],[860,1300],[860,1600]])},
-  {c:L([[860,1100],[955,1160]])},{c:L([[760,1100],[1030,1380],[1150,1500],[1240,1450]])},{c:L([[800,1150],[800,1550]])},{c:L([[920,1200],[920,1580]])},
-  {c:L([[480,1350],[560,1420],[620,1440]])},{c:L([[470,1300],[440,1380],[430,1450]])},{c:L([[490,1220],[500,1400]])},
-  {c:L([[480,1560],[440,1640],[350,1650]]),tunnel:1}];
+  {c:L(off(MAIN,-5))},{c:L(off(MAIN,5))},                                      // Hauptstrecke zweigleisig
+  {c:L([[765,520],[1050,520]]),bridge:1},                                     // Fachwerkbrücke (auf der Hauptstrecke)
+  // Holzhausen: Gleis 1 (durchgehend), 2–5, Gütergleise 21/22/31, P, K – Wendeschleife oben ums Stadttor
+  ...[330,360,390,420,450].map(x=>({c:L([[450,480],[x,400],[x,190]])})),
+  {c:L([[330,190],[360,110],[450,85],[530,120],[545,250],[520,400],[450,480]])},
+  {c:L([[360,400],[315,360],[315,250]])},{c:L([[390,400],[345,330],[345,230]])},{c:L([[420,420],[470,380],[470,320]])},
+  // Hohendorf: Gleis 1–7 in der Kehrschleife durch den Tunnel
+  ...[440,452,464,476,488,500,512].map(x=>({c:L([[480,1110],[x,1160],[x,1380],[480,1440]])})),
+  {c:L([[480,1440],[470,1520],[440,1590]])},{c:L([[440,1590],[380,1660],[310,1630],[285,1520],[290,1300],[330,1150],[420,980]]),tunnel:1},
+  // Güterbereich: Gleis 1–3, Verladegleis 1+2, Hafengleis 1+2 am Kohlehafen
+  ...[548,560,572].map(x=>({c:L([[505,1330],[x,1360],[x,1470]])})),
+  {c:L([[505,1330],[530,1360],[530,1500]])},{c:L([[505,1330],[518,1370],[518,1510]])},
+  {c:L([[572,1360],[598,1390],[598,1520]])},{c:L([[572,1360],[608,1380],[608,1530]])},
+  // Mittelteil: Anschluss Hohendorf → Betriebswerk, Abstellgleise, Diagonale, Drehscheibe mit Schuppengleisen 1–7
+  {c:L([[480,1110],[560,1085],[680,1090],[760,1100]])},
+  ...[790,820,850,880].map(x=>({c:L([[760,1100],[x,1180],[x,1590]])})),
+  {c:L([[760,1100],[1030,1380],[1150,1500],[1250,1420],[1300,1290]])},
+  {c:L([[850,1130],[955,1160]])},
+  ...[0,1,2,3,4,5,6].map(k=>{const a=(-60+k*20)*Math.PI/180;return {c:L([[955+Math.cos(a)*14,1160+Math.sin(a)*14],[955+Math.cos(a)*70,1160+Math.sin(a)*70]])}}),
+  // Neuenfeld: Endbahnhof mit 4 Gleisen
+  ...[1225,1250,1275,1300].map(x=>({c:L([[1300,1290],[x,1360],[x,1650]])}))];
  const river=L([[60,1380],[200,1400],[330,1440],[450,1455],[560,1455],[620,1450]]); // v7.75: kommt von links (Westen) und endet im Kohlehafen
  const areas=[
   {k:"forest",c:L([[280,1560],[600,1560],[590,1720],[290,1720]])},
@@ -1513,7 +1530,7 @@ const HOH_MAP=(()=>{
   B(520,190,10,6,"#b45309","Stadttor Holzhausen"),B(700,505,6,12,"#15803d","Haltepunkt Hintertupfingen"),B(1240,1450,5,16,"#d6d3d1","Haltepunkt Neuenfeld"),B(1010,1600,8,10,"#e7e5e4","Haus am Wendeplatz")];
  const labels=[["Hohendorf",...S(420,1450),"town"],["Hohendorf-Neuenfeld",...S(1310,1720),"town"],["Hintertupfingen",...S(760,430),"town"],["Holzhausen",...S(410,110),"town"],["Freiburg",48.0080,7.8390,"town"],
   ["Burgberg",...S(640,320),"mtn"],["Hohendorfer Berg",...S(440,1700),"mtn"],["Hohenbach",...S(250,1430),"water"],["Truppenübungsplatz",...S(1265,250),"poi"],["Kohlehafen",...S(668,1535),"poi"],
-  ["Betriebswerk",...S(890,1250),"poi"],["Containerterminal",...S(1010,1495),"poi"],["Fachwerkbrücke",...S(940,640),"poi"],["Flugplatz",...S(840,1005),"poi"],["Wendeschleife",...S(990,1660),"poi"],
+  ["Betriebswerk",...S(890,1250),"poi"],["Containerterminal",...S(1010,1495),"poi"],["Fachwerkbrücke",...S(905,555),"poi"],["Flugplatz",...S(840,1005),"poi"],["Wendeschleife",...S(990,1660),"poi"],
   ["Ferienpark",...S(1390,1595),"poi"],["Tunnel",...S(400,1630),"poi"],["Neubaugebiet",...S(400,1040),"poi"],["Sägewerk",...S(600,220),"poi"],["Wald",...S(450,1600),"poi"],["Bauernhof",...S(400,1360),"poi"],["Aussichtsturm",...S(330,1110),"poi"]];
  return {roads,rails,river,areas,blds,labels};
 })();
@@ -1615,8 +1632,9 @@ function hohMapLayer(){
    const col={forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
    M.areas.forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
-   M.rails.forEach(r=>{g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#57534e",weight:4,dashArray:r.tunnel?"6 6":null,opacity:r.tunnel?0.6:1,interactive:false}));if(!r.tunnel)g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#fafaf9",weight:2,dashArray:"8 8",interactive:false}))});
-   g.addLayer(L.circle([47.9589,8.0000],{radius:14,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
+   M.rails.filter(r=>r.bridge).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#1f2937",weight:16,opacity:0.85,lineCap:"butt",interactive:false})));
+   M.rails.filter(r=>!r.bridge).forEach(r=>{g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#57534e",weight:4,dashArray:r.tunnel?"6 6":null,opacity:r.tunnel?0.6:1,interactive:false}));if(!r.tunnel)g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#fafaf9",weight:2,dashArray:"8 8",interactive:false}))});
+   g.addLayer(L.circle(HOHS(955,1160),{radius:80,pane:"hohBase",color:"#57534e",weight:2,fillColor:"#a8a29e",fillOpacity:1,interactive:false}));
    M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#94a3b8",weight:r.main?11:8,lineCap:"round",lineJoin:"round",interactive:false})));
    M.roads.forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:r.main?"#fde68a":"#ffffff",weight:r.main?8:5,lineCap:"round",lineJoin:"round",interactive:false})));
    const dl=(m)=>m/111320, dg=(m,lat)=>m/(111320*Math.cos(lat*Math.PI/180));
