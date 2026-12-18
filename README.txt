@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.60:
+- Alle Rettungsboote (RTB) und Mehrzweckboote (MZB) sind jetzt Anhänger und rücken nur mit Zugfahrzeug ihrer Wache aus – außer auf Wangerooge (DRK 43/79-01 und DLRG 78/79-01 bleiben selbstständig). Fri/WHV 14, GOL 33, Ostfriesland 30, Niedersachsen-Nord 65; auch in bestehenden Spielständen.
+- Ohne Zugfahrzeug an der Wache (in den Daten): DLRG Esens (72/79-01, 72/79-02), DLRG Borkum (70/79-01), WF Kernkraftwerk Unterweser (RTB) – dort bitte im Fahrzeug ein Zugfahrzeug eintragen, sonst können sie nicht ausrücken.
+
 Version 7.59:
 - Alle Abrollbehälter sind in den Fahrzeugeinstellungen unter „Ausrücken“ als „Abrollbehälter – braucht WLF“ eingeordnet (Fri/WHV 16, GOL 77, Ostfriesland 16, Niedersachsen-Nord 101) – auch in bestehenden Spielständen.
 - Wird bei einem „AB-…“ dort „selbst (Fahrzeug)“ gewählt, rückt er ohne WLF aus.

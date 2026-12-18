@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.59</span>
+  <span id="versionTag" class="tb-ver">v7.60</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1967,6 +1967,8 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.60: alle Rettungsboote (RTB) und Mehrzweckboote (MZB) sind Anhänger – außer auf Wangerooge (einmalig)
+if(!db.boatTrailerV760){db.boatTrailerV760=true;(db.units||[]).forEach(u=>{if(/^(RTB|MZB)\b/.test(String(u.type||""))&&!/wangerooge/i.test(`${u.location||""} ${u.opta||""} ${u.name||""}`))u.carry="Anh"})}
 // v7.59: alle Abrollbehälter auch in den Fahrzeugeinstellungen als „Abrollbehälter“ einordnen (einmalig)
 if(!db.abCarryV759){db.abCarryV759=true;(db.units||[]).forEach(u=>{if(/^AB-/.test(String(u.type||""))&&!u.carry)u.carry="AB"})}
 // v7.57: Anhänger als solche markieren (rücken nur mit Zugfahrzeug der Wache aus) – einmalig, nur wenn noch nichts eingestellt ist
