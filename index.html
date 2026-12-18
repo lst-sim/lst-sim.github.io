@@ -462,7 +462,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.56</span>
+  <span id="versionTag" class="tb-ver">v7.57</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1967,6 +1967,10 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.57: Anhänger als solche markieren (rücken nur mit Zugfahrzeug der Wache aus) – einmalig, nur wenn noch nichts eingestellt ist
+if(!db.trailerV757){db.trailerV757=true;try{(db.units||[]).forEach(u=>{if(u.carry!=null&&u.carry!=="")return;if(u.type==="WLF"||/^AB-/.test(String(u.type)))return;
+  const t=`${u.type||""} | ${u.opta||""} | ${u.name||""} | ${u.skills||""}`;
+  if(/\bAnh(änger)?\b(?!\))|\(Anhänger\)|\bFwA\b|FwA-|auf Trailer|Bootstrailer|\bTSA\b|^Anh[ .-]/i.test(t)&&!/\+Anhänger/.test(t))u.carry="Anh"})}catch(e){console.warn(e)}}
 // v7.54: AAOs – DRK-Einheiten laufen als „HiOrg“ (beliebige Hilfsorganisation aus allen Kreisen); ab MANV 30 optional AB-Rett oder GW-San (einmalig)
 if(!db.aaoHiorgV754){db.aaoHiorgV754=true;try{(db.aao||[]).forEach(a=>{(a.units||[]).forEach(x=>{if(x&&x.org==="DRK")x.org="HiOrg"});
   const nm=String(a.name||"");if(["23","24","25"].includes(String(a.id))||/^MANV\s*(30|50|>\s*50)/.test(nm)){a.units=a.units||[];if(!a.units.some(x=>x.type==="AB-Rett"))a.units.push({type:"AB-Rett",n:1,opt:true});if(!a.units.some(x=>x.type==="GW-San"))a.units.push({type:"GW-San",n:1,org:"HiOrg",opt:true})}})}catch(e){console.warn(e)}}
@@ -2631,25 +2635,37 @@ function applyRmhp(c,rp){
 // Kein freies WLF: ein WLF, das schon an einem anderen Einsatz steht, setzt dort seinen AB ab,
 // fährt zur FTZ, lädt den neuen AB und fährt dann zum neuen Einsatz (dauert logistisch länger).
 const AB_LOAD_MIN=5;
-function isAB(u){return /^AB-/.test(String(u?.type||""))}
+// v7.57: „mitgeführte“ Einheiten: Abrollbehälter (Typ AB-… oder im Fahrzeug als AB markiert) und Anhänger
+// – rücken nie allein aus: AB mit WLF, Anhänger mit einem Zugfahrzeug (bevorzugt das eingetragene, sonst eines derselben Wache).
+function isAB(u){return /^AB-/.test(String(u?.type||""))||u?.carry==="AB"||u?.carry==="Anh"}
+function carryKind(u){return u?.carry==="Anh"?"Anh":"AB"}
+function carrierWord(u){return carryKind(u)==="Anh"?"Zugfahrzeug":"Wechsellader (WLF)"}
 function isWLF(u){return u?.type==="WLF"}
+function towCandidate(ab,w){
+ if(!w||w===ab||isAB(w)||notAlarmable(w)||isAirUnit(w))return false;
+ if(/^(RTB|MZB|SRB|Boot|Seenot|FRB|Jet|RWB|AB-)/i.test(String(w.type))||["DLK","DLA","TM","KdoW"].includes(w.type))return false; // Boote, Drehleitern, PKW ziehen keinen Hänger
+ if(ab.towOpta)return w.opta===ab.towOpta||w.name===ab.towOpta||(w.org===ab.org&&w.location===ab.location);
+ return w.org===ab.org&&w.location===ab.location&&String(w.crew??"1")!=="0";
+}
 function wlfPlanFor(ab,dest,call,exclude){
  const via=unitPoint(ab); if(!via||!dest)return null;
  const leg=(w,a,b)=>{const km=haversine(a[0],a[1],b[0],b[1]);return km<0.3?0:Math.round(travelMinutes(w,km)||0)};
- let best=null;
- for(const w of (db.units||[]).filter(isWLF)){
+ let best=null; const anh=carryKind(ab)==="Anh", load=anh?2:AB_LOAD_MIN;
+ for(const w of (db.units||[]).filter(x=>anh?towCandidate(ab,x):isWLF(x))){
    if(exclude&&exclude.has(String(w.id)))continue;
    if(!islandReachable(w))continue;
    const st=String(w.status);
    let from=null, fromCall=null, busy=false;
    if(["1","2"].includes(st)){from=(st==="1"&&simulatedUnitPosition(w))||unitPoint(w)}
-   else if(st==="4"){fromCall=findUnitCall(w);if(!fromCall||(call&&String(fromCall.id)===String(call.id)))continue;from=callDestinationPoint(fromCall,w);busy=true}
+   else if(st==="4"&&!anh){fromCall=findUnitCall(w);if(!fromCall||(call&&String(fromCall.id)===String(call.id)))continue;from=callDestinationPoint(fromCall,w);busy=true}
    else continue;
    if(!from)continue;
    const t1=leg(w,from,via)+(busy?0:unitTurnoutMin(w)), t2=Math.max(1,leg(w,via,dest));
-   const total=t1+AB_LOAD_MIN+t2;
-   const rank=(busy?100000:0)+total; // freie WLF immer bevorzugt
-   if(!best||rank<best.rank)best={wlf:w,from,via,t1,t2,total,busy,fromCallId:fromCall?String(fromCall.id):null,rank};
+   const total=t1+load+t2;
+   // eingetragenes Zugfahrzeug zuerst, dann typische Zugfahrzeuge (GW/MTW/LF …), Führungsfahrzeuge zuletzt
+   const pref=!anh?0:(ab.towOpta&&(w.opta===ab.towOpta||w.name===ab.towOpta))?0:/^(GW|MTW|MTF|MZF|LKW|Lkw|TSF|LF|HLF|MLF|TLF|RW)/.test(String(w.type))?1000:/^(ELW|KdoW|NEF|RTW|KTW)/.test(String(w.type))?3000:2000;
+   const rank=(busy?100000:0)+(anh?pref:0)+total; // freie WLF immer bevorzugt
+   if(!best||rank<best.rank)best={wlf:w,from,via,t1,t2,total,busy,load,fromCallId:fromCall?String(fromCall.id):null,rank};
  }
  return best;
 }
@@ -2661,8 +2677,8 @@ function abAttachWlf(c,ab,alarmNow){
  if(!pl){
    const ex=new Set((c.abPlans||[]).map(p=>String(p.wlfId)));
    const r=wlfPlanFor(ab,callDestinationPoint(c,ab)||incidentPoint(),c,ex);
-   if(!r){toast(`⚠️ ${ab.opta||ab.name}: kein Wechsellader (WLF) verfügbar – AB kann nicht kommen`);c.history=c.history||[];c.history.push({q:"⚠️ Abrollbehälter",a:`${ab.opta||ab.name}: kein WLF verfügbar`});save();return false}
-   pl={abId:ab.id,wlfId:r.wlf.id,from:r.from,via:r.via,t1:r.t1,t2:r.t2,total:Math.round(r.total),fromCallId:r.fromCallId};
+   if(!r){toast(`⚠️ ${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar – kann nicht ausrücken`);c.history=c.history||[];c.history.push({q:carryKind(ab)==="Anh"?"⚠️ Anhänger":"⚠️ Abrollbehälter",a:`${ab.opta||ab.name}: kein ${carrierWord(ab)} verfügbar`});save();return false}
+   pl={abId:ab.id,wlfId:r.wlf.id,from:r.from,via:r.via,t1:r.t1,t2:r.t2,load:r.load,total:Math.round(r.total),fromCallId:r.fromCallId};
    window._abHookOff=true; try{appendUnitToCall(c,r.wlf,`bringt ${ab.opta||ab.name}`)}finally{window._abHookOff=false}
    c.abPlans=[...(c.abPlans||[]),pl];
  }
@@ -2693,10 +2709,10 @@ function applyAbPlan(c,pl){
    for(const o of db.units)if(isAB(o)&&String(o.wlfId)===String(w.id))delete o.wlfId; // alter AB bleibt stehen
  }
  setUnitStatus(w,"3"); setUnitStatus(ab,"3");
- w.route={from:pl.from,via:pl.via,t1:pl.t1,load:AB_LOAD_MIN,t2:pl.t2,abId:ab.id};
+ w.route={from:pl.from,via:pl.via,t1:pl.t1,load:pl.load??(carryKind(ab)==="Anh"?2:AB_LOAD_MIN),t2:pl.t2,abId:ab.id};
  w.carriesAb=ab.id; ab.wlfId=w.id;
  c.history=c.history||[];
- c.history.push({q:"🚛 Abrollbehälter",a:`${ab.opta||ab.name} mit ${w.opta||w.name}${pl.fromCallId?` (WLF kommt von Einsatz #${pl.fromCallId}, setzt dort ab)`:""} – Ankunft ca. ${pl.total} min`});
+ c.history.push({q:carryKind(ab)==="Anh"?"🚛 Anhänger":"🚛 Abrollbehälter",a:`${ab.opta||ab.name} mit ${w.opta||w.name}${pl.fromCallId?` (WLF kommt von Einsatz #${pl.fromCallId}, setzt dort ab)`:""} – Ankunft ca. ${pl.total} min`});
 }
 function callDestinationPoint(call,u){
  if(!call)return null;
@@ -5339,10 +5355,10 @@ function addResourceUnits(list,mode="additional",groupLabel=""){
  const plans=[];
  for(const u of [...list]){
    if(!isAB(u))continue;
-   const ex=new Set([...list,...plans.map(p=>p._w)].filter(isWLF).map(x=>String(x.id)));
+   const ex=new Set(plans.map(p=>String(p._w.id)));
    const pl=wlfPlanFor(u,callDestinationPoint(c,u)||incidentPoint(),c,ex);
-   if(!pl){toast(`${u.opta||u.name}: kein Wechsellader (WLF) verfügbar`);showResourcePicker(mode);return}
-   plans.push({abId:u.id,wlfId:pl.wlf.id,from:pl.from,via:pl.via,t1:pl.t1,t2:pl.t2,total:Math.round(pl.total),fromCallId:pl.fromCallId,_w:pl.wlf});
+   if(!pl){toast(`${u.opta||u.name}: kein ${carrierWord(u)} verfügbar`);showResourcePicker(mode);return}
+   plans.push({abId:u.id,wlfId:pl.wlf.id,from:pl.from,via:pl.via,t1:pl.t1,t2:pl.t2,load:pl.load,total:Math.round(pl.total),fromCallId:pl.fromCallId,_w:pl.wlf});
    list.push(pl.wlf);
  }
  const isNafo=mode==="nafo";
@@ -7579,7 +7595,7 @@ function evaluate0(){
      used.add(ab.id); used.add(pl.wlf.id);
      selected.push({...ab,abWith:pl.wlf.opta||pl.wlf.name});
      selected.push({...pl.wlf,wlfFor:ab.opta||ab.name,wlfBusy:pl.busy,wlfFrom:pl.fromCallId,wlfTotal:Math.round(pl.total)});
-     abPlans.push({abId:ab.id,wlfId:pl.wlf.id,from:pl.from,via:pl.via,t1:pl.t1,t2:pl.t2,total:Math.round(pl.total),fromCallId:pl.fromCallId});
+     abPlans.push({abId:ab.id,wlfId:pl.wlf.id,from:pl.from,via:pl.via,t1:pl.t1,t2:pl.t2,load:pl.load,total:Math.round(pl.total),fromCallId:pl.fromCallId});
      continue;
    }
    let u=null;
@@ -10527,7 +10543,7 @@ function unitDutyToggleDay(i,on){const d=unitDraft.duty;d.days=d.days.filter(x=>
 function editUnit(id){
  const u=db.units.find(x=>String(x.id)===String(id)); if(!u)return;
  const du=unitDuty(u);
- unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
+ unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",carry:u.carry||"",towOpta:u.towOpta||"",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
    district:unitDistrict(u),traeger:u.traeger||"",patLying:unitPatCap(u).lying,patSitting:unitPatCap(u).sitting,
    dutyOn:!!du,duty:du?{from:du.from||"07:00",to:du.to||"19:00",days:Array.isArray(du.days)&&du.days.length?[...du.days]:[0,1,2,3,4,5,6],dateFrom:du.dateFrom||"",dateTo:du.dateTo||""}:{from:"07:00",to:"19:00",days:[0,1,2,3,4,5,6],dateFrom:"",dateTo:""}};
  render("mittel");
@@ -10684,6 +10700,10 @@ function unitEditorHTML(){
   ${d.org==="Luftrettung"?`<div class="formgrid"><div><label>✈️ Anzahl Piloten</label><input type="number" min="1" max="3" value="${esc(d.pilots||"")}" placeholder="z. B. 1 oder 2" oninput="unitDraft.pilots=this.value"></div>
    <div><label>🪝 Rettungswinde</label><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px"><input type="checkbox" style="width:auto" ${d.winch?"checked":""} onchange="unitDraft.winch=this.checked"> Hubschrauber hat eine Rettungswinde</label><small class="muted">Nur mit Winde fliegt er bei Einsätzen auf dem Wasser direkt zum Patienten, sonst zum Bereitstellungsraum.</small></div></div>`:""}
   <label>Fähigkeiten / Hinweise (optional)</label><input value="${esc(d.skills)}" oninput="unitDraft.skills=this.value">
+  <label style="margin-top:8px">🚛 Ausrücken</label>
+  <div class="row" style="flex-wrap:wrap">${[["","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"]].map(([k,t])=>`<button class="${(d.carry||"")===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
+  ${d.carry==="Anh"?`<label>Zugfahrzeug (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
+  ${/^AB-/.test(String(d.type||""))&&!d.carry?`<small class="muted">Typ „AB-…“ rückt automatisch nur mit WLF aus.</small>`:""}
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label>${districtPickHTML(d.district||"","udSetDistrict")}<input style="margin-top:4px" value="${esc(districtOptions().includes(d.district)?"":d.district||"")}" placeholder="…oder anderen Landkreis eingeben" oninput="unitDraft.district=this.value">
   ${["Rettungsdienst","DRK"].includes(d.org)?`<label style="margin-top:8px">🏥 Träger / Rettungsdienst</label>${traegerPickHTML(d.traeger||"","udSetTraeger")}<input style="margin-top:4px" value="${esc(RD_TRAEGER.includes(d.traeger)?"":d.traeger||"")}" placeholder="…oder anderen Träger eingeben" oninput="unitDraft.traeger=this.value">`:""}
   ${(()=>{if(d.patLying==null&&d.patSitting==null){const k=unitPatCap({type:d.type});d.patLying=k.lying;d.patSitting=k.sitting}
@@ -10719,7 +10739,7 @@ function saveUnitDraft(){
    if((d.duty.dateFrom||d.duty.dateTo)&&(ddmmToNum(d.duty.dateFrom)==null||ddmmToNum(d.duty.dateTo)==null)){toast("Zeitraum bitte als TT.MM. angeben (beide Felder)");return}
  }
  const duty=d.dutyOn?{from:d.duty.from,to:d.duty.to,days:[...d.duty.days],...(d.duty.dateFrom&&d.duty.dateTo?{dateFrom:d.duty.dateFrom,dateTo:d.duty.dateTo}:{})}:{none:true};
- const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty};
+ const fields={org:d.org,type,name,opta:String(d.opta||"").trim()||name,location:String(d.location||"").trim(),crew:String(d.crew||"").trim(),skills:String(d.skills||"").trim(),qual:String(d.qual||"").trim(),duty,carry:d.carry||"",towOpta:d.carry==="Anh"?String(d.towOpta||""):""}; // v7.57
  if(d.org==="THW")fields.fachgruppe=String(d.fachgruppe||"").trim();
  {const st=stationMatch(d.org,d.location);if(st){d.location=st.name;fields.location=st.name;const di=stationDistrict(d.org,st.name);if(di)d.district=di}} // v6.95: bestehende Wache übernehmen
  fields.district=String(d.district||"").trim(); // v6.50

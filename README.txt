@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.57:
+- Fahrzeug-Editor: neues Feld „Ausrücken“ – selbst (Fahrzeug), als Anhänger (braucht Zugfahrzeug) oder als Abrollbehälter (braucht WLF). Für Anhänger optional ein festes Zugfahrzeug der Wache wählbar.
+- Anhänger rücken nie allein aus: Es kommt automatisch das eingetragene Zugfahrzeug, sonst ein freies Fahrzeug derselben Wache (bevorzugt GW/MTW/LF …, keine Boote, Drehleitern oder PKW). Ankoppeln 2 min, der Anhänger fährt mit dem Zugfahrzeug. Ist keins frei, gibt es einen Hinweis. Abrollbehälter wie bisher mit WLF.
+- Vorhandene Anhänger markiert (einmalig, auch in Spielständen): RTB-Anhänger Varel, Borgstede-Winkelsheide, Obenstrohe (Friesland), FwA-RTB Borkum und Uplengen, Rettungsboot-Trailer DLRG Esens. Bei Borkum und Esens ist in den Daten kein passendes Zugfahrzeug an der Wache – bitte im Fahrzeug eins eintragen.
+
 Version 7.56:
 - „Friesland“ in den anderen Leitstellen entfernt (GOL, Ostfriesland, Niedersachsen-Nord, Bremen, eigene Szenarien):
   · Adresssuche (Einsatzort, Kartensuche, Bereitstellungsraum, Übungsanrufe) hängte immer „Landkreis Friesland“ an – dadurch wurden Adressen in anderen Kreisen falsch oder gar nicht gefunden. Jetzt je Szenario (z. B. „…, Niedersachsen“ mit Suchgebiet der Leitstelle).
