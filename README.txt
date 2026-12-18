@@ -1607,6 +1607,17 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.86:
+- Hohendorf-Karte nach Jonathans Zeichnung (grün markiert):
+  - Die Fachwerkbrücke liegt oben in der Mitte des äußeren Gleises, kurz hinter dem Truppenübungsplatz.
+  - Direkt danach folgt der Bahnhof Hintertupfingen-Burgstein, weiter links zweigt das Gleis nach Holzhausen ab.
+
+Version 7.85:
+- Hohendorf-Karte nach Jonathans Zeichnung: Das einzelne Gleis läuft außen parallel zur zweigleisigen Hauptverbindung.
+  - Truppenübungsplatz (Burgstein) und Fachwerkbrücke liegen rechts.
+  - Nach Holzhausen zweigt das Gleis links ab.
+  - Burgstein liegt östlich auf dem Bahnhofsberg, Hintertupfingen westlich.
+
 Version 7.84:
 - Hohendorf-Karte: Die Fachwerkbrücke ist das obere, einzelne Gleis. Es liegt parallel etwa 5 cm (≈ 50 m) neben der Hauptverbindung Richtung Hohendorf. Am Brückenende biegt es nach Holzhausen ab, direkt am Truppenübungsplatz vorbei. Das ist die einzige Verbindung nach Holzhausen.
 - Truppenübungsplatz und Burgstein liegen jetzt am Brückenende, Hintertupfingen östlich davon auf dem Bahnhofsberg.
