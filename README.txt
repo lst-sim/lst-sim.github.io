@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 7.68:
+- Fahrzeugbearbeitung: neuer Haken „⛰️ Geländegängig (Allrad)“. Darunter steht, ob der Wert selbst eingetragen oder vorbelegt ist.
+- Alle vorhandenen Fahrzeuge in allen Szenarien sind einmalig vorbelegt, und zwar nach Fahrzeugtyp und Beschreibung (ANNAHME):
+  - Ja: ausdrücklich Allrad, Unimog, geländegängig, Waldbrand oder Bundeswehr. Dazu TLF 8/18, 16/25, 20/40, 2000 und 3000 (nicht „-St“), HTLF, RW (nicht Kran), LF 20 KatS, LF KatS, LF 16-TS, SW 2000, SW KatS, THW GKW, MzKW und LKW-Kipper.
+  - Nein: alles andere, z. B. RTW, NEF, HLF, LF 10/20, DLK, ELW, MTW, GW-L, TLF 4000, TLF 24/50 und Boote.
+- Ergebnis: Fri/WHV 17 von 273 Fahrzeugen geländegängig, RLS Niedersachsen-Nord 199 von 2168, Hohendorf 2 von 50 (RW und THW-GKW) plus die beiden Bundeswehr-Fahrzeuge.
+
 Version 7.67:
 - Hohendorf hat jetzt eine eigene, gezeichnete Karte statt OpenStreetMap: Straßen mit Namen, Bahnstrecke mit Bahnhof, Betriebswerk und Drehscheibe, Containerterminal, Kohlehafen, Hohenbach, Eisenbahnbrücke, Tunnel, Wald am Hohendorfer Berg, Burgruine, Aussichtsturm, Truppenübungsplatz, Häuser und Wachen. Die Landstraße führt nach Freiburg (Uniklinik).
 - Routen, Fahrzeiten, Navi, Sperrungen und Umleitungen laufen über das Straßennetz dieser Karte. Fahrzeuge fahren nur auf den gezeichneten Straßen.

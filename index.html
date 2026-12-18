@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v7.67</span>
+  <span id="versionTag" class="tb-ver">v7.68</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1405,8 +1405,8 @@ const REGION_HOH={id:"hoh",label:"Leitstelle Hohendorf",fictional:true,fictMap:t
    ["Feuer- und Rettungswache 1 Hohendorf (Feuerwehr)","Florian Hohendorf 01/AB-Mulde","AB-Mulde","Abrollbehälter Mulde – wird vom WLF der Wache gebracht",HOH_SRC]],
  // Bundeswehr (Truppenübungsplatz): nur auf Anfrage – läuft wie eine Nachbar-Leitstelle
  nbMap:{Bundeswehr:"bw"},
- neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Sanitätsfahrzeug",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",skills:"Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",verified:HOH_SRC+" · Fahrzeugtyp angenommen (RTW)",address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]},
-   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",verified:HOH_SRC,address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]}],
+ neighborUnits:()=>[{id:70900,name:"BW TrÜbPl RTW",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Sanitätsfahrzeug",type:"RTW",district:"Bundeswehr",status:"1",crew:"2",skills:"Rettungsdienst der Bundeswehr – Unterstützung auf Anfrage",offroad:true,verified:HOH_SRC+" · Fahrzeugtyp angenommen (RTW)",address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]},
+   {id:70901,name:"BW TrÜbPl TLF",opta:"Bundeswehr Truppenübungsplatz Hohendorf – Feuerwehr TLF",type:"TLF",district:"Bundeswehr",status:"1",crew:"3",skills:"Bundeswehrfeuerwehr – Unterstützung auf Anfrage",offroad:true,verified:HOH_SRC,address:"Truppenübungsplatz Hohendorf",lat:HOH_BW[0],lng:HOH_BW[1]}],
  nbPlaces:[],
  out:[["Freiburg",48.0040,7.8420]],
  corhelper:true,
@@ -2241,6 +2241,23 @@ function heliSyncFromOtherScenarios(){try{
  return n;
 }catch(e){console.warn("heliSync",e);return 0}}
 heliSyncFromOtherScenarios();
+// v7.68: „geländegängig“ – Vorbelegung nach Fahrzeugtyp/Beschreibung (ANNAHME, im Fahrzeug änderbar).
+// Ja: ausdrücklich Allrad/Unimog/geländegängig/Waldbrand/Bundeswehr; Typen mit Allrad nach Norm bzw. Konzept:
+// TLF 8/18, 16/25, 20/40, 2000, 3000 (nicht „-St“), HTLF, RW (nicht Kran), LF 20 KatS / LF KatS / LF 16-TS, SW 2000 / SW KatS,
+// THW GKW, MzKW, LKW-Kipper. Alles andere (RTW, NEF, HLF, LF 10/20, DLK, ELW, MTW, GW-L, TLF 4000/24-50, Boote …) nein.
+function unitOffroadGuess(u){
+ const T=String(u&&u.type||""), d=String(u&&u.skills||""), all=`${T} ${d} ${u&&u.name||""} ${u&&u.opta||""}`;
+ if(/Unimog|Allrad|4x4|4×4|geländeg|Waldbrand|Bundeswehr/i.test(all))return true;
+ if(/^(GKW|MzKW)/i.test(T))return true;
+ if(T==="RW")return !/Kran|GW TH|LbW/i.test(d);
+ if(/^H-?TLF/i.test(T)||/\bH-?TLF\b/i.test(d))return true;
+ if(T==="TLF")return /TLF\s*(8\/18|16\/25|20\/40|2000|3000)/i.test(d)&&!/-St\b|\sSt\b/.test(d);
+ if(T==="LF")return /KatS|LF\s*16[\s-]*TS/i.test(d);
+ if(T==="SW")return /2000|KatS/i.test(d);
+ if(/^LKW/i.test(T))return /Kipper|LKW-K\b/i.test(d);
+ return false;
+}
+if(!db.offroadV768){db.offroadV768=true;(db.units||[]).forEach(u=>{if(u.offroad==null){u.offroad=unitOffroadGuess(u);u.offroadSrc="Annahme"}})}
 // v7.66: Hohendorf – THW-Fahrzeuge bekommen Funkrufnamen (einmalig)
 if(REGION&&REGION.id==="hoh"&&!db.hohThwOptaV766){db.hohThwOptaV766=true;const M={"THW Hohendorf MZF":"Heros Hohendorf 24/54","THW Hohendorf LKW 1":"Heros Hohendorf 64/43","THW Hohendorf LKW 2":"Heros Hohendorf 86/61","THW Hohendorf GKW":"Heros Hohendorf 22/51","THW Hohendorf MZB":"Heros Hohendorf 45/78","THW Hohendorf GW Taucher":"Heros Hohendorf 45/57"};
  (db.units||[]).forEach(u=>{const n=M[u.opta];if(n){u.opta=n;if(!u.userEdited||M[u.name])u.name=regionShortName(n)}})}
@@ -10861,7 +10878,7 @@ function unitDutyToggleDay(i,on){const d=unitDraft.duty;d.days=d.days.filter(x=>
 function editUnit(id){
  const u=db.units.find(x=>String(x.id)===String(id)); if(!u)return;
  const du=unitDuty(u);
- unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",carry:u.carry||"",towOpta:u.towOpta||"",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
+ unitDraft={id:u.id,org:u.org||"",type:u.type||"",name:u.name||"",opta:u.opta||"",location:u.location||"",crew:String(u.crew??""),skills:u.skills||"",qual:u.qual||"",carry:u.carry||"",towOpta:u.towOpta||"",offroad:u.offroad!=null?!!u.offroad:unitOffroadGuess(u),offroadSrc:u.offroadSrc||"Annahme",winch:heliHasWinch(u),pilots:heliPilots(u),pos:numOk(u.homeLat)&&numOk(u.homeLng)?`${u.homeLat}, ${u.homeLng}`:"",turnoutMin:u.turnoutMin??"",fachgruppe:u.org==="THW"?thwGroup(u).replace(/^Ohne Fachgruppe$/,""):"",
    district:unitDistrict(u),traeger:u.traeger||"",patLying:unitPatCap(u).lying,patSitting:unitPatCap(u).sitting,
    dutyOn:!!du,duty:du?{from:du.from||"07:00",to:du.to||"19:00",days:Array.isArray(du.days)&&du.days.length?[...du.days]:[0,1,2,3,4,5,6],dateFrom:du.dateFrom||"",dateTo:du.dateTo||""}:{from:"07:00",to:"19:00",days:[0,1,2,3,4,5,6],dateFrom:"",dateTo:""}};
  render("mittel");
@@ -11022,6 +11039,9 @@ function unitEditorHTML(){
   <div class="row" style="flex-wrap:wrap">${[["self","selbst (Fahrzeug)"],["Anh","als Anhänger – braucht Zugfahrzeug"],["AB","als Abrollbehälter – braucht WLF"]].map(([k,t])=>`<button class="${(d.carry||(/^AB-/.test(String(d.type||""))?"AB":"self"))===k?"primary":""}" onclick="unitDraft.carry='${k}';render('mittel')">${t}</button>`).join("")}</div>
   ${d.carry==="Anh"?`<label>Zugfahrzeug (optional – sonst ein freies Fahrzeug derselben Wache)</label><select onchange="unitDraft.towOpta=this.value"><option value="">– beliebig von der Wache –</option>${(db.units||[]).filter(x=>x.org===d.org&&x.location===d.location&&String(x.id)!==String(d.id)&&!isAB(x)).map(x=>`<option value="${esc(x.opta||x.name)}" ${(d.towOpta||"")===(x.opta||x.name)?"selected":""}>${esc((x.opta||x.name)+" – "+x.type)}</option>`).join("")}</select>`:""}
 
+  <label style="margin-top:8px" data-keep-emoji>⛰️ Geländegängig</label>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" style="width:auto" ${(d.offroad!=null?d.offroad:unitOffroadGuess(d))?"checked":""} onchange="unitDraft.offroad=this.checked;unitDraft.offroadSrc='Nutzer'"> Fahrzeug ist geländegängig (Allrad)</label>
+  <small class="muted">${d.offroadSrc==="Nutzer"?"Selbst eingetragen.":"Vorbelegt nach Fahrzeugtyp (Annahme) – bitte prüfen und bei Bedarf ändern."}</small>
   <label style="margin-top:8px">🗺️ Landkreis / Stadt</label>${districtPickHTML(d.district||"","udSetDistrict")}<input style="margin-top:4px" value="${esc(districtOptions().includes(d.district)?"":d.district||"")}" placeholder="…oder anderen Landkreis eingeben" oninput="unitDraft.district=this.value">
   ${["Rettungsdienst","DRK"].includes(d.org)?`<label style="margin-top:8px">🏥 Träger / Rettungsdienst</label>${traegerPickHTML(d.traeger||"","udSetTraeger")}<input style="margin-top:4px" value="${esc(RD_TRAEGER.includes(d.traeger)?"":d.traeger||"")}" placeholder="…oder anderen Träger eingeben" oninput="unitDraft.traeger=this.value">`:""}
   ${(()=>{if(d.patLying==null&&d.patSitting==null){const k=unitPatCap({type:d.type});d.patLying=k.lying;d.patSitting=k.sitting}
@@ -11065,6 +11085,7 @@ function saveUnitDraft(){
  fields.patLying=String(d.patLying??"")===""?"":Math.max(0,Number(d.patLying)||0);
  fields.patSitting=String(d.patSitting??"")===""?"":Math.max(0,Number(d.patSitting)||0);
  if(d.org==="Luftrettung"){fields.winch=!!d.winch;fields.pilots=String(d.pilots??"").trim()}
+ if(d.offroadSrc==="Nutzer"){fields.offroad=!!d.offroad;fields.offroadSrc="Nutzer"}else{fields.offroad=unitOffroadGuess({...fields});fields.offroadSrc="Annahme"} // v7.68
  {
    const raw=String(d.pos||"").trim();
    if(raw){
