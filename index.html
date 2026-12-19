@@ -458,6 +458,8 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 .hohlab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui,sans-serif;color:#334155;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .hohlab-road{font-weight:500;font-size:10px;color:#475569}.hohlab-town{font-size:18px;font-weight:800;color:#1e293b;letter-spacing:1px}.hohlab-mtn{font-size:13px;font-style:italic;color:#365314}.hohlab-water{font-style:italic;color:#1d4ed8}.hohlab-poi{font-size:11px;color:#1f2937}.hohlab-small{font-size:10px;color:#334155}
 .hoh-z-lo .hohlab-road,.hoh-z-lo .hohlab-small,.hoh-z-vlo .hohlab-poi,.hoh-z-vlo .hohlab-mtn,.hoh-z-vlo .hohlab-water{display:none}
+.leaflet-container img.leaflet-image-layer{image-rendering:auto!important} /* v8.10 */
+.hohlab-cont{font-size:10px;font-weight:600;color:#f1f5e8;text-shadow:0 0 2px #3f5f2f,0 0 2px #3f5f2f;font-style:italic;transform:translate(-50%,-50%)}.hoh-z-vlo .hohlab-cont{display:none} /* v8.10: Höhenzahlen */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
@@ -465,7 +467,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.09</span>
+  <span id="versionTag" class="tb-ver">v8.10</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1840,31 +1842,76 @@ function hohTerrain(){
    if(dIn[k]<1e8&&mask[k])h+=Math.min(1,dIn[k]/0.45)*280;
    H[k]=Math.max(260,h);let o=0;for(const [ox,oy,orad] of open){const d=Math.hypot(x-ox,y-oy);if(d<orad*1.6)o=Math.max(o,1-d/(orad*1.6))}OP[k]=o}
  // Bild
- const W=1400,img=document.createElement("canvas");img.width=W;img.height=W;const ctx=img.getContext("2d"),id=ctx.createImageData(W,W),px=id.data;
+ // Höhen glätten (keine Stufen/Terrassen aus dem 150-m-Raster)
+ {const T=new Float32Array(G*G);for(let it=0;it<3;it++){for(let j=0;j<G;j++)for(let i=0;i<G;i++){let sm=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=G||jj>=G)continue;sm+=H[idx(ii,jj)];n++}T[idx(i,j)]=sm/n}H.set(T)}}
+ // v8.10: verzweigtes Bachnetz – viele kleine Seitentäler, die bergab zu den großen Bächen laufen (wie im Schwarzwald)
+ const rivAll=new Float32Array(G*G).fill(1e9);rivD.forEach(R=>{for(let k=0;k<G*G;k++)if(R.D[k]<rivAll[k])rivAll[k]=R.D[k]});
+ const creeks=[];
+ {let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const Hs=(x,y)=>{const u=gx(x),v=gy(y),i=Math.max(0,Math.min(G-2,Math.floor(u))),j=Math.max(0,Math.min(G-2,Math.floor(v))),fu=u-i,fv=v-j;return H[idx(i,j)]*(1-fu)*(1-fv)+H[idx(i+1,j)]*fu*(1-fv)+H[idx(i,j+1)]*(1-fu)*fv+H[idx(i+1,j+1)]*fu*fv};
+  const Rv=(x,y)=>{const i=Math.round(gx(x)),j=Math.round(gy(y));return (i<0||j<0||i>=G||j>=G)?0:rivAll[idx(i,j)]};
+  for(let gy0=-31;gy0<=31;gy0+=2.3)for(let gx0=-31;gx0<=31;gx0+=2.3){let x=gx0+(rnd()-0.5)*2,y=gy0+(rnd()-0.5)*2;
+   if(Math.hypot(x,y)>30||(Math.abs(x)<3.8&&Math.abs(y)<3.8)||Rv(x,y)<0.8)continue;
+   const L=[[x,y]];let px=0,py=0;
+   for(let st=0;st<140;st++){const e=0.08,ddx=(Hs(x+e,y)-Hs(x-e,y))/(2*e),ddy=(Hs(x,y+e)-Hs(x,y-e))/(2*e),gl=Math.hypot(ddx,ddy)||1;
+     const a=(fbm(x*1.7,y*1.7,91,2)-0.5)*2.2;let dx=-ddx/gl,dy=-ddy/gl;const ca=Math.cos(a),sa=Math.sin(a);[dx,dy]=[dx*ca-dy*sa,dx*sa+dy*ca];
+     dx=dx*0.6+px*0.4;dy=dy*0.6+py*0.4;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;px=dx;py=dy;
+     const nx=x+dx*0.12,ny=y+dy*0.12;if(Hs(nx,ny)>Hs(x,y)+0.5||Hs(nx,ny)<330)break;x=nx;y=ny;if(st%2)L.push([x,y]);
+     if(Rv(x,y)<0.1||(Math.abs(x)<3.3&&Math.abs(y)<3.3)||Math.hypot(x,y)>32)break}
+   if(L.length>=10){let o=L;for(let k=0;k<2;k++){const q=[o[0]];for(let i=0;i<o.length-1;i++){const a=o[i],b=o[i+1];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}q.push(o[o.length-1]);o=q}creeks.push(o)}}}
+ const crD=dist(creeks);
+ for(let k=0;k<G*G;k++){const d=crD[k];if(d<1.2)H[k]-=45*Math.exp(-Math.pow(d/0.38,2))}
+ // v8.10: Darstellung wie OpenStreetMap – flache Flächenfarben mit klaren Rändern (kein Baum-Muster), große unregelmäßige
+ // Wald- und Wiesenstücke nach Gelände (Hänge Wald, Talgründe/Hochflächen/um Höfe Wiese), leichte Schummerung, Höhenlinien mit Zahlen.
+ const W=1600,img=document.createElement("canvas");img.width=W;img.height=W;const ctx=img.getContext("2d"),id=ctx.createImageData(W,W),px=id.data;
  const S=(G-1)/W,hs=new Float32Array(W*W),sample=(A,u,v)=>{const i=Math.min(G-2,Math.floor(u)),j=Math.min(G-2,Math.floor(v)),fu=u-i,fv=v-j;return A[idx(i,j)]*(1-fu)*(1-fv)+A[idx(i+1,j)]*fu*(1-fv)+A[idx(i,j+1)]*(1-fu)*fv+A[idx(i+1,j+1)]*fu*fv};
  const rivMin=new Float32Array(G*G).fill(1e9);rivD.forEach(R=>{for(let k=0;k<G*G;k++)if(R.D[k]<rivMin[k])rivMin[k]=R.D[k]});
  for(let y=0;y<W;y++)for(let x=0;x<W;x++)hs[y*W+x]=sample(H,x*S,y*S);
- const mpp=(2*EXT*1000)/W; // Meter je Bildpunkt
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,h=hs[y*W+x],hr=hs[y*W+Math.min(W-1,x+1)],hd=hs[Math.min(W-1,y+1)*W+x],hl=hs[y*W+Math.max(0,x-1)],hu=hs[Math.max(0,y-1)*W+x];
+ const mpp=(2*EXT*1000)/W, ss=(e0,e1,v)=>{const t=Math.min(1,Math.max(0,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+ const C={wald:[92,140,70],nadel:[70,118,56],wiese:[168,204,112],acker:[214,214,150],heide:[196,196,130],fels:[200,192,180],moor:[150,180,140],gebuesch:[128,170,88]};
+ const cover=new Uint8Array(W*W),KEYS=Object.keys(C),OV=new Float32Array(W*W),SL=new Float32Array(W*W);
+ // 1. Durchgang: Offenland-Wert je Punkt; Schwelle so, dass gut 40 % offen sind (Hochschwarzwald: Wald und Weiden im Wechsel)
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){const k=y*W+x,h=hs[k],hr=hs[y*W+Math.min(W-1,x+1)],hd=hs[Math.min(W-1,y+1)*W+x],hl=hs[y*W+Math.max(0,x-1)],hu=hs[Math.max(0,y-1)*W+x];
+   const sl=Math.hypot((hr-hl)/(2*mpp),(hd-hu)/(2*mpp));
+   const X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000,u=x*S,v=y*S,op=sample(OP,u,v),dr=sample(rivMin,u,v),drd=sample(roadD,u,v);
+   const nA=fbm(X/2.4,Y/2.4,41,4),nB=fbm(X/0.9+7,Y/0.9,57,3),nC=fbm(X/4+3,Y/4,77,2); // großflächig unregelmäßig, ohne Pixelrauschen
+   // Offenland-Wert: Siedlung/Höfe, Talgrund, flache Lagen, an Straßen, Hochflächen – mit unregelmäßigen Rändern
+   const flat=1-ss(0.07,0.22,sl);
+   const dcr=sample(crD,u,v);
+   const o=Math.max(op*1.25,(1-ss(0.18,0.55,dr))*flat*0.95,(1-ss(0.15,0.6,drd))*flat*0.7,(1-ss(0.08,0.25,dcr))*(1-ss(0.12,0.3,sl))*ss(0.35,0.6,nA)*0.7)+flat*0.35*(nA-0.35)+ss(880,960,h)*flat*0.3*(nC-0.3)+(nB-0.5)*0.32+(nA-0.5)*0.25-(1-flat)*0.25;
+   OV[k]=o;SL[k]=sl;cover[k]=(nC*255)|0}
+ const hist=new Uint32Array(400);let tot=0;for(let k=0;k<W*W;k++){const b=Math.max(0,Math.min(399,Math.round((OV[k]+1)*100)));hist[b]++;tot++}
+ let acc=0,TH=0;for(let b=399;b>=0;b--){acc+=hist[b];if(acc>tot*0.42){TH=b/100-1;break}}
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){const k=y*W+x,h=hs[k],sl=SL[k],o=OV[k],nC=cover[k]/255,X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000,nB=fbm(X/0.9+7,Y/0.9,57,3),op=sample(OP,x*S,y*S);
+   let t="wald";
+   if(o>TH)t=(op>0.25&&nB>0.55&&sl<0.08)?"acker":"wiese";
+   else if(o>TH-0.05&&nB>0.6)t="gebuesch";
+   if(t==="wald"&&(nC>0.62||h<650))t="wald";else if(t==="wald")t="nadel";
+   if(h+(nB-0.5)*90>1190&&sl<0.4)t=nB>0.62?"gebuesch":"heide";       // kahle Kuppen (Matten) / Krummholz
+   if(t!=="wald"&&t!=="nadel"&&sl<0.03&&h>1000&&nC>0.78&&nB>0.55)t="moor";
+   if(sl>0.9)t="fels";
+   cover[k]=KEYS.indexOf(t)}
+ // Säubern: einzelne Bildpunkte einer Fläche dem Umfeld angleichen (klare, ruhige Ränder)
+ for(let pass=0;pass<2;pass++)for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){const k=y*W+x,c0=cover[k];const nb=[cover[k-1],cover[k+1],cover[k-W],cover[k+W],cover[k-W-1],cover[k-W+1],cover[k+W-1],cover[k+W+1]];
+   let same=0;for(const q of nb)if(q===c0)same++;if(same<=2){const cnt={};let best=c0,bn=0;for(const q of nb){cnt[q]=(cnt[q]||0)+1;if(cnt[q]>bn){bn=cnt[q];best=q}}cover[k]=best}}
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){const k=y*W+x,o=k*4,h=hs[k],hr=hs[y*W+Math.min(W-1,x+1)],hd=hs[Math.min(W-1,y+1)*W+x],hl=hs[y*W+Math.max(0,x-1)],hu=hs[Math.max(0,y-1)*W+x];
    const dzx=(hr-hl)/(2*mpp),dzy=(hd-hu)/(2*mpp),sl=Math.hypot(dzx,dzy);
-   const kx2=-EXT+x*mpp/1000,ky2=EXT-y*mpp/1000,n=fbm(kx2*1.3,ky2*1.3,21,2),hh=hash(x,y,7),op=sample(OP,x*S,y*S),dr=sample(rivMin,x*S,y*S);
-   // weiche Übergänge (keine Treppenstufen beim Hineinzoomen)
-   const ss=(e0,e1,v)=>{const t=Math.min(1,Math.max(0,(v-e0)/(e1-e0)));return t*t*(3-2*t)},mix=(A,B,t)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t];
-   const drd=sample(roadD,x*S,y*S),n2=fbm(kx2*0.7+40,ky2*0.7,33,2);
-   const v=(n-0.5)*26+(hh-0.5)*10;let c=[84+v*0.6,122+v,72+v*0.5];if(hh<0.05)c=[c[0]-12,c[1]-14,c[2]-10];           // Nadelwald
-   const meadowS=Math.max(op-0.1-n*0.22,(1-ss(0.25,0.45,dr))*(1-ss(0.1,0.2,sl))*0.9,(1-ss(0.06,0.11,sl))*ss(860,920,h)*ss(0.5,0.62,n)*0.9,(1-ss(0.2,0.5,drd))*ss(0.42,0.55,n2)*(1-ss(0.12,0.22,sl))*0.8);
-   const mw=ss(0,0.14,meadowS);const moor=ss(0.76,0.84,n)*(1-ss(0.02,0.05,sl))*ss(990,1020,h);
-   c=mix(c,mix([216,229,186],[198,196,150],moor),mw);                                                                          // Wiese / Moor
-   c=mix(c,[226,221,178],ss(1180,1240,h+n*70)*(1-ss(0.35,0.5,sl)));                                                            // Matte (kahle Kuppe)
-   c=mix(c,[176,168,156],ss(0.72,0.95,sl));                                                                                     // Fels
-   // Schummerung (Licht von Nordwesten)
-   const nx=-dzx*2.6,ny=dzy*2.6,nl=Math.hypot(nx,ny,1),L0=(-0.55*nx+0.55*ny+0.63)/nl,sh=Math.max(0.58,Math.min(1.2,0.4+0.8*L0));
-   c=c.map(v=>v*sh);
-   // Höhenlinien alle 100 m (alle 500 m kräftiger), in Steilhängen weggelassen
-   const lv=Math.floor(h/100);if(sl<0.55&&(lv!==Math.floor(hr/100)||lv!==Math.floor(hd/100))){const m=Math.floor(Math.max(h,hr,hd)/100)%5===0?0.42:0.2;c=mix(c,[150,112,70],m)}
+   let c=C[KEYS[cover[k]]].slice();
+   // leichte Schummerung (Licht von Nordwesten)
+   const nx=-dzx*2.8,ny=dzy*2.8,nl=Math.hypot(nx,ny,1),L0=(-0.55*nx+0.55*ny+0.63)/nl,sh=Math.max(0.62,Math.min(1.22,0.38+0.85*L0));
+   c=c.map(q=>q*sh);
+   // Höhenlinien alle 100 m (wie Wanderkarte)
+   const l100=Math.floor(h/100);
+   if(l100!==Math.floor(hr/100)||l100!==Math.floor(hd/100)){const m=sl<0.6?0.32:0.18;c=[c[0]*(1-m)+225*m,c[1]*(1-m)+225*m,c[2]*(1-m)+200*m]}
    px[o]=c[0];px[o+1]=c[1];px[o+2]=c[2];px[o+3]=255}
  ctx.putImageData(id,0,0);
- HOH_TERRAIN={url:img.toDataURL("image/jpeg",0.86),bounds:[HOHK(-EXT,-EXT),HOHK(EXT,EXT)],H,G,EXT,RES};
+ // Höhenzahlen an den 100-m-Linien (verteilt, nicht in Orten)
+ const labs=[],step=Math.round(2600/mpp);
+ for(let gy0=step/2;gy0<W;gy0+=step)for(let gx0=step/2;gx0<W;gx0+=step){let best=null;
+   for(let r=0;r<step/3&&!best;r+=2)for(let a=0;a<16&&!best;a++){const x=Math.round(gx0+Math.cos(a/16*6.283)*r),y=Math.round(gy0+Math.sin(a/16*6.283)*r);if(x<1||y<1||x>=W-1||y>=W-1)continue;
+     const k=y*W+x,h=hs[k],hr=hs[k+1];if(Math.floor(h/100)!==Math.floor(hr/100)&&C[KEYS[cover[k]]]&&KEYS[cover[k]]!=="acker"){const X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000;if(Math.hypot(X,Y)<29&&!(Math.abs(X)<3.4&&Math.abs(Y)<3.4))best=[X,Y,Math.round(Math.max(h,hr)/100)*100]}}
+   if(best)labs.push([...HOHK(best[0],best[1]),best[2].toLocaleString("de-DE")])}
+ HOH_TERRAIN={url:img.toDataURL("image/png"),bounds:[HOHK(-EXT,-EXT),HOHK(EXT,EXT)],H,G,EXT,RES,labs,creeks:creeks.map(L=>L.map(p=>HOHK(p[0],p[1])))};
  return HOH_TERRAIN;
 }
 function hohHeightAt(lat,lng){try{const T=hohTerrain(),x=(lng-8.0094)*74.6,y=(lat-47.9608)*111.32,i=Math.round((x+T.EXT)/T.RES),j=Math.round((T.EXT-y)/T.RES);return Math.round(T.H[j*T.G+i])}catch(e){return null}}
@@ -1875,7 +1922,7 @@ function hohMapLayer(){
    if(!map.getPane("hohBase")){map.createPane("hohBase").style.zIndex=250;const lp=map.createPane("hohLab");lp.style.zIndex=450;lp.style.pointerEvents="none"}
    map.getContainer().style.background="#dfe9cf";
    const col={rock:["#b5aea3","#9c9488"],peak:["#a9cb8e","#a9cb8e"],meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
-   try{const T=hohTerrain();g.addLayer(L.imageOverlay(T.url,T.bounds,{pane:"hohBase",interactive:false,opacity:1}))}catch(e){console.warn("Gelände",e)} // v8.07: Relief
+   try{const T=hohTerrain();g.addLayer(L.imageOverlay(T.url,T.bounds,{pane:"hohBase",interactive:false,opacity:1}));(T.creeks||[]).forEach(c=>g.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}(T.labs||[]).forEach(([la,lo,t])=>g.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-cont">${t}</div>`,iconSize:[0,0]})})))}catch(e){console.warn("Gelände",e)} // v8.07/v8.10: Gelände + Höhenzahlen
    M.areas.filter(a=>!(a.plan&&a.k==="mtn")).forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock","water"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
    (M.rivers||[]).forEach(r=>{const c=r.c||r,w=r.w||6;g.addLayer(L.polyline(c,{pane:"hohBase",color:"#6aa6d8",weight:w+3,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}));g.addLayer(L.polyline(c,{pane:"hohBase",color:"#a9d2f2",weight:w,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}))}); // v8.00: Ufer + Wasser

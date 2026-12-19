@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.10:
+- Hohendorf: Die Karte der Umgebung ist nach Jonathans Vorlagen neu gestaltet, als Landschaftskarte mit flachen Flächenfarben ohne einzelne Bäume:
+  - Wald und Wiesen in großen, unregelmäßigen Stücken nach dem Gelände: Wald an den Hängen, Wiesen in Talgründen, auf flachen Lagen, um Dörfer und Höfe und an den Straßen, insgesamt etwa 40 % offen. Dazu Gebüsch, kahle Kuppen, Moore und Fels.
+  - Ein verzweigtes Netz kleiner Bäche, die bergab zu den großen Bächen laufen, mit eigenen kleinen Seitentälern. Die Täler sind dadurch nicht mehr gleichförmig.
+  - Kräftigere Schummerung, helle Höhenlinien alle 100 m mit Höhenzahlen (zum Beispiel „1.100“) und ein Maßstab unten links.
+  - Das Gelände ist geglättet, es gibt keine Stufen oder Terrassen mehr.
+
 Version 8.09:
 - Hohendorf, Fehler behoben: THW (und gegebenenfalls KH-Fahrzeuge) gab es nach einem Leitstellen-Abgleich noch unter den alten Namen, zum Beispiel „THW Hohendorf MZF“ statt „Heros Hohendorf 24/54“. Diese alten Einträge standen an der alten THW-Wache und kamen zusätzlich zu den neuen vor, also doppelt.
 - Alte Namen werden jetzt immer auf die neuen umgestellt, auch „FR-Land“ wird zu „Hohendorf“. Danach werden die Doppelten entfernt, und alle THW-Fahrzeuge stehen an Wache 2 (Neuenfeld).
