@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.07</span>
+  <span id="versionTag" class="tb-ver">v8.08</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3070,7 +3070,7 @@ function renderStationMarkersOnMap(){
  });
  Object.values(spots).forEach(s=>{
    // Verschiedene Farben exakt am selben Punkt leicht versetzen, damit beide sichtbar bleiben
-   let pt=s.pt; if(orgsAt[s.ck].size>1){const j=STATION_JITTER[s.col]||[0,0];pt=[pt[0]+j[0]*0.12,pt[1]+j[1]*0.12]}
+   let pt=s.pt; if(orgsAt[s.ck].size>1){const j=STATION_JITTER[s.col]||[0,0],f=(REGION&&REGION.fictMap)?0.03:0.12;pt=[pt[0]+j[0]*f,pt[1]+j[1]*f]} // v8.08: Hohendorf – Punkte direkt auf dem Wachengebäude
    const air=s.col==="Luftrettung"; // v7.38: Luftrettungsstandort gelb, etwas größer mit dunklem Rand
    const icon=L.divIcon({
      html:air?`<div style="width:16px;height:16px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #1f2937;box-shadow:0 0 0 1px #fff"></div>`:`<div style="width:12px;height:12px;border-radius:50%;background:${STATION_COLOR[s.col]};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`,
@@ -14231,6 +14231,10 @@ function hohUnitSync(){
    const set=(k,v)=>{if(v!=null&&u[k]!==v){u[k]=v;ch=true}};
    set("homeLat",d.homeLat);set("homeLng",d.homeLng);set("location",d.location);set("address",d.address);set("district",d.district);
    if(String(u.status)==="2"||(first&&String(u.status)==="1")){set("lat",d.homeLat);set("lng",d.homeLng)}});
+ // v8.08: selbst angelegte/abgeglichene Wachen-Punkte (stationsCustom) der Hohendorf-Wachen auf die markierten Stellen setzen –
+ // die hatten Vorrang vor den Fahrzeug-Standorten, daher lagen Wachen-Punkte und Abfahrtsort woanders als die eingezeichneten Gebäude
+ const ST=new Map();DEFAULTS_HOH.units.forEach(d=>{if(d.org&&d.location&&d.homeLat!=null)ST.set(d.org+"__"+d.location,[d.homeLat,d.homeLng])});
+ (db.stationsCustom||[]).forEach(x=>{const p=ST.get(x.org+"__"+x.name);if(p&&(Math.abs(x.lat-p[0])>1e-6||Math.abs(x.lng-p[1])>1e-6)){x.lat=p[0];x.lng=p[1];ch=true}});
  db.hohPosV805=true;return ch;
 }
 function applyDefaultUnitCorrections(){

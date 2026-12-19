@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.08:
+- Hohendorf, Fehler behoben: Die Wachen-Punkte und der Ort, von dem die Fahrzeuge abfahren, lagen woanders als die eingezeichneten Gebäude (Wache 1, Wache 2, Polizei, KH). Ursache: Gespeicherte bzw. per Leitstellen-Abgleich übernommene Wachen-Punkte hatten Vorrang vor den Standorten. Diese werden jetzt beim Laden und nach jedem Abgleich auf die markierten Stellen gesetzt.
+- Liegen mehrere Organisationen an derselben Wache, zum Beispiel FW, RD und DLRG an Wache 1, liegen ihre Punkte jetzt dicht auf dem Gebäude statt etwa 50 m daneben.
+
 Version 8.07:
 - Hohendorf: Die Landschaft rundherum ist jetzt nach dem Vorbild des Hochschwarzwalds gestaltet. Statt einzelner Flecken gibt es ein ausgedachtes Geländemodell:
   - Höhen und Täler: Die Bäche haben ihre Täler gegraben, Schluchten wie das Teufelstal und die Wolfsklamm sind eng und tief. Die Straßen liegen in Mulden, nach Westen fällt das Gelände zum Rheintal (Freiburg) ab.
