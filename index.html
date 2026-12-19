@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.08</span>
+  <span id="versionTag" class="tb-ver">v8.09</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -14227,9 +14227,14 @@ function unitsDedupe(){
 function hohUnitSync(){
  if(!(typeof REGION!=="undefined"&&REGION&&REGION.id==="hoh"&&typeof DEFAULTS_HOH!=="undefined"))return false;
  const D=new Map(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>[u.opta,u]));let ch=false;const first=!db.hohPosV805;
+ // v8.09: alte Funkrufnamen (vor v7.65/v7.66 bzw. „FR-Land“) immer auf die neuen umstellen – auch wenn ein Abgleich die alte Liste zurückbringt.
+ // Sonst gibt es dasselbe Fahrzeug unter altem und neuem Namen (= doppelt, z. B. THW) und die alten stehen nicht an Wache 2.
+ const REN={"THW Hohendorf MZF":"Heros Hohendorf 24/54","THW Hohendorf LKW 1":"Heros Hohendorf 64/43","THW Hohendorf LKW 2":"Heros Hohendorf 86/61","THW Hohendorf GKW":"Heros Hohendorf 22/51","THW Hohendorf MZB":"Heros Hohendorf 45/78","THW Hohendorf GW Taucher":"Heros Hohendorf 45/57",
+  "NEF KH Hohendorf":"Rettung Hohendorf 03/82-01","KTW KH Hohendorf 1":"Rettung Hohendorf 03/92-01","KTW KH Hohendorf 2":"Rettung Hohendorf 03/92-02","KTW KH Hohendorf 3":"Rettung Hohendorf 03/92-03"};
+ (db.units||[]).forEach(u=>{if(u.neighborLoan||!u.opta)return;let o=REN[u.opta]||u.opta.replace(/FR-Land/g,"Hohendorf");if(o!==u.opta&&D.has(o)){u.opta=o;ch=true}});
  (db.units||[]).forEach(u=>{const d=D.get(u.opta);if(!d||d.homeLat==null||u.neighborLoan)return;
    const set=(k,v)=>{if(v!=null&&u[k]!==v){u[k]=v;ch=true}};
-   set("homeLat",d.homeLat);set("homeLng",d.homeLng);set("location",d.location);set("address",d.address);set("district",d.district);
+   set("homeLat",d.homeLat);set("homeLng",d.homeLng);set("location",d.location);set("address",d.address);set("district",d.district);set("org",d.org);set("name",d.name);
    if(String(u.status)==="2"||(first&&String(u.status)==="1")){set("lat",d.homeLat);set("lng",d.homeLng)}});
  // v8.08: selbst angelegte/abgeglichene Wachen-Punkte (stationsCustom) der Hohendorf-Wachen auf die markierten Stellen setzen –
  // die hatten Vorrang vor den Fahrzeug-Standorten, daher lagen Wachen-Punkte und Abfahrtsort woanders als die eingezeichneten Gebäude
@@ -14244,7 +14249,7 @@ function applyDefaultUnitCorrections(){
   "Florian Friesland 16-11-01":"Wangerland"
  };
  let changed=false;
- try{if(unitsDedupe())changed=true;if(hohUnitSync())changed=true}catch(e){console.warn(e)} // v8.05: auch nach dem Leitstellen-Abgleich
+ try{if(hohUnitSync())changed=true;if(unitsDedupe())changed=true}catch(e){console.warn(e)} // v8.05: auch nach dem Leitstellen-Abgleich
  const deleted=new Set(db.deletedUnitOptas||[]);
  const have=new Set(db.units.map(u=>u.opta));
  (defaults.units||[]).forEach(d=>{

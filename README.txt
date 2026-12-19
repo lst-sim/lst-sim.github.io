@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.09:
+- Hohendorf, Fehler behoben: THW (und gegebenenfalls KH-Fahrzeuge) gab es nach einem Leitstellen-Abgleich noch unter den alten Namen, zum Beispiel „THW Hohendorf MZF“ statt „Heros Hohendorf 24/54“. Diese alten Einträge standen an der alten THW-Wache und kamen zusätzlich zu den neuen vor, also doppelt.
+- Alte Namen werden jetzt immer auf die neuen umgestellt, auch „FR-Land“ wird zu „Hohendorf“. Danach werden die Doppelten entfernt, und alle THW-Fahrzeuge stehen an Wache 2 (Neuenfeld).
+
 Version 8.08:
 - Hohendorf, Fehler behoben: Die Wachen-Punkte und der Ort, von dem die Fahrzeuge abfahren, lagen woanders als die eingezeichneten Gebäude (Wache 1, Wache 2, Polizei, KH). Ursache: Gespeicherte bzw. per Leitstellen-Abgleich übernommene Wachen-Punkte hatten Vorrang vor den Standorten. Diese werden jetzt beim Laden und nach jedem Abgleich auf die markierten Stellen gesetzt.
 - Liegen mehrere Organisationen an derselben Wache, zum Beispiel FW, RD und DLRG an Wache 1, liegen ihre Punkte jetzt dicht auf dem Gebäude statt etwa 50 m daneben.
