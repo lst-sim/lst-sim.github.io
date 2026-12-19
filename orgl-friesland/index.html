@@ -37,7 +37,7 @@ button.pri{background:var(--sig);color:var(--sig-ink);border-color:var(--sig);fo
 .round{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border:0;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
 
 /* Daumenleiste unten */
-#dock{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:1000;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;background:var(--paper);border-radius:20px;padding:6px;box-shadow:var(--shadow);max-width:520px;margin:0 auto}
+#dock{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:1000;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;gap:6px;background:var(--paper);border-radius:20px;padding:6px;box-shadow:var(--shadow);max-width:520px;margin:0 auto}
 #dock button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:15px;font-size:13px;padding:6px 2px}
 #dock button.on{background:var(--ink);color:var(--paper)}
 #dock #bEst{background:var(--sig);color:var(--sig-ink);font-weight:700}
@@ -94,6 +94,11 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 .fix{border-radius:8px;border:2px solid #fff;color:#fff;background:#15243a;font:700 14px/1 "Atkinson Hyperlegible",sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #15243a,0 3px 10px rgba(0,0,0,.35)}
 .leaflet-tooltip.fixLbl{background:#fff;color:#15243a;border:2px solid #15243a;font:700 13px/1.2 "Atkinson Hyperlegible",sans-serif;padding:4px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .leaflet-tooltip.fixLbl:before{display:none}
+.veh{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;color:#15243a;border:2.5px solid #15243a;border-radius:7px;font:700 12px/1 "Atkinson Hyperlegible",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap;padding:0 4px}
+.veh .st{position:absolute;right:-9px;top:-9px;min-width:18px;height:18px;border-radius:9px;color:#fff;font:700 11px/18px "Atkinson Hyperlegible",sans-serif;text-align:center;border:2px solid #fff}
+.leaflet-tooltip.vehLbl{background:#15243a;color:#fff;border:0;font:700 12px/1.2 "Atkinson Hyperlegible",sans-serif;padding:3px 7px;border-radius:6px}
+.leaflet-tooltip.vehLbl:before{display:none}
+.stbtn{min-width:44px;font-weight:700}
 .leaflet-tooltip.measLbl{text-align:center;background:var(--paper);color:var(--ink);border:0;border-radius:8px;font:700 13px/1.2 "Atkinson Hyperlegible",sans-serif;padding:3px 7px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .leaflet-tooltip.measLbl:before{display:none}
 
@@ -164,6 +169,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 <div id="wind" title="Wetter"><span class="arr" id="wArr">·</span><div id="wTxt">Wind</div></div>
 <nav id="dock">
   <button id="bEst" title="Einsatzstelle setzen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Einsatz</span></button>
+  <button id="bVeh" title="Fahrzeug eintragen"><svg class="i" viewBox="0 0 24 24"><path d="M2 16V8h11v8M13 11h4l3 3v2h-7"/><circle cx="6" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg><span>Fahrzeug</span></button>
   <button id="bMark" title="Eigene Markierung setzen"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Markieren</span></button>
   <button id="bDraw" title="Auf der Karte malen"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"/><path d="M14 7l3 3"/></svg><span>Malen</span></button>
   <button id="bLoc" title="Live-Standort"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Standort</span></button>
@@ -226,7 +232,8 @@ const CAT = {
  wka:{n:"Windrad",c:"#222",l:"✳",on:true},
  pwr:{n:"Freileitung",c:"#7b1fa2",l:"",line:true,on:true},
  own:{n:"Eigene Markierungen",c:"#ffb300",l:"✎",sq:true,on:true},
- fix:{n:"Feste Punkte",c:"#15243a",l:"",sq:true,on:true}
+ fix:{n:"Feste Punkte",c:"#15243a",l:"",sq:true,on:true},
+ veh:{n:"Fahrzeuge",c:"#ffffff",l:"",sq:true,on:true}
 };
 const OWN_TYPES = [["LP","Landeplatz (festgelegt)"],["PA","Patientenablage"],["BHP","Behandlungsplatz"],["BR","Bereitstellungsraum"],["SST","Sammelstelle Unverletzte"],["EL","Einsatzleitung / ELW"],["!","Gefahrenstelle"],["T","Text / Sonstiges"]];
 
@@ -410,7 +417,7 @@ function render(){
   else groups[p.cat].addLayer(dot(p.c,C.c,5).on("click",()=>showPt(p)));}
  for(const ln of DATA.pwr){const hv=parseInt(ln.v)>=60000;groups.pwr.addLayer(L.polyline(ln.g,{color:"#7b1fa2",weight:hv?2:1.5,opacity:.6,dashArray:ln.k==="minor_line"?"6 5":null,interactive:false}));}
  for(const w of DATA.wka){groups.wka.addLayer(dot(w.c,"#222",4).on("click",()=>showWKA(w)));}
- syncPolys();renderOwn();renderFix();updLegendCounts();}
+ syncPolys();renderOwn();renderFix();renderVeh();updLegendCounts();}
 
 /* ================= Info-Blätter ================= */
 function sheetOpen(html){$("sc").innerHTML=html;$("sheet").classList.add("open");$("sheet").scrollTop=0;}
@@ -497,14 +504,15 @@ addEventListener("resize",()=>{if(compassOn)sizeMapForRotation(true);});
 
 /* ================= Einsatzstelle & Nächstgelegene ================= */
 function startCross(mode){crossMode=mode;$("cross").style.display="block";sheetClose();
- sheetOpen(`<h2>${mode==="est"?"Einsatzstelle setzen":mode==="fixmove"?"Festen Punkt verschieben":mode==="fixnew"?"Festen Punkt setzen":"Markierung setzen"}</h2><div>Karte verschieben, bis das Fadenkreuz auf der Stelle liegt – oder lange auf die Karte tippen.</div><div class="row"><button class="pri" id="cOk">Hier setzen</button>${mode==="est"&&me?'<button id="cMe">Mein Standort</button>':""}${mode==="est"?'<button id="cArea">Als Fläche einzeichnen</button>':""}<button id="cNo">Abbrechen</button></div>`);
+ sheetOpen(`<h2>${mode==="est"?"Einsatzstelle setzen":mode==="fixmove"?"Festen Punkt verschieben":mode==="fixnew"?"Festen Punkt setzen":mode==="veh"?"Fahrzeug eintragen":mode==="vehmove"?"Fahrzeug verschieben":"Markierung setzen"}</h2><div>Karte verschieben, bis das Fadenkreuz auf der Stelle liegt – oder lange auf die Karte tippen.</div><div class="row"><button class="pri" id="cOk">Hier setzen</button>${mode==="est"&&me?'<button id="cMe">Mein Standort</button>':""}${mode==="est"?'<button id="cArea">Als Fläche einzeichnen</button>':""}<button id="cNo">Abbrechen</button></div>`);
  if($("cArea"))$("cArea").onclick=()=>{crossMode=null;$("cross").style.display="none";sheetClose();drawEstArea();};
  $("cOk").onclick=()=>{const c=map.getCenter();finishCross([c.lat,c.lng]);};$("cNo").onclick=()=>{crossMode=null;$("cross").style.display="none";sheetClose();};
  if($("cMe"))$("cMe").onclick=()=>finishCross(me.slice());}
-function finishCross(c){const m=crossMode;crossMode=null;$("cross").style.display="none";if(m==="est")setEst(c);else if(m==="fixmove"){const p=fixMove;fixMove=null;sheetClose();dbReq("/"+p.id,"PATCH",{c:[+c[0].toFixed(6),+c[1].toFixed(6)],ts:Date.now()}).then(()=>status("Verschoben.")).catch(fbErr);}else if(m==="fixnew"){fixForm(null,c,startCross.t||"BR","");}else markHere(c[0],c[1]);}
+function finishCross(c){const m=crossMode;crossMode=null;$("cross").style.display="none";if(m==="est")setEst(c);else if(m==="fixmove"){const p=fixMove;fixMove=null;sheetClose();dbReq("/"+p.id,"PATCH",{c:[+c[0].toFixed(6),+c[1].toFixed(6)],ts:Date.now()}).then(()=>status("Verschoben.")).catch(fbErr);}else if(m==="fixnew"){fixForm(null,c,startCross.t||"BR","");}else if(m==="veh"){vehForm(null,c);}else if(m==="vehmove"){const v=vehMove;vehMove=null;if(v){v.c=c;v.ts=Date.now();saveVeh();renderVeh();showVeh(v);}}else markHere(c[0],c[1]);}
 map.on("contextmenu",e=>{const c=[e.latlng.lat,e.latlng.lng];if(crossMode)finishCross(c);else{sheetOpen(`<h2>Punkt auf der Karte</h2><div class="row"><button class="pri" id="pE">Als Einsatzstelle</button><button id="pM">Hier markieren</button></div>${posBlock(c)}`);$("pE").onclick=()=>setEst(c);$("pM").onclick=()=>markHere(c[0],c[1]);}});
 $("bEst").onclick=()=>{if(est)showNear();else startCross("est");};
 $("bMark").onclick=()=>startCross("own");
+$("bVeh").onclick=()=>startCross("veh");
 function setEst(c){est=c;if(estMk)map.removeLayer(estMk);
  estMk=L.marker(c,{draggable:true,zIndexOffset:900,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div style="width:34px;height:34px;border-radius:50%;background:#ff1744;border:3px solid #fff;color:#fff;font:800 13px/28px sans-serif;text-align:center;box-shadow:0 0 0 4px rgba(255,23,68,.35)">ES</div>'})}).addTo(map);
  estMk.on("click",showNear);estMk.on("dragend",()=>{const l=estMk.getLatLng();est=[l.lat,l.lng];ensureKreise(kreiseNear(est,20000)).then(ch=>{if(ch)rebuild();showNear();});});
@@ -525,6 +533,7 @@ function showNear(){if(!DATA){sheetOpen("<h2>Einsatzstelle</h2><div>Daten noch n
  <h3>Landeplatz alle (≥30×30 m)</h3>${reg(lzD,showLZ)}
  <h3>Offizielle H-Plätze / Flugplätze</h3>${reg(heli,showPt)||"<div class='note'>keine in OSM</div>"}
  <h3>Patientensammelstelle / BHP</h3>${reg(pat,showPt)}
+ ${FZ.length?`<h3>Fahrzeuge (${FZ.length})</h3>${vehNearList()}<div class="row"><button onclick="copyTxt(vehListText())">Fahrzeugliste kopieren</button></div>`:""}
  ${fx.length?`<h3>Feste Punkte</h3>${reg(fx,showFix)}`:""}
  <h3>Hydranten</h3>${reg(hy.filter(([,d])=>d<3000),showPt)||"<div class='note'>keine im Umkreis von 3 km in OSM eingetragen</div>"}
  <h3>Löschwasserentnahme</h3>${reg(lwN.filter(([,d])=>d<5000),showPt)||"<div class='note'>keine im Umkreis von 5 km in OSM eingetragen</div>"}
@@ -560,7 +569,7 @@ $("wind").onclick=()=>{const w=getWind.last;if(!w){getWind(me||est||[map.getCent
  <div class="row"><button onclick="getWind([map.getCenter().lat,map.getCenter().lng]);sheetClose()">Für Kartenmitte aktualisieren</button></div><div class="note">Modelldaten Open-Meteo (Wind in 10 m, Temperatur in 2 m Höhe), kein Messwert vor Ort.</div>`);};
 
 /* ================= Ebenen / Legende ================= */
-function counts(k){if(k==="fix")return FIX.length;if(!DATA)return"";if(k==="lzN"||k==="lzD")return DATA.lz.filter(z=>z.cat===k).length;if(k==="pwr")return DATA.pwr.length;if(k==="wka")return DATA.wka.length;if(k==="own")return OWN.length;return DATA.pts.filter(p=>p.cat===k).length;}
+function counts(k){if(k==="fix")return FIX.length;if(k==="veh")return FZ.length;if(!DATA)return"";if(k==="lzN"||k==="lzD")return DATA.lz.filter(z=>z.cat===k).length;if(k==="pwr")return DATA.pwr.length;if(k==="wka")return DATA.wka.length;if(k==="own")return OWN.length;return DATA.pts.filter(p=>p.cat===k).length;}
 function updLegendCounts(){document.querySelectorAll("[data-cnt]").forEach(e=>e.textContent=counts(e.dataset.cnt));}
 const LAGEN={fw:["Feuerwehr",["hyd","lw","rp","heli","kh","wka","pwr","own","fix"]],wr:["Wasserrettung",["slip","lw","rp","heli","lzN","lzD","kh","pat","own","fix"]],san:["Sanität / RD",["heli","lzN","lzD","pat","br","kh","rp","own","fix"]],all:["Alles",Object.keys(CAT)]};
 let curLage="";try{curLage=localStorage.getItem("orgl-lage")||"";}catch(e){}
@@ -646,15 +655,50 @@ function endStroke(){if(!cur)return;map.removeLayer(cur);cur=null;
  if(curPts&&curPts.length>=3&&(esDraw||(dColor===ES_COL&&!dLine&&(dArea||isLoop(curPts))))){const d={c:ES_COL,a:true,p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])};curPts=null;DRAW.push(d);const wasEs=esDraw;esDraw=false;if(wasEs)$("dDone").click();estFromDrawing(d);return;}if(adminDraw&&curPts.length>=3){const pts=curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),t=adminDraw.t;adminDraw=null;curPts=null;$("dDone").click();fixForm(null,centroid(pts),t,"",pts);return;}if(curPts.length>=2){DRAW.push({c:dColor,line:dLine||undefined,a:!dLine&&((dArea&&curPts.length>=3)||isLoop(curPts)),p:curPts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});saveDraw();renderDraw();}curPts=null;}
 dl.addEventListener("pointerup",endStroke);dl.addEventListener("pointercancel",endStroke);
 
+/* ================= Fahrzeuge (lokal auf diesem Gerät) ================= */
+const VEH_TYPES=["RTW","KTW","NEF","NAW","ITW","RTH","ELW 1","ELW 2","KdoW","MTW","GW-San","HLF","LF","TLF","DLK","RW","GW-L","Boot","GW-Wasserrettung","Polizei","Sonstiges"];
+// FMS-Status (übliche Bedeutungen)
+const FMS={1:["Einsatzbereit über Funk","#2e7d32"],2:["Einsatzbereit auf Wache","#2e7d32"],3:["Einsatz übernommen","#f57c00"],4:["An der Einsatzstelle","#f57c00"],5:["Sprechwunsch","#1565c0"],6:["Nicht einsatzbereit","#607d8b"],7:["Patient aufgenommen","#1565c0"],8:["Am Transportziel","#1565c0"]};
+const FZ_KEY="orgl-veh";let FZ=[];try{FZ=JSON.parse(localStorage.getItem(FZ_KEY)||"[]");}catch(e){}
+let vehMove=null;
+const saveVeh=()=>{try{localStorage.setItem(FZ_KEY,JSON.stringify(FZ));}catch(e){status("Fahrzeuge konnten nicht gespeichert werden.");}};
+const hhmm=ts=>ts?new Date(ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"";
+function renderVeh(){if(!groups.veh)return;groups.veh.clearLayers();for(const v of FZ){const st=FMS[v.st];const w=Math.max(38,v.t.length*8+12);
+ const m=L.marker(v.c,{draggable:true,zIndexOffset:900,icon:L.divIcon({className:"",iconSize:[w,26],iconAnchor:[w/2,13],html:`<div class="veh" style="width:${w}px;height:26px">${esc(v.t)}${v.st?`<span class="st" style="background:${st?st[1]:"#607d8b"}">${v.st}</span>`:""}</div>`})});
+ if(v.n)m.bindTooltip(esc(v.n),{permanent:true,direction:"bottom",offset:[0,14],className:"vehLbl"});
+ m.on("dragend",()=>{const l=m.getLatLng();v.c=[l.lat,l.lng];v.ts=Date.now();saveVeh();});m.on("click",()=>showVeh(v));groups.veh.addLayer(m);}updLegendCounts();}
+function vehForm(v,c){const isNew=!v;v=v||{t:"RTW",n:"",st:3,txt:"",c};
+ sheetOpen(`<h2>${isNew?"Fahrzeug eintragen":"Fahrzeug ändern"}</h2><select id="vT">${VEH_TYPES.map(t=>`<option ${t===v.t?"selected":""}>${t}</option>`).join("")}</select>
+ <div style="height:8px"></div><input type="text" id="vN" placeholder="Funkrufname (optional)" value="${esc(v.n)}" autocapitalize="characters">
+ <h3>Status</h3><div class="row" id="vS">${Object.keys(FMS).map(k=>`<button class="stbtn ${+k===+v.st?"on":""}" data-st="${k}" title="${FMS[k][0]}">${k}</button>`).join("")}</div><div class="note" id="vSt">${FMS[v.st]?FMS[v.st][0]:""}</div>
+ <div style="height:8px"></div><input type="text" id="vX" placeholder="Bemerkung (optional)" value="${esc(v.txt)}">
+ <div class="row"><button class="pri" id="vOk">${isNew?"Eintragen":"Speichern"}</button><button onclick="sheetClose()">Abbrechen</button></div><div class="note">${mgrs(v.c[0],v.c[1])}. Nur auf diesem Gerät gespeichert.</div>`);
+ let st=v.st;document.querySelectorAll("#vS [data-st]").forEach(b=>b.onclick=()=>{st=+b.dataset.st;document.querySelectorAll("#vS [data-st]").forEach(x=>x.classList.toggle("on",x===b));$("vSt").textContent=FMS[st][0];});
+ $("vOk").onclick=()=>{const d={t:$("vT").value,n:$("vN").value.trim(),st,txt:$("vX").value.trim()};if(isNew){FZ.push(Object.assign({id:Date.now(),c:v.c,ts:Date.now()},d));}else Object.assign(v,d,{tsS:Date.now()});
+  saveVeh();renderVeh();layerOn("veh");sheetClose();status(isNew?`${d.t}${d.n?" "+d.n:""} eingetragen.`:"Gespeichert.");};}
+function showVeh(v){const st=FMS[v.st];
+ sheetOpen(`<h2>${esc(v.t)}${v.n?" – "+esc(v.n):""}</h2><div>Status ${v.st||"–"}${st?": "+st[0]:""}</div>${v.txt?`<div style="margin-top:4px">${esc(v.txt)}</div>`:""}
+ <h3>Status ändern</h3><div class="row">${Object.keys(FMS).map(k=>`<button class="stbtn ${+k===+v.st?"on":""}" data-qs="${k}" title="${FMS[k][0]}">${k}</button>`).join("")}</div>
+ ${posBlock(v.c)}<div class="row"><button id="vEd">Ändern</button><button id="vMv">Verschieben</button><button id="vDel">Entfernen</button></div>
+ <div class="note">Position Stand ${hhmm(v.ts)} Uhr. Marker lässt sich auch gedrückt halten und ziehen.</div>`);
+ document.querySelectorAll("[data-qs]").forEach(b=>b.onclick=()=>{v.st=+b.dataset.qs;v.tsS=Date.now();saveVeh();renderVeh();showVeh(v);status(`${v.t}${v.n?" "+v.n:""}: Status ${v.st}`);});
+ $("vEd").onclick=()=>vehForm(v);$("vMv").onclick=()=>{vehMove=v;startCross("vehmove");};
+ $("vDel").onclick=()=>{const b=$("vDel");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich?";return;}FZ=FZ.filter(x=>x!==v);saveVeh();renderVeh();sheetClose();};}
+function vehNearList(){window._veh={};return FZ.map((v,i)=>[v,est?dist(est,v.c):0,i]).sort((a,b)=>a[1]-b[1]).map(([v,d,i])=>{window._veh[i]=()=>{map.setView(v.c,Math.max(map.getZoom(),16));showVeh(v);};
+ return `<div class="near" onclick="_veh[${i}]()"><span><b>${esc(v.t)}</b>${v.n?" "+esc(v.n):""}${v.st?` <span class="tg" style="background:${(FMS[v.st]||[0,"#607d8b"])[1]}">${v.st}</span>`:""}</span><span>${est?fmtD(d)+" "+dirTxt(bearing(est,v.c)):""}</span></div>`;}).join("");}
+function vehListText(){return FZ.map(v=>`${v.t}${v.n?" "+v.n:""}: Status ${v.st||"–"}${FMS[v.st]?" ("+FMS[v.st][0]+")":""}, ${mgrs(v.c[0],v.c[1])}${est?", "+fmtD(dist(est,v.c))+" von ES":""}${v.txt?" – "+v.txt:""}`).join("\n");}
+
+renderVeh();
+
 /* ================= Einsatz abschließen ================= */
 // Entfernt alles Manuelle auf diesem Gerät: Einsatzstelle (inkl. Fläche), Zeichnungen, eigene Markierungen.
 // Feste Punkte aus dem Admin-Bereich bleiben erhalten.
-function endIncident(){const nD=DRAW.length,nO=OWN.length;
- sheetOpen(`<h2>Einsatz abschließen?</h2><div>Entfernt auf diesem Gerät:</div><div class="kv" style="margin-top:6px"><b>Einsatzstelle</b><span>${est?"ja, mit Fläche":"keine gesetzt"}</span><b>Zeichnungen</b><span>${nD}</span><b>Markierungen</b><span>${nO}</span></div>
+function endIncident(){const nD=DRAW.length,nO=OWN.length,nV=FZ.length;
+ sheetOpen(`<h2>Einsatz abschließen?</h2><div>Entfernt auf diesem Gerät:</div><div class="kv" style="margin-top:6px"><b>Einsatzstelle</b><span>${est?"ja, mit Fläche":"keine gesetzt"}</span><b>Zeichnungen</b><span>${nD}</span><b>Markierungen</b><span>${nO}</span><b>Fahrzeuge</b><span>${nV}</span></div>
  <div class="note">Feste Punkte aus dem Admin-Bereich bleiben erhalten. Das lässt sich nicht rückgängig machen.</div>
  <div class="row"><button class="pri" id="endOk">Einsatz abschließen</button><button onclick="sheetClose()">Abbrechen</button></div>`);
  $("endOk").onclick=()=>{if(estMk){map.removeLayer(estMk);estMk=null;}est=null;$("bEst").classList.remove("on");
-  DRAW=[];saveDraw();renderDraw();OWN=[];saveOwn();renderOwn();
+  DRAW=[];saveDraw();renderDraw();OWN=[];saveOwn();renderOwn();FZ=[];saveVeh();renderVeh();
   if($("drawBar").style.display==="flex")$("dDone").click();crossMode=null;$("cross").style.display="none";
   sheetClose();status("Einsatz abgeschlossen. Alle manuellen Einträge entfernt.");};}
 
