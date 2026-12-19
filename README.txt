@@ -1607,6 +1607,17 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.06:
+- Hohendorf: Fahrzeuge fahren nur noch über Straßen.
+  - Wege benutzen nur geländegängige Fahrzeuge, und auch die nehmen bevorzugt die Straße (ein Weg zählt wie dreimal so lang). Nur geländegängige Fahrzeuge fahren das letzte Stück querfeldein bis zum Einsatzort.
+  - Alle anderen halten an der nächsten Stelle der Straße, die Besatzung geht zu Fuß weiter. Hubschrauber fliegen weiterhin direkt.
+  - Fehler behoben: Solange eine Route noch berechnet wurde, fuhren Fahrzeuge kurz querfeldein. In Hohendorf wird die Route jetzt sofort berechnet.
+
+Version 8.05:
+- Fehler behoben, Ursache gefunden: Der Abgleich der Fahrzeugdaten mit der Leitstelle (anderer Platz oder Cloud) hat alte Fahrzeuglisten zurückgespielt. Dadurch kamen doppelte Fahrzeuge (THW, KH) und alte Wachen-Positionen immer wieder. Die übernommenen Fahrzeuge galten außerdem als „bearbeitet“, deshalb hat die Positions-Korrektur sie übersprungen.
+- Doppelte Fahrzeuge werden jetzt in allen Szenarien entfernt, beim Laden und nach jedem Abgleich. Doppelt heißt: gleiche Nummer oder gleicher Funkrufname. Behalten wird das Fahrzeug, das gerade im Einsatz ist. Die bereinigte Liste wird an die Leitstelle zurückgegeben, damit die Doppelten nicht wiederkommen.
+- Hohendorf: Wachen-Standort und Adresse aller Standardfahrzeuge kommen immer aus den Vorgaben, also aus deinen Markierungen für Wache 1, Wache 2 und Polizei, auch nach einem Abgleich. Fahrzeuge in Status 1 und 2 stehen einmalig auf ihrer Wache, Status 2 danach immer.
+
 Version 8.04:
 - Das Szenario Hohendorf ist deutlich ruhiger. Übungsnotrufe kommen nur noch etwa alle 20 bis 50 Minuten, und manchmal fällt einer aus. Mehrere Anrufe gleichzeitig gibt es dort nicht mehr. Zum Vergleich: In Friesland kommen sie alle 2,5 bis 8 Minuten, teils mehrere auf einmal. eCalls kommen in Hohendorf viermal seltener. Rückrufe zu laufenden Einsätzen gibt es weiterhin.
 

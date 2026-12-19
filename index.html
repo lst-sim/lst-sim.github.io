@@ -465,7 +465,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.04</span>
+  <span id="versionTag" class="tb-ver">v8.06</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1700,16 +1700,18 @@ function hohGraph(){
    for(let i=0;i<r.c.length;i++){const p=r.c[i];
      if(prev!==null){const a=r.c[i-1],L=haversine(a[0],a[1],p[0],p[1])*1000,n=Math.max(1,Math.round(L/25));let last=prev;
        for(let s=1;s<=n;s++){const q=s===n?p:[a[0]+(p[0]-a[0])*s/n,a[1]+(p[1]-a[1])*s/n];const j=node(q),len=L/n;
-         const ei=E.length;E.push({a:last,b:j,len,v:r.v,n:r.n,t:r.t});N[last].e.push(ei);N[j].e.push(ei);last=j}
+         const ei=E.length;E.push({a:last,b:j,len,v:r.v,n:r.n,t:r.t,weg:!!r.weg});N[last].e.push(ei);N[j].e.push(ei);last=j}
        prev=last}else prev=node(p)}}
  // v7.73: Straßenenden, die eine andere Straße berühren (≤ 40 m), automatisch anschließen
  const roadOf=new Map();E.forEach(e=>{[e.a,e.b].forEach(i=>{if(!roadOf.has(i))roadOf.set(i,new Set());roadOf.get(i).add(e.n)})});
  N.forEach((nd,i)=>{if(nd.e.length!==1)return;const own=roadOf.get(i);let bj=-1,bd=0.04;
    N.forEach((m,j)=>{if(j===i||[...roadOf.get(j)||[]].some(x=>own.has(x)))return;const d=haversine(nd.p[0],nd.p[1],m.p[0],m.p[1]);if(d<bd){bd=d;bj=j}});
-   if(bj>=0){const e0=E[nd.e[0]],ei=E.length;E.push({a:i,b:bj,len:bd*1000,v:e0.v,n:e0.n,t:e0.t});N[i].e.push(ei);N[bj].e.push(ei)}});
+   if(bj>=0){const e0=E[nd.e[0]],ei=E.length;E.push({a:i,b:bj,len:bd*1000,v:e0.v,n:e0.n,t:e0.t,weg:e0.weg||N[bj].e.every(x=>E[x].weg)});N[i].e.push(ei);N[bj].e.push(ei)}});
+ N.forEach(nd=>{nd.road=nd.e.some(x=>!E[x].weg)}); // v8.06: Knoten an einer echten Straße
  HOH_G={N,E};return HOH_G;
 }
-function hohNearest(p){const G=hohGraph();let bi=-1,bd=1e18;G.N.forEach((n,i)=>{const d=haversine(p[0],p[1],n.p[0],n.p[1]);if(d<bd){bd=d;bi=i}});return {i:bi,d:bd*1000}}
+let HOH_OFF=false; // v8.06: true = Route für ein geländegängiges Fahrzeug (darf Wege und das letzte Stück querfeldein)
+function hohNearest(p){const G=hohGraph();let bi=-1,bd=1e18;G.N.forEach((n,i)=>{if(!HOH_OFF&&!n.road)return;const d=haversine(p[0],p[1],n.p[0],n.p[1]);if(d<bd){bd=d;bi=i}});return {i:bi,d:bd*1000}}
 function hohEdgeBlocked(e){
  try{const act=rcActive().filter(rcBlocking);if(!act.length)return false;const G=hohGraph(),a=G.N[e.a].p,b=G.N[e.b].p,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
    return act.some(cl=>{if(cl.line){let md=1e9;for(let j=1;j<cl.line.length;j++)md=Math.min(md,rcSegDistKm(m,cl.line[j-1],cl.line[j]));return md<0.02}
@@ -1722,7 +1724,8 @@ function hohPath(s,t,avoid){
  const push=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
  const pop=()=>{const t0=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return t0};
  while(H.length){const [d,u]=pop();if(done[u])continue;done[u]=1;if(u===t)break;
-   for(const ei of G.N[u].e){if(blocked&&blocked.has(ei))continue;const e=G.E[ei],w=e.a===u?e.b:e.a,nd=d+e.len/(e.v/3.6*0.9);if(nd<dist[w]){dist[w]=nd;pe[w]=ei;push([nd,w])}}}
+   for(const ei of G.N[u].e){if(blocked&&blocked.has(ei))continue;const e=G.E[ei];if(e.weg&&!HOH_OFF)continue; // v8.06: Wege nur geländegängig
+   const w=e.a===u?e.b:e.a,nd=d+e.len/(e.v/3.6*0.9)*(e.weg?3:1); /* Straße bevorzugt */if(nd<dist[w]){dist[w]=nd;pe[w]=ei;push([nd,w])}}}
  if(!isFinite(dist[t]))return null;
  const nodes=[t],edges=[];let u=t;while(u!==s){const ei=pe[u],e=G.E[ei];edges.unshift(ei);u=e.a===u?e.b:e.a;nodes.unshift(u)}
  return {nodes,edges};
@@ -1741,7 +1744,7 @@ function hohLeg(A,B,avoid){
      if(steps.length)steps[steps.length-1].geometry.coordinates=co.slice(stepStart).map(p=>[p[1],p[0]]);
      steps.push(mkStep(steps.length?"turn":"depart",mod,co.length-1,e.n));stepStart=co.length-1;curName=e.n}
    add(to,e.len,e.len/(e.v/3.6*0.9));prevB=b});
- if(sb.d>3)add(B,sb.d,sb.d/5.5);
+ if(sb.d>3&&(HOH_OFF||sb.d<=25))add(B,sb.d,sb.d/5.5); // v8.06: normale Fahrzeuge halten an der Straße
  if(!steps.length)steps.push(mkStep("depart","straight",0,""));
  steps[steps.length-1].geometry.coordinates=co.slice(stepStart).map(p=>[p[1],p[0]]);
  steps.push(mkStep("arrive","straight",co.length-1,curName||""));
@@ -2471,26 +2474,20 @@ function unitOffroadGuess(u){
 if(REGION&&REGION.id==="hoh"&&!db.hohBwV780){db.hohBwV780=true;try{db.neighborUnits=[...(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr"),...REGION_HOH.neighborUnits()]}catch(e){}} // v7.80: Bundeswehr NEF + RTW (Unimog) + TLF, Lage Burgstein
 if(REGION&&REGION.id==="hoh")try{ // v7.87: Karte wird noch angepasst → Standorte aus den Vorgaben übernehmen
  const D=new Map(DEFAULTS_HOH.units.map(u=>[String(u.id),u]));
- (db.units||[]).forEach(u=>{const d=D.get(String(u.id));if(!d||u.userEdited||d.homeLat==null)return;u.homeLat=d.homeLat;u.homeLng=d.homeLng;if(String(u.status)==="2"||!db.hohPosV797){u.lat=d.homeLat;u.lng=d.homeLng}; // v7.97: auch die aktuelle Position (Punkt auf der Karte) auf die Wache setzen
- if(d.location)u.location=d.location;if(d.address)u.address=d.address;if(d.district)u.district=d.district});
+ hohUnitSync(); // v8.05
  const I=new Map(DEFAULTS_HOH.ivena.map(h=>[String(h.id),h]));db.ivena=db.ivena||[];db.ivena=db.ivena.filter(h=>String(h.id)!=="142"); // v7.91: kein zweites KH (nur das rosa markierte)
  I.forEach((h,id)=>{const x=db.ivena.find(y=>String(y.id)===id);if(x){x.lat=h.lat;x.lng=h.lng}else db.ivena.push(JSON.parse(JSON.stringify(h)))});
  db.hohPosV797=true;
  (db.neighborUnits||[]).forEach(n=>{if(n.district==="Bundeswehr"){n.lat=HOH_BW[0];n.lng=HOH_BW[1];n.address="Truppenübungsplatz Burgstein"}});
 }catch(e){console.warn(e)}
 if(REGION&&REGION.id==="hoh"&&!db.hohAaoV783){db.hohAaoV783=true;db.aao=db.aao||[];if(!db.aao.some(a=>String(a.id)==="hoh-srht"))db.aao.push(JSON.parse(JSON.stringify(HOH_AAO_SRHT)))} // v7.83
-if(REGION&&REGION.id==="hoh")try{ // v7.98: Standardfahrzeuge genau einmal (Doppelte entstanden bei der Umbenennung v7.65/v7.66)
- const D=new Map(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>[u.opta,u]));
- if(!db.hohDupV798){db.hohDupV798=true;db.deletedUnitOptas=(db.deletedUnitOptas||[]).filter(o=>!D.has(o))} // einmalig: gelöschte Standardfahrzeuge wiederherstellen
- const seen=new Map(),drop=new Set();
- (db.units||[]).forEach(u=>{if(!u.opta||!D.has(u.opta)||u.neighborLoan)return;const o=seen.get(u.opta);if(!o){seen.set(u.opta,u);return}
-   const busy=x=>!["1","2","6"].includes(String(x.status))||(typeof findUnitCall==="function"&&(()=>{try{return !!findUnitCall(x)}catch(e){return false}})());
-   const keepNew=(busy(u)&&!busy(o))||(!busy(o)&&String(u.id)===String(D.get(u.opta).id)&&String(o.id)!==String(D.get(u.opta).id));
-   if(keepNew){drop.add(o);seen.set(u.opta,u)}else drop.add(u)});
- if(drop.size)db.units=db.units.filter(u=>!drop.has(u));
+if(REGION&&REGION.id==="hoh")try{ // v7.98: gelöschte Standardfahrzeuge einmalig wiederherstellen
+ const D=new Set(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>u.opta));
+ if(!db.hohDupV798){db.hohDupV798=true;db.deletedUnitOptas=(db.deletedUnitOptas||[]).filter(o=>!D.has(o))}
  const have=new Set(db.units.map(u=>u.opta)),del=new Set(db.deletedUnitOptas||[]);
- D.forEach((d,o)=>{if(!have.has(o)&&!del.has(o))db.units.push(JSON.parse(JSON.stringify(d)))});
+ DEFAULTS_HOH.units.forEach(d=>{if(d.opta&&!have.has(d.opta)&&!del.has(d.opta))db.units.push(JSON.parse(JSON.stringify(d)))});
 }catch(e){console.warn(e)}
+try{unitsDedupe()}catch(e){console.warn(e)} // v8.05: alle Szenarien – kein Fahrzeug doppelt
 if(REGION&&REGION.id==="hoh")(db.units||[]).forEach(u=>{if(isLNA(u)&&Array.isArray(u.privHome)&&haversine(u.privHome[0],u.privHome[1],HOH_C[0],HOH_C[1])>4)delete u.privHome}); // v7.98: LNA nicht mehr in Friesland wohnhaft
 if(REGION&&REGION.id==="hoh"&&!db.hohBwWfV796){db.hohBwWfV796=true;try{db.neighborUnits=(db.neighborUnits||[]).filter(n=>n.district!=="Bundeswehr");db.units=(db.units||[]).filter(u=>!(u.neighborLoan&&/Bundeswehr Truppenübungsplatz/.test(u.opta||"")));const have=new Set(db.units.map(u=>String(u.id)));HOH_BW_UNITS().forEach(u=>{if(!have.has(String(u.id)))db.units.push(u)})}catch(e){console.warn(e)}} // v7.96: Bundeswehr = Werkfeuerwehr
 if(REGION&&REGION.id==="hoh"&&!db.hohRcV782){db.hohRcV782=true;if(!(db.units||[]).some(u=>u.type==="RC-SRHT"))db.units.push({...HOH_RC_SRHT})} // v7.82
@@ -3258,6 +3255,12 @@ function applyAbPlan(c,pl){
  c.history.push({q:"🚛 "+carryNoun(ab),a:`${ab.opta||ab.name} mit ${w.opta||w.name}${pl.fromCallId?` (WLF kommt von Einsatz #${pl.fromCallId}, setzt dort ab)`:""} – Ankunft ca. ${pl.total} min`});
 }
 function callDestinationPoint(call,u){
+ const p=callDestinationPoint0(call,u);
+ try{if(p&&u&&!isAirUnit(u)&&typeof REGION!=="undefined"&&REGION&&REGION.fictMap&&typeof hohNearest==="function"){ // v8.06: Hohendorf – Fahrzeug hält an der Straße
+   HOH_OFF=!!u.offroad;const s=hohNearest(p);HOH_OFF=false;if(s.i>=0&&s.d>25&&!u.offroad)return hohGraph().N[s.i].p}}catch(e){HOH_OFF=false}
+ return p;
+}
+function callDestinationPoint0(call,u){
  if(!call)return null;
  const sp=stagingFor(call,u); if(sp)return sp;
  if(Number.isFinite(Number(call.lat))&&Number.isFinite(Number(call.lng)))return [Number(call.lat),Number(call.lng)];
@@ -3293,7 +3296,14 @@ function interpolatePoint(from,to,frac){
 const ROAD_CACHE={}, ROAD_Q=[]; let roadBusy=false, roadFailUntil=0;
 const UNIT_LEG={}; // je Fahrzeug die aktuelle Fahrt (für die Restroute auf der Karte)
 function roadKey(a,b){return `${(+a[0]).toFixed(4)},${(+a[1]).toFixed(4)}>${(+b[0]).toFixed(4)},${(+b[1]).toFixed(4)}`}
-function roadRoute(a,b){
+function roadRoute(a,b,u){
+ if(typeof REGION!=="undefined"&&REGION&&REGION.fictMap&&typeof hohLeg==="function"){ // v8.06: Hohendorf – sofort und nur über Straßen (geländegängig: auch Wege)
+   const off=!!(u&&u.offroad),k=roadKey(a,b)+(off?"|g":""),c=ROAD_CACHE[k];if(c)return c.coords?c:null;
+   HOH_OFF=off;let L=null;try{L=hohLeg([+a[0],+a[1]],[+b[0],+b[1]],true)||hohLeg([+a[0],+a[1]],[+b[0],+b[1]],false)}finally{HOH_OFF=false}
+   if(!L||L.co.length<2){ROAD_CACHE[k]={fail:true};return null}
+   const cum=[0];L.dur.forEach(d=>cum.push(cum[cum.length-1]+Math.max(0,+d||0)));
+   return ROAD_CACHE[k]={a:[+a[0],+a[1]],b:[+b[0],+b[1]],coords:L.co,cum,total:cum[cum.length-1]||1,dur:L.tot,dist:L.dist,rcRatio:1,rcAvoided:[],end:L.co[L.co.length-1]};
+ }
  if(typeof fetch!=="function")return null;
  const k=roadKey(a,b), r=ROAD_CACHE[k];
  if(r)return r.coords?r:null;
@@ -3341,7 +3351,7 @@ function movePoint(a,b,frac,u){
  if(!a||!b)return a||b;
  frac=Math.min(1,Math.max(0,frac));
  if(u&&isAirUnit(u))return interpolatePoint(a,b,frac);
- const r=roadRoute(a,b);
+ const r=roadRoute(a,b,u);
  if(!r){if(u)delete UNIT_LEG[u.id];return interpolatePoint(a,b,frac)}
  const p=roadAlong(r,frac);
  if(u)UNIT_LEG[u.id]={r,idx:p.idx,pos:p.pos,frac,at:Date.now()};
@@ -14113,6 +14123,29 @@ function importSetupPick(kind){
 // auf gespeicherte Stände anwenden. Ein geladener Stand markiert ALLE Fahrzeuge als „bearbeitet“ –
 // deshalb gilt: Steht ein Fahrzeug noch am früheren Standard-Standort, ist es nicht selbst
 // umgezogen worden und darf korrigiert werden. Gibt true zurück, wenn sich etwas geändert hat.
+// v8.05: Doppelte Fahrzeuge entfernen (alle Szenarien). Doppelt = gleiche ID oder gleicher Funkrufname (OPTA).
+// Behalten wird das Fahrzeug, das gerade im Einsatz ist, sonst das erste. Nachbar-Leihfahrzeuge bleiben außen vor.
+function unitsDedupe(){
+ const norm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim();
+ const busy=x=>!["1","2","6"].includes(String(x.status));
+ const byId=new Map(),byOpta=new Map(),drop=new Set();
+ (db.units||[]).forEach(u=>{if(u.neighborLoan)return;
+   for(const [m,k] of [[byId,String(u.id)],[byOpta,norm(u.opta)]]){if(!k||k==="undefined")continue;const o=m.get(k);
+     if(o&&o!==u&&!drop.has(o)&&!drop.has(u)){if(busy(u)&&!busy(o)){drop.add(o);m.set(k,u)}else drop.add(u)}else if(!o)m.set(k,u)}});
+ if(!drop.size)return false;
+ db.units=db.units.filter(u=>!drop.has(u));console.info("Doppelte Fahrzeuge entfernt:",[...drop].map(u=>u.opta||u.name));return true;
+}
+// v8.05: Hohendorf – Standort aller Standardfahrzeuge immer aus den Vorgaben (Wachen nach Jonathans Markierungen),
+// auch bei per Leitstellen-Abgleich übernommenen („bearbeiteten“) Fahrzeugen. Status-2-Fahrzeuge stehen auf ihrer Wache.
+function hohUnitSync(){
+ if(!(typeof REGION!=="undefined"&&REGION&&REGION.id==="hoh"&&typeof DEFAULTS_HOH!=="undefined"))return false;
+ const D=new Map(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>[u.opta,u]));let ch=false;const first=!db.hohPosV805;
+ (db.units||[]).forEach(u=>{const d=D.get(u.opta);if(!d||d.homeLat==null||u.neighborLoan)return;
+   const set=(k,v)=>{if(v!=null&&u[k]!==v){u[k]=v;ch=true}};
+   set("homeLat",d.homeLat);set("homeLng",d.homeLng);set("location",d.location);set("address",d.address);set("district",d.district);
+   if(String(u.status)==="2"||(first&&String(u.status)==="1")){set("lat",d.homeLat);set("lng",d.homeLng)}});
+ db.hohPosV805=true;return ch;
+}
 function applyDefaultUnitCorrections(){
  const UNIT_OLD_DEFAULT_LOCATION={
   "Florian Friesland 12-17-2":"Varel","Florian Friesland 12-43-2":"Varel","Florian Friesland 12-24-2":"Varel",
@@ -14120,6 +14153,7 @@ function applyDefaultUnitCorrections(){
   "Florian Friesland 16-11-01":"Wangerland"
  };
  let changed=false;
+ try{if(unitsDedupe())changed=true;if(hohUnitSync())changed=true}catch(e){console.warn(e)} // v8.05: auch nach dem Leitstellen-Abgleich
  const deleted=new Set(db.deletedUnitOptas||[]);
  const have=new Set(db.units.map(u=>u.opta));
  (defaults.units||[]).forEach(d=>{
