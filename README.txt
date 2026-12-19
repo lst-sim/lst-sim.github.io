@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.07:
+- Hohendorf: Die Landschaft rundherum ist jetzt nach dem Vorbild des Hochschwarzwalds gestaltet. Statt einzelner Flecken gibt es ein ausgedachtes Geländemodell:
+  - Höhen und Täler: Die Bäche haben ihre Täler gegraben, Schluchten wie das Teufelstal und die Wolfsklamm sind eng und tief. Die Straßen liegen in Mulden, nach Westen fällt das Gelände zum Rheintal (Freiburg) ab.
+  - Bewuchs: dunkler Nadelwald an den Hängen, Wiesen und Weiden in den Talgründen, auf Hochflächen, um Dörfer und Höfe und an den Straßen. Dazu einzelne Moore und kahle Kuppen (Matten) über etwa 1200 m sowie Fels in Steilwänden.
+  - Darstellung: Schummerung (Licht von Nordwesten) und Höhenlinien alle 100 m, alle 500 m kräftiger.
+  - 40 einzelne Schwarzwaldhöfe mit Namen und Hofzufahrt entlang der Land- und Kreisstraßen.
+  - Jonathans grün eingezeichnete Berge der Anlage sind jetzt bewaldete Höhen im Gelände. Das Tal der Anlage bleibt frei.
+- Der Hohensee mit dem Kohlehafen läuft am Südende jetzt trichterförmig in den Hohenbach aus. Vorher endete er mit einer geraden Kante, und der Bach begann daneben.
+- Das Gelände wird einmal beim Öffnen der Karte berechnet, das dauert etwa eine Sekunde.
+
 Version 8.06:
 - Hohendorf: Fahrzeuge fahren nur noch über Straßen.
   - Wege benutzen nur geländegängige Fahrzeuge, und auch die nehmen bevorzugt die Straße (ein Weg zählt wie dreimal so lang). Nur geländegängige Fahrzeuge fahren das letzte Stück querfeldein bis zum Einsatzort.
