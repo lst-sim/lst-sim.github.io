@@ -467,7 +467,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.12</span>
+  <span id="versionTag" class="tb-ver">v8.13</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1524,11 +1524,16 @@ const HOH_MAP=(()=>{
  // v8.02: Siedlung Tunnelberg – schließt direkt an das Ende der Hauptstraße (beim Tunnel) an; hier steht der größte Teil der Häuser von Hohendorf
  [["Tunnelbergstraße",[[-2.2,-2.35],[-2.7,-2.45],[-3.0,-2.52],[-3.3,-2.6],[-3.9,-2.55],[-4.4,-2.7]]],["Bergstraße",[[-2.7,-2.45],[-2.75,-2.0],[-2.6,-1.7]]],
   ["Tunnelblick",[[-3.3,-2.6],[-3.4,-2.15],[-3.7,-1.9]]],["Lindenweg",[[-2.75,-2.0],[-3.05,-2.1],[-3.4,-2.15]]],["Sonnenhang",[[-3.3,-2.6],[-3.35,-3.05],[-3.2,-3.45]]],
-  ["Am Hang",[[-3.9,-2.55],[-4.0,-3.0],[-3.75,-3.25]]],["Kirchplatz",[[-3.0,-2.52],[-3.05,-2.85]]],["Waldrand",[[-4.4,-2.7],[-4.6,-2.25],[-4.35,-1.95]]],["Schulweg",[[-2.7,-2.45],[-2.65,-2.85],[-2.85,-3.15]]]]
+  ["Am Hang",[[-3.9,-2.55],[-4.0,-3.0],[-3.75,-3.25]]],["Kirchplatz",[[-3.0,-2.52],[-3.05,-2.85]]],["Waldrand",[[-4.4,-2.7],[-4.6,-2.25],[-4.35,-1.95]]],["Schulweg",[[-2.7,-2.45],[-2.65,-2.85],[-2.85,-3.15]]],
+  // v8.13: mehr Wohnstraßen in Tunnelberg (gleiche Fläche)
+  ["Ahornweg",[[-3.7,-1.9],[-4.0,-1.85],[-4.35,-1.95]]],["Birkenweg",[[-3.4,-2.15],[-3.65,-2.3],[-3.9,-2.55]]],["Eichenweg",[[-4.0,-3.0],[-4.35,-3.1],[-4.55,-2.85],[-4.4,-2.7]]],
+  ["Rosenweg",[[-3.35,-3.05],[-3.6,-3.12],[-3.75,-3.25]]],["Talblick",[[-3.2,-3.45],[-2.98,-3.38],[-2.85,-3.15]]],["Kirchgasse",[[-3.05,-2.85],[-3.2,-2.98],[-3.35,-3.05]]],
+  ["Fliederweg",[[-2.65,-2.85],[-2.45,-2.95],[-2.35,-3.05]]],["Panoramaweg",[[-2.75,-2.0],[-2.95,-1.78],[-3.3,-1.74],[-3.7,-1.9]]],["Gartenstraße",[[-3.05,-2.1],[-3.02,-2.3],[-3.0,-2.52]]],
+  ["Hirschweg",[[-3.9,-2.55],[-4.12,-2.3],[-4.0,-1.85]]],["Am Bühl",[[-4.0,-3.0],[-4.12,-3.3]]],["Mühlweg",[[-3.65,-2.3],[-3.62,-2.575]]],["Buchenweg",[[-2.6,-1.7],[-2.4,-1.85],[-2.3,-2.1]]]]
   .forEach(([n,c])=>M.roads.push({n,t:"Hohendorf",v:30,village:1,c:K(c)}));
  M.blds.push([...HOHK(-3.08,-2.7),10,8,"#e7e5e4","Kirche Hohendorf"],[...HOHK(-2.78,-2.95),14,20,"#fde68a","Grundschule Hohendorf"]);
  M.labels.push(["Tunnelberg",...HOHK(-3.4,-1.7),"poi"]);
- const tunnelbergTown={k:"town",soft:1,c:K(hohRound([[-2.15,-2.0],[-2.5,-1.5],[-3.2,-1.6],[-3.9,-1.65],[-4.75,-2.0],[-4.8,-2.9],[-4.2,-3.45],[-3.3,-3.7],[-2.6,-3.35],[-2.2,-2.8]]))};
+ const tunnelbergTown={k:"town",soft:1,res:1,c:K(hohRound([[-2.15,-2.0],[-2.5,-1.5],[-3.2,-1.6],[-3.9,-1.65],[-4.75,-2.0],[-4.8,-2.9],[-4.2,-3.45],[-3.3,-3.7],[-2.6,-3.35],[-2.2,-2.8]]))};
  // ── Wege aus Hohendorf hinaus (v8.01) ──
  const pk=(X,Y)=>[(X-1250)/400,(1260-Y)/400];
  weg("Tunnelbergweg","Hohendorf",[[-4.4,-2.7],[-6.5,-3.5],[-9,-4]],0.2,51);
@@ -1807,7 +1812,7 @@ const HOH_FIRST_VIEW={}, REGION_HOH_CENTER=HOHP(1250,1500);
 let HOH_TERRAIN=null;
 // v8.11: Schneller laden – das Gelände ist vorberechnet (Bild hoh-terrain.jpg + hoh-terrain.json im Repo) statt bei jedem
 // Öffnen ~2 s gerechnet zu werden. Nur wenn die Dateien fehlen, wird wie bisher im Gerät gerechnet (hohTerrainBuild).
-const HOH_TERRAIN_V="8.12";
+const HOH_TERRAIN_V="8.13";
 function hohTerrain(){
  if(HOH_TERRAIN)return HOH_TERRAIN;
  const T=HOH_TERRAIN={url:"hoh-terrain.jpg?v="+HOH_TERRAIN_V,bounds:[HOHK0(-34,-34),HOHK0(34,34)],detUrl:"hoh-detail.webp?v="+HOH_TERRAIN_V,detBounds:[HOHK0(HOH_DET.x0,HOH_DET.y0),HOHK0(HOH_DET.x1,HOH_DET.y1)],creeks:null,labs:null,houses:null,wait:[],static:true};
@@ -1950,8 +1955,12 @@ function hohDetailBuild(){
    for(let j=Hh-1;j>=0;j--)for(let i=W-1;i>=0;i--){const k=j*W+i;let q=A[k];if(i<W-1)q=Math.min(q,A[k+1]+a);if(j<Hh-1){q=Math.min(q,A[k+W]+a);if(i<W-1)q=Math.min(q,A[k+W+1]+b);if(i>0)q=Math.min(q,A[k+W-1]+b)}A[k]=q}
    for(let k=0;k<W*Hh;k++)A[k]*=D.mpp;return A};
  const sd=(m)=>{const o=dt(m,1),i=dt(m,0),r=new Float32Array(W*Hh);for(let k=0;k<W*Hh;k++)r[k]=m[k]?-i[k]:o[k];return r};
- const mT=mask(M.areas.filter(a=>a.soft&&a.k==="town")),mB=mask(M.areas.filter(a=>a.soft&&a.k==="bw")),mH=mask(M.areas.filter(a=>a.soft&&a.k==="heath")),mV=mask(M.areas.filter(a=>a.valley)),mW=mask(M.areas.filter(a=>a.k==="water"));
- const sT=sd(mT),sB=sd(mB),sH=sd(mH),sV=sd(mV);
+ // v8.13: Wohngebiet (Tunnelberg): Gärten und Bäume zwischen den Häusern statt durchgehender Ortsfläche
+ const mR=mask(M.areas.filter(a=>a.res)),mRd=(()=>{const c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d");g.strokeStyle="#fff";g.lineWidth=2;
+   M.roads.filter(r=>r.village&&r.t==="Hohendorf").forEach(r=>{g.beginPath();r.c.forEach((p,i)=>{const [x,y]=toP(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+   const d=g.getImageData(0,0,W,Hh).data,m=new Uint8Array(W*Hh);for(let k=0;k<W*Hh;k++)m[k]=d[k*4]>60?1:0;return m})(),dRd=dt(mRd,1);
+ const mT=mask(M.areas.filter(a=>a.soft&&a.k==="town"&&!a.res)),mB=mask(M.areas.filter(a=>a.soft&&a.k==="bw")),mH=mask(M.areas.filter(a=>a.soft&&a.k==="heath")),mV=mask(M.areas.filter(a=>a.valley)),mW=mask(M.areas.filter(a=>a.k==="water"));
+ const sR=sd(mR),sT=sd(mT),sB=sd(mB),sH=sd(mH),sV=sd(mV);
  const Hs=(x,y)=>{const u=(x+T.EXT)/T.RES,v=(T.EXT-y)/T.RES,G=T.G,i=Math.max(0,Math.min(G-2,Math.floor(u))),j=Math.max(0,Math.min(G-2,Math.floor(v))),fu=u-i,fv=v-j;return T.H[j*G+i]*(1-fu)*(1-fv)+T.H[j*G+i+1]*fu*(1-fv)+T.H[(j+1)*G+i]*(1-fu)*fv+T.H[(j+1)*G+i+1]*fu*fv};
  const c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d"),id=g.createImageData(W,Hh),px=id.data,TW=new Float32Array(W*Hh),GW=new Float32Array(W*Hh),VW=new Float32Array(W*Hh);
  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -1972,14 +1981,15 @@ function hohDetailBuild(){
    let land=op>0.42?(n2>0.7?CGB:CWI):(nN>0.52?CW:CN);
    // nächstgelegener Ortsteil
    let s0=sT[k],cc=CT;if(sB[k]<s0){s0=sB[k];cc=CB}if(sH[k]<s0){s0=sH[k];cc=CH}
+   let res=0;if(sR[k]<s0){s0=sR[k];res=1;const dr=dRd[k],sb=1-ss(12,38,dr+(n2-0.5)*14);cc=mix(n2>0.62&&dr>30?CGT:(n1>0.62&&dr>45?CM:CG),CT,sb)}
    const e=s0/1000+(n1-0.5)*0.16+(n2-0.5)*0.05;
    const tw=1-ss(-0.01,0.05,e),gw=(1-ss(0.03,0.3,e))*(cc===CH?0.4:1);
    const ev=sV[k]/1000+(n3-0.5)*0.35+(n1-0.5)*0.1,vw=(1-ss(-0.15,0.25,ev))*(1-ss(800,880,h+(n1-0.5)*60));
    let col=CM;if(fbm(X/0.28+5,Y/0.28,41,2)>0.6)col=CF;if(n2>0.68&&n1>0.42)col=CR;
-   col=vw>0.5?col:land;col=mix(col,n2>0.64?CGT:CG,gw);col=mix(col,cc,tw);
+   col=vw>0.5?col:land;col=mix(col,n2>0.64?CGT:(res?CM:CG),res?gw*0.75:gw);col=mix(col,cc,tw);
    // Schummerung wie im Geländebild, in Orten und Talgrund schwächer
    const nx=-dzx*2.8,ny=dzy*2.8,nl=Math.hypot(nx,ny,1),L0=(-0.55*nx+0.55*ny+0.63)/nl;let sh=Math.max(0.62,Math.min(1.22,0.38+0.85*L0));
-   sh=1+(sh-1)*(1-0.75*Math.max(tw,gw*0.7));
+   sh=1+(sh-1)*(1-(res?0.35:0.75)*Math.max(tw,gw*0.7));
    col=col.map(q=>q*sh);
    const l100=Math.floor(h/100);if(tw<0.5&&(l100!==Math.floor(hr/100)||l100!==Math.floor(hd/100))){const m=sl<0.6?0.32:0.18;col=[col[0]*(1-m)+225*m,col[1]*(1-m)+225*m,col[2]*(1-m)+200*m]}
    // Rand des Bildes weich ins große Geländebild auslaufen lassen

@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.13:
+- Hohendorf, Tunnelberg:
+  - Die Siedlung ist in die Landschaft eingefügt: Statt einer durchgehenden Ortsfläche liegen zwischen den Häusern Gärten, Wiesen und Baumgruppen. Nur an den Straßen ist es bebaut. Die Schummerung des Hangs bleibt sichtbar, der Rand läuft in Wiese und Wald aus.
+  - 13 neue Wohnstraßen innerhalb der bisherigen Fläche, alle an das bestehende Netz angeschlossen und mit Häusern: Ahornweg, Birkenweg, Eichenweg, Rosenweg, Talblick, Kirchgasse, Fliederweg, Panoramaweg, Gartenstraße, Hirschweg, Am Bühl, Mühlweg, Buchenweg.
+  - Die Fläche der Siedlung ist nicht größer geworden.
+
 Version 8.12:
 - Hohendorf, nach Jonathans Wunsch:
   - Die Abstände Kohlehafen–Betriebswerk und Betriebswerk–Neuenfeld sind dreimal so groß. Gleise und Straßen bleiben verbunden, alles östlich davon rückt mit. Die Fachwerkbrücke behält ihre Länge.
