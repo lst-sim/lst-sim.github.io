@@ -1607,6 +1607,14 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.12:
+- Hohendorf, nach Jonathans Wunsch:
+  - Die Abstände Kohlehafen–Betriebswerk und Betriebswerk–Neuenfeld sind dreimal so groß. Gleise und Straßen bleiben verbunden, alles östlich davon rückt mit. Die Fachwerkbrücke behält ihre Länge.
+  - Zwischen Kohlehafen und Betriebswerk liegt jetzt nur noch der Hohensee.
+  - Orte gehen weich in die Landschaft über. Dazu gibt es ein feines Ortsbild mit 5 m je Bildpunkt (hoh-detail.webp): Der Ortsrand ist unregelmäßig und läuft über Gärten mit Bäumen in Wiesen und Wald aus. Im Tal zwischen den Ortsteilen liegen Wiesen, Felder und Baumgruppen.
+  - An den Straßen stehen Häuser: dicht im Ort, lockerer am Rand, vereinzelt im Tal. Auf Gleisen, im Wasser, im Betriebswerk und auf dem Übungsplatz stehen keine Häuser.
+  - Gespeicherte Einsätze, Sperrungen und Fahrzeugpositionen werden einmalig auf die neue Lage umgerechnet.
+
 Version 8.11:
 - Hohendorf: Die Karte lädt jetzt sofort. Bisher wurde die Landschaft bei jedem Öffnen etwa 2 Sekunden lang im Gerät berechnet. Jetzt ist sie einmal vorberechnet und liegt als Bild (hoh-terrain.jpg, ca. 450 KB) und als Bach- und Höhenzahl-Daten (hoh-terrain.json) im Repo. Nur wenn diese Dateien fehlen, wird wie bisher im Gerät gerechnet.
 - Hinweis für spätere Änderungen an der Landschaft: Beide Dateien müssen neu erzeugt werden, mit hohTerrainBuild() im Browser.

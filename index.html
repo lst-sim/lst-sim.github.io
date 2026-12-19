@@ -467,7 +467,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.11</span>
+  <span id="versionTag" class="tb-ver">v8.12</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1348,7 +1348,12 @@ const DEFAULTS_NN=regionDefaultsNN();
 // alle Wachen, Straßen und Einsatzorte darum herum sind FIKTIV verteilt. Fahrzeuge laut Nutzerangabe.
 const HOH_C=[47.96083,8.00944];
 // v7.71: Lage nach der Anlage – x/y in km (gestreckt), umgerechnet auf Kartenkoordinaten um Buchenbach
-function HOHK(x,y){return [47.9608+y/111.32,8.0094+x/74.6]}
+function HOHK0(x,y){return [47.9608+y/111.32,8.0094+x/74.6]}
+// v8.12: Jonathans Wunsch – dreifacher Abstand Kohlehafen↔Betriebswerk und Betriebswerk↔Neuenfeld. Die Lücken (in km, west→ost)
+// werden in x-Richtung auf das Dreifache gedehnt, alles östlich davon rückt mit. Stetig: Gleise/Straßen bleiben verbunden.
+const HOH_GAPS=[[-0.525,-0.35],[1.025,1.2625]];
+function HOHX(x){let s=0;for(const [a,b] of HOH_GAPS){if(x<=a)break;if(x<b)return x+s+2*(x-a);s+=2*(b-a)}return x+s}
+function HOHK(x,y){return HOHK0(HOHX(x),y)}
 // v7.73: Skizzen-Pixel (Jonathans Skizze) → Karte, 170 px ≈ 1 km
 function HOHS(px,py){return HOHK((px-800)/170,(1000-py)/170)}
 // v7.89: Pixel im Gesamtplan (Schaltpult + Stellpult Holzhausen) → Karte, 400 px ≈ 1 km (nicht maßstabsgetreu)
@@ -1394,7 +1399,7 @@ const HOH_MAP=(()=>{
   {n:"Straße Burgstein–Neuenfeld",t:BS,v:50,main:1,c:P([[2360,1222],[2408,1238],[2407,1303],[2426,1376],[2443,1397],[2458,1405],[2466,1404],[2466,1387],[2474,1383],[2489,1405],[2495,1432],[2496,1483],[2473,1566],[2468,1780],[2487,1896],[2471,1924],[2454,2000],[2421,2092],[2425,2167],[2459,2232],[2459,2261],[2453,2279],[2425,2319],[2412,2360],[2388,2390],[2363,2399],[2280,2426]])},
  ];
  const rails=[
-  {c:P([[2270,1650],[2256,1597],[2233,1330],[2215,1245],[1850,1233],[1120,1205],[435,1185],[435,1350],[465,1430]])}, // Strecke oben (eingleisig)
+  {c:P([[2270,1650],[2256,1597],[2233,1330],[2215,1245],[1850,1233],[1706.7,1227.3],[1470,1218],[1120,1205],[435,1185],[435,1350],[465,1430]])}, // Strecke oben (eingleisig)
   {c:P([[575,1185],[515,1095]])}, // Abzweig Holzhausen
   {c:P([[2270,1650],[2194,1330],[2170,1310],[1700,1290],[1120,1265],[470,1250],[470,1430]])}, // Hauptverbindung (zweigleisig)
   {c:P([[465,1430],[460,1600],[445,2120],[455,2145],[590,2078]])}, // links runter
@@ -1428,7 +1433,7 @@ const HOH_MAP=(()=>{
   {c:P([[1640,1605],[1653,1710]])}, // BW Drehscheibe (1290, 705)
   {c:P([[1535,1540],[1560,1548]])}, // BW Drehscheibe (1185, 640)
   {c:P([[447,1985],[445,2120],[455,2145],[590,2078]]),tunnel:1}, // Tunnel (grau eingezeichnet)
-  {c:P([[1470,1218],[1800,1231]]),bridge:1}, // Fachwerkbrücke
+  {c:P([[1470,1218],[1706.7,1227.3]]),bridge:1}, // Fachwerkbrücke
   {c:P([[368,841],[320,792],[138,589],[110,324]])}, // Holzhausen Gleis 1 oben
   {c:P([[385,1010],[378,936],[368,841],[351,679],[310,301]])}, // Holzhausen 21/2
   {c:P([[320,792],[306,634],[283,440],[268,301]])}, // Holzhausen 31/3
@@ -1453,7 +1458,8 @@ const HOH_MAP=(()=>{
   {k:"town",c:P(hohRound([[110,280],[300,240],[560,265],[600,600],[585,1000],[560,1115],[300,1130],[105,1100],[90,700]]))}, // Holzhausen
   {k:"water",c:P([[128,1505],[129,1510],[151,1507],[241,1507],[246,1511],[248,1535],[230,1589],[227,1617],[231,1625],[249,1632],[259,1641],[265,1655],[272,1686],[283,1699],[299,1706],[304,1715],[302,1748],[281,1793],[209,1875],[194,1921],[179,1991],[172,2034],[172,2092],[185,2153],[195,2184],[195,2204],[205,2252],[212,2263],[228,2275],[255,2283],[281,2283],[300,2288],[305,2296],[306,2318],[316,2334],[339,2340],[370,2340],[392,2361],[410,2371],[458,2383],[457,2388],[430,2418],[424,2430],[392,2463],[387,2464],[382,2476],[345,2519],[304,2519],[567,2519],[549,2518],[553,2503],[570,2504],[590,2483],[601,2483],[618,2467],[621,2468],[624,2477],[593,2519],[576,2519],[647,2519],[625,2519],[624,2515],[647,2469],[661,2432],[642,2458],[632,2460],[628,2471],[624,2469],[625,2458],[674,2406],[692,2362],[716,2315],[730,2318],[731,2321],[717,2335],[717,2347],[701,2376],[704,2380],[653,2466],[646,2499],[650,2506],[656,2505],[665,2515],[664,2519],[660,2519],[715,2519],[707,2519],[706,2515],[722,2503],[733,2499],[763,2515],[762,2519],[741,2519],[821,2519],[812,2519],[810,2515],[838,2464],[844,2466],[844,2473],[844,2462],[838,2455],[838,2449],[846,2450],[849,2446],[846,2437],[869,2413],[868,2409],[886,2379],[946,2375],[975,2367],[997,2326],[1017,2307],[1029,2301],[1053,2301],[1071,2311],[1083,2328],[1104,2374],[1127,2393],[1141,2398],[1225,2399],[1225,2395],[1143,2394],[1129,2389],[1108,2371],[1078,2312],[1064,2301],[1048,2296],[1023,2298],[1006,2311],[988,2332],[978,2357],[971,2365],[942,2371],[897,2372],[895,2366],[920,2339],[939,2314],[933,2309],[928,2292],[960,2261],[944,2251],[928,2246],[887,2298],[870,2298],[869,2293],[835,2328],[840,2330],[836,2339],[736,2446],[731,2445],[730,2441],[712,2460],[704,2462],[703,2455],[721,2422],[740,2393],[782,2339],[781,2335],[771,2330],[771,2323],[775,2321],[776,2311],[773,2296],[743,2281],[725,2284],[721,2289],[715,2288],[713,2283],[725,2263],[708,2286],[703,2284],[703,2278],[722,2255],[727,2258],[730,2252],[727,2245],[725,2251],[720,2251],[708,2243],[693,2238],[687,2254],[675,2270],[671,2270],[670,2266],[680,2254],[678,2250],[665,2251],[661,2246],[643,2240],[618,2273],[604,2272],[578,2259],[554,2292],[542,2296],[466,2376],[438,2375],[408,2366],[394,2357],[373,2337],[333,2335],[322,2332],[310,2318],[309,2295],[304,2286],[282,2279],[258,2279],[222,2268],[213,2258],[205,2240],[199,2200],[199,2181],[180,2112],[176,2053],[177,2023],[198,1923],[212,1880],[283,1797],[306,1748],[308,1715],[304,1705],[285,1695],[276,1685],[271,1659],[263,1640],[251,1628],[232,1619],[232,1596],[251,1536],[249,1507],[244,1503]])}, // Wasser (blau eingezeichnet)
   {k:"water",c:P([[2171,115],[2167,114],[2051,222],[2016,246],[1997,254],[1963,258],[1946,264],[1912,314],[1873,314],[1847,305],[1815,287],[1798,286],[1755,323],[1737,332],[1691,331],[1635,311],[1612,313],[1604,323],[1603,380],[1619,411],[1628,411],[1631,421],[1631,434],[1628,438],[1632,439],[1631,448],[1633,453],[1632,463],[1639,468],[1644,449],[1644,430],[1640,428],[1644,420],[1639,402],[1626,382],[1621,378],[1609,378],[1608,325],[1611,319],[1618,315],[1637,316],[1688,334],[1734,337],[1759,325],[1797,291],[1810,290],[1839,306],[1868,316],[1877,327],[1895,339],[1940,364],[1998,370],[2004,380],[2005,443],[2009,452],[2024,462],[2029,470],[2029,560],[2035,579],[2046,590],[2044,595],[2009,606],[1959,606],[1921,596],[1885,570],[1868,568],[1822,614],[1790,629],[1778,632],[1725,632],[1705,629],[1679,621],[1639,601],[1618,582],[1613,559],[1616,553],[1611,525],[1604,510],[1605,486],[1604,481],[1599,477],[1596,457],[1586,434],[1577,425],[1563,422],[1548,412],[1531,411],[1528,403],[1519,402],[1510,406],[1480,406],[1452,415],[1422,433],[1394,462],[1383,481],[1380,507],[1371,521],[1367,576],[1376,607],[1396,629],[1394,627],[1395,623],[1409,630],[1423,632],[1442,642],[1460,642],[1477,636],[1485,636],[1521,620],[1551,600],[1558,591],[1545,597],[1542,597],[1540,593],[1581,560],[1595,540],[1604,547],[1603,559],[1609,563],[1616,587],[1632,602],[1685,628],[1730,637],[1774,637],[1802,630],[1829,614],[1870,572],[1884,574],[1899,587],[1923,601],[1967,611],[2011,610],[2048,597],[2074,602],[2148,601],[2145,597],[2069,596],[2070,592],[2095,587],[2169,587],[2238,597],[2297,597],[2296,593],[2237,593],[2173,583],[2131,582],[2092,583],[2053,591],[2039,577],[2034,564],[2033,470],[2030,463],[2019,456],[2009,443],[2006,371],[1997,365],[1963,364],[1938,359],[1895,334],[1882,324],[1884,320],[1905,320],[1916,316],[1944,273],[1953,265],[2011,254],[2043,234],[2102,179],[2136,151]])}, // Wasser (blau eingezeichnet)
-  {k:"water",c:P([[1100,1524],[1078,1531],[1085,1715],[1057,1728],[913,1920],[911,1958],[869,1962],[799,2021],[791,2049],[698,2181],[691,2216],[726,2236],[726,2260],[701,2299],[723,2319],[761,2312],[787,2332],[848,2330],[932,2195],[986,2064],[1037,2056],[1057,1908],[1095,1806],[1100,1770]])}]; // Hohenbach mit Kohlehafen (blau eingezeichnet)
+  {k:"water",c:P([[1106,1482],[1050,1490],[1046,1560],[1050,1660],[1057,1728],[913,1920],[911,1958],[869,1962],[799,2021],[791,2049],[698,2181],[691,2216],[726,2236],[726,2260],[701,2299],[723,2319],[761,2312],[787,2332],[848,2330],[932,2195],[986,2064],[1037,2056],[1080,1995],[1103,1945],[1106,1800]])}, // Hohenbach mit Kohlehafen (blau eingezeichnet); v8.12: Hohensee füllt die Lücke bis zum Betriebswerk
+  {k:"bw",c:P(hohRound([[1132,1445],[1330,1388],[1560,1400],[1650,1440],[1700,1520],[1625,1690],[1610,2080],[1520,2245],[1200,2245],[1128,2060],[1128,1600]]))}]; // v8.12: Betriebswerk als Ortsteil (weich eingeblendet)
  const blds=[[...HOHP(920,1625),22,18,"#dc2626","Feuer- und Rettungswache 1 (W1, FW + DRK)"],[...HOHP(885,1695),20,22,"#4338ca","Polizeiwache"],[...HOHP(1245,1390),22,22,"#ec4899","KH Hohendorf mit Hubschrauberlandeplatz"],[...HOHP(2016,1460),20,16,"#dc2626","Wache 2 (Feuerwehr + THW)"],[...HOHP(2005,1542),40,8,"#7dd3fc","Busbahnhof (zweispurig)"],[...HOHP(1280,1231),8,60,"#facc15","Bf Hintertupfingen-Burgstein"],[...HOHP(1160,1370),8,30,"#facc15","Bf Hohendorf Krankenhaus"],[...HOHP(2056,1541),15,6,"#facc15","Bf Neuenfeld"],[...HOHP(376,382),40,15,"#6b7280","Sägewerk Holzhausen"],[...HOHP(538,413),12,20,"#7dd3fc","Tor Holzhausen"]];
  const labels=[["Hohendorf",...HOHP(580,1960),"town"],["Neuenfeld",...HOHP(2050,2370),"poi"],["Hintertupfingen",...HOHP(860,1095),"poi"],["Burgstein",...HOHP(1720,1095),"poi"],["Holzhausen",...HOHP(13,679),"poi"],["Truppenübungsplatz",...HOHP(2130,1140),"poi"],["Kohlehafen",...HOHP(1000,1980),"poi"],["Hohenbach",...HOHP(770,2280),"water"],["Betriebswerk",...HOHP(1350,2150),"poi"],["Güterbahnhof Neuenfeld",...HOHP(2030,2200),"poi"],["Hbf Hohendorf",...HOHP(780,1540),"small"],["Fachwerkbrücke",...HOHP(1635,1200),"small"],["Bf Hohendorf Krankenhaus",...HOHP(1160,1330),"small"],["Bf Hintertupfingen-Burgstein",...HOHP(1280,1200),"small"],["Bf Neuenfeld",...HOHP(2130,1540),"small"],["Tunnel",...HOHP(380,2230),"poi"],["Verladegleise",...HOHP(550,1850),"small"],["Hafengleise",...HOHP(1010,1890),"small"]];
  const turntable=HOHP(1593,1557);
@@ -1522,7 +1528,7 @@ const HOH_MAP=(()=>{
   .forEach(([n,c])=>M.roads.push({n,t:"Hohendorf",v:30,village:1,c:K(c)}));
  M.blds.push([...HOHK(-3.08,-2.7),10,8,"#e7e5e4","Kirche Hohendorf"],[...HOHK(-2.78,-2.95),14,20,"#fde68a","Grundschule Hohendorf"]);
  M.labels.push(["Tunnelberg",...HOHK(-3.4,-1.7),"poi"]);
- const tunnelbergTown={k:"town",c:K(hohRound([[-2.15,-2.0],[-2.5,-1.5],[-3.2,-1.6],[-3.9,-1.65],[-4.75,-2.0],[-4.8,-2.9],[-4.2,-3.45],[-3.3,-3.7],[-2.6,-3.35],[-2.2,-2.8]]))};
+ const tunnelbergTown={k:"town",soft:1,c:K(hohRound([[-2.15,-2.0],[-2.5,-1.5],[-3.2,-1.6],[-3.9,-1.65],[-4.75,-2.0],[-4.8,-2.9],[-4.2,-3.45],[-3.3,-3.7],[-2.6,-3.35],[-2.2,-2.8]]))};
  // ── Wege aus Hohendorf hinaus (v8.01) ──
  const pk=(X,Y)=>[(X-1250)/400,(1260-Y)/400];
  weg("Tunnelbergweg","Hohendorf",[[-4.4,-2.7],[-6.5,-3.5],[-9,-4]],0.2,51);
@@ -1563,13 +1569,13 @@ const HOH_MAP=(()=>{
    L.push([p[0]+nx*d0*w,p[1]+ny*d0*w]);R.push([p[0]+nx*d1*w,p[1]+ny*d1*w])});return {k,c:K([...L,...R.reverse()])}};
  const gorge=(line,w)=>[strip(line,w*0.35,w,"rock"),strip(line,-w*0.35,-w,"rock")];
  const pre=[]; // v8.07: Wald/Berge/Wiesen/Fels kommen jetzt aus dem Geländemodell (hohTerrain), nicht mehr als Flecken
- M.areas.forEach(a=>a.plan=true); // Flächen der Anlage (Jonathans Zeichnung)
+ M.areas.forEach(a=>{a.plan=true;if(["town","bw","heath"].includes(a.k))a.soft=1}); // Flächen der Anlage (Jonathans Zeichnung); v8.12: Orte weich eingeblendet (hohDetail)
  const PK=[["Hochwald",-6.5,28,1289,2.6],["Kaltenkopf",5,15,1258,2.4],["Tannenhöhe",-9,14,1214,2.2],["Brandkopf",-3.5,-11.5,1196,2],["Hohe Wacht",20,0,1170,2.2],["Rabenkopf",-17,24,1162,2],
   ["Kahler Kopf",5,-22,1135,2],["Wolfsberg",12,-2,1102,1.8],["Moosbühl",11,13.5,1060,1.6],["Hirschbühl",4.5,3.2,1041,1.4],["Geißberg",25,4,1022,1.6],["Schattenkuppe",-9,-4,987,1.6],["Eckfelsen",-12,10.5,978,1.3],["Teufelskanzel",-7.4,4.0,921,1.0]];
  M.peaks=PK;
  const WK=[[1.0,18.3],[1.3,17.2],[1.6,16.1],[1.8,15.1]], HB=[[-0.4,-5.6],[0.6,-7.4],[2.2,-8.9],[3.8,-10.2],[5.4,-11.8],[7.2,-13.6]], RK=[[-6.6,7.2],[-6.8,8.2],[-6.6,9.2]];
  // Tal der Anlage
- pre.push({k:"meadow",c:P(hohRound([[330,1060],[900,1000],[1700,1020],[2250,1080],[2330,1700],[2280,2380],[1500,2420],[700,2380],[280,2260],[250,1900]]))},{k:"meadow",c:P(hohRound([[40,250],[600,230],[640,1180],[300,1220],[40,1150]]))});
+ pre.push({k:"meadow",valley:1,c:P(hohRound([[330,1060],[900,1000],[1700,1020],[2250,1080],[2330,1700],[2280,2380],[1500,2420],[700,2380],[280,2260],[250,1900]]))},{k:"meadow",valley:1,c:P(hohRound([[40,250],[600,230],[640,1180],[300,1220],[40,1150]]))});
  pre.push({k:"town",c:K([[-16.5,3.2],[-11.6,3.4],[-11.4,7.0],[-16.5,7.2]])});
  Object.values(V).forEach(([x,y],i)=>pre.push(blob(x,y,0.75,"town",i,0.6)));
  Object.values(W).forEach(([x,y],i)=>pre.push(blob(x,y,0.3,"town",i,0.22)));
@@ -1801,11 +1807,11 @@ const HOH_FIRST_VIEW={}, REGION_HOH_CENTER=HOHP(1250,1500);
 let HOH_TERRAIN=null;
 // v8.11: Schneller laden – das Gelände ist vorberechnet (Bild hoh-terrain.jpg + hoh-terrain.json im Repo) statt bei jedem
 // Öffnen ~2 s gerechnet zu werden. Nur wenn die Dateien fehlen, wird wie bisher im Gerät gerechnet (hohTerrainBuild).
-const HOH_TERRAIN_V="8.11";
+const HOH_TERRAIN_V="8.12";
 function hohTerrain(){
  if(HOH_TERRAIN)return HOH_TERRAIN;
- const T=HOH_TERRAIN={url:"hoh-terrain.jpg?v="+HOH_TERRAIN_V,bounds:[HOHK(-34,-34),HOHK(34,34)],creeks:null,labs:null,wait:[],static:true};
- try{fetch("hoh-terrain.json?v="+HOH_TERRAIN_V).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{T.creeks=j.creeks;T.labs=j.labs;const w=T.wait;T.wait=[];w.forEach(f=>{try{f()}catch(e){}})}).catch(e=>console.warn("Gelände-Daten",e))}catch(e){}
+ const T=HOH_TERRAIN={url:"hoh-terrain.jpg?v="+HOH_TERRAIN_V,bounds:[HOHK0(-34,-34),HOHK0(34,34)],detUrl:"hoh-detail.webp?v="+HOH_TERRAIN_V,detBounds:[HOHK0(HOH_DET.x0,HOH_DET.y0),HOHK0(HOH_DET.x1,HOH_DET.y1)],creeks:null,labs:null,houses:null,wait:[],static:true};
+ try{fetch("hoh-terrain.json?v="+HOH_TERRAIN_V).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{T.creeks=j.creeks;T.labs=j.labs;T.houses=j.houses||[];const w=T.wait;T.wait=[];w.forEach(f=>{try{f()}catch(e){}})}).catch(e=>console.warn("Gelände-Daten",e))}catch(e){}
  return T;
 }
 let HOH_TERRAIN_BUILT=null;
@@ -1834,20 +1840,20 @@ function hohTerrainBuild(){
  const roadD=dist(M.roads.filter(r=>r.far&&!r.weg&&!r.farm).map(r=>r.c.map(kx)));
  // Jonathans grüne Berge der Anlage als Maske
  const pm=M.areas.filter(a=>a.plan&&a.k==="mtn").map(a=>a.c.map(kx)),mask=new Uint8Array(G*G);
- for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=-EXT+i*RES,y=EXT-j*RES;if(Math.abs(x)<3.4&&Math.abs(y)<3.4&&pm.some(P=>inPoly(x,y,P)))mask[idx(i,j)]=1}
+ for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=-EXT+i*RES,y=EXT-j*RES;if(x>-3.4&&x<4.3&&Math.abs(y)<3.4&&pm.some(P=>inPoly(x,y,P)))mask[idx(i,j)]=1}
  const inv=new Uint8Array(G*G);for(let k=0;k<G*G;k++)inv[k]=mask[k]?0:1;
  const dIn=dist(null,inv); // Abstand ins Innere der grünen Berge
- const open=[...Object.values(M.villages||[]).map(v=>[...kx([v[1],v[2]]),1.0]),...(M.farms||[]).map(f=>[f.x,f.y,0.32]),[-14,5.2,3.2]];
+ const open=[...Object.values(M.villages||[]).map(v=>[...kx([v[1],v[2]]),1.0]),...(M.farms||[]).map(f=>[HOHX(f.x),f.y,0.32]),[-14,5.2,3.2]];
  // Höhen
  const H=new Float32Array(G*G),OP=new Float32Array(G*G);
  const base=x=>x>-4?980:x>-11?980-(-4-x)*45:Math.max(300,665-(-11-x)*120);
  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=-EXT+i*RES,y=EXT-j*RES,k=idx(i,j);
    let h=base(x)+(fbm(x/6,y/6,3,4)-0.5)*300+(fbm(x/1.6,y/1.6,9,3)-0.5)*70;
-   for(const [n,px,py,ph,r] of M.peaks||[]){const d=Math.hypot(x-px,y-py)/(r*0.95);if(d<3)h+=Math.max(0,ph-base(px)-60)*Math.exp(-d*d)}
+   for(const [n,px0,py,ph,r] of M.peaks||[]){const px=HOHX(px0),d=Math.hypot(x-px,y-py)/(r*0.95);if(d<3)h+=Math.max(0,ph-base(px)-60)*Math.exp(-d*d)}
    let carve=0;for(const R of rivD){const d=R.D[k];if(d<3)carve=Math.max(carve,R.p[0]*Math.exp(-Math.pow(d/R.p[1],2)))}
    h-=carve;const dr=roadD[k];if(dr<1.5)h-=70*Math.exp(-Math.pow(dr/0.45,2));
    // Anlage: Tal (~760 m); Jonathans Berge: bewaldete Höhen
-   const px=Math.max(0,Math.abs(x)-3.1),py=Math.max(0,Math.abs(y)-3.1),pd=Math.hypot(px,py);
+   const px=Math.max(0,Math.abs(x-0.41)-3.52),py=Math.max(0,Math.abs(y)-3.1),pd=Math.hypot(px,py);
    if(pd<2.5){const w=Math.exp(-Math.pow(pd/1.1,2));h=h*(1-w)+(760+(fbm(x,y,5,2)-0.5)*40)*w}
    if(dIn[k]<1e8&&mask[k])h+=Math.min(1,dIn[k]/0.45)*280;
    H[k]=Math.max(260,h);let o=0;for(const [ox,oy,orad] of open){const d=Math.hypot(x-ox,y-oy);if(d<orad*1.6)o=Math.max(o,1-d/(orad*1.6))}OP[k]=o}
@@ -1861,13 +1867,13 @@ function hohTerrainBuild(){
   const Hs=(x,y)=>{const u=gx(x),v=gy(y),i=Math.max(0,Math.min(G-2,Math.floor(u))),j=Math.max(0,Math.min(G-2,Math.floor(v))),fu=u-i,fv=v-j;return H[idx(i,j)]*(1-fu)*(1-fv)+H[idx(i+1,j)]*fu*(1-fv)+H[idx(i,j+1)]*(1-fu)*fv+H[idx(i+1,j+1)]*fu*fv};
   const Rv=(x,y)=>{const i=Math.round(gx(x)),j=Math.round(gy(y));return (i<0||j<0||i>=G||j>=G)?0:rivAll[idx(i,j)]};
   for(let gy0=-31;gy0<=31;gy0+=2.3)for(let gx0=-31;gx0<=31;gx0+=2.3){let x=gx0+(rnd()-0.5)*2,y=gy0+(rnd()-0.5)*2;
-   if(Math.hypot(x,y)>30||(Math.abs(x)<3.8&&Math.abs(y)<3.8)||Rv(x,y)<0.8)continue;
+   if(Math.hypot(x,y)>30||(x>-3.8&&x<4.7&&Math.abs(y)<3.8)||Rv(x,y)<0.8)continue;
    const L=[[x,y]];let px=0,py=0;
    for(let st=0;st<140;st++){const e=0.08,ddx=(Hs(x+e,y)-Hs(x-e,y))/(2*e),ddy=(Hs(x,y+e)-Hs(x,y-e))/(2*e),gl=Math.hypot(ddx,ddy)||1;
      const a=(fbm(x*1.7,y*1.7,91,2)-0.5)*2.2;let dx=-ddx/gl,dy=-ddy/gl;const ca=Math.cos(a),sa=Math.sin(a);[dx,dy]=[dx*ca-dy*sa,dx*sa+dy*ca];
      dx=dx*0.6+px*0.4;dy=dy*0.6+py*0.4;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;px=dx;py=dy;
      const nx=x+dx*0.12,ny=y+dy*0.12;if(Hs(nx,ny)>Hs(x,y)+0.5||Hs(nx,ny)<330)break;x=nx;y=ny;if(st%2)L.push([x,y]);
-     if(Rv(x,y)<0.1||(Math.abs(x)<3.3&&Math.abs(y)<3.3)||Math.hypot(x,y)>32)break}
+     if(Rv(x,y)<0.1||(x>-3.3&&x<4.2&&Math.abs(y)<3.3)||Math.hypot(x,y)>32)break}
    if(L.length>=10){let o=L;for(let k=0;k<2;k++){const q=[o[0]];for(let i=0;i<o.length-1;i++){const a=o[i],b=o[i+1];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}q.push(o[o.length-1]);o=q}creeks.push(o)}}}
  const crD=dist(creeks);
  for(let k=0;k<G*G;k++){const d=crD[k];if(d<1.2)H[k]-=45*Math.exp(-Math.pow(d/0.38,2))}
@@ -1919,12 +1925,81 @@ function hohTerrainBuild(){
  const labs=[],step=Math.round(2600/mpp);
  for(let gy0=step/2;gy0<W;gy0+=step)for(let gx0=step/2;gx0<W;gx0+=step){let best=null;
    for(let r=0;r<step/3&&!best;r+=2)for(let a=0;a<16&&!best;a++){const x=Math.round(gx0+Math.cos(a/16*6.283)*r),y=Math.round(gy0+Math.sin(a/16*6.283)*r);if(x<1||y<1||x>=W-1||y>=W-1)continue;
-     const k=y*W+x,h=hs[k],hr=hs[k+1];if(Math.floor(h/100)!==Math.floor(hr/100)&&C[KEYS[cover[k]]]&&KEYS[cover[k]]!=="acker"){const X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000;if(Math.hypot(X,Y)<29&&!(Math.abs(X)<3.4&&Math.abs(Y)<3.4))best=[X,Y,Math.round(Math.max(h,hr)/100)*100]}}
-   if(best)labs.push([...HOHK(best[0],best[1]),best[2].toLocaleString("de-DE")])}
- HOH_TERRAIN_BUILT={canvas:img,get url(){return this._u||(this._u=img.toDataURL("image/jpeg",0.85))},bounds:[HOHK(-EXT,-EXT),HOHK(EXT,EXT)],H,G,EXT,RES,labs,creeks:creeks.map(L=>L.map(p=>HOHK(p[0],p[1])))};
+     const k=y*W+x,h=hs[k],hr=hs[k+1];if(Math.floor(h/100)!==Math.floor(hr/100)&&C[KEYS[cover[k]]]&&KEYS[cover[k]]!=="acker"){const X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000;if(Math.hypot(X,Y)<29&&!(X>-3.4&&X<4.3&&Math.abs(Y)<3.4))best=[X,Y,Math.round(Math.max(h,hr)/100)*100]}}
+   if(best)labs.push([...HOHK0(best[0],best[1]),best[2].toLocaleString("de-DE")])}
+ HOH_TERRAIN_BUILT={canvas:img,get url(){return this._u||(this._u=img.toDataURL("image/jpeg",0.85))},bounds:[HOHK0(-EXT,-EXT),HOHK0(EXT,EXT)],H,G,EXT,RES,labs,creeks:creeks.map(L=>L.map(p=>HOHK0(p[0],p[1])))};
  return HOH_TERRAIN_BUILT;
 }
 function hohHeightAt(lat,lng){try{const T=hohTerrainBuild(),x=(lng-8.0094)*74.6,y=(lat-47.9608)*111.32,i=Math.round((x+T.EXT)/T.RES),j=Math.round((T.EXT-y)/T.RES);return Math.round(T.H[j*T.G+i])}catch(e){return null}}
+// v8.12: Ortsbereich als feines Bild (6 m je Bildpunkt) über dem Gelände – Orte gehen weich mit unregelmäßigem Rand
+// über Gärten/Wiesen in die Landschaft über, im Tal der Anlage Wiesen, Felder und Baumgruppen statt einheitlicher Fläche.
+const HOH_DET={x0:-6.0,x1:5.4,y0:-4.9,y1:4.4,mpp:5};
+let HOH_DETAIL_BUILT=null;
+function hohDetailBuild(){
+ if(HOH_DETAIL_BUILT)return HOH_DETAIL_BUILT;
+ const T=hohTerrainBuild(),M=HOH_MAP,D=HOH_DET,W=Math.round((D.x1-D.x0)*1000/D.mpp),Hh=Math.round((D.y1-D.y0)*1000/D.mpp);
+ const kx=p=>[(p[1]-8.0094)*74.6,(p[0]-47.9608)*111.32],toP=p=>{const [x,y]=kx(p);return [(x-D.x0)*1000/D.mpp,(D.y1-y)*1000/D.mpp]};
+ const hash=(i,j,s)=>{let h=(i*374761393+j*668265263+s*1442695041)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967295};
+ const vn=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hash(i,j,s),b=hash(i+1,j,s),c=hash(i,j+1,s),d=hash(i+1,j+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+ const fbm=(x,y,s,o)=>{let t=0,a=1,f=1,n=0;for(let k=0;k<o;k++){t+=vn(x*f,y*f,s+k*17)*a;n+=a;a*=0.5;f*=2.03}return t/n};
+ const ss=(e0,e1,v)=>{const t=Math.min(1,Math.max(0,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+ const mask=(areas)=>{const c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d");g.fillStyle="#fff";areas.forEach(a=>{g.beginPath();a.c.forEach((p,i)=>{const [x,y]=toP(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()});
+   const d=g.getImageData(0,0,W,Hh).data,m=new Uint8Array(W*Hh);for(let k=0;k<W*Hh;k++)m[k]=d[k*4]>127?1:0;return m};
+ const dt=(m,v)=>{const A=new Float32Array(W*Hh);for(let k=0;k<W*Hh;k++)A[k]=m[k]===v?0:1e9;const a=1,b=1.4142;
+   for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const k=j*W+i;let q=A[k];if(i>0)q=Math.min(q,A[k-1]+a);if(j>0){q=Math.min(q,A[k-W]+a);if(i>0)q=Math.min(q,A[k-W-1]+b);if(i<W-1)q=Math.min(q,A[k-W+1]+b)}A[k]=q}
+   for(let j=Hh-1;j>=0;j--)for(let i=W-1;i>=0;i--){const k=j*W+i;let q=A[k];if(i<W-1)q=Math.min(q,A[k+1]+a);if(j<Hh-1){q=Math.min(q,A[k+W]+a);if(i<W-1)q=Math.min(q,A[k+W+1]+b);if(i>0)q=Math.min(q,A[k+W-1]+b)}A[k]=q}
+   for(let k=0;k<W*Hh;k++)A[k]*=D.mpp;return A};
+ const sd=(m)=>{const o=dt(m,1),i=dt(m,0),r=new Float32Array(W*Hh);for(let k=0;k<W*Hh;k++)r[k]=m[k]?-i[k]:o[k];return r};
+ const mT=mask(M.areas.filter(a=>a.soft&&a.k==="town")),mB=mask(M.areas.filter(a=>a.soft&&a.k==="bw")),mH=mask(M.areas.filter(a=>a.soft&&a.k==="heath")),mV=mask(M.areas.filter(a=>a.valley)),mW=mask(M.areas.filter(a=>a.k==="water"));
+ const sT=sd(mT),sB=sd(mB),sH=sd(mH),sV=sd(mV);
+ const Hs=(x,y)=>{const u=(x+T.EXT)/T.RES,v=(T.EXT-y)/T.RES,G=T.G,i=Math.max(0,Math.min(G-2,Math.floor(u))),j=Math.max(0,Math.min(G-2,Math.floor(v))),fu=u-i,fv=v-j;return T.H[j*G+i]*(1-fu)*(1-fv)+T.H[j*G+i+1]*fu*(1-fv)+T.H[(j+1)*G+i]*(1-fu)*fv+T.H[(j+1)*G+i+1]*fu*fv};
+ const c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d"),id=g.createImageData(W,Hh),px=id.data,TW=new Float32Array(W*Hh),GW=new Float32Array(W*Hh),VW=new Float32Array(W*Hh);
+ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ const CT=[236,230,220],CB=[226,221,213],CH=[217,212,161],CM=[184,211,132],CF=[222,219,160],CR=[104,150,80],CG=[205,221,174],CGT=[124,166,94],e0=D.mpp/1000;
+ const CW=[92,140,70],CN=[70,118,56],CWI=[168,204,112],CGB=[128,170,88];
+ const HS=new Float32Array(W*Hh);for(let j=0;j<Hh;j++)for(let i=0;i<W;i++)HS[j*W+i]=Hs(D.x0+i*e0,D.y1-j*e0);
+ // Höhen weich glätten (sonst Kästchen/Dreiecke in Schummerung und Höhenlinien aus dem 150-m-Raster)
+ {const r=22,tmp=new Float32Array(W*Hh);for(let it=0;it<3;it++){
+   for(let j=0;j<Hh;j++){let acc=0,n=0;const o=j*W;for(let i=-r;i<W;i++){if(i+r<W){acc+=HS[o+i+r];n++}if(i-r-1>=0){acc-=HS[o+i-r-1];n--}if(i>=0)tmp[o+i]=acc/n}}
+   for(let i=0;i<W;i++){let acc=0,n=0;for(let j=-r;j<Hh;j++){if(j+r<Hh){acc+=tmp[(j+r)*W+i];n++}if(j-r-1>=0){acc-=tmp[(j-r-1)*W+i];n--}if(j>=0)HS[j*W+i]=acc/n}}}}
+ for(let j=0;j<Hh;j++){const Y=D.y1-j*e0;for(let i=0;i<W;i++){const X=D.x0+i*e0,k=j*W+i;
+   const n1=fbm(X/0.3,Y/0.3,11,3),n2=fbm(X/0.07,Y/0.07,23,2),n3=fbm(X/0.6,Y/0.6,31,2),h=HS[k];
+   const hr=HS[j*W+Math.min(W-1,i+1)],hl=HS[j*W+Math.max(0,i-1)],hd=HS[Math.min(Hh-1,j+1)*W+i],hu=HS[Math.max(0,j-1)*W+i];
+   const dzx=(hr-hl)/(2*D.mpp),dzy=(hd-hu)/(2*D.mpp),sl=Math.hypot(dzx,dzy);
+   // Landschaft außerhalb der Orte (fein, passend zum Geländebild): Wald an Hängen, Wiesen auf flachen Stellen
+   const nW=fbm(X/1.1,Y/1.1,47,3),nN=fbm(X/0.8+3,Y/0.8,53,2);
+   const op=(1-Math.min(1,sl/0.2))*0.55+(nW-0.5)*0.9+(n1-0.5)*0.25;
+   let land=op>0.42?(n2>0.7?CGB:CWI):(nN>0.52?CW:CN);
+   // nächstgelegener Ortsteil
+   let s0=sT[k],cc=CT;if(sB[k]<s0){s0=sB[k];cc=CB}if(sH[k]<s0){s0=sH[k];cc=CH}
+   const e=s0/1000+(n1-0.5)*0.16+(n2-0.5)*0.05;
+   const tw=1-ss(-0.01,0.05,e),gw=(1-ss(0.03,0.3,e))*(cc===CH?0.4:1);
+   const ev=sV[k]/1000+(n3-0.5)*0.35+(n1-0.5)*0.1,vw=(1-ss(-0.15,0.25,ev))*(1-ss(800,880,h+(n1-0.5)*60));
+   let col=CM;if(fbm(X/0.28+5,Y/0.28,41,2)>0.6)col=CF;if(n2>0.68&&n1>0.42)col=CR;
+   col=vw>0.5?col:land;col=mix(col,n2>0.64?CGT:CG,gw);col=mix(col,cc,tw);
+   // Schummerung wie im Geländebild, in Orten und Talgrund schwächer
+   const nx=-dzx*2.8,ny=dzy*2.8,nl=Math.hypot(nx,ny,1),L0=(-0.55*nx+0.55*ny+0.63)/nl;let sh=Math.max(0.62,Math.min(1.22,0.38+0.85*L0));
+   sh=1+(sh-1)*(1-0.75*Math.max(tw,gw*0.7));
+   col=col.map(q=>q*sh);
+   const l100=Math.floor(h/100);if(tw<0.5&&(l100!==Math.floor(hr/100)||l100!==Math.floor(hd/100))){const m=sl<0.6?0.32:0.18;col=[col[0]*(1-m)+225*m,col[1]*(1-m)+225*m,col[2]*(1-m)+200*m]}
+   // Rand des Bildes weich ins große Geländebild auslaufen lassen
+   const be=Math.min(X-D.x0,D.x1-X,Y-D.y0,D.y1-Y),a=ss(0.05,0.7,be);
+   const o=k*4;px[o]=col[0];px[o+1]=col[1];px[o+2]=col[2];px[o+3]=Math.round(a*255);TW[k]=tw;GW[k]=gw;VW[k]=vw}}
+ g.putImageData(id,0,0);
+ // Häuser an den Straßen der Anlage: dicht im Ort, lockerer in den Gärten, vereinzelt im Tal – nie auf Gleisen, Wasser, Betriebswerk oder Übungsplatz
+ const rl=M.rails.map(r=>r.c.map(kx)),rd=M.roads.filter(r=>!r.far&&!r.weg&&!r.village).map(r=>r.c.map(kx)),bl=M.blds.map(b=>kx([b[0],b[1]]));
+ const segD=(x,y,L)=>{let m=1e9;for(let n=1;n<L.length;n++){const a=L[n-1],b=L[n],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1e-12,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l2));m=Math.min(m,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return m};
+ let sdn=11;const rnd=()=>{sdn=(sdn*16807)%2147483647;return sdn/2147483647};const houses=[];
+ rd.forEach(L=>{for(let n=1;n<L.length;n++){const a=L[n-1],b=L[n],len=Math.hypot(b[0]-a[0],b[1]-a[1]),st=Math.floor(len/0.03);if(!st)continue;const ox=-(b[1]-a[1])/len,oy=(b[0]-a[0])/len;
+   for(let q=0;q<st;q++)for(const sg of [1,-1]){const f=(q+0.5)/st,x=a[0]+(b[0]-a[0])*f+ox*sg*0.024,y=a[1]+(b[1]-a[1])*f+oy*sg*0.024;
+     const i=Math.round((x-D.x0)/e0),j=Math.round((D.y1-y)/e0);if(i<0||j<0||i>=W||j>=Hh)continue;const k=j*W+i;
+     const pr=TW[k]>0.5?0.75:GW[k]>0.3?0.45:VW[k]>0.5?0.1:0;if(rnd()>=pr||mW[k]||mB[k]||mH[k])continue;
+     if(rl.some(r=>segD(x,y,r)<0.022)||rd.some(r=>segD(x,y,r)<0.014)||bl.some(p=>Math.hypot(x-p[0],y-p[1])<0.04)||houses.some(p=>Math.hypot(x-p[2],y-p[3])<0.018))continue;
+     houses.push([...HOHK0(x,y),x,y])}}});
+ HOH_DETAIL_BUILT={canvas:c,get url(){return this._u||(this._u=c.toDataURL("image/png"))},bounds:[HOHK0(D.x0,D.y0),HOHK0(D.x1,D.y1)],
+   houses:houses.map(([la,lo],n)=>[Math.round(la*1e5)/1e5,Math.round(lo*1e5)/1e5,n%3?0:1])};
+ return HOH_DETAIL_BUILT;
+}
 function hohMapLayer(){
  const M=HOH_MAP;
  return L.Layer.extend({onAdd(map){
@@ -1933,12 +2008,16 @@ function hohMapLayer(){
    map.getContainer().style.background="#dfe9cf";
    const col={rock:["#b5aea3","#9c9488"],peak:["#a9cb8e","#a9cb8e"],meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
    try{const T=hohTerrain(),io=L.imageOverlay(T.url,T.bounds,{pane:"hohBase",interactive:false,opacity:1});
-     io.on("error",()=>{try{const B=hohTerrainBuild();io.setUrl(B.url);T.creeks=T.creeks||B.creeks;T.labs=T.labs||B.labs;const w=T.wait;T.wait=[];w.forEach(f=>f())}catch(e){}}); // Datei fehlt → im Gerät rechnen
-     g.addLayer(io);if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}
-     const deco=()=>{const cg=L.layerGroup();(T.creeks||[]).forEach(c=>cg.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));
+     io.on("error",()=>{try{const B=hohTerrainBuild();io.setUrl(B.url);T.creeks=T.creeks||B.creeks;T.labs=T.labs||B.labs;T.houses=T.houses||hohDetailBuild().houses;const w=T.wait;T.wait=[];w.forEach(f=>f())}catch(e){}}); // Datei fehlt → im Gerät rechnen
+     g.addLayer(io);
+     const dio=L.imageOverlay(T.detUrl,T.detBounds,{pane:"hohBase",interactive:false,opacity:1});
+     dio.on("error",()=>{try{const B=hohDetailBuild();dio.setUrl(B.url);if(!T.houses){T.houses=B.houses}}catch(e){console.warn("Ortsbild",e)}});g.addLayer(dio);
+     if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}
+     const deco=()=>{const cg=L.layerGroup();const dl=(m)=>m/111320,dg=(m,la)=>m/(111320*Math.cos(la*Math.PI/180));
+       (T.houses||[]).forEach(([la,lo,r])=>cg.addLayer(L.rectangle([[la-dl(6),lo-dg(7,la)],[la+dl(6),lo+dg(7,la)]],{pane:"hohBase",color:"#78716c",weight:1,fillColor:r?"#b91c1c":"#a8a29e",fillOpacity:1,interactive:false})));(T.creeks||[]).forEach(c=>cg.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));
        (T.labs||[]).forEach(([la,lo,t])=>cg.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-cont">${t}</div>`,iconSize:[0,0]})})));g.addLayer(cg)};
      if(T.creeks)deco();else T.wait.push(deco)}catch(e){console.warn("Gelände",e)} // v8.07/v8.10/v8.11: Gelände (vorberechnet) + Bäche + Höhenzahlen
-   M.areas.filter(a=>!(a.plan&&a.k==="mtn")).forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock","water"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
+   M.areas.filter(a=>!(a.plan&&a.k==="mtn")&&!a.soft&&!a.valley).forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock","water"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
    (M.rivers||[]).forEach(r=>{const c=r.c||r,w=r.w||6;g.addLayer(L.polyline(c,{pane:"hohBase",color:"#6aa6d8",weight:w+3,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}));g.addLayer(L.polyline(c,{pane:"hohBase",color:"#a9d2f2",weight:w,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}))}); // v8.00: Ufer + Wasser
    M.rails.filter(r=>r.bridge).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#1f2937",weight:16,opacity:0.85,lineCap:"butt",interactive:false})));
@@ -14289,6 +14368,15 @@ function unitsDedupe(){
 function hohUnitSync(){
  if(!(typeof REGION!=="undefined"&&REGION&&REGION.id==="hoh"&&typeof DEFAULTS_HOH!=="undefined"))return false;
  const D=new Map(DEFAULTS_HOH.units.filter(u=>u.opta).map(u=>[u.opta,u]));let ch=false;const first=!db.hohPosV805;
+ // v8.12: gespeicherte Orte (Einsätze, Sperrungen, Fahrzeuge unterwegs, Wege) einmalig auf die gedehnte Anlage umrechnen
+ if(db.hohPosV805&&!db.hohStretchV812){const fx=lng=>8.0094+HOHX((lng-8.0094)*74.6)/74.6,inR=(a,o)=>typeof a==="number"&&typeof o==="number"&&a>47.6&&a<48.3&&o>7.5&&o<8.5,seen=new Set();
+   const walk=(v,d)=>{if(!v||typeof v!=="object"||d>8||seen.has(v))return;seen.add(v);
+     if(Array.isArray(v)){if(v.length===2&&inR(v[0],v[1])){v[1]=fx(v[1]);return}v.forEach(x=>walk(x,d+1));return}
+     if(inR(v.lat,v.lng))v.lng=fx(v.lng);if(inR(v.homeLat,v.homeLng))v.homeLng=fx(v.homeLng);
+     for(const k in v){const x=v[k];if(x&&typeof x==="object")walk(x,d+1)}};
+   try{for(const k in db){if(k!=="units")walk(db[k],0)}(db.units||[]).forEach(u=>walk(u,0))}catch(e){console.warn("Umrechnung",e)}
+   try{if(typeof HOH_RC_CACHE!=="undefined")HOH_RC_CACHE.clear&&HOH_RC_CACHE.clear()}catch(e){}ch=true}
+ db.hohStretchV812=true;
  // v8.09: alte Funkrufnamen (vor v7.65/v7.66 bzw. „FR-Land“) immer auf die neuen umstellen – auch wenn ein Abgleich die alte Liste zurückbringt.
  // Sonst gibt es dasselbe Fahrzeug unter altem und neuem Namen (= doppelt, z. B. THW) und die alten stehen nicht an Wache 2.
  const REN={"THW Hohendorf MZF":"Heros Hohendorf 24/54","THW Hohendorf LKW 1":"Heros Hohendorf 64/43","THW Hohendorf LKW 2":"Heros Hohendorf 86/61","THW Hohendorf GKW":"Heros Hohendorf 22/51","THW Hohendorf MZB":"Heros Hohendorf 45/78","THW Hohendorf GW Taucher":"Heros Hohendorf 45/57",
