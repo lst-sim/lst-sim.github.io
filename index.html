@@ -467,7 +467,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.10</span>
+  <span id="versionTag" class="tb-ver">v8.11</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -1799,8 +1799,18 @@ const HOH_FIRST_VIEW={}, REGION_HOH_CENTER=HOHP(1250,1500);
 // Wiesen um Dörfer und Höfe und in den Talgründen, Wald an den Hängen, kahle Kuppen (Matten) über ~1200 m,
 // Jonathans grün eingezeichnete Berge der Anlage werden zu bewaldeten Bergen.
 let HOH_TERRAIN=null;
+// v8.11: Schneller laden – das Gelände ist vorberechnet (Bild hoh-terrain.jpg + hoh-terrain.json im Repo) statt bei jedem
+// Öffnen ~2 s gerechnet zu werden. Nur wenn die Dateien fehlen, wird wie bisher im Gerät gerechnet (hohTerrainBuild).
+const HOH_TERRAIN_V="8.11";
 function hohTerrain(){
  if(HOH_TERRAIN)return HOH_TERRAIN;
+ const T=HOH_TERRAIN={url:"hoh-terrain.jpg?v="+HOH_TERRAIN_V,bounds:[HOHK(-34,-34),HOHK(34,34)],creeks:null,labs:null,wait:[],static:true};
+ try{fetch("hoh-terrain.json?v="+HOH_TERRAIN_V).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{T.creeks=j.creeks;T.labs=j.labs;const w=T.wait;T.wait=[];w.forEach(f=>{try{f()}catch(e){}})}).catch(e=>console.warn("Gelände-Daten",e))}catch(e){}
+ return T;
+}
+let HOH_TERRAIN_BUILT=null;
+function hohTerrainBuild(){
+ if(HOH_TERRAIN_BUILT)return HOH_TERRAIN_BUILT;
  const M=HOH_MAP,EXT=34,RES=0.15,G=Math.round(2*EXT/RES)+1,kx=p=>[(p[1]-8.0094)*74.6,(p[0]-47.9608)*111.32];
  const idx=(i,j)=>j*G+i, gx=x=>(x+EXT)/RES, gy=y=>(EXT-y)/RES;
  // Rauschen
@@ -1911,10 +1921,10 @@ function hohTerrain(){
    for(let r=0;r<step/3&&!best;r+=2)for(let a=0;a<16&&!best;a++){const x=Math.round(gx0+Math.cos(a/16*6.283)*r),y=Math.round(gy0+Math.sin(a/16*6.283)*r);if(x<1||y<1||x>=W-1||y>=W-1)continue;
      const k=y*W+x,h=hs[k],hr=hs[k+1];if(Math.floor(h/100)!==Math.floor(hr/100)&&C[KEYS[cover[k]]]&&KEYS[cover[k]]!=="acker"){const X=-EXT+x*mpp/1000,Y=EXT-y*mpp/1000;if(Math.hypot(X,Y)<29&&!(Math.abs(X)<3.4&&Math.abs(Y)<3.4))best=[X,Y,Math.round(Math.max(h,hr)/100)*100]}}
    if(best)labs.push([...HOHK(best[0],best[1]),best[2].toLocaleString("de-DE")])}
- HOH_TERRAIN={url:img.toDataURL("image/png"),bounds:[HOHK(-EXT,-EXT),HOHK(EXT,EXT)],H,G,EXT,RES,labs,creeks:creeks.map(L=>L.map(p=>HOHK(p[0],p[1])))};
- return HOH_TERRAIN;
+ HOH_TERRAIN_BUILT={canvas:img,get url(){return this._u||(this._u=img.toDataURL("image/jpeg",0.85))},bounds:[HOHK(-EXT,-EXT),HOHK(EXT,EXT)],H,G,EXT,RES,labs,creeks:creeks.map(L=>L.map(p=>HOHK(p[0],p[1])))};
+ return HOH_TERRAIN_BUILT;
 }
-function hohHeightAt(lat,lng){try{const T=hohTerrain(),x=(lng-8.0094)*74.6,y=(lat-47.9608)*111.32,i=Math.round((x+T.EXT)/T.RES),j=Math.round((T.EXT-y)/T.RES);return Math.round(T.H[j*T.G+i])}catch(e){return null}}
+function hohHeightAt(lat,lng){try{const T=hohTerrainBuild(),x=(lng-8.0094)*74.6,y=(lat-47.9608)*111.32,i=Math.round((x+T.EXT)/T.RES),j=Math.round((T.EXT-y)/T.RES);return Math.round(T.H[j*T.G+i])}catch(e){return null}}
 function hohMapLayer(){
  const M=HOH_MAP;
  return L.Layer.extend({onAdd(map){
@@ -1922,7 +1932,12 @@ function hohMapLayer(){
    if(!map.getPane("hohBase")){map.createPane("hohBase").style.zIndex=250;const lp=map.createPane("hohLab");lp.style.zIndex=450;lp.style.pointerEvents="none"}
    map.getContainer().style.background="#dfe9cf";
    const col={rock:["#b5aea3","#9c9488"],peak:["#a9cb8e","#a9cb8e"],meadow:["#dfe9cf","#dfe9cf"],mtn:["#b7d3a0","#94b87d"],hill:["#d6cfa8","#b9ae7e"],forest:["#9cbf7c","#86ad67"],heath:["#d9d4a1","#c2b97c"],town:["#ece6dc","#ece6dc"],rail:["#dcd6cf","#dcd6cf"],ind:["#e2d9e8","#d4c8dc"],camp:["#cfe6b8","#b7d69a"],water:["#9cc7ea","#7fb2df"]};
-   try{const T=hohTerrain();g.addLayer(L.imageOverlay(T.url,T.bounds,{pane:"hohBase",interactive:false,opacity:1}));(T.creeks||[]).forEach(c=>g.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}(T.labs||[]).forEach(([la,lo,t])=>g.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-cont">${t}</div>`,iconSize:[0,0]})})))}catch(e){console.warn("Gelände",e)} // v8.07/v8.10: Gelände + Höhenzahlen
+   try{const T=hohTerrain(),io=L.imageOverlay(T.url,T.bounds,{pane:"hohBase",interactive:false,opacity:1});
+     io.on("error",()=>{try{const B=hohTerrainBuild();io.setUrl(B.url);T.creeks=T.creeks||B.creeks;T.labs=T.labs||B.labs;const w=T.wait;T.wait=[];w.forEach(f=>f())}catch(e){}}); // Datei fehlt → im Gerät rechnen
+     g.addLayer(io);if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}
+     const deco=()=>{const cg=L.layerGroup();(T.creeks||[]).forEach(c=>cg.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));
+       (T.labs||[]).forEach(([la,lo,t])=>cg.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-cont">${t}</div>`,iconSize:[0,0]})})));g.addLayer(cg)};
+     if(T.creeks)deco();else T.wait.push(deco)}catch(e){console.warn("Gelände",e)} // v8.07/v8.10/v8.11: Gelände (vorberechnet) + Bäche + Höhenzahlen
    M.areas.filter(a=>!(a.plan&&a.k==="mtn")).forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock","water"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
    g.addLayer(L.polyline(M.river,{pane:"hohBase",color:"#7fb2df",weight:14,opacity:1,lineCap:"round",interactive:false}));
    (M.rivers||[]).forEach(r=>{const c=r.c||r,w=r.w||6;g.addLayer(L.polyline(c,{pane:"hohBase",color:"#6aa6d8",weight:w+3,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}));g.addLayer(L.polyline(c,{pane:"hohBase",color:"#a9d2f2",weight:w,opacity:1,lineCap:"round",lineJoin:"round",smoothFactor:0.5,interactive:false}))}); // v8.00: Ufer + Wasser

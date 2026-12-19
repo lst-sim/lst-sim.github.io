@@ -1607,6 +1607,10 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.11:
+- Hohendorf: Die Karte lädt jetzt sofort. Bisher wurde die Landschaft bei jedem Öffnen etwa 2 Sekunden lang im Gerät berechnet. Jetzt ist sie einmal vorberechnet und liegt als Bild (hoh-terrain.jpg, ca. 450 KB) und als Bach- und Höhenzahl-Daten (hoh-terrain.json) im Repo. Nur wenn diese Dateien fehlen, wird wie bisher im Gerät gerechnet.
+- Hinweis für spätere Änderungen an der Landschaft: Beide Dateien müssen neu erzeugt werden, mit hohTerrainBuild() im Browser.
+
 Version 8.10:
 - Hohendorf: Die Karte der Umgebung ist nach Jonathans Vorlagen neu gestaltet, als Landschaftskarte mit flachen Flächenfarben ohne einzelne Bäume:
   - Wald und Wiesen in großen, unregelmäßigen Stücken nach dem Gelände: Wald an den Hängen, Wiesen in Talgründen, auf flachen Lagen, um Dörfer und Höfe und an den Straßen, insgesamt etwa 40 % offen. Dazu Gebüsch, kahle Kuppen, Moore und Fels.
