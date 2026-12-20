@@ -379,10 +379,16 @@ function summary(){const c=map.getCenter(),k=kreisAt([c.lat,c.lng]);
  status(`${k?k.n+" · ":""}${DATA?DATA.lz.length:0} LP-Kandidaten · ${DATA?DATA.pts.length:0} Objekte${map.getZoom()<MIN_ZOOM?" · zum Nachladen reinzoomen":""}`);}
 let busy=false,again=false;
 async function ensureKreise(list){let ch=false;for(const k of list){if(!KD.has(k.id)){status(`Lade ${k.n} …`);if(await loadKreis(k))ch=true;}else KD.get(k.id)._last=Date.now();}return ch;}
-async function refreshView(){if(!KREISE.length||busy||KD.size>=KREISE.length)return;busy=true;
- try{status("Lade Daten …",true);const res=await Promise.all(KREISE.map(k=>loadKreis(k)));rebuild();
-  const ok=res.filter(Boolean).length;status(`${ok} Kreise geladen: ${DATA.lz.length} Landeplätze, ${DATA.pts.length} Objekte`);
- }finally{busy=false;}}
+// Lädt nur Kreise in der Nähe (Kartenmitte, eigener Standort, Einsatzstelle); einmal geladene bleiben.
+let refreshAgain=false;
+async function refreshView(){if(!KREISE.length||KD.size>=KREISE.length)return;if(busy){refreshAgain=true;return;}busy=true;
+ try{const c=map.getCenter(),need=new Map();const add=(p,m)=>kreiseNear(p,m).forEach(k=>need.set(k.id,k));
+  add([c.lat,c.lng],map.getZoom()>=8?60000:20000);if(me)add(me,30000);if(est)add(est,20000);
+  const todo=[...need.values()].filter(k=>!KD.has(k.id));if(!todo.length)return;
+  status(todo.length>1?`Lade ${todo.length} Kreise …`:`Lade ${todo[0].n} …`,true);const res=await Promise.all(todo.map(k=>loadKreis(k)));rebuild();
+  status(`${KD.size} Kreise geladen: ${DATA.lz.length} Landeplätze, ${DATA.pts.length} Objekte`);
+ }finally{busy=false;if(refreshAgain){refreshAgain=false;refreshView();}}}
+map.on("moveend",()=>refreshView());
 $("status").onclick=()=>{const ks=[...KD.values()].map(d=>d.kreis?d.kreis.n:"?").sort().join(", ");
  sheetOpen(`<h2>Datenstatus</h2><div class="kv"><b>Kreise gesamt</b><span>${KREISE.length}</span><b>Datenstand</b><span>${IDX_T?new Date(IDX_T).toLocaleDateString("de-DE"):"–"} (monatlich automatisch)</span><b>Geladen</b><span>${ks||"–"}</span><b>Landeplätze</b><span>${DATA?DATA.lz.length:0}</span><b>Objekte</b><span>${DATA?DATA.pts.length:0}</span></div><h3>Protokoll</h3><div style="font-size:12px;white-space:pre-wrap">${LOG.slice(-20).join("\n")||"–"}</div><div class="row"><button class="pri" id="rl">⟳ Neu laden</button></div><div class="note">Geladen werden die Kreise im sichtbaren Bereich (ab Zoomstufe ${MIN_ZOOM}), dein Standort-Kreis und die Kreise um die Einsatzstelle. Zuletzt genutzte Kreise bleiben offline gespeichert.</div>`);
  $("rl").onclick=()=>{sheetClose();KD.clear();DATA=null;for(const k in groups)if(k!=="own")groups[k].clearLayers();if(kreisLayer)map.removeLayer(kreisLayer);KREISE=[];loadIndex();};};
