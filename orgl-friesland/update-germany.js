@@ -22,7 +22,7 @@ const SERVERS = [
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Vorrang: Friesland und Nachbarkreise (amtliche Kreisschlüssel) – werden zuerst separat verarbeitet
-const PRIO = ["03455", "03405", "03462", "03452", "03451", "03461", "03457", "03402", "03403", "03458", "04011", "04012"];
+const PRIO = ["03455", "03405", "03462", "03452", "03451", "03461", "03457", "03402", "03403", "03458", "04011", "04012", "06440"];
 // Optional nur bestimmte Kreise holen (Umgebungsvariable NUR="04011,04012")
 const NUR = (process.env.NUR || "").split(",").map((x) => x.trim()).filter(Boolean);
 const isPrio = (k) => (NUR.length ? NUR : PRIO).some((p) => (k.ags || "").startsWith(p));
@@ -69,8 +69,8 @@ out tags;`;
     lvl: e.tags.admin_level,
     iso: e.tags["ISO3166-2"] || "",
   }));
-  // Nur Niedersachsen (03) und Bremen/Bremerhaven (04)
-  k = k.filter((x) => x.lvl === "6" && (x.ags.startsWith("03") || x.ags.startsWith("04")));
+  // Niedersachsen (03), Bremen/Bremerhaven (04) und Wetteraukreis (06440)
+  k = k.filter((x) => x.lvl === "6" && (x.ags.startsWith("03") || x.ags.startsWith("04") || x.ags.startsWith("06440")));
   // Stadtstaaten nur, wenn es dort keine Kreis-Ebene (admin_level 6) gibt
   const pre = { "DE-HH": "02", "DE-HB": "04", "DE-BE": "11" };
   k = k.filter((x) => x.lvl !== "4" || !k.some((y) => y.lvl === "6" && y.ags.startsWith(pre[x.iso])));
