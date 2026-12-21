@@ -467,7 +467,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.13</span>
+  <span id="versionTag" class="tb-ver">v8.14</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -2010,6 +2010,54 @@ function hohDetailBuild(){
    houses:houses.map(([la,lo],n)=>[Math.round(la*1e5)/1e5,Math.round(lo*1e5)/1e5,n%3?0:1])};
  return HOH_DETAIL_BUILT;
 }
+// v8.14: Karte Hohendorf bearbeiten – Häuser und Gebäude verschieben, hinzufügen, löschen. Gespeichert im Gerät (localStorage)
+// (nur auf diesem Gerät). Wachen, Polizei und Krankenhaus bleiben fest (dort starten die Fahrzeuge).
+const HOH_FIXED_BLD=/Wache|Polizei|Krankenhaus|Klinik|THW|Rettung/i;
+const HOH_EDIT_KEY="dlrg-jet-hoh-mapedits";
+let HOH_EDITS=(()=>{try{const j=JSON.parse(localStorage.getItem(HOH_EDIT_KEY)||"null");if(j&&typeof j==="object")return {mv:j.mv||{},del:j.del||{},add:j.add||[],n:j.n||0,ts:j.ts||0}}catch(e){}return {mv:{},del:{},add:[],n:0,ts:0}})();
+let HOH_EDIT={on:false,mode:"move",sel:null,drag:null};
+function hohEditsSave(){HOH_EDITS.ts=Date.now();try{localStorage.setItem(HOH_EDIT_KEY,JSON.stringify(HOH_EDITS))}catch(e){toast("Speichern im Gerät nicht möglich")}}
+function hohHouseBounds(o){const h=o.b?o.b.h:6,w=o.b?o.b.w:7,dl=h/111320,dg=w/(111320*Math.cos(o.la*Math.PI/180));return [[o.la-dl,o.lo-dg],[o.la+dl,o.lo+dg]]}
+function hohHouseStyle(o){const sel=HOH_EDIT.on&&HOH_EDIT.sel===o.id;return {pane:"hohBase",color:sel?"#2563eb":(o.b?"#44403c":"#78716c"),weight:sel?3:1,fillColor:o.b?o.b.c:(o.r?"#b91c1c":"#a8a29e"),fillOpacity:1,interactive:!!o.b}}
+function hohHouseAdd(map,grp,id,la,lo,r,b){if(!map._hohHouses)map._hohHouses=new Map();if(HOH_EDITS.del[id])return;const m=HOH_EDITS.mv[id];if(m){la=m[0];lo=m[1]}
+  const o={id,la,lo,r,b,grp};o.layer=L.rectangle(hohHouseBounds(o),hohHouseStyle(o));if(b&&b.nm)o.layer.bindTooltip(b.nm);grp.addLayer(o.layer);map._hohHouses.set(id,o);return o}
+function hohHouseAddCustom(map,grp){(HOH_EDITS.add||[]).forEach(([id,la,lo,r])=>hohHouseAdd(map,grp,id,la,lo,r))}
+function hohHouseRefresh(o){o.layer.setBounds(hohHouseBounds(o));o.layer.setStyle(hohHouseStyle(o))}
+function hohHouseHit(map,ev){const H=map._hohHouses;if(!H)return null;const r=map.getContainer().getBoundingClientRect(),pt=L.point(ev.clientX-r.left,ev.clientY-r.top);let best=null,bd=1e9;
+  H.forEach(o=>{const p=map.latLngToContainerPoint([o.la,o.lo]),d=p.distanceTo(pt);if(d<bd){bd=d;best=o}});
+  if(!best)return null;const sz=map.latLngToContainerPoint(hohHouseBounds(best)[0]).distanceTo(map.latLngToContainerPoint(hohHouseBounds(best)[1]));return bd<=Math.max(16,sz*0.6)?best:null}
+function hohEditBar(){const map=leafletMap;if(!map)return;let bar=document.getElementById("hohEditBar");
+  if(!HOH_EDIT.on){if(bar)bar.remove();return}
+  if(!bar){bar=document.createElement("div");bar.id="hohEditBar";bar.style.cssText="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 20px)";
+    L.DomEvent.disableClickPropagation(bar);L.DomEvent.disableScrollPropagation(bar);map.getContainer().appendChild(bar)}
+  const n=Object.keys(HOH_EDITS.mv).length+Object.keys(HOH_EDITS.del).length+HOH_EDITS.add.length,B=(m,t)=>`<button class="${HOH_EDIT.mode===m?"primary":""}" onclick="hohEditMode('${m}')">${t}</button>`;
+  bar.innerHTML=`<b style="margin-right:4px">Karte bearbeiten</b>${B("move","Verschieben")}${B("add","Haus setzen")}${B("del","Löschen")}<span class="muted" style="font-size:12px;margin:0 4px">${HOH_EDIT.mode==="move"?"Haus antippen und ziehen":HOH_EDIT.mode==="add"?"Stelle antippen":"Haus antippen"} · ${n} Änderung${n===1?"":"en"}</span><button onclick="hohEditUndoAll()">Alles zurücksetzen</button><button class="primary" onclick="hohEditToggle(false)">Fertig</button>`}
+function hohEditMode(m){HOH_EDIT.mode=m;HOH_EDIT.sel=null;try{leafletMap.getContainer().style.cursor=m==="move"?"":"crosshair"}catch(e){}hohEditBar();hohEditRestyle()}
+function hohEditRestyle(){try{leafletMap._hohHouses.forEach(hohHouseRefresh)}catch(e){}}
+function hohEditToggle(on){if(!(REGION&&REGION.fictMap)||!leafletMap)return;HOH_EDIT.on=on===undefined?!HOH_EDIT.on:on;HOH_EDIT.sel=null;HOH_EDIT.mode="move";
+  try{rcPickMode=false}catch(e){}const c=leafletMap.getContainer();c.style.cursor="";
+  hohEditAttach();hohEditRestyle();try{rcPanelUpdate()}catch(e){}if(!HOH_EDIT.on)toast("Karte gespeichert")}
+function hohEditAttach(){try{const c=leafletMap.getContainer();if(HOH_EDIT.on&&!c._hohEd){c._hohEd=1;c.addEventListener("pointerdown",hohEditDown,true);c.addEventListener("click",hohEditClick,true)}hohEditBar()}catch(e){}}
+function hohEditInBar(ev){const b=document.getElementById("hohEditBar");return b&&b.contains(ev.target)}
+function hohEditDown(ev){if(!HOH_EDIT.on||hohEditInBar(ev)||ev.target.closest&&ev.target.closest(".leaflet-control"))return;const map=leafletMap;
+  if(HOH_EDIT.mode!=="move")return;const o=hohHouseHit(map,ev);if(!o)return;
+  ev.stopPropagation();ev.preventDefault();HOH_EDIT.sel=o.id;HOH_EDIT.drag={o,id:ev.pointerId,moved:false};map.dragging.disable();hohHouseRefresh(o);
+  const r=map.getContainer().getBoundingClientRect(),p0=map.latLngToContainerPoint([o.la,o.lo]),off=[p0.x-(ev.clientX-r.left),p0.y-(ev.clientY-r.top)];
+  const mv=e=>{if(e.pointerId!==HOH_EDIT.drag.id)return;e.preventDefault();const ll=map.containerPointToLatLng([e.clientX-r.left+off[0],e.clientY-r.top+off[1]]);o.la=ll.lat;o.lo=ll.lng;HOH_EDIT.drag.moved=true;hohHouseRefresh(o)};
+  const up=e=>{window.removeEventListener("pointermove",mv,true);window.removeEventListener("pointerup",up,true);window.removeEventListener("pointercancel",up,true);map.dragging.enable();
+    if(HOH_EDIT.drag&&HOH_EDIT.drag.moved){const a=HOH_EDITS.add.find(x=>x[0]===o.id);if(a){a[1]=o.la;a[2]=o.lo}else HOH_EDITS.mv[o.id]=[Math.round(o.la*1e6)/1e6,Math.round(o.lo*1e6)/1e6];hohEditsSave();hohEditBar()}
+    HOH_EDIT.drag=null;HOH_EDIT.justDragged=Date.now()};
+  window.addEventListener("pointermove",mv,true);window.addEventListener("pointerup",up,true);window.addEventListener("pointercancel",up,true)}
+function hohEditClick(ev){if(!HOH_EDIT.on||hohEditInBar(ev)||ev.target.closest&&ev.target.closest(".leaflet-control"))return;const map=leafletMap;
+  if(HOH_EDIT.mode==="move"){if(Date.now()-(HOH_EDIT.justDragged||0)<400){ev.stopPropagation();ev.preventDefault()}return}
+  ev.stopPropagation();ev.preventDefault();
+  if(HOH_EDIT.mode==="add"){const r=map.getContainer().getBoundingClientRect(),ll=map.containerPointToLatLng([ev.clientX-r.left,ev.clientY-r.top]);const id="u"+(++HOH_EDITS.n),rr=HOH_EDITS.n%2;
+    HOH_EDITS.add.push([id,Math.round(ll.lat*1e6)/1e6,Math.round(ll.lng*1e6)/1e6,rr]);hohHouseAdd(map,map._hohGroup,id,ll.lat,ll.lng,rr);hohEditsSave();hohEditBar();return}
+  if(HOH_EDIT.mode==="del"){const o=hohHouseHit(map,ev);if(!o)return;const ai=HOH_EDITS.add.findIndex(x=>x[0]===o.id);if(ai>=0)HOH_EDITS.add.splice(ai,1);else{HOH_EDITS.del[o.id]=1;delete HOH_EDITS.mv[o.id]}
+    o.grp.removeLayer(o.layer);map._hohHouses.delete(o.id);hohEditsSave();hohEditBar()}}
+function hohEditUndoAll(){if(confirm("Alle Änderungen an der Karte zurücksetzen?"))hohEditResetDo()}
+function hohEditResetDo(){HOH_EDITS={mv:{},del:{},add:[],n:0,ts:0};hohEditsSave();hohEditReload();hohEditBar();toast("Karte zurückgesetzt")}
+function hohEditReload(){try{const m=leafletMap;m.eachLayer(l=>{if(l._g&&l._map&&l.onAdd&&m._hohGroup===l._g){m.removeLayer(l);const C=hohMapLayer();new C().addTo(m)}})}catch(e){console.warn(e)}}
 function hohMapLayer(){
  const M=HOH_MAP;
  return L.Layer.extend({onAdd(map){
@@ -2024,7 +2072,7 @@ function hohMapLayer(){
      dio.on("error",()=>{try{const B=hohDetailBuild();dio.setUrl(B.url);if(!T.houses){T.houses=B.houses}}catch(e){console.warn("Ortsbild",e)}});g.addLayer(dio);
      if(!map._hohScale){map._hohScale=L.control.scale({imperial:false,maxWidth:160}).addTo(map)}
      const deco=()=>{const cg=L.layerGroup();const dl=(m)=>m/111320,dg=(m,la)=>m/(111320*Math.cos(la*Math.PI/180));
-       (T.houses||[]).forEach(([la,lo,r])=>cg.addLayer(L.rectangle([[la-dl(6),lo-dg(7,la)],[la+dl(6),lo+dg(7,la)]],{pane:"hohBase",color:"#78716c",weight:1,fillColor:r?"#b91c1c":"#a8a29e",fillOpacity:1,interactive:false})));(T.creeks||[]).forEach(c=>cg.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));
+       (T.houses||[]).forEach(([la,lo,r],i)=>hohHouseAdd(map,cg,"g"+i,la,lo,r));hohHouseAddCustom(map,cg);(T.creeks||[]).forEach(c=>cg.addLayer(L.polyline(c,{pane:"hohBase",color:"#4f9bd9",weight:2,opacity:0.9,lineCap:"round",lineJoin:"round",interactive:false})));
        (T.labs||[]).forEach(([la,lo,t])=>cg.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-cont">${t}</div>`,iconSize:[0,0]})})));g.addLayer(cg)};
      if(T.creeks)deco();else T.wait.push(deco)}catch(e){console.warn("Gelände",e)} // v8.07/v8.10/v8.11: Gelände (vorberechnet) + Bäche + Höhenzahlen
    M.areas.filter(a=>!(a.plan&&a.k==="mtn")&&!a.soft&&!a.valley).forEach(a=>{const c=col[a.k]||col.town;g.addLayer(L.polygon(a.c,{pane:"hohBase",color:c[1],weight:["mtn","forest","meadow","peak","rock","water"].includes(a.k)?0:1,fillColor:c[0],fillOpacity:1,interactive:false}))});
@@ -2037,14 +2085,17 @@ function hohMapLayer(){
    M.roads.filter(r=>r.weg).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:"#a16207",weight:4,dashArray:"8 6",lineCap:"round",interactive:false})));
    M.roads.filter(r=>!r.weg).forEach(r=>g.addLayer(L.polyline(r.c,{pane:"hohBase",color:r.main?"#fde68a":"#ffffff",weight:r.main?8:5,lineCap:"round",lineJoin:"round",interactive:false})));
    const dl=(m)=>m/111320, dg=(m,lat)=>m/(111320*Math.cos(lat*Math.PI/180));
-   M.blds.forEach(([la,lo,h,w,c,nm])=>g.addLayer(L.rectangle([[la-dl(h),lo-dg(w,la)],[la+dl(h),lo+dg(w,la)]],{pane:"hohBase",color:"#44403c",weight:1,fillColor:c,fillOpacity:1}).bindTooltip(nm)));
+   map._hohHouses=new Map();map._hohGroup=g;
+   M.blds.forEach(([la,lo,h,w,c,nm],i)=>{if(HOH_FIXED_BLD.test(nm||"")){g.addLayer(L.rectangle([[la-dl(h),lo-dg(w,la)],[la+dl(h),lo+dg(w,la)]],{pane:"hohBase",color:"#44403c",weight:1,fillColor:c,fillOpacity:1}).bindTooltip(nm));return}
+     hohHouseAdd(map,g,"b"+i,la,lo,0,{h,w,c,nm})});
    // Wohnhäuser entlang der Ortsstraßen
-   let seed=7;const rr=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+   let seed=7,vn=0;const vpl=[],rr=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
    M.roads.filter(r=>r.village).forEach(r=>{for(let i=1;i<r.c.length;i++){const a=r.c[i-1],b=r.c[i],L0=haversine(a[0],a[1],b[0],b[1])*1000;
      const n=Math.floor(L0/38);const dx=b[1]-a[1],dy=b[0]-a[0],len=Math.hypot(dx,dy)||1,ox=-dy/len,oy=dx/len;
      for(let s=0;s<n;s++)for(const side of [1,-1]){if(rr()<0.35)continue;const f=(s+0.5)/n,la=a[0]+dy*f+oy*side*0.00017,lo=a[1]+dx*f+ox*side*0.00023;
        if(M.blds.some(x=>haversine(la,lo,x[0],x[1])<0.035))continue;
-       g.addLayer(L.rectangle([[la-dl(6),lo-dg(7,la)],[la+dl(6),lo+dg(7,la)]],{pane:"hohBase",color:"#78716c",weight:1,fillColor:rr()<0.5?"#b91c1c":"#a8a29e",fillOpacity:1,interactive:false}))}}});
+       const vid="v"+(vn++),rc=rr()<0.5?1:0;if(vpl.some(q=>Math.abs(q[0]-la)<0.00016&&Math.abs(q[1]-lo)<0.00022))continue;vpl.push([la,lo]); // v8.14: keine übereinanderliegenden Häuser an Kreuzungen
+       hohHouseAdd(map,g,vid,la,lo,rc)}}});
    // Beschriftung
    const lab=(t,la,lo,cls,rot)=>g.addLayer(L.marker([la,lo],{pane:"hohLab",interactive:false,icon:L.divIcon({className:"",html:`<div class="hohlab hohlab-${cls}" style="${rot?`transform:translate(-50%,-50%) rotate(${rot}deg)`:""}">${esc(t)}</div>`,iconSize:[0,0]})}));
    M.labels.forEach(([t,la,lo,c])=>lab(t,la,lo,c));
@@ -2052,6 +2103,7 @@ function hohMapLayer(){
      const a=r.c[best-1],b=r.c[best];let ang=-Math.atan2((b[0]-a[0])*1.48,(b[1]-a[1]))*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;lab(r.n,(a[0]+b[0])/2,(a[1]+b[1])/2,"road",ang)});
    g.addTo(map);
    if(map.attributionControl)map.attributionControl.addAttribution("Fiktive Karte Hohendorf");
+   setTimeout(()=>{if(HOH_EDIT.on&&typeof leafletMap!=="undefined"&&map===leafletMap)hohEditAttach()},0);
    // Beschriftung je nach Zoom; beim ersten Öffnen auf Hohendorf statt bis Freiburg herausgezoomt
    const cont=map.getContainer(),zc=()=>{const z=map.getZoom();cont.classList.toggle("hoh-z-lo",z<15);cont.classList.toggle("hoh-z-vlo",z<13)};
    this._zc=zc;map.on("zoomend",zc);
@@ -4823,7 +4875,7 @@ function rcDelete(id){
 }
 function rcBtnsHTML(){
  const n=rcActive().length;
- return `<button class="${rcPickMode?"primary":""}" onclick="rcPickMode=!rcPickMode;rcLineStart=null;stagingPickMode=false;rmhpPickMode=false;heliPickMode=false;try{leafletMap.getContainer().style.cursor=rcPickMode?'crosshair':''}catch(e){};rcPanelUpdate()">🚧 ${rcPickMode?(rcLineStart?"Ende des Abschnitts antippen":"Sperrung: Stelle auf der Karte antippen"):"Sperrung eintragen"}</button><button onclick="rcListOpen()">📋 Sperrungen (${n})</button>`;
+ return `<button class="${rcPickMode?"primary":""}" onclick="rcPickMode=!rcPickMode;rcLineStart=null;stagingPickMode=false;rmhpPickMode=false;heliPickMode=false;try{leafletMap.getContainer().style.cursor=rcPickMode?'crosshair':''}catch(e){};rcPanelUpdate()">🚧 ${rcPickMode?(rcLineStart?"Ende des Abschnitts antippen":"Sperrung: Stelle auf der Karte antippen"):"Sperrung eintragen"}</button><button onclick="rcListOpen()">📋 Sperrungen (${n})</button>${(REGION&&REGION.fictMap)?`<button class="${HOH_EDIT.on?"primary":""}" onclick="hohEditToggle()">${HOH_EDIT.on?"Bearbeiten beenden":"Karte bearbeiten"}</button>`:""}`;
 }
 function rcPanelUpdate(){const b=document.getElementById("rcBtns");if(b)b.innerHTML=rcBtnsHTML()}
 var rcLineStart=null, rcLineData=null;

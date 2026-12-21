@@ -1607,6 +1607,16 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.14:
+- Hohendorf: Die Karte lässt sich bearbeiten. Unter Karte gibt es den Knopf „Karte bearbeiten“:
+  - Verschieben: Haus antippen und an die neue Stelle ziehen.
+  - Haus setzen: Stelle antippen, dort entsteht ein neues Haus.
+  - Löschen: Haus antippen, es wird entfernt.
+  - Alles zurücksetzen stellt den Ausgangszustand wieder her. „Fertig“ beendet das Bearbeiten.
+  - Bearbeiten lassen sich Wohnhäuser und Gebäude wie Kirchen, Schule und Höfe. Wachen, Polizei und Krankenhaus bleiben fest, weil dort die Fahrzeuge starten.
+  - Jede Änderung wird sofort auf diesem Gerät gespeichert und bleibt auch beim Neuladen und bei einem neuen Spiel erhalten.
+- An Kreuzungen liegen keine Häuser mehr übereinander.
+
 Version 8.13:
 - Hohendorf, Tunnelberg:
   - Die Siedlung ist in die Landschaft eingefügt: Statt einer durchgehenden Ortsfläche liegen zwischen den Häusern Gärten, Wiesen und Baumgruppen. Nur an den Straßen ist es bebaut. Die Schummerung des Hangs bleibt sichtbar, der Rand läuft in Wiese und Wald aus.
