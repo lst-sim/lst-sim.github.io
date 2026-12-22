@@ -1,0 +1,13 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Umgezogen</title>
+<script>/* APP_VERSION="umzug" – offene alte Seiten laden dadurch neu und landen auf der neuen Adresse */
+(function(){var p=location.pathname.replace(/index\.html$/,""),n="https://einsatzmodul.github.io/lst",h=location.hash,q=location.search;
+function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+if(/^\/orgl-friesland(\/|$)/i.test(p)){n+="/orgl-friesland/";
+ if(!h){var o={},a=0;["orgl-fri-ok","orgl-lage","orgl-fri-own","orgl-veh","orgl-fri-draw"].forEach(function(k){var v=g(k);if(v!==null&&a+v.length<40000){o[k]=v;a+=v.length}});if(a)h="#umzug="+encodeURIComponent(JSON.stringify(o))}
+}else{n+="/";
+ if(!h&&!/[?&](vehicle|neighbor|caller|monitor|corhelper|unit)=/.test(q)){var c=null;try{c=JSON.parse(g("dlrg-jet-cloud-shared")||"null")}catch(e){}
+  if(c&&c.sessionId)h="#umzug="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({cloud:c,scenario:g("dlrg-jet-scenario"),device:g("dlrg-jet-device")})))))}
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(new URL(x.scope).pathname==="/")x.unregister()})}).catch(function(){});
+window.ZIEL=n+q+h;location.replace(window.ZIEL)})();</script></head>
+<body style="font-family:system-ui,sans-serif;padding:24px"><h2>Diese Seite ist umgezogen</h2><p><a id="l" href="https://einsatzmodul.github.io/">Weiter zur neuen Adresse</a></p><script>document.getElementById("l").href=window.ZIEL</script></body></html>
