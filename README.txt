@@ -1607,6 +1607,13 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.16:
+- eCall: Mehrere eCalls lassen sich zu einem Einsatz zusammenfassen. Über „Mehrere zu einem Einsatz“ wählt man die passenden eCalls aus; angezeigt werden Uhrzeit, Kennzeichen, Straße und die Entfernung zum gerade gewählten eCall.
+  - Gehört einer der ausgewählten eCalls schon zu einem Einsatz, kommen die anderen dort dazu. Sonst entsteht ein neuer Einsatz aus dem ältesten eCall.
+  - Die Daten jedes weiteren eCalls stehen im Verlauf des Einsatzes, die Personenzahl wird zusammengezählt.
+  - Die Rückmeldung der ersten Kräfte vor Ort fasst alle eCalls des Einsatzes zusammen.
+- eCall: Es gibt keine Auflösung (Übung) mehr. Nach „Einsatz anlegen“ oder „Kein Einsatz“ wird nicht mehr angezeigt, ob es ein echter Unfall oder ein Fehlalarm war. Die Lage erfährt man wie im Echtbetrieb erst von den Kräften vor Ort.
+
 Version 8.14:
 - Hohendorf: Die Karte lässt sich bearbeiten. Unter Karte gibt es den Knopf „Karte bearbeiten“:
   - Verschieben: Haus antippen und an die neue Stelle ziehen.

@@ -468,7 +468,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.14</span>
+  <span id="versionTag" class="tb-ver">v8.16</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11041,10 +11041,35 @@ function ecallToCall(id){
  db.currentCall=c; ec.state="einsatz"; ec.callId=c.id; ec.decidedAt=new Date().toISOString();
  save(); render("notruf"); toast("Einsatz aus eCall angelegt – bitte Stichwort wählen und alarmieren");
 }
+// v8.16: mehrere eCalls auswählen und zu einem Einsatz zusammenfassen
+function ecallMultiOpen(pre){
+ const t=s=>new Date(s).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+ const L0=(db.ecalls||[]).filter(x=>x.state!=="fehl").slice(0,40),cur=(db.ecalls||[]).find(x=>x.id===ecSel);
+ const near=x=>cur?Math.round(haversine(cur.lat,cur.lng,x.lat,x.lng)*1000):null;
+ showModal(`<h2 style="margin:0 0 6px">eCalls zu einem Einsatz zusammenfassen</h2>
+  <div class="muted" style="font-size:13px;margin-bottom:8px">eCalls auswählen, die zum selben Unfall gehören. Ist einer davon schon in einem Einsatz, kommen die anderen dazu.</div>
+  <div style="max-height:55vh;overflow:auto">${L0.map(x=>{const d=near(x),on=(pre||[]).includes(x.id)||x.id===ecSel;return `<label style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #e2e8f0">
+   <input type="checkbox" class="ecMulti" value="${x.id}" ${on?"checked":""}>
+   <span><b>${t(x.t)}</b> · ${esc(x.veh.plate)} · ${esc([x.ref,x.road].filter(Boolean).join(" ")||ecPlaceTxt(x))}${x.state==="einsatz"?` · Einsatz #${esc(x.callId)}`:x.state==="neu"?" · neu":" · offen"}${d!=null&&x.id!==ecSel?` · ${d<1000?d+" m":(d/1000).toFixed(1)+" km"} entfernt`:""}</span></label>`}).join("")}</div>
+  <div class="row" style="gap:8px;margin-top:10px;justify-content:flex-end"><button onclick="closeModal()">Abbrechen</button><button class="primary" onclick="ecallMultiDo([...document.querySelectorAll('.ecMulti:checked')].map(i=>i.value))">Zu einem Einsatz</button></div>`);
+}
+function ecallMultiDo(ids){
+ const E=(db.ecalls||[]).filter(x=>ids.includes(x.id));if(E.length<2){toast("Bitte mindestens zwei eCalls auswählen");return}
+ try{closeModal()}catch(e){}
+ // bestehender Einsatz eines ausgewählten eCalls hat Vorrang, sonst neuer Einsatz aus dem ersten (ältesten) eCall
+ let c=null;for(const x of E){if(x.callId){c=allOpenCalls().find(k=>String(k.id)===String(x.callId));if(c)break}}
+ E.sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+ if(!c){const f=E[0];f.callId=null;f.state=f.state==="einsatz"?"gesehen":f.state;f.linked=null;ecallToCall(f.id);c=db.currentCall;if(!c)return}
+ c.ecallIds=[...new Set([...(c.ecallIds||[]),c.ecallId,...E.map(x=>x.id)].filter(Boolean))];
+ for(const x of E){if(String(x.callId)===String(c.id))continue;
+   (c.history=c.history||[]).push({q:"📡 Weiterer eCall zum selben Einsatz",a:`${ecLageText(x)} · ${x.veh.make} ${x.veh.model}, ${x.veh.color}, Kennz. ${x.veh.plate}`});
+   c.count=String((Number(c.count)||1)+Math.max(1,x.pax||1));x.state="einsatz";x.callId=c.id;x.decidedAt=new Date().toISOString()}
+ save();toast(`${E.length} eCalls im Einsatz #${c.id} zusammengefasst`);render(currentPage==="notruf"?"notruf":"ecall");
+}
 function ecallDismiss(id){
  const ec=(db.ecalls||[]).find(x=>x.id===id); if(!ec)return;
  ec.state="fehl"; ec.decidedAt=new Date().toISOString(); save(); render("ecall");
- toast(ec.truth.real?"⚠️ Achtung: Das war ein echter Unfall!":"✔️ Richtig – das war ein Fehlalarm");
+ toast("eCall ohne Einsatz abgeschlossen"); // v8.16: keine Auflösung mehr
 }
 function ecallSelect(id){ecSel=id;const ec=(db.ecalls||[]).find(x=>x.id===id);if(ec&&ec.state==="neu"){ec.state="gesehen";save()}render("ecall");ecallBannerRefresh();setTimeout(()=>document.getElementById("ecSay")?.focus(),50)}
 // Automatische Sprechverbindung beim Eingang: meldet sich jemand – oder eben nicht
@@ -11077,6 +11102,10 @@ function ecallArrivalTick(){
    const ec=(db.ecalls||[]).find(x=>x.id===c.ecallId); if(!ec)continue;
    const u=(c.alarmedUnits||[]).map(id=>db.units.find(x=>String(x.id)===String(id))).find(u=>u&&String(u.status)==="4"); if(!u)continue;
    c._ecLage=true; const T=ec.truth;
+   const EC=(c.ecallIds||[]).map(id=>(db.ecalls||[]).find(x=>x.id===id)).filter(Boolean);
+   if(EC.length>1){const rl=EC.filter(x=>x.truth.real),inj=rl.reduce((a,x)=>a+(x.truth.inj||0),0),tr=rl.filter(x=>x.truth.trap).length; // v8.16: mehrere eCalls in einem Einsatz
+     const txt=rl.length?`Lage: ${EC.length} Fahrzeuge gemeldet, ${rl.length} davon beteiligt. ${inj?`${inj} Verletzte`:"keine Verletzten"}${tr?`, ${tr} Person${tr>1?"en":""} eingeklemmt`:""}.`:`Lage: kein Unfall – keine der ${EC.length} Meldungen bestätigt. Keine Verletzten, Einsatzabbruch möglich.`;
+     try{crewSds(u,c,txt)}catch(e){(c.history=c.history||[]).push({q:`📟 ${unitLabel(u)}`,a:txt})}return true}
    const txt=T.real?`Lage: ${T.reason}. ${T.inj?`${T.inj} Verletzte`:"keine Verletzten"}${T.trap?", 1 Person eingeklemmt":""}.`:`Lage: kein Unfall – ${T.reason}. Keine Verletzten, Einsatzabbruch möglich.`;
    try{crewSds(u,c,txt)}catch(e){(c.history=c.history||[]).push({q:`📟 ${unitLabel(u)}`,a:txt})}
    return true;
@@ -11160,14 +11189,13 @@ function ecallPage(){
    ${ec?`<button onclick="ecDetailsOpen=!ecDetailsOpen;render('ecall')">${ecDetailsOpen?"Daten ausblenden":"🚗 Fahrzeugdaten"}</button>`:""}
    <button class="${db.ecallAuto?"primary":""}" onclick="ecallToggleAuto()">${db.ecallAuto?"🎲 Zufällig: AN":"🎲 Zufällig: AUS"}</button>
    <select onchange="db.ecallEveryMin=Number(this.value);db.ecallNextAt=0;save();toast('eCalls: im Mittel alle '+this.selectedOptions[0].text)" title="Wie oft zufällige eCalls kommen (Mittelwert)">${[[60,"1 Stunde"],[120,"2 Stunden"],[240,"4 Stunden"],[480,"8 Stunden"]].map(([v,t])=>`<option value="${v}"${(db.ecallEveryMin||120)===v?" selected":""}>${t}</option>`).join("")}</select>
+   ${list.filter(x=>x.state!=="fehl").length>1?`<button onclick="ecallMultiOpen()">Mehrere zu einem Einsatz</button>`:""}
    <button onclick="ecallCreate().then(e=>{ecSel=e.id;render('ecall')})">＋ eCall jetzt</button></div>`;
  let left="", right="";
  if(ec){
    const v=ec.veh, x=ec.extra, decided=ec.state==="einsatz"||ec.state==="fehl";
    const row=(k,val)=>`<tr><td class="muted" style="padding:3px 8px 3px 0;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:3px 0"><b>${val}</b></td></tr>`;
-   const truth=decided?`<div style="margin-top:8px;padding:8px;border-radius:10px;font-size:13px;background:${ec.truth.real?(ec.state==="fehl"?"#fee2e2":"#dcfce7"):(ec.state==="einsatz"?"#fef9c3":"#dcfce7")}">
-     <b>Auflösung (Übung):</b> ${ec.truth.real?`Echter Unfall – ${esc(ec.truth.reason)}, ${ec.truth.inj} Verletzte${ec.truth.trap?", 1 eingeklemmt":""}.`:`Fehlalarm – ${esc(ec.truth.reason)}.`}
-     ${ec.truth.real&&ec.state==="fehl"?" ⚠️ Hier hätte ein Einsatz angelegt werden müssen.":""}${!ec.truth.real&&ec.state==="einsatz"?" Einsatz war nicht nötig – bei eCalls ohne klare Rückmeldung aber vertretbar.":""}</div>`:"";
+   const truth=""; // v8.16: keine Auflösung (Übung) mehr anzeigen
    left=`<div style="${panel}left:10px;bottom:10px;width:min(460px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;padding:10px 12px">
     <div style="font-size:13px;padding:6px 8px;border-radius:8px;background:#eff6ff;color:#0f172a"><b>Lagebild:</b> ${esc(ecLageText(ec))}</div>
     <div id="ecLog" style="max-height:220px;overflow:auto;margin-top:6px">${ec.log.map(l=>`<div style="padding:5px 8px;border-radius:8px;background:#f1f5f9;color:#0f172a;margin-top:4px;font-size:13px"><b>${esc(l.q)}:</b> ${esc(l.a)}</div>`).join("")}</div>
