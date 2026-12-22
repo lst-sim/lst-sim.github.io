@@ -468,7 +468,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.18</span>
+  <span id="versionTag" class="tb-ver">v8.19</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11323,7 +11323,7 @@ function resetCardHTML(){
  const b=(k,l,n)=>`<button onclick="resetData('${k}')" style="text-align:left">${l} <small class="muted">(${n})</small></button>`;
  return `<details class="card" style="padding:8px 12px"><summary style="cursor:pointer;font-weight:700">🧹 Zurücksetzen</summary>
   <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-   ${b("calls","🚨 Alle angelegten Einsätze löschen",nC)}
+   ${b("calls","🚨 Alle angelegten Einsätze löschen, Fahrzeuge unterwegs auf Status 2",nC)}
    ${b("sds","✉️ Alle SDS löschen",nS)}
    ${b("ivena","🏥 Alle IVENA-Anmeldungen löschen",nI)}
    ${b("status","🚑 Alle Fahrzeuge auf Status 2 (an der Wache)",nU+" nicht auf 2")}
@@ -11332,7 +11332,7 @@ function resetCardHTML(){
   </div></details>`;
 }
 function resetData(kind){
- const L={calls:"alle angelegten Einsätze (auch laufende Notrufe, eCalls und Nachbar-Anfragen)",sds:"alle SDS",ivena:"alle IVENA-Anmeldungen und -Anfragen",status:"alle Fahrzeugstatus (alle Fahrzeuge zurück an die Wache, Status 2; Dienstplan gilt weiter)",all:"Einsätze, SDS, IVENA-Anmeldungen UND Fahrzeugstatus"};
+ const L={calls:"alle angelegten Einsätze (auch laufende Notrufe, eCalls und Nachbar-Anfragen); alle Fahrzeuge, die unterwegs sind, gehen zurück an die Wache auf Status 2",sds:"alle SDS",ivena:"alle IVENA-Anmeldungen und -Anfragen",status:"alle Fahrzeugstatus (alle Fahrzeuge zurück an die Wache, Status 2; Dienstplan gilt weiter)",all:"Einsätze, SDS, IVENA-Anmeldungen UND Fahrzeugstatus"};
  if(!confirm(`Wirklich ${L[kind]} zurücksetzen?\n\nDas lässt sich nicht rückgängig machen.`))return;
  const all=kind==="all";
  if(all||kind==="calls"){
@@ -11340,6 +11340,10 @@ function resetData(kind){
    db.activeCalls=[]; db.currentCall=null; db.pendingCallerRequests=[]; db.nbRequests=[];
    if(Array.isArray(db.ecalls))db.ecalls=[];
    try{simFollowQueue=[]}catch(e){}
+   // v8.19: alle Fahrzeuge, die noch unterwegs sind (Status 1/3/4/7/8 …), zurück an die Wache auf Status 2; Status 6 bleibt
+   if(!all){db.units=(db.units||[]).filter(u=>!u.neighborLoan);
+     db.units.forEach(u=>{if(["2","6"].includes(String(u.status)))return;u.status="2";UNIT_RUNTIME_KEYS.forEach(k=>{if(k!=="status")delete u[k]})});
+     (db.neighborUnits||[]).forEach(n=>{if(["2","6"].includes(String(n.status)))return;n.status="2";delete n.status3Since;delete n.status4Since})}
  }
  if(all||kind==="sds")db.sdsIn=[];
  if(all||kind==="ivena"){db.ivenaAssignments=[];db.ivenaRequests=[]}

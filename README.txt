@@ -1607,6 +1607,9 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.19:
+- Zurücksetzen, „Alle angelegten Einsätze löschen“: Alle Fahrzeuge, die noch unterwegs sind (z. B. Status 1, 3, 4, 7, 8), gehen dabei jetzt zurück an die Wache auf Status 2. Fahrzeuge auf Status 6 bleiben außer Dienst. Ausgeliehene Fahrzeuge aus Nachbarbereichen gehen zurück.
+
 Version 8.18:
 - Einsatzkarte:
   - Die Karte springt nicht mehr. Sie behält den eingestellten Ausschnitt, auch wenn ein neuer Einsatz hereinkommt oder ein anderer Einsatz ausgewählt wird.
