@@ -1607,6 +1607,11 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.17:
+- eCall-Karte:
+  - Die Karte springt nicht mehr. Wenn die Seite neu gezeichnet wird, etwa bei einer Antwort, beim Rückruf oder bei „Einsatz anlegen“, bleiben Ausschnitt und Zoom erhalten. Neu ausgerichtet wird nur, wenn man einen anderen eCall auswählt.
+  - Oben gibt es immer einen Knopf „Lage“. Er richtet die Karte auf den eCall aus, zusammen mit den letzten Positionen und den anderen offenen oder zugehörigen eCalls in der Nähe.
+
 Version 8.16:
 - eCall: Mehrere eCalls lassen sich zu einem Einsatz zusammenfassen. Über „Mehrere zu einem Einsatz“ wählt man die passenden eCalls aus; angezeigt werden Uhrzeit, Kennzeichen, Straße und die Entfernung zum gerade gewählten eCall.
   - Gehört einer der ausgewählten eCalls schon zu einem Einsatz, kommen die anderen dort dazu. Sonst entsteht ein neuer Einsatz aus dem ältesten eCall.

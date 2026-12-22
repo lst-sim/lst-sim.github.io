@@ -468,7 +468,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.16</span>
+  <span id="versionTag" class="tb-ver">v8.17</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -11186,6 +11186,7 @@ function ecallPage(){
    ${list.length?`<select onchange="ecallSelect(this.value)" style="max-width:300px">${list.slice(0,30).map(x=>`<option value="${x.id}" ${x.id===ecSel?"selected":""}>${t(x.t)} · ${x.state==="neu"?"NEU · ":x.state==="gesehen"?"offen · ":x.state==="einsatz"?"Einsatz · ":"erledigt · "}${esc(x.veh.plate)}${x.linked?" 🔗":""}</option>`).join("")}</select>`:""}
    ${ec?ecStateBadge(ec):""}
    <span style="flex:1"></span>
+   ${ec?`<button onclick="ecallLageView()" title="Karte auf den eCall ausrichten">Lage</button>`:""}
    ${ec?`<button onclick="ecDetailsOpen=!ecDetailsOpen;render('ecall')">${ecDetailsOpen?"Daten ausblenden":"🚗 Fahrzeugdaten"}</button>`:""}
    <button class="${db.ecallAuto?"primary":""}" onclick="ecallToggleAuto()">${db.ecallAuto?"🎲 Zufällig: AN":"🎲 Zufällig: AUS"}</button>
    <select onchange="db.ecallEveryMin=Number(this.value);db.ecallNextAt=0;save();toast('eCalls: im Mittel alle '+this.selectedOptions[0].text)" title="Wie oft zufällige eCalls kommen (Mittelwert)">${[[60,"1 Stunde"],[120,"2 Stunden"],[240,"4 Stunden"],[480,"8 Stunden"]].map(([v,t])=>`<option value="${v}"${(db.ecallEveryMin||120)===v?" selected":""}>${t}</option>`).join("")}</select>
@@ -11230,10 +11231,18 @@ function ecallPage(){
    ${head}${right}${left}</div>`;
  if(ec)setTimeout(()=>{ecallDrawMap(ec);const L0=document.getElementById("ecLog");if(L0)L0.scrollTop=L0.scrollHeight},0);
 }
+let ECMAP_VIEW={};
+function ecallLageView(){try{const ec=(db.ecalls||[]).find(x=>x.id===ecSel);if(!ec||!ecMap)return;const pts=[[ec.lat,ec.lng],...(ec.trail||[])];
+  (db.ecalls||[]).forEach(o=>{if(o.id!==ec.id&&(o.state==="neu"||o.state==="gesehen"||(ec.callId&&String(o.callId)===String(ec.callId)))&&haversine(o.lat,o.lng,ec.lat,ec.lng)<5)pts.push([o.lat,o.lng])});
+  if(pts.length>1)ecMap.fitBounds(L.latLngBounds(pts).pad(0.3),{maxZoom:15});else ecMap.setView([ec.lat,ec.lng],15)}catch(e){}}
 function ecallDrawMap(ec){
  const el=document.getElementById("ecMap"); if(!el||typeof L==="undefined")return;
- try{if(ecMap)ecMap.remove()}catch(e){}
- ecMap=L.map("ecMap",{zoomControl:false}).setView([ec.lat,ec.lng],14);L.control.zoom({position:"bottomright"}).addTo(ecMap); // v5.99: größerer Ausschnitt
+ // v8.17: Ausschnitt bleibt beim Neuzeichnen erhalten (springt nicht mehr), nur bei einem anderen eCall neu ausrichten; Knopf „Lage“ oben
+ try{if(ecMap){if(ECMAP_VIEW.id)ECMAP_VIEW.c=ecMap.getCenter(),ECMAP_VIEW.z=ecMap.getZoom();ecMap.remove()}}catch(e){}
+ const keep=ECMAP_VIEW.id===ec.id&&ECMAP_VIEW.c;if(!keep)ECMAP_VIEW={id:ec.id};
+ ecMap=L.map("ecMap",{zoomControl:false}).setView(keep?ECMAP_VIEW.c:[ec.lat,ec.lng],keep?ECMAP_VIEW.z:14);L.control.zoom({position:"bottomright"}).addTo(ecMap); // v5.99: größerer Ausschnitt
+ ecMap.on("moveend zoomend",()=>{try{ECMAP_VIEW.c=ecMap.getCenter();ECMAP_VIEW.z=ecMap.getZoom()}catch(e){}});
+
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(ecMap);
  const pts=[...(ec.trail||[]).slice().reverse(),[ec.lat,ec.lng]];
  if(pts.length>1)L.polyline(pts,{color:"#2563eb",weight:4,dashArray:"6 6"}).addTo(ecMap);
