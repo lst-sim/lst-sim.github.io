@@ -468,7 +468,7 @@ html.vt-dv body,#vehicleTerminal.dv{background:#000!important;color:#f1f5f9}
 <header id="topbar">
  <div class="tb-left">
   <span class="tb-brand"><span class="tb-logo">🚑</span><span class="tb-name">Leitstelle<b>.sim</b></span></span>
-  <span id="versionTag" class="tb-ver">v8.17</span>
+  <span id="versionTag" class="tb-ver">v8.18</span>
   <span id="syncState"></span>
   <a id="deskTag" href="#" onclick="renameDesk();return false" title="Name dieses Platzes (für „offen an …“) – antippen zum Ändern"></a>
  </div>
@@ -3109,6 +3109,7 @@ function mapKeepView(m,name,c){try{m.on("moveend zoomend",()=>{try{const ce=m.ge
 function mapStartView(name,c,def,z){
  const v=MAP_VIEW[name]; if(!v)return [def,z];
  const keep=[v.c,v.z], k=mapViewKey(c);
+ if(name==="map"){v.key=k;return keep} // v8.17: Einsatzkarte springt nicht mehr zum gerade gewählten Einsatz – dafür Knopf „Lage“
  if(v.key===k||IS_MONITOR||!c||!Number(c.lat)){v.key=k;return keep}
  if(v.cid===String(c.id)&&v.cl&&haversineKmSafe(v.cl,[Number(c.lat),Number(c.lng)])<0.5){v.key=k;v.cl=[Number(c.lat),Number(c.lng)];return keep}
  return [def,z];
@@ -4874,9 +4875,15 @@ function rcDelete(id){
  try{leafletMap&&leafletMap.closePopup()}catch(e){}
  rcChanged(true); toast("🚧 Sperrung aufgehoben");
 }
+// v8.17: Einsatzkarte auf die Lage ausrichten – gewählter Einsatz, sonst alle offenen Einsätze, sonst Mitte des Bereichs
+function mapLageView(){try{const m=leafletMap;if(!m)return;const c=db.currentCall;
+  if(c&&Number(c.lat)){m.setView([Number(c.lat),Number(c.lng)],15);return}
+  const pts=allOpenCalls().filter(x=>Number(x.lat)).map(x=>[Number(x.lat),Number(x.lng)]);
+  if(pts.length===1){m.setView(pts[0],15);return}if(pts.length){m.fitBounds(L.latLngBounds(pts).pad(0.2),{maxZoom:15});return}
+  const SCC=(SCENARIOS[currentScenarioId]&&SCENARIOS[currentScenarioId].center)||[53.3965,8.1364];m.setView((REGION&&REGION.fictMap&&typeof REGION_HOH_CENTER!=="undefined")?REGION_HOH_CENTER:SCC,(REGION&&REGION.fictMap)?14:11)}catch(e){}}
 function rcBtnsHTML(){
  const n=rcActive().length;
- return `<button class="${rcPickMode?"primary":""}" onclick="rcPickMode=!rcPickMode;rcLineStart=null;stagingPickMode=false;rmhpPickMode=false;heliPickMode=false;try{leafletMap.getContainer().style.cursor=rcPickMode?'crosshair':''}catch(e){};rcPanelUpdate()">🚧 ${rcPickMode?(rcLineStart?"Ende des Abschnitts antippen":"Sperrung: Stelle auf der Karte antippen"):"Sperrung eintragen"}</button><button onclick="rcListOpen()">📋 Sperrungen (${n})</button>${(REGION&&REGION.fictMap)?`<button class="${HOH_EDIT.on?"primary":""}" onclick="hohEditToggle()">${HOH_EDIT.on?"Bearbeiten beenden":"Karte bearbeiten"}</button>`:""}`;
+ return `<button onclick="mapLageView()" title="Karte auf die Lage ausrichten">Lage</button><button class="${rcPickMode?"primary":""}" onclick="rcPickMode=!rcPickMode;rcLineStart=null;stagingPickMode=false;rmhpPickMode=false;heliPickMode=false;try{leafletMap.getContainer().style.cursor=rcPickMode?'crosshair':''}catch(e){};rcPanelUpdate()">🚧 ${rcPickMode?(rcLineStart?"Ende des Abschnitts antippen":"Sperrung: Stelle auf der Karte antippen"):"Sperrung eintragen"}</button><button onclick="rcListOpen()">📋 Sperrungen (${n})</button>${(REGION&&REGION.fictMap)?`<button class="${HOH_EDIT.on?"primary":""}" onclick="hohEditToggle()">${HOH_EDIT.on?"Bearbeiten beenden":"Karte bearbeiten"}</button>`:""}`;
 }
 function rcPanelUpdate(){const b=document.getElementById("rcBtns");if(b)b.innerHTML=rcBtnsHTML()}
 var rcLineStart=null, rcLineData=null;

@@ -1607,6 +1607,12 @@ Version 5.05:
   („a, b“ = a ODER b). Mit „🚑 NA-Indikation“ markierte Knöpfe ziehen weiterhin einen Notarzt.
 - Nur „Unauffällig“ (ohne weitere Befunde) zählt weiter als unauffälliges E (R0 möglich).
 
+Version 8.18:
+- Einsatzkarte:
+  - Die Karte springt nicht mehr. Sie behält den eingestellten Ausschnitt, auch wenn ein neuer Einsatz hereinkommt oder ein anderer Einsatz ausgewählt wird.
+  - Oben gibt es den Knopf „Lage“. Er richtet die Karte auf den gewählten Einsatz aus. Ist keiner gewählt, zeigt sie alle offenen Einsätze, und gibt es keine, die Mitte des Bereichs.
+- Die kleine Karte bei der Notrufannahme springt weiterhin zum neuen Einsatzort.
+
 Version 8.17:
 - eCall-Karte:
   - Die Karte springt nicht mehr. Wenn die Seite neu gezeichnet wird, etwa bei einer Antwort, beim Rückruf oder bei „Einsatz anlegen“, bleiben Ausschnitt und Zoom erhalten. Neu ausgerichtet wird nur, wenn man einen anderen eCall auswählt.
